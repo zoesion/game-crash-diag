@@ -99,6 +99,90 @@ public sealed class PowerEvents
         return r;
     }
 
+
+    /// <summary>Human readable GPU fault report for the menu: counts by event id plus recent messages.</summary>
+    public static string GpuFaultReport(int hours)
+    {
+        var sb = new StringBuilder();
+        try
+        {
+            var byId = new Dictionary<int, int>();
+            var recent = new List<string>();
+            var q = new EventLogQuery("System", PathType.LogName,
+                "*[System[Provider[@Name='nvlddmkm'] and TimeCreated[@SystemTime>='" +
+                DateTime.UtcNow.AddHours(-hours).ToString("yyyy-MM-ddTHH:mm:ss.fffZ") + "']]]");
+            using (var reader = new EventLogReader(q))
+            {
+                EventRecord rec;
+                int guard = 0;
+                while ((rec = reader.ReadEvent()) != null && guard++ < 20000)
+                {
+                    using (rec)
+                    {
+                        if (!byId.ContainsKey(rec.Id)) byId[rec.Id] = 0;
+                        byId[rec.Id] = byId[rec.Id] + 1;
+                        if (recent.Count < 8)
+                        {
+                            string msg = "";
+                            try
+                            {
+                                var doc = new System.Xml.XmlDocument();
+                                doc.LoadXml(rec.ToXml());
+                                var nodes = doc.GetElementsByTagName("Data");
+                                if (nodes.Count > 0) msg = nodes[0].InnerText;
+                            }
+                            catch { }
+                            recent.Add(rec.TimeCreated.HasValue ? rec.TimeCreated.Value.ToString("MM-dd HH:mm:ss") + "  id=" + rec.Id + "  " + msg : "id=" + rec.Id);
+                        }
+                    }
+                }
+            }
+
+            int total = 0;
+            foreach (var kv in byId) total += kv.Value;
+            sb.AppendLine("=== 显卡驱动报错（最近 " + hours + " 小时）===");
+            sb.AppendLine();
+            sb.AppendLine("  总计: " + total + " 条");
+            sb.AppendLine();
+            sb.AppendLine("  按类型:");
+            int tdr = 0, sm = 0, other = 0;
+            foreach (var kv in byId)
+            {
+                string name = "其他";
+                if (kv.Key == 153) { name = "TDR 重置（显卡挂死被重置）"; tdr += kv.Value; }
+                else if (kv.Key == 13) { name = "SM 异常（流处理器计算错误）"; sm += kv.Value; }
+                else if (kv.Key == 14) { name = "显存/引擎异常"; other += kv.Value; }
+                else if (kv.Key == 106) { name = "命令队列异常"; other += kv.Value; }
+                sb.AppendLine(string.Format("    id={0,-4} {1,-28} {2} 条", kv.Key, name, kv.Value));
+            }
+            sb.AppendLine();
+            sb.AppendLine("  最近几条:");
+            foreach (string line in recent) sb.AppendLine("    " + line);
+            sb.AppendLine();
+
+            if (total == 0)
+            {
+                sb.AppendLine("  结论: 没有检测到显卡报错 ✅");
+            }
+            else if (tdr >= 3)
+            {
+                sb.AppendLine("  结论: 出现多次 TDR（显卡挂死重置）");
+                sb.AppendLine("    → 先确认没开超频（核心偏移 0、功耗限制 150W）");
+                sb.AppendLine("    → 仍出现则换驱动（DDU 后装旧版）");
+                sb.AppendLine("    → 还出现则显存/显卡硬件问题，考虑送修");
+            }
+            else if (total >= 50)
+            {
+                sb.AppendLine("  结论: 报错较多，建议先关超频、降低功耗限制后复测");
+            }
+            else
+            {
+                sb.AppendLine("  结论: 少量报错，可能是一次性事件（切换分辨率/驱动重置等）");
+            }
+        }
+        catch (Exception ex) { sb.AppendLine("读取失败: " + ex.Message); }
+        return sb.ToString();
+    }
     public string Summary()
     {
         var sb = new StringBuilder();

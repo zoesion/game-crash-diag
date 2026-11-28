@@ -71,6 +71,7 @@ public sealed class MainForm : Form
     private DateTime _trayDiag = DateTime.MinValue;
     private bool _tipWasVisible;
     private int _gpuFaultSeen = -1;
+    private int _gpuFaultCount;
     private DateTime _gpuFaultCheck = DateTime.MinValue;
     private ContextMenuStrip _trayMenu;
     private ContextMenuStrip _menu;
@@ -318,6 +319,12 @@ public sealed class MainForm : Form
         var miEn = miLang.DropDown.Items.Add("English");
         miEn.Click += (s, e) => SwitchLanguage("en-US");
         _menu.Items.Add(new ToolStripSeparator());
+        var miGpu = _menu.Items.Add(I18n.T("MenuGpuFaults", "显卡报错统计（TDR / SM 异常）"));
+        miGpu.Click += (s, e) =>
+        {
+            var dlg2 = new TextDialog("显卡报错统计", PowerEvents.GpuFaultReport(24), false, null);
+            dlg2.ShowDialog(this);
+        };
         var miCodes = _menu.Items.Add(I18n.T("MenuCodes", "错误码对照表"));
         miCodes.Click += (s, e) =>
         {
@@ -577,6 +584,7 @@ public sealed class MainForm : Form
                 {
                     while (r.ReadEvent() != null) count++;
                 }
+                _gpuFaultCount = count;
                 if (_gpuFaultSeen < 0) _gpuFaultSeen = count;
                 else if (count > _gpuFaultSeen)
                 {
