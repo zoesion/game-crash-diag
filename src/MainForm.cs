@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.02";
+    public const string AppVersion = "v6.03";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -665,17 +665,15 @@ public sealed class MainForm : Form
         _lastCpuFreq = s.CpuMhz;
         try
         {
-            Point cp = Cursor.Position;
-            if (InTrayZone(cp))
+            // Windows 11 的托盘是 XAML 渲染，拿不到单个图标的矩形，自己画浮窗就没法只在自己的
+            // 图标上出现（之前会在整块托盘区弹，挡住任务栏）。改用原生提示：文字是单色的，
+            // 但由系统精确绑定到图标，绝不会误触发。
+            string tip = string.Format("GPU {0}°C · CPU {1}°C",
+                s.GpuTemp > 0 ? s.GpuTemp.ToString("0") : "--",
+                s.CpuTemp > 0 ? s.CpuTemp.ToString("0") : "--");
+            if (_tray.Text != tip)
             {
-                // 停留 350ms 才弹，快速划过的鼠标不触发
-                if (_trayHoverAt == DateTime.MinValue) _trayHoverAt = DateTime.Now;
-                else if ((DateTime.Now - _trayHoverAt).TotalMilliseconds >= 350) ShowTrayTip();
-            }
-            else
-            {
-                _trayHoverAt = DateTime.MinValue;
-                HideTrayTip();
+                try { _tray.Text = tip; } catch { }
             }
         }
         catch { }
@@ -1087,7 +1085,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.02  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v6.03  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         _lblGpuName.Text = "GPU · " + (Nvml.Init() ? Nvml.DeviceName + "    驱动 " + Nvml.DriverVersion : "未检测到 NVIDIA 显卡");
         _nvmlReady = Nvml.IsReady;
         try
@@ -1493,7 +1491,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.02\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.03\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1506,7 +1504,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.02 (C#)\n数据目录: " + _root;
+            "版本: v6.03 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1855,7 +1853,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.02 (C#)";
+        d.Version = "v6.03 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2126,14 +2124,18 @@ public sealed class MainForm : Form
         return Rectangle.Empty;
     }
 
-    /// <summary>诊断用：打印当前 DPI 上下文里看到的托盘矩形和判定结果（纯 ASCII，避免控制台编码干扰）。</summary>
+    /// <summary>诊断用：打印自己的图标矩形和几个探针的判定（纯 ASCII，避免控制台编码干扰）。</summary>
     public static int DebugTrayZone()
     {
         Console.WriteLine("screen: " + Screen.PrimaryScreen.Bounds.Width + "x" + Screen.PrimaryScreen.Bounds.Height);
         Rectangle tray = TrayArea();
         Console.WriteLine("tray: " + (tray == Rectangle.Empty ? "none" : tray.Left + "," + tray.Top + " - " + tray.Right + "," + tray.Bottom));
+        Rectangle icon = TrayIconLocator.Find(IntPtr.Zero);
+        Console.WriteLine("my icon: " + (icon == Rectangle.Empty ? "NOT FOUND" : icon.Left + "," + icon.Top + " - " + icon.Right + "," + icon.Bottom));
+        Rectangle tb = TrayIconLocator.Taskbar();
+        Console.WriteLine("taskbar: " + (tb == Rectangle.Empty ? "none" : tb.Left + "," + tb.Top + " - " + tb.Right + "," + tb.Bottom));
         Point c = Cursor.Position;
-        Console.WriteLine("cursor: " + c.X + "," + c.Y + "  inZone=" + InTrayZone(c));
+        Console.WriteLine("cursor: " + c.X + "," + c.Y + "  inZone=" + HitIcon(icon, c));
         int[,] probes = new int[,]
         {
             { 400, 1420 }, { 1200, 1420 }, { 1800, 1420 }, { 2100, 1420 }, { 2400, 1420 }, { 2550, 1435 }
@@ -2141,29 +2143,50 @@ public sealed class MainForm : Form
         for (int i = 0; i < probes.GetLength(0); i++)
         {
             Point p = new Point(probes[i, 0], probes[i, 1]);
-            Console.WriteLine("  probe " + p.X + "," + p.Y + " -> " + (InTrayZone(p) ? "POPUP" : "quiet"));
+            Console.WriteLine("  probe " + p.X + "," + p.Y + " -> " + (HitIcon(icon, p) ? "POPUP" : "quiet"));
         }
         return 0;
     }
-    private static bool InTrayZone(Point p)
+
+    private static bool HitIcon(Rectangle icon, Point p)
+    {
+        if (icon == Rectangle.Empty) return false;
+        Rectangle hit = new Rectangle(icon.Left - 8, icon.Top - 8, icon.Width + 16, icon.Height + 16);
+        return hit.Contains(p);
+    }
+    private static Rectangle _myIconRect = Rectangle.Empty;
+    private static DateTime _myIconAt = DateTime.MinValue;
+    private static bool _iconMissLogged;
+
+    /// <summary>我们自己的托盘图标矩形（2 秒缓存，找不到时返回空）。</summary>
+    private Rectangle MyIconRect()
+    {
+        if (_myIconRect != Rectangle.Empty && (DateTime.Now - _myIconAt).TotalSeconds < 2) return _myIconRect;
+        Rectangle r = TrayIconLocator.Find(IntPtr.Zero);
+        if (r != Rectangle.Empty)
+        {
+            _myIconRect = r;
+            _myIconAt = DateTime.Now;
+            _iconMissLogged = false;
+        }
+        else if (!_iconMissLogged)
+        {
+            _iconMissLogged = true;
+            LogLine("tray icon rect not found, hover popup waits for the icon");
+        }
+        return r;
+    }
+
+    private bool InTrayZone(Point p)
     {
         try
         {
-            Rectangle tray = TrayArea();
-            if (tray != Rectangle.Empty)
-            {
-                // 只认托盘窗口本身（图标 + 时钟）；底边不收，鼠标压到屏幕最下沿也算
-                return p.X >= tray.Left + 2 && p.X <= tray.Right - 2
-                    && p.Y >= tray.Top + 2 && p.Y <= tray.Bottom;
-            }
+            Rectangle icon = MyIconRect();
+            if (icon == Rectangle.Empty) return false;   // 找不到自己的图标就不弹，绝不覆盖整块托盘
 
-            // 兜底：拿不到托盘窗口时用"最底部一窄条 + 最右 15%"，比之前保守得多
-            Screen scr = Screen.FromPoint(p);
-            Rectangle b = scr.Bounds;
-            if (b.Width <= 0 || b.Height <= 0) return false;
-            int strip = Math.Max(40, (int)Math.Round(b.Height * 0.035));
-            int rightPart = (int)Math.Round(b.Width * 0.15);
-            return p.Y >= b.Bottom - strip && p.X >= b.Right - rightPart;
+            // 图标周围留 8px 容差：够鼠标抖一下，又不会扩到相邻图标
+            Rectangle hit = new Rectangle(icon.Left - 8, icon.Top - 8, icon.Width + 16, icon.Height + 16);
+            return hit.Contains(p);
         }
         catch { return false; }
     }
