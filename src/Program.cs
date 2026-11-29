@@ -357,7 +357,13 @@ internal static class Program
                    84 + rndStats.Next(0, 13), 55 + rndStats.Next(0, 25), 3400 + rndStats.Next(0, 400),
                    18 + rndStats.Next(0, 3), (ulong)(i % 7 == 0 ? 4UL : 0UL));
         input.Stats = st;
-        try { input.PowerSummary = PowerEvents.Collect(DateTime.Now.AddHours(-2)).Summary(); } catch { }
+        try
+        {
+            PowerEvents pe = PowerEvents.Collect(DateTime.Now.AddHours(-2));
+            input.PowerSummary = pe.Summary();
+            input.GpuFaults = pe.GpuFaults;
+        }
+        catch { }
         var rnd = new Random(7);
         for (int i = 0; i < 50; i++)
         {

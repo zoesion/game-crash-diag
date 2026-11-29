@@ -228,6 +228,7 @@ public static class CrashReport
         public string Features = "";
         public string PowerSummary = "";
         public string BatteryLine = "";
+        public int GpuFaults;
     }
 
     public static string Write(string root, ReportInput input)
@@ -287,9 +288,12 @@ public static class CrashReport
             sb.AppendLine("  --- 会话统计 ---");
             sb.AppendLine("  " + input.Stats.How() + "，时长 " + Math.Round(dur.TotalMinutes, 1) + " 分钟");
             sb.Append(input.Stats.Summary());
+            sb.AppendLine(string.Format("  显卡报错 : {0} 条（TDR / SM 异常）", input.GpuFaults));
             sb.AppendLine();
 
             sb.AppendLine("  --- 注意事项 ---");
+            if (input.GpuFaults > 0)
+                sb.AppendLine(string.Format("  · 本局期间显卡驱动报错 {0} 条（TDR/SM 异常），建议降低功耗限制或排查驱动", input.GpuFaults));
             foreach (string o in input.Stats.Observations(dur)) sb.AppendLine("  · " + o);
             sb.AppendLine();
         }

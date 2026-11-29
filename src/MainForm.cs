@@ -776,7 +776,8 @@ public sealed class MainForm : Form
                 Stats = _stats,
                 Features = _gameFeatures,
                 PowerSummary = SafePowerSummary(),
-                BatteryLine = BatteryLine()
+                BatteryLine = BatteryLine(),
+                GpuFaults = SafeGpuFaults()
             };
             string report = CrashReport.Write(_root, input);
             string snap = verdict.IsCrash
@@ -991,6 +992,12 @@ public sealed class MainForm : Form
     }
     private double _battVMin, _battVMax, _battDischargeMax;
     private DateTime _battCheck = DateTime.MinValue;
+
+    private int SafeGpuFaults()
+    {
+        try { return PowerEvents.Collect(_gameStart.AddMinutes(-5)).GpuFaults; }
+        catch { return 0; }
+    }
 
     private string SafePowerSummary()
     {
