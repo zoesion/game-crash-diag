@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -72,6 +72,9 @@ public static class Nvml
     private static extern int nvmlDeviceGetTotalEnergyConsumption(IntPtr device, ref ulong millijoules);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int nvmlDeviceGetPowerManagementLimit(IntPtr device, ref uint milliwatts);
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     private static extern int nvmlSystemGetDriverVersion(byte[] version, uint length);
 
     private static bool _ready;
@@ -82,6 +85,23 @@ public static class Nvml
     public static string LastError = "";
 
     public static bool IsReady { get { return _ready; } }
+
+    /// <summary>Current power management limit in watts (0 when unavailable).</summary>
+    public static double PowerLimitW
+    {
+        get
+        {
+            if (!_ready) return 0;
+            try
+            {
+                uint mw = 0;
+                if (nvmlDeviceGetPowerManagementLimit(_dev, ref mw) == NVML_SUCCESS && mw > 0)
+                    return Math.Round(mw / 1000.0, 1);
+            }
+            catch { }
+            return 0;
+        }
+    }
 
     public static bool Init()
     {

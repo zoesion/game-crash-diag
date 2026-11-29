@@ -1,0 +1,164 @@
+﻿using System;
+using System.Globalization;
+using System.Text;
+
+// One line of machine readable status, meant for the vision pipeline to poll:
+//   GameCrashDiag6.exe -Status
+// The pipeline can stop when gpu_faults_30m > 0 or when power_limit is not the
+// expected 150 W (i.e. some tool raised the power budget again).
+public static class StatusLine
+{
+    public static string Build()
+    {
+        var sb = new StringBuilder();
+        sb.Append("{");
+
+        // GPU from NVML (fast, no process spawn)
+        string gpuName = "";
+        double gpuTemp = 0, gpuPower = 0, gpuUtil = 0, vramUsed = 0, vramTotal = 0, powerLimit = 0;
+        try
+        {
+            if (Nvml.Init())
+            {
+                gpuName = Nvml.DeviceName;
+                double t, p, mu, mt;
+                int csm, cmem, ug, um;
+                string ps;
+                ulong th;
+                if (Nvml.Read(out t, out p, out csm, out cmem, out ug, out um, out mu, out mt, out ps, out th))
+                {
+                    gpuTemp = t; gpuPower = p; gpuUtil = ug; vramUsed = mu; vramTotal = mt;
+                }
+                powerLimit = Nvml.PowerLimitW;
+                if (powerLimit <= 0) powerLimit = NvidiaSmiPowerLimit();
+            }
+        }
+        catch { }
+
+        sb.Append("\"gpu_name\":\"" + Escape(gpuName) + "\",");
+        sb.Append("\"gpu_temp_c\":" + Num(gpuTemp) + ",");
+        sb.Append("\"gpu_power_w\":" + Num(gpuPower) + ",");
+        sb.Append("\"gpu_util_pct\":" + Num(gpuUtil) + ",");
+        sb.Append("\"vram_used_mb\":" + Num(vramUsed) + ",");
+        sb.Append("\"vram_total_mb\":" + Num(vramTotal) + ",");
+        sb.Append("\"power_limit_w\":" + Num(powerLimit) + ",");
+
+        // CPU / RAM
+        double cpuTemp = 0, cpuUtil = 0, ramPct = 0;
+        int cpuMhz = 0;
+        try
+        {
+            var cpu = new CpuSampler();
+            cpu.Prime();
+            System.Threading.Thread.Sleep(120);
+            int mhz, load, active, total;
+            cpu.Read(out mhz, out load, out active, out total, out ramPct);
+            cpuMhz = mhz; cpuUtil = load;
+        }
+        catch { }
+        try
+        {
+            var m = new System.Management.ManagementObjectSearcher("SELECT HighPrecisionTemperature FROM Win32_PerfFormattedData_Counters_ThermalZoneInformation");
+            double best = 0;
+            foreach (System.Management.ManagementObject mo in m.Get())
+            {
+                object v = mo["HighPrecisionTemperature"];
+                if (v == null) continue;
+                double raw = Convert.ToDouble(v);
+                if (raw <= 2732) continue;
+                double c = raw / 10.0 - 273.15;
+                if (c > best) best = c;
+            }
+            cpuTemp = Math.Round(best, 1);
+        }
+        catch { }
+
+        sb.Append("\"cpu_temp_c\":" + Num(cpuTemp) + ",");
+        sb.Append("\"cpu_mhz\":" + cpuMhz.ToString(CultureInfo.InvariantCulture) + ",");
+        sb.Append("\"cpu_util_pct\":" + Num(cpuUtil) + ",");
+        sb.Append("\"ram_used_pct\":" + Num(ramPct) + ",");
+
+        // GPU driver faults and power events in the last 30 minutes
+        try
+        {
+            PowerEvents pe = PowerEvents.Collect(DateTime.Now.AddMinutes(-30));
+            sb.Append("\"gpu_faults_30m\":" + pe.GpuFaults + ",");
+            sb.Append("\"ec_timeouts_30m\":" + pe.EcTimeouts + ",");
+            sb.Append("\"critical_battery_30m\":" + pe.CriticalBattery + ",");
+            sb.Append("\"unclean_shutdown_30m\":" + pe.UnexpectedShutdown + ",");
+        }
+        catch
+        {
+            sb.Append("\"gpu_faults_30m\":-1,");
+            sb.Append("\"ec_timeouts_30m\":-1,");
+            sb.Append("\"critical_battery_30m\":-1,");
+            sb.Append("\"unclean_shutdown_30m\":-1,");
+        }
+
+        // helpers
+        bool ts = false;
+        try { ts = System.Diagnostics.Process.GetProcessesByName("ThrottleStop").Length > 0; } catch { }
+        sb.Append("\"throttlestop\":" + (ts ? "true" : "false") + ",");
+
+        bool ac = false;
+        double battV = 0;
+        try
+        {
+            var bs = new System.Management.ManagementObjectSearcher("root\\wmi", "SELECT Voltage,PowerOnline FROM BatteryStatus");
+            foreach (System.Management.ManagementObject mo in bs.Get())
+            {
+                ac = Convert.ToBoolean(mo["PowerOnline"]);
+                battV = Math.Round(Convert.ToDouble(mo["Voltage"]) / 1000.0, 2);
+            }
+        }
+        catch { }
+        sb.Append("\"ac_online\":" + (ac ? "true" : "false") + ",");
+        sb.Append("\"battery_v\":" + Num(battV) + ",");
+        sb.Append("\"monitor_running\":" +
+                  (System.Diagnostics.Process.GetProcessesByName("GameCrashDiag6").Length > 0 ? "true" : "false") + ",");
+        sb.Append("\"time\":\"" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\"");
+        sb.Append("}");
+        return sb.ToString();
+    }
+
+
+    /// <summary>NVML does not report the power limit on every laptop GPU, so fall back to nvidia-smi.</summary>
+    private static double NvidiaSmiPowerLimit()
+    {
+        try
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo("nvidia-smi.exe", "-q -d POWER");
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.RedirectStandardOutput = true;
+            psi.RedirectStandardError = true;
+            using (var p = System.Diagnostics.Process.Start(psi))
+            {
+                string output = p.StandardOutput.ReadToEnd();
+                p.WaitForExit(3000);
+                int idx = output.IndexOf("Current Power Limit");
+                if (idx < 0) return 0;
+                int colon = output.IndexOf(':', idx);
+                if (colon < 0) return 0;
+                int end = output.IndexOf('W', colon);
+                if (end < 0) return 0;
+                string num = output.Substring(colon + 1, end - colon - 1).Trim();
+                double v;
+                if (double.TryParse(num, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) return v;
+            }
+        }
+        catch { }
+        return 0;
+    }
+    private static string Num(double v)
+    {
+        if (double.IsNaN(v) || double.IsInfinity(v)) return "0";
+        return Math.Round(v, 2).ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string Escape(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return "";
+        return s.Replace("\\", "\\\\").Replace("\"", "\\\"");
+    }
+}
