@@ -12,6 +12,8 @@ public static class StatusLine
     {
         var sb = new StringBuilder();
         sb.Append("{");
+        sb.Append("\"schema\":1,");          // 字段结构版本，改名属于破坏性变更
+        sb.Append("\"api\":\"1.0\",");
 
         // GPU from NVML (fast, no process spawn)
         string gpuName = "";
