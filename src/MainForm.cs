@@ -1031,7 +1031,13 @@ public sealed class MainForm : Form
                 pe.EcTimeouts, pe.CriticalBattery, pe.SleepCount, pe.UnexpectedShutdown, pe.GpuFaults));
             if (pe.HasProblem)
             {
-                _powerWarn = string.Format("EC 超时 {0} 次 / 临界电量误报 {1} 次（建议 EC 复位）", pe.EcTimeouts, pe.CriticalBattery);
+                var parts = new System.Collections.Generic.List<string>();
+                if (pe.EcTimeouts > 0) parts.Add("EC 超时 " + pe.EcTimeouts + " 次");
+                if (pe.CriticalBattery > 0) parts.Add("临界电量误报 " + pe.CriticalBattery + " 次");
+                if (pe.UnexpectedShutdown > 0) parts.Add("非正常关机 " + pe.UnexpectedShutdown + " 次");
+                if (pe.GpuFaults >= 50) parts.Add("显卡报错 " + pe.GpuFaults + " 次");
+                _powerWarn = string.Join(" / ", parts.ToArray());
+                if (pe.EcTimeouts > 0 || pe.CriticalBattery > 0) _powerWarn += "（建议 EC 复位）";
                 LogLine("power events warning: " + _powerWarn);
             }
         }

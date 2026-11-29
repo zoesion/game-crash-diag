@@ -118,6 +118,16 @@ internal static class Program
         }
         catch { }
 
+        // 只读查询类开关必须在单实例检查之前处理，否则托盘版在跑的时候外部程序拿不到状态
+        if (statusTest) return ReadOnlyStatus();
+        if (gpuReportTest)
+        {
+            Say(PowerEvents.GpuFaultReport(24));
+            return 0;
+        }
+        if (powerTest) return ReadOnlyPowerEvents();
+        if (codeTest) return CodeTest();
+
         string mutexName = "Local\\GameCrashDiag_v6_" + (tag.Length > 0 ? tag : "main");
         bool created = false;
         Mutex mutex = null;
@@ -180,18 +190,6 @@ internal static class Program
                 Say("测试：一个普通时刻（23:50）应该判为否");
                 Say("  23:50 -> " + CrashReport.DetectUncleanShutdown(new DateTime(2026, 11, 27, 23, 50, 0)));
                 Say("  23:37 -> " + CrashReport.DetectUncleanShutdown(new DateTime(2026, 11, 27, 23, 37, 9)));
-                return 0;
-            }
-
-            if (statusTest)
-            {
-                Say(StatusLine.Build());
-                return 0;
-            }
-
-            if (gpuReportTest)
-            {
-                Say(PowerEvents.GpuFaultReport(24));
                 return 0;
             }
 
@@ -383,6 +381,28 @@ internal static class Program
                 (ex != null ? ex.ToString() : "(null)") + Environment.NewLine + Environment.NewLine, Encoding.UTF8);
         }
         catch { }
+    }
+
+    /// <summary>Read-only status query; safe while the tray instance owns the mutex.</summary>
+    private static int ReadOnlyStatus()
+    {
+        try { Say(StatusLine.Build()); }
+        catch (Exception ex) { Say("{\"error\":\"" + ex.Message.Replace('"', ' ') + "\"}"); }
+        return 0;
+    }
+
+    /// <summary>Read-only power/EC summary; safe while the tray instance is running.</summary>
+    private static int ReadOnlyPowerEvents()
+    {
+        PowerEvents pe = PowerEvents.Collect(DateTime.Now.AddHours(-24));
+        Say("统计最近 24 小时的电源/EC/显卡事件：");
+        Say("  EC 超时: " + pe.EcTimeouts + "   临界电量: " + pe.CriticalBattery +
+            "   低电量: " + pe.LowBattery + "   睡眠: " + pe.SleepCount +
+            "   非正常关机: " + pe.UnexpectedShutdown + "   显卡报错: " + pe.GpuFaults);
+        Say("  有问题: " + pe.HasProblem);
+        Say(pe.Summary());
+        if (pe.HasProblem) Say("  提示文案: " + pe.WarnText());
+        return 0;
     }
 
     private static int Headless(bool selfTest, int collectSeconds)
