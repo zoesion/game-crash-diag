@@ -335,6 +335,8 @@ public sealed class MainForm : Form
         miUpdate.Click += (s, e) => CheckUpdates();
         var miUninst = _menu.Items.Add(I18n.T("MenuUninst", "卸载本程序"));
         miUninst.Click += (s, e) => RunUninstaller();
+        var miApi = _menu.Items.Add(I18n.T("MenuStatusApi", "状态接口说明（-Status）"));
+        miApi.Click += (s, e) => ShowStatusApi();
         var miAbout = _menu.Items.Add(I18n.T("MenuAbout", "关于"));
         miAbout.Click += (s, e) => ShowAbout();
         var miExit = _menu.Items.Add(I18n.T("TrayExit", "退出"));
@@ -1449,6 +1451,33 @@ public sealed class MainForm : Form
         _logging = true;
         _timer.Start();
         Draw();
+    }
+
+    private void ShowStatusApi()
+    {
+        try
+        {
+            string doc = Path.Combine(_root, "docs", "Status-API.md");
+            if (File.Exists(doc)) { Process.Start("notepad.exe", "\"" + doc + "\""); return; }
+        }
+        catch { }
+        string body = "状态接口（供其他程序调用）\n\n" +
+                      "命令行：\n" +
+                      "  " + Application.ExecutablePath + " -Status\n\n" +
+                      "输出（一行 JSON，schema 1）：\n" +
+                      "  {\"schema\":1,\"api\":\"1.0\",\"gpu_temp_c\":38,\"gpu_power_w\":27,\n" +
+                      "   \"gpu_faults_30m\":0,\"power_limit_w\":150,...}\n\n" +
+                      "常用开关：\n" +
+                      "  -Status         当前状态 JSON\n" +
+                      "  -TestGpuReport  24 小时显卡报错统计\n" +
+                      "  -TestPower      EC / 电池 / 关机事件统计\n\n" +
+                      "Python 示例：\n" +
+                      "  import subprocess, json\n" +
+                      "  out = subprocess.check_output([r\"" + Application.ExecutablePath + "\", \"-Status\"], text=True, encoding=\"utf-8\")\n" +
+                      "  s = json.loads(out.strip())\n\n" +
+                      "完整字段说明见 docs\\Status-API.md";
+        var dlg = new TextDialog("状态接口说明", body, false, null);
+        dlg.ShowDialog(this);
     }
 
     private void ShowAbout()
