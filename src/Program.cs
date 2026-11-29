@@ -74,6 +74,7 @@ internal static class Program
         bool trayTipTest = false;
         bool gpuReportTest = false;
         bool statusTest = false;
+        bool trayZoneTest = false;
         bool elevatedRestart = false;
         bool shutdownTest = false;
         string shotPath = "";
@@ -96,6 +97,7 @@ internal static class Program
             else if (args[i] == "-TestTrayTip") trayTipTest = true;
             else if (args[i] == "-TestGpuReport") gpuReportTest = true;
             else if (args[i] == "-Status") statusTest = true;
+            else if (args[i] == "-TestTrayZone") trayZoneTest = true;
             else if (args[i] == "-Elevated") elevatedRestart = true;
             else if (args[i] == "-TestShutdown") shutdownTest = true;
             else if (args[i] == "-Shot" && i + 1 < args.Length) shotPath = args[++i];
@@ -119,6 +121,7 @@ internal static class Program
         catch { }
 
         // 只读查询类开关必须在单实例检查之前处理，否则托盘版在跑的时候外部程序拿不到状态
+        if (trayZoneTest) return MainForm.DebugTrayZone();
         if (statusTest) return ReadOnlyStatus();
         if (gpuReportTest)
         {

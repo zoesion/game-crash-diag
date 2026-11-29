@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.01";
+    public const string AppVersion = "v6.02";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -70,6 +70,7 @@ public sealed class MainForm : Form
     private double _lastGpuTemp, _lastGpuPower;
     private DateTime _trayDiag = DateTime.MinValue;
     private bool _tipWasVisible;
+    private DateTime _trayHoverAt = DateTime.MinValue;
     private int _gpuFaultSeen = -1;
     private int _gpuFaultCount;
     private DateTime _gpuFaultCheck = DateTime.MinValue;
@@ -665,8 +666,17 @@ public sealed class MainForm : Form
         try
         {
             Point cp = Cursor.Position;
-            if (InTrayZone(cp)) ShowTrayTip();
-            else HideTrayTip();
+            if (InTrayZone(cp))
+            {
+                // 停留 350ms 才弹，快速划过的鼠标不触发
+                if (_trayHoverAt == DateTime.MinValue) _trayHoverAt = DateTime.Now;
+                else if ((DateTime.Now - _trayHoverAt).TotalMilliseconds >= 350) ShowTrayTip();
+            }
+            else
+            {
+                _trayHoverAt = DateTime.MinValue;
+                HideTrayTip();
+            }
         }
         catch { }
 
@@ -1077,7 +1087,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.01  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v6.02  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         _lblGpuName.Text = "GPU · " + (Nvml.Init() ? Nvml.DeviceName + "    驱动 " + Nvml.DriverVersion : "未检测到 NVIDIA 显卡");
         _nvmlReady = Nvml.IsReady;
         try
@@ -1483,7 +1493,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.01\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.02\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1496,7 +1506,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.01 (C#)\n数据目录: " + _root;
+            "版本: v6.02 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1845,7 +1855,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.01 (C#)";
+        d.Version = "v6.02 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2073,18 +2083,86 @@ public sealed class MainForm : Form
         return sb.ToString();
     }
 
+
+    // ── 托盘区域精确定位（只在自己的图标附近弹浮窗，不遮挡任务栏按钮）──
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern IntPtr FindWindow(string cls, string win);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string win);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+
+    private static Rectangle _trayRect = Rectangle.Empty;
+    private static DateTime _trayRectAt = DateTime.MinValue;
+
+    private static Rectangle TrayArea()
+    {
+        // 缓存 30 秒；任务栏位置/大小变化不频繁
+        if (_trayRect != Rectangle.Empty && (DateTime.Now - _trayRectAt).TotalSeconds < 30) return _trayRect;
+        try
+        {
+            IntPtr bar = FindWindow("Shell_TrayWnd", null);
+            if (bar != IntPtr.Zero)
+            {
+                IntPtr notify = FindWindowEx(bar, IntPtr.Zero, "TrayNotifyWnd", null);
+                if (notify != IntPtr.Zero)
+                {
+                    RECT r;
+                    if (GetWindowRect(notify, out r))
+                    {
+                        _trayRect = new Rectangle(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
+                        _trayRectAt = DateTime.Now;
+                        return _trayRect;
+                    }
+                }
+            }
+        }
+        catch { }
+        return Rectangle.Empty;
+    }
+
+    /// <summary>诊断用：打印当前 DPI 上下文里看到的托盘矩形和判定结果（纯 ASCII，避免控制台编码干扰）。</summary>
+    public static int DebugTrayZone()
+    {
+        Console.WriteLine("screen: " + Screen.PrimaryScreen.Bounds.Width + "x" + Screen.PrimaryScreen.Bounds.Height);
+        Rectangle tray = TrayArea();
+        Console.WriteLine("tray: " + (tray == Rectangle.Empty ? "none" : tray.Left + "," + tray.Top + " - " + tray.Right + "," + tray.Bottom));
+        Point c = Cursor.Position;
+        Console.WriteLine("cursor: " + c.X + "," + c.Y + "  inZone=" + InTrayZone(c));
+        int[,] probes = new int[,]
+        {
+            { 400, 1420 }, { 1200, 1420 }, { 1800, 1420 }, { 2100, 1420 }, { 2400, 1420 }, { 2550, 1435 }
+        };
+        for (int i = 0; i < probes.GetLength(0); i++)
+        {
+            Point p = new Point(probes[i, 0], probes[i, 1]);
+            Console.WriteLine("  probe " + p.X + "," + p.Y + " -> " + (InTrayZone(p) ? "POPUP" : "quiet"));
+        }
+        return 0;
+    }
     private static bool InTrayZone(Point p)
     {
         try
         {
+            Rectangle tray = TrayArea();
+            if (tray != Rectangle.Empty)
+            {
+                // 只认托盘窗口本身（图标 + 时钟）；底边不收，鼠标压到屏幕最下沿也算
+                return p.X >= tray.Left + 2 && p.X <= tray.Right - 2
+                    && p.Y >= tray.Top + 2 && p.Y <= tray.Bottom;
+            }
+
+            // 兜底：拿不到托盘窗口时用"最底部一窄条 + 最右 15%"，比之前保守得多
             Screen scr = Screen.FromPoint(p);
             Rectangle b = scr.Bounds;
             if (b.Width <= 0 || b.Height <= 0) return false;
-
-            // 不依赖 WorkingArea：任务栏自动隐藏时 WorkingArea 等于整屏。
-            // 用"屏幕最底部约 4% 高 + 右侧 28% 宽"作为托盘区域。
-            int strip = Math.Max(48, (int)Math.Round(b.Height * 0.04));
-            int rightPart = (int)Math.Round(b.Width * 0.28);
+            int strip = Math.Max(40, (int)Math.Round(b.Height * 0.035));
+            int rightPart = (int)Math.Round(b.Width * 0.15);
             return p.Y >= b.Bottom - strip && p.X >= b.Right - rightPart;
         }
         catch { return false; }

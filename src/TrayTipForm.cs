@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -69,6 +69,7 @@ public sealed class TrayTipForm : Form
             CreateParams cp = base.CreateParams;
             cp.ExStyle |= 0x08000000;   // WS_EX_NOACTIVATE
             cp.ExStyle |= 0x00000080;   // WS_EX_TOOLWINDOW (no taskbar entry)
+            cp.ExStyle |= 0x00000020;   // WS_EX_TRANSPARENT —— 鼠标点击穿透，绝不挡住任务栏按钮
             return cp;
         }
     }
@@ -103,10 +104,11 @@ public sealed class TrayTipForm : Form
         Screen scr = Screen.FromPoint(cursor);
         Rectangle wa = scr.WorkingArea;
         int x = cursor.X - Width / 2;
-        int y = cursor.Y - Height - 12;          // above the tray icon
+        // 优先放到任务栏上方的可用区里，避免盖住任务栏按钮
+        int y = Math.Min(cursor.Y - Height - 12, wa.Bottom - Height - 6);
         if (x < wa.Left + 4) x = wa.Left + 4;
         if (x + Width > wa.Right - 4) x = wa.Right - Width - 4;
-        if (y < wa.Top + 4) y = cursor.Y + 20;   // fall back to below the cursor
+        if (y < wa.Top + 4) y = wa.Top + 4;
         Location = new Point(x, y);
         if (!Visible) Show();
         BringToFront();
