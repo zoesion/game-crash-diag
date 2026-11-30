@@ -76,6 +76,7 @@ internal static class Program
         bool statusTest = false;
         bool trayZoneTest = false;
         bool trayIconsTest = false;
+        bool ensureTray = false;
         bool elevatedRestart = false;
         bool shutdownTest = false;
         string shotPath = "";
@@ -100,6 +101,7 @@ internal static class Program
             else if (args[i] == "-Status") statusTest = true;
             else if (args[i] == "-TestTrayZone") trayZoneTest = true;
             else if (args[i] == "-TestTrayIcons") trayIconsTest = true;
+            else if (args[i] == "-EnsureTray") ensureTray = true;
             else if (args[i] == "-Elevated") elevatedRestart = true;
             else if (args[i] == "-TestShutdown") shutdownTest = true;
             else if (args[i] == "-Shot" && i + 1 < args.Length) shotPath = args[++i];
@@ -123,6 +125,7 @@ internal static class Program
         catch { }
 
         // 只读查询类开关必须在单实例检查之前处理，否则托盘版在跑的时候外部程序拿不到状态
+        if (ensureTray) return EnsureTray();
         if (trayIconsTest) return TrayIconDebug.Dump();
         if (trayZoneTest) return MainForm.DebugTrayZone();
         if (statusTest) return ReadOnlyStatus();
@@ -395,6 +398,61 @@ internal static class Program
         catch { }
     }
 
+
+    /// <summary>
+    /// 看护入口：计划任务每 5 分钟调一次。已经在跑就什么都不做；没跑就拉起来。
+    /// 尊重用户的主动退出（data\pause.txt），并且一小时最多拉起 3 次，避免崩溃风暴。
+    /// </summary>
+    private static int EnsureTray()
+    {
+        try
+        {
+            string data = Path.Combine(Root, "data");
+            try { Directory.CreateDirectory(data); } catch { }
+
+            // 用户主动退出过 → 不动它
+            string pause = Path.Combine(data, "pause.txt");
+            if (File.Exists(pause)) return 0;
+
+            // 已经在跑 → 不动它（排除自己）
+            int me = System.Diagnostics.Process.GetCurrentProcess().Id;
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName("GameCrashDiag6"))
+            {
+                try { if (p.Id != me) return 0; } catch { }
+            }
+
+            // 一小时最多 3 次
+            string log = Path.Combine(data, "watchdog.log");
+            var recent = new List<DateTime>();
+            try
+            {
+                if (File.Exists(log))
+                {
+                    foreach (string line in File.ReadAllLines(log, Encoding.UTF8))
+                    {
+                        DateTime t;
+                        if (DateTime.TryParse(line.Trim(), out t) && (DateTime.Now - t).TotalHours < 1) recent.Add(t);
+                    }
+                }
+            }
+            catch { }
+            if (recent.Count >= 3)
+            {
+                try { File.AppendAllText(log, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  skip (limit reached)" + Environment.NewLine, Encoding.UTF8); } catch { }
+                return 0;
+            }
+
+            try { File.AppendAllText(log, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  restart" + Environment.NewLine, Encoding.UTF8); } catch { }
+
+            string exe = Application.ExecutablePath;
+            var psi = new System.Diagnostics.ProcessStartInfo(exe, "-Tray");
+            psi.UseShellExecute = true;
+            psi.WorkingDirectory = Root;
+            System.Diagnostics.Process.Start(psi);
+            return 0;
+        }
+        catch { return 1; }
+    }
     /// <summary>Read-only status query; safe while the tray instance owns the mutex.</summary>
     private static int ReadOnlyStatus()
     {

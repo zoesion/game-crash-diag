@@ -63,6 +63,14 @@ try {
     }
 } catch { }
 
+# 3b) 崩溃保活任务
+try {
+    if (Get-ScheduledTask -TaskName 'GameCrashDiag6-Watchdog' -ErrorAction SilentlyContinue) {
+        Unregister-ScheduledTask -TaskName 'GameCrashDiag6-Watchdog' -Confirm:$false
+        Write-Host '已移除崩溃保活任务'
+    }
+} catch { }
+
 # 4) 卸载注册项
 $uninst = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GameCrashDiag6'
 if (Test-Path $uninst) {

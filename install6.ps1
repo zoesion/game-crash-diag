@@ -96,6 +96,21 @@ $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 if ($Autostart) {
     Set-ItemProperty -Path $runKey -Name 'GameCrashDiag6' -Value ('"' + $exe + '" -Tray') -Force
     Log "已设置开机自启（进托盘）"
+
+    # 保活：每 5 分钟检查一次，崩溃/被杀后自动拉起（尊重手动退出，每小时最多 3 次）
+    try {
+        Unregister-ScheduledTask -TaskName 'GameCrashDiag6-Watchdog' -Confirm:$false -ErrorAction SilentlyContinue
+        $action = New-ScheduledTaskAction -Execute $exe -Argument '-EnsureTray' -WorkingDirectory (Split-Path $exe -Parent)
+        $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) `
+            -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
+        $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+            -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -MultipleInstances IgnoreNew
+        Register-ScheduledTask -TaskName 'GameCrashDiag6-Watchdog' -Action $action -Trigger $trigger `
+            -Settings $settings -Description '游戏崩溃诊断器保活：没在跑就拉起' -Force | Out-Null
+        Log "已设置崩溃保活（每 5 分钟检查）"
+    } catch {
+        Log "保活任务创建失败（不影响使用）: $($_.Exception.Message)"
+    }
 }
 
 # 卸载信息（设置 → 应用 里能看到）
