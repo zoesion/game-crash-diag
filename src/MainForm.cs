@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.06";
+    public const string AppVersion = "v6.07";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -70,6 +70,8 @@ public sealed class MainForm : Form
     private double _lastGpuTemp, _lastGpuPower;
     private DateTime _trayDiag = DateTime.MinValue;
     private bool _tipWasVisible;
+    private DateTime _lastSampleAt = DateTime.MinValue;
+    private System.Threading.Timer _stallWatch;
     private DateTime _lastSampleFail = DateTime.MinValue;
     private DateTime _trayHoverAt = DateTime.MinValue;
     private int _gpuFaultSeen = -1;
@@ -604,7 +606,8 @@ public sealed class MainForm : Form
                     DateTime.UtcNow.AddMinutes(-30).ToString("yyyy-MM-ddTHH:mm:ss.fffZ") + "']]]");
                 using (var r = new System.Diagnostics.Eventing.Reader.EventLogReader(q))
                 {
-                    while (r.ReadEvent() != null) count++;
+                    int guard = 0;
+                    while (r.ReadEvent() != null && guard++ < 3000) count++;
                 }
                 _gpuFaultCount = count;
                 if (_gpuFaultSeen < 0) _gpuFaultSeen = count;
@@ -1104,7 +1107,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.06  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v6.07  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         _lblGpuName.Text = "GPU · " + (Nvml.Init() ? Nvml.DeviceName + "    驱动 " + Nvml.DriverVersion : "未检测到 NVIDIA 显卡");
         _nvmlReady = Nvml.IsReady;
         try
@@ -1510,7 +1513,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.06\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.07\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1523,7 +1526,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.06 (C#)\n数据目录: " + _root;
+            "版本: v6.07 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1872,7 +1875,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.06 (C#)";
+        d.Version = "v6.07 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2208,6 +2211,20 @@ public sealed class MainForm : Form
             return hit.Contains(p);
         }
         catch { return false; }
+    }
+
+    private void CheckStall()
+    {
+        try
+        {
+            if (_lastSampleAt == DateTime.MinValue) return;
+            double idle = (DateTime.Now - _lastSampleAt).TotalSeconds;
+            if (idle < 90) return;
+            LogLine("sampling stalled for " + (int)idle + "s, exiting so the watchdog can restart us");
+            try { _timer.Stop(); } catch { }
+            Environment.Exit(3);
+        }
+        catch { }
     }
 
     private void HideTrayTip()
