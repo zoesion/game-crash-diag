@@ -150,7 +150,27 @@ public static class Nvml
         _ready = false;
     }
 
-    /// <summary>Reads one snapshot. Returns false when NVML is unavailable.</summary>
+    /// <summary>
+    /// 关掉再重开一次。GPU 复位（TDR）之后旧的句柄会失效，再调用就可能访问违规；
+    /// 出错的调用方应该先调这个，而不是让整个进程跟着挂掉。
+    /// </summary>
+    [System.Runtime.ExceptionServices.HandleProcessCorruptedStateExceptions]
+    [System.Security.SecurityCritical]
+    public static void Reinit()
+    {
+        try { if (_ready) nvmlShutdown(); } catch { }
+        _ready = false;
+        _dev = IntPtr.Zero;
+        try { Init(); } catch { }
+    }
+
+    /// <summary>
+    /// Reads one snapshot. Returns false when NVML gets unhappy.
+    /// A GPU reset (TDR) invalidates NVML handles and the next call can raise an access violation inside
+    /// nvml.dll; the corrupted-state attribute lets us swallow that instead of killing the whole process.
+    /// </summary>
+    [System.Runtime.ExceptionServices.HandleProcessCorruptedStateExceptions]
+    [System.Security.SecurityCritical]
     public static bool Read(out double temp, out double power, out int clockSm, out int clockMem,
                             out int utilGpu, out int utilMem, out double memUsedMb, out double memTotalMb,
                             out string pstate, out ulong throttle)
@@ -159,6 +179,28 @@ public static class Nvml
         memUsedMb = 0; memTotalMb = 0; pstate = "-"; throttle = 0;
         if (!_ready) return false;
 
+        try
+        {
+            return ReadCore(out temp, out power, out clockSm, out clockMem, out utilGpu, out utilMem,
+                            out memUsedMb, out memTotalMb, out pstate, out throttle);
+        }
+        catch (Exception ex)
+        {
+            // 访问冲突（驱动重置后 NVML 句柄失效）——重开 NVML，本次当作无数据
+            LastError = "nvml read failed: " + ex.GetType().Name;
+            Reinit();
+            temp = 0; power = 0; clockSm = 0; clockMem = 0; utilGpu = 0; utilMem = 0;
+            memUsedMb = 0; memTotalMb = 0; pstate = "-"; throttle = 0;
+            return false;
+        }
+    }
+
+    private static bool ReadCore(out double temp, out double power, out int clockSm, out int clockMem,
+                                 out int utilGpu, out int utilMem, out double memUsedMb, out double memTotalMb,
+                                 out string pstate, out ulong throttle)
+    {
+        temp = 0; power = 0; clockSm = 0; clockMem = 0; utilGpu = 0; utilMem = 0;
+        memUsedMb = 0; memTotalMb = 0; pstate = "-"; throttle = 0;
         uint t = 0, w = 0, c1 = 0, c2 = 0;
         if (nvmlDeviceGetTemperature(_dev, NVML_TEMPERATURE_GPU, ref t) == NVML_SUCCESS) temp = t;
         if (nvmlDeviceGetPowerUsage(_dev, ref w) == NVML_SUCCESS) power = w / 1000.0;
