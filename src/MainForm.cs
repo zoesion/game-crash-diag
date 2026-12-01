@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.10";
+    public const string AppVersion = "v6.11";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -92,6 +92,8 @@ public sealed class MainForm : Form
     // game mode
     private GameDetect.Hit _game;
     private DateTime _gameStart = DateTime.Now;
+    private bool _suppressActivation;      // 有游戏在跑时，显示窗口但不抢焦点
+    private DateTime _lastShowFromTray = DateTime.MinValue;
     private DateTime _scanAt = DateTime.MinValue;
     private readonly List<string> _tail = new List<string>();
     private int _powerCapCount;
@@ -1114,7 +1116,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.10  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v6.11  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         _lblGpuName.Text = "GPU · " + (Nvml.Init() ? Nvml.DeviceName + "    驱动 " + Nvml.DriverVersion : "未检测到 NVIDIA 显卡");
         _nvmlReady = Nvml.IsReady;
         try
@@ -1520,7 +1522,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.10\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.11\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1533,7 +1535,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.10 (C#)\n数据目录: " + _root;
+            "版本: v6.11 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1882,7 +1884,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.10 (C#)";
+        d.Version = "v6.11 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2267,10 +2269,33 @@ public sealed class MainForm : Form
     {
         try
         {
+            // 双击托盘会同时触发 DoubleClick + 两次 MouseClick，1.5 秒内只处理一次
+            if ((DateTime.Now - _lastShowFromTray).TotalMilliseconds < 1500) return;
+            _lastShowFromTray = DateTime.Now;
+
+            bool inGame = _game != null;
             ShowInTaskbar = true;
-            if (!Visible) Show();
+            if (!Visible)
+            {
+                if (inGame)
+                {
+                    // 游戏正在进行：显示窗口但绝不抢焦点，否则游戏收不到按键会被判定"长时间挂机"
+                    _suppressActivation = true;
+                    try { Show(); } finally { _suppressActivation = false; }
+                }
+                else
+                {
+                    Show();
+                }
+            }
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             ShowWindow(Handle, SW_RESTORE);
+
+            if (inGame)
+            {
+                LogLine("show from tray (game running, focus kept)");
+                return;      // 不置顶、不 Activate、不 SetForegroundWindow
+            }
 
             // 从后台进程抢前台需要一点技巧：短暂置顶再恢复，配合 SetForegroundWindow
             bool wasTop = TopMost;
@@ -2283,6 +2308,8 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) { LogLine("show from tray failed: " + ex.Message); }
     }
+
+    protected override bool ShowWithoutActivation { get { return _suppressActivation; } }
 
     private const int SW_RESTORE = 9;
 
