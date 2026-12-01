@@ -27,30 +27,86 @@ public static class Updater
         try
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            using (var wc = new WebClient())
+            string json = Download(ApiUrl, "application/vnd.github+json");
+
+            Match mTag = Regex.Match(json, "\"tag_name\"\\s*:\\s*\"([^\"]+)\"");
+            Match mName = Regex.Match(json, "\"name\"\\s*:\\s*\"([^\"]+)\"");
+            Match mUrl = Regex.Match(json, "\"html_url\"\\s*:\\s*\"([^\"]+)\"");
+            Match mDate = Regex.Match(json, "\"published_at\"\\s*:\\s*\"([^\"]+)\"");
+
+            if (!mTag.Success)
             {
-                wc.Headers.Add("User-Agent", "GameCrashDiag");
-                wc.Headers.Add("Accept", "application/vnd.github+json");
-                wc.Encoding = Encoding.UTF8;
-                string json = wc.DownloadString(ApiUrl);
-
-                Match mTag = Regex.Match(json, "\"tag_name\"\\s*:\\s*\"([^\"]+)\"");
-                Match mName = Regex.Match(json, "\"name\"\\s*:\\s*\"([^\"]+)\"");
-                Match mUrl = Regex.Match(json, "\"html_url\"\\s*:\\s*\"([^\"]+)\"");
-                Match mDate = Regex.Match(json, "\"published_at\"\\s*:\\s*\"([^\"]+)\"");
-
-                if (!mTag.Success) { r.Error = "返回内容里没有版本号"; return r; }
-                r.LatestTag = mTag.Groups[1].Value.Trim();
-                if (mName.Success) r.ReleaseName = Unescape(mName.Groups[1].Value);
-                if (mUrl.Success) r.HtmlUrl = Unescape(mUrl.Groups[1].Value);
-                if (mDate.Success) r.PublishedAt = mDate.Groups[1].Value;
-                r.Ok = true;
-                r.IsNewer = CompareVersions(r.LatestTag, currentVersion) > 0;
+                // API 被限流（未登录每小时 60 次）时退回抓跳转地址，那里没有配额限制
+                r = CheckByRedirect(currentVersion);
+                return r;
             }
+            r.LatestTag = mTag.Groups[1].Value.Trim();
+            if (mName.Success) r.ReleaseName = Unescape(mName.Groups[1].Value);
+            if (mUrl.Success) r.HtmlUrl = Unescape(mUrl.Groups[1].Value);
+            if (mDate.Success) r.PublishedAt = mDate.Groups[1].Value;
+            r.Ok = true;
+            r.IsNewer = CompareVersions(r.LatestTag, currentVersion) > 0;
         }
         catch (WebException wex)
         {
+            // 403/限流/网络错误都试一次跳转地址
+            Result alt = CheckByRedirect(currentVersion);
+            if (alt.Ok) return alt;
             r.Error = wex.Message;
+        }
+        catch (Exception ex)
+        {
+            r.Error = ex.Message;
+        }
+        return r;
+    }
+
+    private static string Download(string url, string accept)
+    {
+        using (var wc = new WebClient())
+        {
+            wc.Headers.Add("User-Agent", "GameCrashDiag");
+            if (!string.IsNullOrEmpty(accept)) wc.Headers.Add("Accept", accept);
+            wc.Encoding = Encoding.UTF8;
+            return wc.DownloadString(url);
+        }
+    }
+
+    /// <summary>
+    /// 不调用 API：请求 /releases/latest，GitHub 会 302 到 /releases/tag/vX.Y，从最终的地址里取版本号。
+    /// 这条路不受 API 配额限制，作为兜底足够可靠。
+    /// </summary>
+    private static Result CheckByRedirect(string currentVersion)
+    {
+        var r = new Result();
+        try
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            var req = (HttpWebRequest)WebRequest.Create(PageUrl);
+            req.UserAgent = "GameCrashDiag";
+            req.AllowAutoRedirect = true;
+            req.MaximumAutomaticRedirections = 5;
+            req.Timeout = 15000;
+            using (var resp = (HttpWebResponse)req.GetResponse())
+            {
+                string finalUrl = resp.ResponseUri != null ? resp.ResponseUri.ToString() : "";
+                Match m = Regex.Match(finalUrl, "/releases/tag/([^/?#]+)");
+                if (!m.Success)
+                {
+                    using (var sr = new System.IO.StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                    {
+                        string html = sr.ReadToEnd();
+                        m = Regex.Match(html, "/releases/tag/(v[0-9][0-9A-Za-z\\.\\-]*)");
+                    }
+                }
+                if (!m.Success) { r.Error = "取不到最新版本号（跳转页里没有 tag）"; return r; }
+
+                r.LatestTag = m.Groups[1].Value.Trim();
+                r.HtmlUrl = "https://github.com/zoesion/game-crash-diag/releases/tag/" + r.LatestTag;
+                r.ReleaseName = r.LatestTag;
+                r.Ok = true;
+                r.IsNewer = CompareVersions(r.LatestTag, currentVersion) > 0;
+            }
         }
         catch (Exception ex)
         {
