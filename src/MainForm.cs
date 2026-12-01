@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.07";
+    public const string AppVersion = "v6.09";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -144,6 +144,12 @@ public sealed class MainForm : Form
         _timer = new Timer();
         _timer.Interval = 500;
         _timer.Tick += (s, e) => Tick();
+
+        // 卡死看门狗：UI 线程被驱动调用卡住时，Tick 会停，但进程还活着。
+        // 独立线程每 20 秒看一眼最后采样时间，超过 90 秒没有任何采样就写日志并强制结束自己，
+        // 交给计划任务（每 5 分钟）重新拉起。
+        _lastSampleAt = DateTime.Now;
+        _stallWatch = new System.Threading.Timer(_ => CheckStall(), null, 20000, 20000);
 
 
         LogLine("form load, tag=" + _tag);
@@ -502,6 +508,7 @@ public sealed class MainForm : Form
 
     private void TickCore()
     {
+        _lastSampleAt = DateTime.Now;
         var s = TakeSample();
         if (s.GpuTemp <= 0 && s.CpuMhz <= 0) { _lblStatus.Text = "✕ 读取失败"; _lblStatus.ForeColor = CBad; return; }
 
@@ -1107,7 +1114,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.07  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v6.09  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         _lblGpuName.Text = "GPU · " + (Nvml.Init() ? Nvml.DeviceName + "    驱动 " + Nvml.DriverVersion : "未检测到 NVIDIA 显卡");
         _nvmlReady = Nvml.IsReady;
         try
@@ -1513,7 +1520,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.07\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.09\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1526,7 +1533,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.07 (C#)\n数据目录: " + _root;
+            "版本: v6.09 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1875,7 +1882,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.07 (C#)";
+        d.Version = "v6.09 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2220,8 +2227,11 @@ public sealed class MainForm : Form
             if (_lastSampleAt == DateTime.MinValue) return;
             double idle = (DateTime.Now - _lastSampleAt).TotalSeconds;
             if (idle < 90) return;
-            LogLine("sampling stalled for " + (int)idle + "s, exiting so the watchdog can restart us");
+            LogLine("sampling stalled for " + (int)idle + "s, restarting myself");
             try { _timer.Stop(); } catch { }
+            // Environment.Exit 会在退出前跑终结器，UI 线程还卡在驱动调用里时可能一起卡住；
+            // 这里直接用 Kill，保证几秒内一定退出，让计划任务把我们重新拉起来。
+            try { System.Diagnostics.Process.GetCurrentProcess().Kill(); } catch { }
             Environment.Exit(3);
         }
         catch { }

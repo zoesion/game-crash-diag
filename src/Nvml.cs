@@ -89,6 +89,8 @@ public static class Nvml
     /// <summary>Current power management limit in watts (0 when unavailable).</summary>
     public static double PowerLimitW
     {
+        [System.Runtime.ExceptionServices.HandleProcessCorruptedStateExceptions]
+        [System.Security.SecurityCritical]
         get
         {
             if (!_ready) return 0;
@@ -103,6 +105,8 @@ public static class Nvml
         }
     }
 
+    [System.Runtime.ExceptionServices.HandleProcessCorruptedStateExceptions]
+    [System.Security.SecurityCritical]
     public static bool Init()
     {
         if (_ready) return true;
@@ -144,6 +148,8 @@ public static class Nvml
         }
     }
 
+    [System.Runtime.ExceptionServices.HandleProcessCorruptedStateExceptions]
+    [System.Security.SecurityCritical]
     public static void Shutdown()
     {
         try { if (_ready) nvmlShutdown(); } catch { }
