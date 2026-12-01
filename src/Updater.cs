@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -9,6 +9,8 @@ public static class Updater
 {
     public const string ApiUrl = "https://api.github.com/repos/zoesion/game-crash-diag/releases/latest";
     public const string PageUrl = "https://github.com/zoesion/game-crash-diag/releases/latest";
+    // Atom 源按时间倒序列出所有 release，不受 API 配额限制，/releases/latest 还会被 CDN 缓存住
+    public const string AtomUrl = "https://github.com/zoesion/game-crash-diag/releases.atom";
 
     public sealed class Result
     {
@@ -36,8 +38,12 @@ public static class Updater
 
             if (!mTag.Success)
             {
-                // API 被限流（未登录每小时 60 次）时退回抓跳转地址，那里没有配额限制
-                r = CheckByRedirect(currentVersion);
+                // API 被限流（未登录每小时 60 次）时改用 Atom 源（没有配额限制）
+                Result viaAtom = CheckByAtom(currentVersion);
+                if (viaAtom.Ok) return viaAtom;
+                Result viaRedirect = CheckByRedirect(currentVersion);
+                if (viaRedirect.Ok) return viaRedirect;
+                r = viaAtom;
                 return r;
             }
             r.LatestTag = mTag.Groups[1].Value.Trim();
@@ -49,9 +55,11 @@ public static class Updater
         }
         catch (WebException wex)
         {
-            // 403/限流/网络错误都试一次跳转地址
-            Result alt = CheckByRedirect(currentVersion);
-            if (alt.Ok) return alt;
+            // 403/限流/网络错误：先 Atom，再跳转地址
+            Result alt1 = CheckByAtom(currentVersion);
+            if (alt1.Ok) return alt1;
+            Result alt2 = CheckByRedirect(currentVersion);
+            if (alt2.Ok) return alt2;
             r.Error = wex.Message;
         }
         catch (Exception ex)
@@ -72,6 +80,24 @@ public static class Updater
         }
     }
 
+    /// <summary>从 releases.atom 取第一条（最新）的 tag；这条路径没有 API 配额限制。</summary>
+    private static Result CheckByAtom(string currentVersion)
+    {
+        var r = new Result();
+        try
+        {
+            string atom = Download(AtomUrl, "application/atom+xml");
+            Match m = Regex.Match(atom, "/releases/tag/([^\"<]+)");
+            if (!m.Success) { r.Error = "Atom 源里没有 tag"; return r; }
+            r.LatestTag = m.Groups[1].Value.Trim();
+            r.ReleaseName = r.LatestTag;
+            r.HtmlUrl = "https://github.com/zoesion/game-crash-diag/releases/tag/" + r.LatestTag;
+            r.Ok = true;
+            r.IsNewer = CompareVersions(r.LatestTag, currentVersion) > 0;
+        }
+        catch (Exception ex) { r.Error = ex.Message; }
+        return r;
+    }
     /// <summary>
     /// 不调用 API：请求 /releases/latest，GitHub 会 302 到 /releases/tag/vX.Y，从最终的地址里取版本号。
     /// 这条路不受 API 配额限制，作为兜底足够可靠。
