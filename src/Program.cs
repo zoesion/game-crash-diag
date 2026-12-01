@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -389,11 +389,19 @@ internal static class Program
 
     public static void LogFatal(string kind, Exception ex)
     {
+        string body = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + kind + Environment.NewLine +
+                      (ex != null ? ex.ToString() : "(null)") + Environment.NewLine + Environment.NewLine;
+        // 一份写安装目录（方便找），一份写临时目录（安装目录只读时也能留证）
         try
         {
-            string path = Path.Combine(Path.GetTempPath(), "v6-crash.txt");
-            File.AppendAllText(path, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + kind + Environment.NewLine +
-                (ex != null ? ex.ToString() : "(null)") + Environment.NewLine + Environment.NewLine, Encoding.UTF8);
+            string dir = Path.Combine(Root, "data");
+            Directory.CreateDirectory(dir);
+            File.AppendAllText(Path.Combine(dir, "crash.log"), body, Encoding.UTF8);
+        }
+        catch { }
+        try
+        {
+            File.AppendAllText(Path.Combine(Path.GetTempPath(), "v6-crash.txt"), body, Encoding.UTF8);
         }
         catch { }
     }
