@@ -15,27 +15,53 @@ public static class StatusLine
         sb.Append("\"schema\":1,");          // 字段结构版本，改名属于破坏性变更
         sb.Append("\"api\":\"1.0\",");
 
-        // GPU from NVML (fast, no process spawn)
+        // GPU：优先读隔离子进程写出的采样文件，这样 -Status 这个短命进程根本不用加载 nvml.dll，
+        // 也就不会因为驱动状态而崩（历史上这里崩过 15 次）。
         string gpuName = "";
         double gpuTemp = 0, gpuPower = 0, gpuUtil = 0, vramUsed = 0, vramTotal = 0, powerLimit = 0;
+        bool gotGpu = false;
         try
         {
-            if (Nvml.Init())
+            string samplePath = System.IO.Path.Combine(
+                System.IO.Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath),
+                "data", "nvml-sample.txt");
+            double t, p, mu, mt, pl;
+            int csm, cmem, ug, um;
+            string ps, name;
+            ulong th;
+            if (NvmlServer.TryRead(samplePath, 5.0, out t, out p, out csm, out cmem, out ug, out um,
+                                   out mu, out mt, out ps, out th, out pl, out name))
             {
-                gpuName = Nvml.DeviceName;
-                double t, p, mu, mt;
-                int csm, cmem, ug, um;
-                string ps;
-                ulong th;
-                if (Nvml.Read(out t, out p, out csm, out cmem, out ug, out um, out mu, out mt, out ps, out th))
-                {
-                    gpuTemp = t; gpuPower = p; gpuUtil = ug; vramUsed = mu; vramTotal = mt;
-                }
-                powerLimit = Nvml.PowerLimitW;
-                if (powerLimit <= 0) powerLimit = NvidiaSmiPowerLimit();
+                gpuName = name;
+                gpuTemp = t; gpuPower = p; gpuUtil = ug; vramUsed = mu; vramTotal = mt;
+                powerLimit = pl;
+                gotGpu = true;
             }
         }
         catch { }
+
+        if (!gotGpu)
+        {
+            try
+            {
+                if (Nvml.Init())
+                {
+                    gpuName = Nvml.DeviceName;
+                    double t, p, mu, mt;
+                    int csm, cmem, ug, um;
+                    string ps;
+                    ulong th;
+                    if (Nvml.Read(out t, out p, out csm, out cmem, out ug, out um, out mu, out mt, out ps, out th))
+                    {
+                        gpuTemp = t; gpuPower = p; gpuUtil = ug; vramUsed = mu; vramTotal = mt;
+                    }
+                    powerLimit = Nvml.PowerLimitW;
+                }
+            }
+            catch { }
+        }
+
+        if (powerLimit <= 0) powerLimit = NvidiaSmiPowerLimit();
 
         sb.Append("\"gpu_name\":\"" + Escape(gpuName) + "\",");
         sb.Append("\"gpu_temp_c\":" + Num(gpuTemp) + ",");

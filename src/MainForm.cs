@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.13";
+    public const string AppVersion = "v6.14";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -178,6 +178,12 @@ public sealed class MainForm : Form
             if (ClientSize.Width != S(760)) ClientSize = new Size(S(760), S(620));
             if (startHidden) BeginInvoke(new Action(HideToTray));
             _cpu.Prime();
+            try
+            {
+                _nvmlSamplePath = Path.Combine(_root, "data", "nvml-sample.txt");
+                EnsureNvmlHelper();
+            }
+            catch { }
             RestoreHistory();
             _store.StartLog("system", 500);
             _timer.Start();
@@ -690,6 +696,11 @@ public sealed class MainForm : Form
         }
 
         // 记录最新数值，托盘提示与悬浮窗都用它
+        if (!_gpuNameShown && !string.IsNullOrEmpty(_gpuNameFromHelper))
+        {
+            _gpuNameShown = true;
+            try { _lblGpuName.Text = "GPU · " + _gpuNameFromHelper; } catch { }
+        }
         _lastGpuTemp = s.GpuTemp;
         _lastCpuTemp = s.CpuTemp;
         _lastGpuPower = s.GpuPower;
@@ -963,13 +974,34 @@ public sealed class MainForm : Form
         s.CpuTemp = _lastCpuTemp;
 
         double gt, gp, mu, mt; int cs, cm, ug, um; string ps; ulong th;
-        if (_nvmlReady && Nvml.Read(out gt, out gp, out cs, out cm, out ug, out um, out mu, out mt, out ps, out th))
+        double plimitDummy; string nameDummy;
+        bool gotGpu = false;
+
+        // ① 优先读隔离子进程写出的采样（它崩了也不影响本进程）
+        if (NvmlServer.TryRead(_nvmlSamplePath, 3.0, out gt, out gp, out cs, out cm, out ug, out um,
+                               out mu, out mt, out ps, out th, out plimitDummy, out nameDummy))
         {
             s.GpuTemp = Math.Round(gt, 1); s.GpuPower = Math.Round(gp, 1);
             s.ClockSm = cs; s.ClockMem = cm; s.UtilGpu = ug; s.UtilMem = um;
             s.MemUsedMb = mu; s.MemTotalMb = mt; s.PState = ps; s.Throttle = th;
+            if (!string.IsNullOrEmpty(nameDummy)) _gpuNameFromHelper = nameDummy;
+            gotGpu = true;
         }
-        else if (_lhmReady)
+
+        // ② 子进程没数据：看看它是不是挂了，顺手拉起来；这段时间用进程内 NVML 兜底
+        if (!gotGpu)
+        {
+            EnsureNvmlHelper();
+            if (_nvmlReady && Nvml.Read(out gt, out gp, out cs, out cm, out ug, out um, out mu, out mt, out ps, out th))
+            {
+                s.GpuTemp = Math.Round(gt, 1); s.GpuPower = Math.Round(gp, 1);
+                s.ClockSm = cs; s.ClockMem = cm; s.UtilGpu = ug; s.UtilMem = um;
+                s.MemUsedMb = mu; s.MemTotalMb = mt; s.PState = ps; s.Throttle = th;
+                gotGpu = true;
+            }
+        }
+
+        if (!gotGpu && _lhmReady)
         {
             try
             {
@@ -992,6 +1024,56 @@ public sealed class MainForm : Form
     }
 
     private bool _nvmlReady;
+
+    /// <summary>
+    /// 确保"只调 NVML 的子进程"活着。它挂了（驱动状态不好时会访问违规）就在这里重新拉起，
+    /// 主程序本身不受影响。5 秒内最多尝试一次，避免崩溃风暴。
+    /// </summary>
+    private void EnsureNvmlHelper()
+    {
+        try
+        {
+            if (_nvmlHelper != null && !_nvmlHelper.HasExited) return;
+            if (string.IsNullOrEmpty(_nvmlSamplePath)) return;
+            if ((DateTime.Now - _nvmlHelperAt).TotalSeconds < 5) return;
+            _nvmlHelperAt = DateTime.Now;
+
+            var psi = new ProcessStartInfo(Application.ExecutablePath,
+                                           "-NvmlServer \"" + _nvmlSamplePath + "\"");
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.WorkingDirectory = _root;
+            _nvmlHelper = Process.Start(psi);
+            LogLine("nvml helper started (pid " + (_nvmlHelper != null ? _nvmlHelper.Id : 0) + ")");
+        }
+        catch (Exception ex)
+        {
+            try { LogLine("nvml helper start failed: " + ex.Message); } catch { }
+        }
+    }
+
+    private void StopNvmlHelper()
+    {
+        try
+        {
+            if (_nvmlHelper != null && !_nvmlHelper.HasExited)
+            {
+                _nvmlHelper.Kill();
+                _nvmlHelper.WaitForExit(2000);
+            }
+        }
+        catch { }
+        finally
+        {
+            try { if (_nvmlHelper != null) _nvmlHelper.Dispose(); } catch { }
+            _nvmlHelper = null;
+        }
+    }
+    private System.Diagnostics.Process _nvmlHelper;
+    private string _nvmlSamplePath;
+    private DateTime _nvmlHelperAt = DateTime.MinValue;
+    private string _gpuNameFromHelper = "";
+    private bool _gpuNameShown;
 
     private void RestoreHistory()
     {
@@ -1116,9 +1198,10 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.13  " + I18n.T("DataDir", "数据目录") + ": " + _root;
-        _lblGpuName.Text = "GPU · " + (Nvml.Init() ? Nvml.DeviceName + "    驱动 " + Nvml.DriverVersion : "未检测到 NVIDIA 显卡");
-        _nvmlReady = Nvml.IsReady;
+        _lblVer.Text = "v6.14  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
+        _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
+        _nvmlReady = false;
         try
         {
             string lhmDir = Path.Combine(_root, "thirdparty", "lhm");
@@ -1522,7 +1605,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.13\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.14\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1535,7 +1618,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.13 (C#)\n数据目录: " + _root;
+            "版本: v6.14 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1884,7 +1967,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.13 (C#)";
+        d.Version = "v6.14 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2341,6 +2424,7 @@ public sealed class MainForm : Form
         _store.SaveMarkers(_markers);
         if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
         try { LhmBridge.Close(); } catch { }
+        StopNvmlHelper();
         try { Nvml.Shutdown(); } catch { }
         _cpu.Dispose();
     }

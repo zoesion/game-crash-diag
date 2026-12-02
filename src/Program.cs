@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -77,6 +77,8 @@ internal static class Program
         bool trayZoneTest = false;
         bool trayIconsTest = false;
         bool ensureTray = false;
+        bool nvmlServer = false;
+        string nvmlSamplePath = "";
         bool elevatedRestart = false;
         bool shutdownTest = false;
         string shotPath = "";
@@ -102,6 +104,7 @@ internal static class Program
             else if (args[i] == "-TestTrayZone") trayZoneTest = true;
             else if (args[i] == "-TestTrayIcons") trayIconsTest = true;
             else if (args[i] == "-EnsureTray") ensureTray = true;
+            else if (args[i] == "-NvmlServer" && i + 1 < args.Length) { nvmlServer = true; nvmlSamplePath = args[i + 1]; i++; }
             else if (args[i] == "-Elevated") elevatedRestart = true;
             else if (args[i] == "-TestShutdown") shutdownTest = true;
             else if (args[i] == "-Shot" && i + 1 < args.Length) shotPath = args[++i];
@@ -125,6 +128,7 @@ internal static class Program
         catch { }
 
         // 只读查询类开关必须在单实例检查之前处理，否则托盘版在跑的时候外部程序拿不到状态
+        if (nvmlServer) return NvmlServer.Run(nvmlSamplePath);
         if (ensureTray) return EnsureTray();
         if (trayIconsTest) return TrayIconDebug.Dump();
         if (trayZoneTest) return MainForm.DebugTrayZone();
