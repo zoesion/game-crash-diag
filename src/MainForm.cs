@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.15";
+    public const string AppVersion = "v6.16";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -356,22 +356,8 @@ public sealed class MainForm : Form
         _menu.Items.Add(new ToolStripSeparator());
         _miAwakeStatus = (ToolStripMenuItem)_menu.Items.Add("状态：读取中");
         _miAwakeStatus.Enabled = false;
-        _miAwakeToggle = (ToolStripMenuItem)_menu.Items.Add("游戏时暂停关屏：已开启");
-        _miAwakeToggle.Click += (s, e) =>
-        {
-            DisplayGuard.SetEnabled(!DisplayGuard.Enabled);
-            RefreshAwakeMenu();
-        };
-        _miAwakeMin = (ToolStripMenuItem)_menu.Items.Add("关屏时间：5 分钟");
-        _miAwakeMin.Click += (s, e) =>
-        {
-            int[] choices = new int[] { 3, 5, 10, 15, 30, 60 };
-            int cur = DisplayGuard.Minutes;
-            int idx = Array.IndexOf(choices, cur);
-            int next = choices[(idx < 0 ? 0 : (idx + 1) % choices.Length)];
-            DisplayGuard.SetMinutes(next);
-            RefreshAwakeMenu();
-        };
+        _miAwakeMin = (ToolStripMenuItem)_menu.Items.Add("关屏设置…（关屏 5 分钟）");
+        _miAwakeMin.Click += (s, e) => ShowAwakeSettings();
         var miAwakeList = _menu.Items.Add("打开游戏名单（games.txt）");
         miAwakeList.Click += (s, e) => OpenGamesList();
         _menu.Opening += (s, e) => RefreshAwakeMenu();
@@ -1234,7 +1220,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.15  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v6.16  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1641,7 +1627,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.15\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.16\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1654,7 +1640,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.15 (C#)\n数据目录: " + _root;
+            "版本: v6.16 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2003,7 +1989,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.15 (C#)";
+        d.Version = "v6.16 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2071,6 +2057,21 @@ public sealed class MainForm : Form
         catch { }
     }
 
+    private void ShowAwakeSettings()
+    {
+        try
+        {
+            using (var dlg = new AwakeSettingsForm(DisplayGuard.Enabled, DisplayGuard.Minutes))
+            {
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    DisplayGuard.Apply(dlg.ResultEnabled, dlg.ResultMinutes);
+                    RefreshAwakeMenu();
+                }
+            }
+        }
+        catch (Exception ex) { LogLine("awake settings failed: " + ex.Message); }
+    }
     private void OpenGamesList()
     {
         try

@@ -28,6 +28,7 @@ public static class DisplayGuard
     private static bool _enabled = true;        // 功能总开关
     private static int _minutes = 5;            // 不玩游戏时的关屏分钟数
     private static bool _applied;               // 当前是否处于"不关屏"
+    private static int _lastTarget = -1;        // 上次成功写入的目标秒数
     private static int _baseAcSec = 300;        // 启动时读到的原始 AC 关屏超时
     private static int _baseDcSec = 300;
     private static bool _haveBase;
@@ -48,9 +49,9 @@ public static class DisplayGuard
     /// <summary>菜单/托盘上显示的一行状态。</summary>
     public static string StatusText()
     {
-        string policy = _enabled
-            ? "关屏 " + _minutes + " 分钟（游戏时不关屏）"
-            : "关屏 " + _minutes + " 分钟（游戏保活已关）";
+        string policy = !_enabled
+            ? "不关屏（关屏开关已关）"
+            : (_minutes <= 0 ? "不关屏（0 分钟）" : "关屏 " + _minutes + " 分钟");
         if (_applied) return "不关屏中 · 检测到 " + (string.IsNullOrEmpty(_currentGame) ? "游戏" : _currentGame);
         return policy + (_enabled && _currentGame.Length > 0 ? " · 检测到 " + _currentGame : "");
     }
@@ -85,13 +86,35 @@ public static class DisplayGuard
 
     public static void SetMinutes(int minutes)
     {
-        if (minutes < 1) minutes = 1;
-        if (minutes > 120) minutes = 120;
+        if (minutes < 0) minutes = 0;
+        if (minutes > 60) minutes = 60;
         int old = _minutes;
         _minutes = minutes;
         SaveSettings();
         Log("display minutes " + old + " -> " + minutes);
         if (!_applied) Tick(DateTime.Now, true);   // 不玩游戏时立刻按新值写一次
+    }
+
+    /// <summary>不玩游戏时，屏幕应该在多少秒后关闭（0 = 不关屏）。</summary>
+    public static int ScreenTargetSeconds()
+    {
+        if (!_enabled) return 0;      // 关掉 → 永不关屏
+        if (_minutes <= 0) return 0;
+        return _minutes * 60;
+    }
+
+    /// <summary>设置界面用：一次改开关和分钟数。</summary>
+    public static void Apply(bool screenOffEnabled, int minutes)
+    {
+        if (minutes < 0) minutes = 0;
+        if (minutes > 60) minutes = 60;
+        bool changed = (_enabled != screenOffEnabled) || (_minutes != minutes);
+        _enabled = screenOffEnabled;
+        _minutes = minutes;
+        if (!changed) return;
+        SaveSettings();
+        Log("settings: screenOff=" + _enabled + " minutes=" + _minutes);
+        Tick(DateTime.Now, true);
     }
 
     /// <summary>每 10 秒检查一次；inGame 判定靠进程名。</summary>
@@ -105,39 +128,22 @@ public static class DisplayGuard
         string game = FindRunningGame();
         _currentGame = game;
 
-        bool wantAwake = _enabled && game.Length > 0;
-        if (wantAwake == _applied) return;
+        // 玩游戏 → 一定不关屏；不玩 → 按设置（开关关掉或分钟数为 0 也是不关屏）
+        int target = game.Length > 0 ? 0 : ScreenTargetSeconds();
+        if (target == _lastTarget) return;
+        _lastTarget = target;
 
-        if (wantAwake)
+        if (SetTimeout(target, target, game.Length > 0 ? "game" : "idle"))
         {
-            int ac, dc;
-            if (QueryTimeouts(out ac, out dc))
-            {
-                if (ac == 0 && dc == 0)
-                {
-                    _applied = true;             // 已经是"不关屏"，只更新状态
-                    Log("awake already active (ac/dc = 0)");
-                    return;
-                }
-            }
-            if (SetTimeout(0, 0, "awake"))
-            {
-                _applied = true;
+            _applied = target == 0;
+            if (game.Length > 0)
                 Log("game running (" + game + ") -> monitor timeout 0 (never off)");
-            }
+            else
+                Log("no game -> monitor timeout " + (target == 0 ? "0 (never off)" : (target / 60) + " min"));
         }
         else
         {
-            int ac = _haveBase ? _baseAcSec : _minutes * 60;
-            int dc = _haveBase ? _baseDcSec : _minutes * 60;
-            // 用户把分钟数改过的话，以设置为准（分钟数 * 60）
-            ac = _minutes * 60;
-            dc = _minutes * 60;
-            if (SetTimeout(ac, dc, "restore"))
-            {
-                _applied = false;
-                Log("no game -> monitor timeout restored to " + _minutes + " min");
-            }
+            _lastTarget = -1;    // 失败了下轮重试
         }
     }
 
