@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.19";
+    public const string AppVersion = "v6.20";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -311,6 +311,7 @@ public sealed class MainForm : Form
         _lblStats = MakeLabel("", new Point(S(6), S(494)), 9f, CDim, false);
         _lblHint = MakeLabel("", new Point(S(6), S(518)), 9f, CDim, false);
         _lblVer = MakeLabel("", new Point(S(6), S(586)), 8f, Color.FromArgb(96, 96, 108), false);
+        _lblSrc = MakeLabel("", new Point(S(600), S(586)), 8f, CAccent, true);
 
         _tip = new Label();
         _tip.AutoSize = true;
@@ -711,6 +712,7 @@ public sealed class MainForm : Form
         }
 
         // 记录最新数值，托盘提示与悬浮窗都用它
+        UpdateSampleSourceLabel();
         if (!_gpuNameShown && !string.IsNullOrEmpty(_gpuNameFromHelper))
         {
             _gpuNameShown = true;
@@ -1001,6 +1003,7 @@ public sealed class MainForm : Form
             s.ClockSm = cs; s.ClockMem = cm; s.UtilGpu = ug; s.UtilMem = um;
             s.MemUsedMb = mu; s.MemTotalMb = mt; s.PState = ps; s.Throttle = th;
             if (!string.IsNullOrEmpty(nameDummy)) _gpuNameFromHelper = nameDummy;
+            _sampleSource = "isolated";
             gotGpu = true;
         }
 
@@ -1014,8 +1017,14 @@ public sealed class MainForm : Form
                 s.GpuTemp = Math.Round(gt, 1); s.GpuPower = Math.Round(gp, 1);
                 s.ClockSm = cs; s.ClockMem = cm; s.UtilGpu = ug; s.UtilMem = um;
                 s.MemUsedMb = mu; s.MemTotalMb = mt; s.PState = ps; s.Throttle = th;
+                _sampleSource = "fallback";
                 gotGpu = true;
             }
+        }
+
+        if (!gotGpu)
+        {
+            _sampleSource = "recovering";
         }
 
         if (!gotGpu && _lhmReady)
@@ -1114,6 +1123,8 @@ public sealed class MainForm : Form
     private ToolStripMenuItem _miAwakeStatus;
     private ToolStripMenuItem _miAwakeToggle;
     private ToolStripMenuItem _miAwakeMin;
+    private Label _lblSrc;
+    private string _sampleSource = "";
     private System.Threading.Timer _awakeTimer;
     private System.Diagnostics.Process _nvmlHelper;
     private string _nvmlSamplePath;
@@ -1244,7 +1255,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.19  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v6.20  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1651,7 +1662,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.19\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.20\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1664,7 +1675,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.19 (C#)\n数据目录: " + _root;
+            "版本: v6.20 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2013,7 +2024,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.19 (C#)";
+        d.Version = "v6.20 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2416,6 +2427,27 @@ public sealed class MainForm : Form
         catch { }
     }
 
+    /// <summary>右下角显示当前 GPU 数据来自哪里，切换时才更新控件。</summary>
+    private void UpdateSampleSourceLabel()
+    {
+        try
+        {
+            if (_lblSrc == null) return;
+            string text;
+            Color color;
+            if (_sampleSource == "isolated") { text = "采样源 隔离进程"; color = CAccent; }
+            else if (_sampleSource == "fallback") { text = "采样源 主进程（兜底）"; color = CWarn; }
+            else { text = "采样源 恢复中…"; color = CWarn; }
+
+            if (_lblSrc.Text != text)
+            {
+                _lblSrc.Text = text;
+                _lblSrc.ForeColor = color;
+                _lblSrc.Left = Math.Max(S(6), ClientSize.Width - _lblSrc.Width - S(10));
+            }
+        }
+        catch { }
+    }
     private void HideTrayTip()
     {
         try { if (_trayTip != null && _trayTip.Visible) _trayTip.Hide(); } catch { }

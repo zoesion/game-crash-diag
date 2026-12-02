@@ -20,6 +20,7 @@ public static class StatusLine
         string gpuName = "";
         double gpuTemp = 0, gpuPower = 0, gpuUtil = 0, vramUsed = 0, vramTotal = 0, powerLimit = 0;
         bool gotGpu = false;
+        string sampleSource = "recovering";
         try
         {
             string samplePath = System.IO.Path.Combine(
@@ -35,6 +36,7 @@ public static class StatusLine
                 gpuName = name;
                 gpuTemp = t; gpuPower = p; gpuUtil = ug; vramUsed = mu; vramTotal = mt;
                 powerLimit = pl;
+                sampleSource = "isolated";
                 gotGpu = true;
             }
         }
@@ -54,6 +56,7 @@ public static class StatusLine
                     if (Nvml.Read(out t, out p, out csm, out cmem, out ug, out um, out mu, out mt, out ps, out th))
                     {
                         gpuTemp = t; gpuPower = p; gpuUtil = ug; vramUsed = mu; vramTotal = mt;
+                        sampleSource = "fallback";
                     }
                     powerLimit = Nvml.PowerLimitW;
                 }
@@ -63,6 +66,7 @@ public static class StatusLine
 
         if (powerLimit <= 0) powerLimit = NvidiaSmiPowerLimit();
 
+        sb.Append("\"sample_source\":\"" + sampleSource + "\",");
         sb.Append("\"gpu_name\":\"" + Escape(gpuName) + "\",");
         sb.Append("\"gpu_temp_c\":" + Num(gpuTemp) + ",");
         sb.Append("\"gpu_power_w\":" + Num(gpuPower) + ",");
