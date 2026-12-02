@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -63,9 +63,10 @@ public sealed class AwakeSettingsForm : Form
         _cmb.DropDownStyle = ComboBoxStyle.DropDownList;
         _cmb.Width = 90;
         _cmb.Location = new Point(70, 82);
-        for (int i = 0; i <= 60; i++) _cmb.Items.Add(i + " 分钟");
-        int idx = Math.Max(0, Math.Min(60, minutes));
-        _cmb.SelectedIndex = idx;
+        // 1~60 分钟；"不关屏"由上面的开关负责，所以这里不出现 0
+        for (int i = 1; i <= 60; i++) _cmb.Items.Add(i + " 分钟");
+        int idx = Math.Max(1, Math.Min(60, minutes));
+        _cmb.SelectedIndex = idx - 1;
         _cmb.SelectedIndexChanged += (s, e) => UpdatePreview();
         Controls.Add(_cmb);
 
@@ -92,7 +93,7 @@ public sealed class AwakeSettingsForm : Form
         btnOk.Click += (s, e) =>
         {
             ResultEnabled = _chk.Checked;
-            ResultMinutes = _cmb.SelectedIndex;
+            ResultMinutes = _cmb.SelectedIndex + 1;
             DialogResult = DialogResult.OK;
             Close();
         };
@@ -117,11 +118,9 @@ public sealed class AwakeSettingsForm : Form
         try
         {
             if (!_chk.Checked)
-                _lblPreview.Text = "→ 一直不关屏（推荐：游戏时不用再依赖外部脚本）";
-            else if (_cmb.SelectedIndex <= 0)
-                _lblPreview.Text = "→ 一直不关屏（0 分钟 = 从不关屏）";
+                _lblPreview.Text = "→ 一直不关屏";
             else
-                _lblPreview.Text = "→ " + _cmb.SelectedIndex + " 分钟无操作后关屏";
+                _lblPreview.Text = "→ " + (_cmb.SelectedIndex + 1) + " 分钟无操作后关屏";
         }
         catch { }
     }

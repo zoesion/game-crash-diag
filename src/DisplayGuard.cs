@@ -49,9 +49,7 @@ public static class DisplayGuard
     /// <summary>菜单/托盘上显示的一行状态。</summary>
     public static string StatusText()
     {
-        string policy = !_enabled
-            ? "不关屏（关屏开关已关）"
-            : (_minutes <= 0 ? "不关屏（0 分钟）" : "关屏 " + _minutes + " 分钟");
+        string policy = !_enabled ? "不关屏（关屏开关已关）" : "关屏 " + _minutes + " 分钟";
         if (_applied) return "不关屏中 · 检测到 " + (string.IsNullOrEmpty(_currentGame) ? "游戏" : _currentGame);
         return policy + (_enabled && _currentGame.Length > 0 ? " · 检测到 " + _currentGame : "");
     }
@@ -86,7 +84,7 @@ public static class DisplayGuard
 
     public static void SetMinutes(int minutes)
     {
-        if (minutes < 0) minutes = 0;
+        if (minutes < 1) minutes = 1;
         if (minutes > 60) minutes = 60;
         int old = _minutes;
         _minutes = minutes;
@@ -99,14 +97,13 @@ public static class DisplayGuard
     public static int ScreenTargetSeconds()
     {
         if (!_enabled) return 0;      // 关掉 → 永不关屏
-        if (_minutes <= 0) return 0;
         return _minutes * 60;
     }
 
     /// <summary>设置界面用：一次改开关和分钟数。</summary>
     public static void Apply(bool screenOffEnabled, int minutes)
     {
-        if (minutes < 0) minutes = 0;
+        if (minutes < 1) minutes = 1;
         if (minutes > 60) minutes = 60;
         bool changed = (_enabled != screenOffEnabled) || (_minutes != minutes);
         _enabled = screenOffEnabled;
@@ -332,7 +329,7 @@ public static class DisplayGuard
                 else if (k.Equals("minutes", StringComparison.OrdinalIgnoreCase))
                 {
                     int m;
-                    if (int.TryParse(v, out m) && m > 0 && m <= 120) _minutes = m;
+                    if (int.TryParse(v, out m) && m >= 1 && m <= 60) _minutes = m;
                 }
             }
         }
