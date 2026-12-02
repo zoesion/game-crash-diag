@@ -1,0 +1,357 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+
+// 游戏运行时暂停关屏。
+//
+// 逻辑很简单：名单里的 exe 在跑 → 把"在此时间后关闭显示"临时改成 0（永不关屏）；
+// 不玩了 → 恢复成用户设置好的分钟数（默认 5）。只动"关屏"这一项，绝不碰睡眠/休眠/电源方案。
+//
+// 实现约束：
+//   · 全程无窗口（powercfg 用 CreateNoWindow 起子进程）
+//   · 每次写之前先读当前值，值已经对了就不写（避免和其他电源工具打架）
+//   · 轮询 10 秒一次，状态不变不写日志
+//   · 进程内不调用任何游戏相关 API，不注入、不 hook
+public static class DisplayGuard
+{
+    public const string DefaultListPath = @"D:\AI\worlds\games.txt";
+
+    private static string _root = "";
+    private static string _iniPath = "";
+    private static bool _inited;
+
+    private static bool _enabled = true;        // 功能总开关
+    private static int _minutes = 5;            // 不玩游戏时的关屏分钟数
+    private static bool _applied;               // 当前是否处于"不关屏"
+    private static int _baseAcSec = 300;        // 启动时读到的原始 AC 关屏超时
+    private static int _baseDcSec = 300;
+    private static bool _haveBase;
+
+    private static string[] _names = new string[0];
+    private static DateTime _listAt = DateTime.MinValue;
+    private static DateTime _lastPoll = DateTime.MinValue;
+    private static string _currentGame = "";
+    private static DateTime _failAt = DateTime.MinValue;
+    private static bool _failLogged;
+
+    public static bool Enabled { get { return _enabled; } }
+    public static int Minutes { get { return _minutes; } }
+    public static bool IsAwakeApplied { get { return _applied; } }
+    public static string CurrentGame { get { return _currentGame; } }
+    public static string ListPath { get { return DefaultListPath; } }
+
+    /// <summary>菜单/托盘上显示的一行状态。</summary>
+    public static string StatusText()
+    {
+        string policy = _enabled
+            ? "关屏 " + _minutes + " 分钟（游戏时不关屏）"
+            : "关屏 " + _minutes + " 分钟（游戏保活已关）";
+        if (_applied) return "不关屏中 · 检测到 " + (string.IsNullOrEmpty(_currentGame) ? "游戏" : _currentGame);
+        return policy + (_enabled && _currentGame.Length > 0 ? " · 检测到 " + _currentGame : "");
+    }
+
+    public static void Init(string root)
+    {
+        if (_inited) return;
+        _inited = true;
+        _root = root;
+        _iniPath = Path.Combine(root, "data", "awake.ini");
+        LoadSettings();
+        LoadList(true);
+        int ac, dc;
+        if (QueryTimeouts(out ac, out dc))
+        {
+            if (ac >= 0) _baseAcSec = ac;
+            if (dc >= 0) _baseDcSec = dc;
+            _haveBase = true;
+        }
+        Log("display guard ready: enabled=" + _enabled + " minutes=" + _minutes +
+            " baseline=" + _baseAcSec + "s/" + _baseDcSec + "s list=" + _names.Length + " names");
+    }
+
+    public static void SetEnabled(bool on)
+    {
+        if (_enabled == on) return;
+        _enabled = on;
+        SaveSettings();
+        Log("display guard " + (on ? "enabled" : "disabled"));
+        Tick(DateTime.Now, true);
+    }
+
+    public static void SetMinutes(int minutes)
+    {
+        if (minutes < 1) minutes = 1;
+        if (minutes > 120) minutes = 120;
+        int old = _minutes;
+        _minutes = minutes;
+        SaveSettings();
+        Log("display minutes " + old + " -> " + minutes);
+        if (!_applied) Tick(DateTime.Now, true);   // 不玩游戏时立刻按新值写一次
+    }
+
+    /// <summary>每 10 秒检查一次；inGame 判定靠进程名。</summary>
+    public static void Tick(DateTime now, bool force = false)
+    {
+        if (!_inited) return;
+        if (!force && (now - _lastPoll).TotalSeconds < 10) return;
+        _lastPoll = now;
+
+        LoadList(false);
+        string game = FindRunningGame();
+        _currentGame = game;
+
+        bool wantAwake = _enabled && game.Length > 0;
+        if (wantAwake == _applied) return;
+
+        if (wantAwake)
+        {
+            int ac, dc;
+            if (QueryTimeouts(out ac, out dc))
+            {
+                if (ac == 0 && dc == 0)
+                {
+                    _applied = true;             // 已经是"不关屏"，只更新状态
+                    Log("awake already active (ac/dc = 0)");
+                    return;
+                }
+            }
+            if (SetTimeout(0, 0, "awake"))
+            {
+                _applied = true;
+                Log("game running (" + game + ") -> monitor timeout 0 (never off)");
+            }
+        }
+        else
+        {
+            int ac = _haveBase ? _baseAcSec : _minutes * 60;
+            int dc = _haveBase ? _baseDcSec : _minutes * 60;
+            // 用户把分钟数改过的话，以设置为准（分钟数 * 60）
+            ac = _minutes * 60;
+            dc = _minutes * 60;
+            if (SetTimeout(ac, dc, "restore"))
+            {
+                _applied = false;
+                Log("no game -> monitor timeout restored to " + _minutes + " min");
+            }
+        }
+    }
+
+    /// <summary>退出时恢复到"不玩游戏"的状态，别把 0 留给用户。</summary>
+    public static void RestoreOnExit()
+    {
+        if (!_applied) return;
+        try
+        {
+            if (SetTimeout(_minutes * 60, _minutes * 60, "exit-restore")) _applied = false;
+        }
+        catch { }
+    }
+
+    // ── 名单 ─────────────────────────────────────────────────────
+
+    private static void LoadList(bool force)
+    {
+        try
+        {
+            if (!File.Exists(DefaultListPath))
+            {
+                if (force || _names.Length > 0) _names = new string[0];
+                return;
+            }
+            DateTime ts = File.GetLastWriteTime(DefaultListPath);
+            if (!force && ts == _listAt) return;
+            _listAt = ts;
+
+            var list = new List<string>();
+            foreach (string raw in File.ReadAllLines(DefaultListPath, Encoding.UTF8))
+            {
+                string s = raw.Trim();
+                if (s.Length == 0 || s.StartsWith("#") || s.StartsWith(";")) continue;
+                s = s.TrimStart('*');
+                if (s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) s = s.Substring(0, s.Length - 4);
+                s = Path.GetFileName(s).Trim();
+                if (s.Length > 0) list.Add(s);
+            }
+            _names = list.ToArray();
+            Log("games list reloaded: " + _names.Length + " entries");
+        }
+        catch (Exception ex) { Log("games list load failed: " + ex.Message); }
+    }
+
+    private static string FindRunningGame()
+    {
+        if (_names.Length == 0) return "";
+        try
+        {
+            var wanted = new HashSet<string>(_names, StringComparer.OrdinalIgnoreCase);
+            foreach (Process p in Process.GetProcesses())
+            {
+                try
+                {
+                    if (wanted.Contains(p.ProcessName)) return p.ProcessName;
+                }
+                catch { }
+                finally { try { p.Dispose(); } catch { } }
+            }
+        }
+        catch { }
+        return "";
+    }
+
+    // ── powercfg ─────────────────────────────────────────────────
+
+    private static bool SetTimeout(int acSec, int dcSec, string why)
+    {
+        try
+        {
+            int ac, dc;
+            QueryTimeouts(out ac, out dc);
+            if (ac == acSec && dc == dcSec) return true;   // 已经是目标值，不重复写
+
+            int rc1 = Run("powercfg.exe", "/change monitor-timeout-ac " + (acSec / 60));
+            int rc2 = Run("powercfg.exe", "/change monitor-timeout-dc " + (dcSec / 60));
+            bool ok = rc1 == 0 && rc2 == 0;
+            if (!ok && !_failLogged)
+            {
+                _failLogged = true;
+                _failAt = DateTime.Now;
+                Log("powercfg failed (" + why + "): rc=" + rc1 + "/" + rc2);
+            }
+            else if (ok && _failLogged)
+            {
+                _failLogged = false;
+                Log("powercfg recovered");
+            }
+            return ok;
+        }
+        catch (Exception ex)
+        {
+            if (!_failLogged) { _failLogged = true; Log("powercfg exception: " + ex.Message); }
+            return false;
+        }
+    }
+
+    private static bool QueryTimeouts(out int acSec, out int dcSec)
+    {
+        acSec = -1; dcSec = -1;
+        try
+        {
+            string output = RunCapture("powercfg.exe", "/query SCHEME_CURRENT SUB_VIDEO VIDEOIDLE");
+            if (string.IsNullOrEmpty(output)) return false;
+            var found = new List<int>();
+            foreach (string line in output.Split('\n'))
+            {
+                // 中文系统是"当前交流/直流电源设置索引"，英文是 "Current AC/DC Power Setting Index"
+                if (line.IndexOf("索引", StringComparison.Ordinal) < 0 &&
+                    line.IndexOf("Index", StringComparison.OrdinalIgnoreCase) < 0 &&
+                    line.IndexOf("index", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                Match m = Regex.Match(line, "0x([0-9a-fA-F]{1,8})");
+                if (!m.Success) continue;
+                int v;
+                if (int.TryParse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out v))
+                    found.Add(v);
+            }
+            if (found.Count >= 2) { acSec = found[0]; dcSec = found[1]; return true; }
+            if (found.Count == 1) { acSec = found[0]; dcSec = found[0]; return true; }
+        }
+        catch { }
+        return false;
+    }
+
+    private static int Run(string exe, string args)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo(exe, args)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden
+            };
+            using (Process p = Process.Start(psi))
+            {
+                if (p == null) return -1;
+                if (!p.WaitForExit(8000)) { try { p.Kill(); } catch { } return -1; }
+                return p.ExitCode;
+            }
+        }
+        catch { return -1; }
+    }
+
+    private static string RunCapture(string exe, string args)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo(exe, args)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.Default,
+                WindowStyle = ProcessWindowStyle.Hidden
+            };
+            using (Process p = Process.Start(psi))
+            {
+                if (p == null) return "";
+                string output = p.StandardOutput.ReadToEnd();
+                p.WaitForExit(8000);
+                return output;
+            }
+        }
+        catch { return ""; }
+    }
+
+    // ── 设置持久化 ───────────────────────────────────────────────
+
+    private static void LoadSettings()
+    {
+        try
+        {
+            if (!File.Exists(_iniPath)) return;
+            foreach (string raw in File.ReadAllLines(_iniPath, Encoding.UTF8))
+            {
+                string line = raw.Trim();
+                int eq = line.IndexOf('=');
+                if (eq <= 0) continue;
+                string k = line.Substring(0, eq).Trim();
+                string v = line.Substring(eq + 1).Trim();
+                if (k.Equals("enabled", StringComparison.OrdinalIgnoreCase))
+                    _enabled = v != "0";
+                else if (k.Equals("minutes", StringComparison.OrdinalIgnoreCase))
+                {
+                    int m;
+                    if (int.TryParse(v, out m) && m > 0 && m <= 120) _minutes = m;
+                }
+            }
+        }
+        catch { }
+    }
+
+    private static void SaveSettings()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_iniPath));
+            File.WriteAllText(_iniPath,
+                "# 游戏时暂停关屏\nenabled=" + (_enabled ? "1" : "0") + "\nminutes=" + _minutes + "\n",
+                new UTF8Encoding(false));
+        }
+        catch { }
+    }
+
+    private static void Log(string msg)
+    {
+        try
+        {
+            Action<string> hook = MainForm.LogHook;
+            if (hook != null) hook("display: " + msg);
+        }
+        catch { }
+    }
+}

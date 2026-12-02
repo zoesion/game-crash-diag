@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.14";
+    public const string AppVersion = "v6.15";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -154,6 +154,7 @@ public sealed class MainForm : Form
         _stallWatch = new System.Threading.Timer(_ => CheckStall(), null, 20000, 20000);
 
 
+        LogHook = LogLine;
         LogLine("form load, tag=" + _tag);
         try
         {
@@ -182,6 +183,9 @@ public sealed class MainForm : Form
             {
                 _nvmlSamplePath = Path.Combine(_root, "data", "nvml-sample.txt");
                 EnsureNvmlHelper();
+                DisplayGuard.Init(_root);
+                _awakeTimer = new System.Threading.Timer(
+                    _ => { try { DisplayGuard.Tick(DateTime.Now); } catch { } }, null, 4000, 10000);
             }
             catch { }
             RestoreHistory();
@@ -347,6 +351,30 @@ public sealed class MainForm : Form
         miDx.Click += (s, e) => ShowDirectX();
         var miAuto = _menu.Items.Add(I18n.T("MenuAuto", "开机自动启动"));
         miAuto.Click += (s, e) => ToggleAutoStart(miAuto);
+
+        // ── 游戏时不关屏 ─────────────────────────────────────────
+        _menu.Items.Add(new ToolStripSeparator());
+        _miAwakeStatus = (ToolStripMenuItem)_menu.Items.Add("状态：读取中");
+        _miAwakeStatus.Enabled = false;
+        _miAwakeToggle = (ToolStripMenuItem)_menu.Items.Add("游戏时暂停关屏：已开启");
+        _miAwakeToggle.Click += (s, e) =>
+        {
+            DisplayGuard.SetEnabled(!DisplayGuard.Enabled);
+            RefreshAwakeMenu();
+        };
+        _miAwakeMin = (ToolStripMenuItem)_menu.Items.Add("关屏时间：5 分钟");
+        _miAwakeMin.Click += (s, e) =>
+        {
+            int[] choices = new int[] { 3, 5, 10, 15, 30, 60 };
+            int cur = DisplayGuard.Minutes;
+            int idx = Array.IndexOf(choices, cur);
+            int next = choices[(idx < 0 ? 0 : (idx + 1) % choices.Length)];
+            DisplayGuard.SetMinutes(next);
+            RefreshAwakeMenu();
+        };
+        var miAwakeList = _menu.Items.Add("打开游戏名单（games.txt）");
+        miAwakeList.Click += (s, e) => OpenGamesList();
+        _menu.Opening += (s, e) => RefreshAwakeMenu();
         var miLang = new ToolStripMenuItem(I18n.T("MenuLang", "语言 / Language"));
         _menu.Items.Add(miLang);
         var miZh = miLang.DropDown.Items.Add("简体中文");
@@ -517,6 +545,7 @@ public sealed class MainForm : Form
     private void TickCore()
     {
         _lastSampleAt = DateTime.Now;
+        try { DisplayGuard.Tick(DateTime.Now); } catch { }
         var s = TakeSample();
         if (s.GpuTemp <= 0 && s.CpuMhz <= 0) { _lblStatus.Text = "✕ 读取失败"; _lblStatus.ForeColor = CBad; return; }
 
@@ -710,9 +739,10 @@ public sealed class MainForm : Form
             // Windows 11 的托盘是 XAML 渲染，拿不到单个图标的矩形，自己画浮窗就没法只在自己的
             // 图标上出现（之前会在整块托盘区弹，挡住任务栏）。改用原生提示：文字是单色的，
             // 但由系统精确绑定到图标，绝不会误触发。
-            string tip = string.Format("GPU {0}°C · CPU {1}°C",
+            string tip = string.Format("GPU {0}°C · CPU {1}°C{2}",
                 s.GpuTemp > 0 ? s.GpuTemp.ToString("0") : "--",
-                s.CpuTemp > 0 ? s.CpuTemp.ToString("0") : "--");
+                s.CpuTemp > 0 ? s.CpuTemp.ToString("0") : "--",
+                DisplayGuard.IsAwakeApplied ? " · 不关屏" : "");
             if (_tray.Text != tip)
             {
                 try { _tray.Text = tip; } catch { }
@@ -1069,6 +1099,12 @@ public sealed class MainForm : Form
             _nvmlHelper = null;
         }
     }
+    /// <summary>给 DisplayGuard 这类静态类用的日志入口。</summary>
+    public static Action<string> LogHook;
+    private ToolStripMenuItem _miAwakeStatus;
+    private ToolStripMenuItem _miAwakeToggle;
+    private ToolStripMenuItem _miAwakeMin;
+    private System.Threading.Timer _awakeTimer;
     private System.Diagnostics.Process _nvmlHelper;
     private string _nvmlSamplePath;
     private DateTime _nvmlHelperAt = DateTime.MinValue;
@@ -1198,7 +1234,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.14  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v6.15  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1605,7 +1641,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.14\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.15\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1618,7 +1654,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.14 (C#)\n数据目录: " + _root;
+            "版本: v6.15 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1967,7 +2003,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.14 (C#)";
+        d.Version = "v6.15 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2022,6 +2058,39 @@ public sealed class MainForm : Form
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunName = "GameCrashDiag6";
 
+    private void RefreshAwakeMenu()
+    {
+        try
+        {
+            if (_miAwakeStatus != null) _miAwakeStatus.Text = "状态：" + DisplayGuard.StatusText();
+            if (_miAwakeToggle != null)
+                _miAwakeToggle.Text = "游戏时暂停关屏：" + (DisplayGuard.Enabled ? "已开启" : "已关闭");
+            if (_miAwakeMin != null)
+                _miAwakeMin.Text = "关屏时间：" + DisplayGuard.Minutes + " 分钟（点击切换）";
+        }
+        catch { }
+    }
+
+    private void OpenGamesList()
+    {
+        try
+        {
+            string path = DisplayGuard.ListPath;
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path,
+                    "# 游戏 exe 名单：一行一个，玩这些游戏时不关屏\r\n" +
+                    "# 例：d2.exe 是指 D:\\...\\d2.exe（不用写路径，只写文件名）\r\n" +
+                    "d2.exe\r\nbf6.exe\r\n", new System.Text.UTF8Encoding(true));
+            }
+            Process.Start("notepad.exe", "\"" + path + "\"");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("打开名单失败：" + ex.Message, Text);
+        }
+    }
     private void ToggleAutoStart(ToolStripItem item)
     {
         if (!string.IsNullOrEmpty(_tag))
@@ -2424,6 +2493,8 @@ public sealed class MainForm : Form
         _store.SaveMarkers(_markers);
         if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
         try { LhmBridge.Close(); } catch { }
+        try { if (_awakeTimer != null) _awakeTimer.Dispose(); } catch { }
+        try { DisplayGuard.RestoreOnExit(); } catch { }
         StopNvmlHelper();
         try { Nvml.Shutdown(); } catch { }
         _cpu.Dispose();
