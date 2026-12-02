@@ -74,6 +74,8 @@ internal static class Program
         bool trayTipTest = false;
         bool gpuReportTest = false;
         bool statusTest = false;
+        bool awakeShot = false;
+        string awakeShotPath = "";
         bool trayZoneTest = false;
         bool trayIconsTest = false;
         bool ensureTray = false;
@@ -101,6 +103,7 @@ internal static class Program
             else if (args[i] == "-TestTrayTip") trayTipTest = true;
             else if (args[i] == "-TestGpuReport") gpuReportTest = true;
             else if (args[i] == "-Status") statusTest = true;
+            else if (args[i] == "-TestAwakeShot" && i + 1 < args.Length) { awakeShot = true; awakeShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestTrayZone") trayZoneTest = true;
             else if (args[i] == "-TestTrayIcons") trayIconsTest = true;
             else if (args[i] == "-EnsureTray") ensureTray = true;
@@ -128,6 +131,7 @@ internal static class Program
         catch { }
 
         // 只读查询类开关必须在单实例检查之前处理，否则托盘版在跑的时候外部程序拿不到状态
+        if (awakeShot) return AwakeShot(awakeShotPath);
         if (nvmlServer) return NvmlServer.Run(nvmlSamplePath);
         if (ensureTray) return EnsureTray();
         if (trayIconsTest) return TrayIconDebug.Dump();
@@ -464,6 +468,34 @@ internal static class Program
             return 0;
         }
         catch { return 1; }
+    }
+    /// <summary>把"关屏设置"对话框按当前 DPI 画出来截图，用来检查排版。</summary>
+    private static int AwakeShot(string path)
+    {
+        try { Application.EnableVisualStyles(); } catch { }
+        try
+        {
+            using (var f = new AwakeSettingsForm(true, 5))
+            {
+                f.StartPosition = FormStartPosition.Manual;
+                f.Location = new System.Drawing.Point(200, 200);
+                f.Show();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(400);
+                Application.DoEvents();
+                System.Drawing.Rectangle b = f.Bounds;
+                using (var bmp = new System.Drawing.Bitmap(b.Width, b.Height))
+                using (var g = System.Drawing.Graphics.FromImage(bmp))
+                {
+                    g.CopyFromScreen(b.Left, b.Top, 0, 0, new System.Drawing.Size(b.Width, b.Height));
+                    bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                }
+                f.Close();
+                Say("对话框截图: " + path + "  (" + b.Width + "x" + b.Height + ")");
+            }
+            return 0;
+        }
+        catch (Exception ex) { Say("截图失败: " + ex.Message); return 1; }
     }
     /// <summary>Read-only status query; safe while the tray instance owns the mutex.</summary>
     private static int ReadOnlyStatus()
