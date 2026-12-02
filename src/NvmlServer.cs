@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -24,6 +24,9 @@ public static class NvmlServer
     {
         try { Console.OutputEncoding = Encoding.UTF8; } catch { }
         string tmp = samplePath + ".tmp";
+        // 内部看门狗：nvml 调用有可能在驱动里卡死不返回（不只是崩），那时下面的循环不会再执行，
+        // 采样文件就不再更新。这个独立线程只看"文件多久没更新"，超时就自杀，让主程序重启我们。
+        StartWatchdog(samplePath);
         bool ready = Nvml.Init();
         int failures = 0;
 
@@ -108,6 +111,35 @@ public static class NvmlServer
         }
     }
 
+    private static void StartWatchdog(string samplePath)
+    {
+        var th = new Thread(() =>
+        {
+            DateTime started = DateTime.Now;
+            while (true)
+            {
+                Thread.Sleep(3000);
+                try
+                {
+                    if (!File.Exists(samplePath))
+                    {
+                        // 还没写出第一行：给 25 秒宽限
+                        if ((DateTime.Now - started).TotalSeconds > 25) Environment.Exit(9);
+                        continue;
+                    }
+                    double age = (DateTime.Now - File.GetLastWriteTime(samplePath)).TotalSeconds;
+                    if (age > 10)
+                    {
+                        try { File.AppendAllText(samplePath + ".stuck", DateTime.Now.ToString("HH:mm:ss") + " age=" + (int)age + Environment.NewLine); } catch { }
+                        Environment.Exit(9);
+                    }
+                }
+                catch { }
+            }
+        });
+        th.IsBackground = true;
+        th.Start();
+    }
     /// <summary>主进程：读子进程写的最新一行。maxAgeSeconds 内没更新就算失败。</summary>
     public static bool TryRead(string samplePath, double maxAgeSeconds,
                                out double temp, out double power, out int clockSm, out int clockMem,
