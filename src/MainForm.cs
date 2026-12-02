@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.20";
+    public const string AppVersion = "v6.21";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -718,6 +718,7 @@ public sealed class MainForm : Form
             _gpuNameShown = true;
             try { _lblGpuName.Text = "GPU · " + _gpuNameFromHelper; } catch { }
         }
+        if (s.ClockSm > _maxClockSeen) _maxClockSeen = s.ClockSm;
         _lastGpuTemp = s.GpuTemp;
         _lastCpuTemp = s.CpuTemp;
         _lastGpuPower = s.GpuPower;
@@ -809,6 +810,7 @@ public sealed class MainForm : Form
             _gameGpuSum = 0; _gameCpuSum = 0; _gameGpuMax = 0; _gameCount = 0;
             _stats.Reset();
             _gameFeatures = "";
+            _maxClockSeen = 0;
             _battVMin = 0; _battVMax = 0; _battDischargeMax = 0;
             _featureCheck = DateTime.MinValue;
             ClearReportBanner();
@@ -845,6 +847,7 @@ public sealed class MainForm : Form
                 GameCpuAvg = _gameCount > 0 ? _gameCpuSum / _gameCount : 0,
                 Stats = _stats,
                 Features = _gameFeatures,
+                GraphicsSettings = GameSettings.Read(closed.Name),
                 PowerSummary = SafePowerSummary(),
                 BatteryLine = BatteryLine(),
                 GpuFaults = SafeGpuFaults()
@@ -1050,6 +1053,7 @@ public sealed class MainForm : Form
     }
 
     private bool _nvmlReady;
+    private int _maxClockSeen;
 
     /// <summary>
     /// 确保"只调 NVML 的子进程"活着。它挂了（驱动状态不好时会访问违规）就在这里重新拉起，
@@ -1255,7 +1259,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.20  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v6.21  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1662,7 +1666,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.20\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.21\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1675,7 +1679,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.20 (C#)\n数据目录: " + _root;
+            "版本: v6.21 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2024,7 +2028,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.20 (C#)";
+        d.Version = "v6.21 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

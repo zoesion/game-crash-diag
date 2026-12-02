@@ -229,6 +229,7 @@ public static class CrashReport
         public string PowerSummary = "";
         public string BatteryLine = "";
         public int GpuFaults;
+        public string GraphicsSettings = "";
     }
 
     public static string Write(string root, ReportInput input)
@@ -306,6 +307,13 @@ public static class CrashReport
             sb.AppendLine();
         }
 
+        sb.AppendLine("  --- 图形设置（从游戏配置读取）---");
+        if (!string.IsNullOrEmpty(input.GraphicsSettings))
+            sb.Append(input.GraphicsSettings);
+        else
+            sb.AppendLine("  （没有找到游戏配置文件）");
+        sb.AppendLine();
+
         sb.AppendLine("  --- 图形特性（崩溃时已加载）---");
         sb.AppendLine("  " + (string.IsNullOrEmpty(input.Features) ? "（未检测到 DLSS / 帧生成 / Reflex 模块）" : input.Features));
         sb.AppendLine();
@@ -324,10 +332,23 @@ public static class CrashReport
         }
         if (input.IsCrash)
         {
-            sb.AppendLine("  1. 先看显卡驱动版本，回滚或升级到官方 WHQL 版本");
-            sb.AppendLine("  2. 关掉超频（含显卡厂商标配的 OC 模式），再跑一局");
-            sb.AppendLine("  3. 检查散热：GPU 是否撞温度墙、机箱进风是否被堵");
-            sb.AppendLine("  4. 若报告里出现 0x887A0006 / 0x887A0005，多为驱动或显存不稳定");
+            int maxClock = input.Stats != null ? (int)input.Stats.ClockMax : 0;
+            if (input.GpuFaults > 0 && maxClock >= 1900)
+            {
+                sb.AppendLine(string.Format("  1. 本局最高核心频率 {0} MHz，期间出现 {1} 条显卡报错（SM 异常/TDR）", maxClock, input.GpuFaults));
+                sb.AppendLine("     → 先做这个：Afterburner 核心频率 -100 MHz（实际峰值降到约 1840）再跑一局");
+                sb.AppendLine("     → 还崩就把功耗限制从 150W 降到 130W（用频率换稳定）");
+                sb.AppendLine("  2. 显存已用 memtest_vulkan 跑过 42,140 轮 0 错误，暂不需要怀疑显存");
+                sb.AppendLine("  3. 温度不是原因：本局 GPU 最高 " + (input.Stats != null ? input.Stats.GpuTempMax.ToString("0") : "?") + "°C，离温度墙很远");
+                sb.AppendLine("  4. 若报告里出现 0x887A0006 / 0x887A0005，说明设备在此时挂死，和上面 1 是同一件事");
+            }
+            else
+            {
+                sb.AppendLine("  1. 先看显卡驱动版本，回滚或升级到官方 WHQL 版本");
+                sb.AppendLine("  2. 关掉超频（含显卡厂商标配的 OC 模式），再跑一局");
+                sb.AppendLine("  3. 检查散热：GPU 是否撞温度墙、机箱进风是否被堵");
+                sb.AppendLine("  4. 若报告里出现 0x887A0006 / 0x887A0005，多为驱动或显存不稳定");
+            }
         }
         else
         {

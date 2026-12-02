@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+
+// 读取游戏自己的画质配置（BF6 的 PROFSAVEbf6mp_profile 这类 key value 文件）。
+// 目的：崩溃时能说清楚"当时是不是开了 DLSS / 帧生成 / 光追"，而不是只写"未检测到"。
+public static class GameSettings
+{
+    /// <summary>按游戏名推断配置文件位置并读出一段可读摘要；读不到就返回空串。</summary>
+    public static string Read(string gameName)
+    {
+        try
+        {
+            string lower = (gameName ?? "").ToLowerInvariant();
+            if (lower.Contains("bf6") || lower.Contains("battlefield"))
+                return ReadBattlefield();
+        }
+        catch { }
+        return "";
+    }
+
+    private static string ReadBattlefield()
+    {
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Battlefield 6");
+        if (!Directory.Exists(root)) return "";
+
+        // 设置可能在 settings\steam 或 settings1\steam，取最近修改的那份
+        string best = "";
+        DateTime bestAt = DateTime.MinValue;
+        try
+        {
+            foreach (string f in Directory.GetFiles(root, "PROFSAVEbf6mp_profile", SearchOption.AllDirectories))
+            {
+                DateTime t = File.GetLastWriteTime(f);
+                if (t > bestAt) { bestAt = t; best = f; }
+            }
+        }
+        catch { }
+        if (string.IsNullOrEmpty(best)) return "";
+
+        var want = new Dictionary<string, string>(StringComparer.Ordinal);
+        want["GstRender.ResolutionWidth"] = "分辨率宽";
+        want["GstRender.ResolutionHeight"] = "分辨率高";
+        want["GstRender.ResolutionHertz"] = "刷新率";
+        want["GstRender.OverallGraphicsQuality"] = "总体画质档";
+        want["GstRender.NvidiaUpscalingTechnique"] = "NVIDIA 上采样";
+        want["GstRender.NvidiaDLSSModel"] = "DLSS 模型";
+        want["GstRender.FrameGeneration"] = "帧生成";
+        want["GstRender.NVIDIAFrameGenerationEnabled"] = "NVIDIA 帧生成";
+        want["GstRender.NVIDIADynamicFrameGenerationEnabled"] = "动态帧生成";
+        want["GstRender.RaytracingAmbientOcclusion"] = "光追 AO";
+        want["GstRender.VSyncMode"] = "垂直同步";
+        want["GstRender.ResolutionScale"] = "渲染比例";
+
+        var found = new Dictionary<string, string>(StringComparer.Ordinal);
+        try
+        {
+            foreach (string raw in File.ReadLines(best))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0) continue;
+                int sp = line.IndexOf(' ');
+                if (sp <= 0) continue;
+                string key = line.Substring(0, sp);
+                string val = line.Substring(sp + 1).Trim();
+                string label;
+                if (want.TryGetValue(key, out label)) found[label] = val;
+            }
+        }
+        catch { }
+
+        if (found.Count == 0) return "";
+
+        var sb = new StringBuilder();
+        sb.AppendLine("  配置文件 : " + best);
+        sb.AppendLine("  修改时间 : " + bestAt.ToString("yyyy-MM-dd HH:mm:ss"));
+        string w, h, hz;
+        if (found.TryGetValue("分辨率宽", out w) && found.TryGetValue("分辨率高", out h))
+        {
+            hz = found.ContainsKey("刷新率") ? found["刷新率"] : "";
+            sb.AppendLine("  分辨率   : " + w + " x " + h + (hz.Length > 0 ? " @" + TrimZeros(hz) + "Hz" : ""));
+        }
+        AppendIf(sb, found, "总体画质档", "总体画质", null);
+        AppendIf(sb, found, "渲染比例", "渲染比例", null);
+        AppendIf(sb, found, "NVIDIA 上采样", "NVIDIA 上采样", DescribeUpscale);
+        AppendIf(sb, found, "DLSS 模型", "DLSS 模型", null);
+        AppendIf(sb, found, "帧生成", "帧生成", DescribeSwitch);
+        AppendIf(sb, found, "NVIDIA 帧生成", "NVIDIA 帧生成", DescribeSwitch);
+        AppendIf(sb, found, "动态帧生成", "动态帧生成", DescribeSwitch);
+        AppendIf(sb, found, "光追 AO", "光追 AO", DescribeSwitch);
+        AppendIf(sb, found, "垂直同步", "垂直同步", DescribeSwitch);
+        return sb.ToString();
+    }
+
+    private static void AppendIf(StringBuilder sb, Dictionary<string, string> found, string key, string label,
+                                 Func<string, string> describe)
+    {
+        string v;
+        if (!found.TryGetValue(key, out v)) return;
+        sb.AppendLine("  " + label + " : " + (describe != null ? describe(v) : TrimZeros(v)));
+    }
+
+    private static string TrimZeros(string v)
+    {
+        double d;
+        if (double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out d))
+            return d.ToString("0.##", CultureInfo.InvariantCulture);
+        return v;
+    }
+
+    private static string DescribeSwitch(string v)
+    {
+        string s = (v ?? "").Trim();
+        if (s == "1") return "开 (1)";
+        if (s == "0") return "关 (0)";
+        return s;
+    }
+
+    private static string DescribeUpscale(string v)
+    {
+        string s = (v ?? "").Trim();
+        switch (s)
+        {
+            case "0": return "关 / 原生 (0)";
+            case "1": return "DLSS (1)";
+            case "2": return "AMD FSR (2)";
+            case "3": return "Intel XeSS (3)";
+            default: return s;
+        }
+    }
+}
