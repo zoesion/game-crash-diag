@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -37,6 +37,7 @@ public static class DisplayGuard
     private static DateTime _listAt = DateTime.MinValue;
     private static DateTime _lastPoll = DateTime.MinValue;
     private static string _currentGame = "";
+    private static string _autoGameLogged = "";
     private static DateTime _failAt = DateTime.MinValue;
     private static bool _failLogged;
 
@@ -122,7 +123,29 @@ public static class DisplayGuard
         _lastPoll = now;
 
         LoadList(false);
+
+        // ① 先查名单（本机玩过的游戏都在里面，命中就最省事、零误判）
         string game = FindRunningGame();
+
+        // ② 名单里没有 → 用全屏+内存特征判断是不是游戏
+        if (game.Length == 0)
+        {
+            try
+            {
+                GameDetect.Hit hit = GameDetect.Find();
+                if (hit != null)
+                {
+                    game = hit.Name;
+                    if (game != _autoGameLogged)
+                    {
+                        _autoGameLogged = game;
+                        Log("auto game detected: " + game + " (not in games.txt, full screen + memory)");
+                    }
+                }
+            }
+            catch { }
+        }
+
         _currentGame = game;
 
         // 玩游戏 → 一定不关屏；不玩 → 按设置（开关关掉或分钟数为 0 也是不关屏）
