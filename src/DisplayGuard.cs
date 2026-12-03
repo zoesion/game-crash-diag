@@ -152,14 +152,23 @@ public static class DisplayGuard
         if (game.Length == 0)
         {
             string fg = ForegroundProcess();
-            if (IsVideoApp(fg))
+            if (IsVideoApp(fg) || IsBrowser(fg))
             {
-                video = true;
-                game = fg;
-                if (fg != _videoAppLogged)
+                // 只看"前台是播放器/浏览器"不够（暂停、空界面也会命中），
+                // 再确认系统确实在出声：窗口化看视频时这是最可靠的信号。
+                bool sound = false;
+                float peak = 0f;
+                try { peak = AudioActivity.Peak(); sound = peak > 0.002f; } catch (Exception ex) { Log("audio probe failed: " + ex.Message); }
+
+                if (sound)
                 {
-                    _videoAppLogged = fg;
-                    Log("video app in foreground: " + fg + " -> keeping display on");
+                    video = true;
+                    game = fg;
+                    if (fg != _videoAppLogged)
+                    {
+                        _videoAppLogged = fg;
+                        Log("media playing in foreground: " + fg + " -> keeping display on");
+                    }
                 }
             }
         }
@@ -238,6 +247,13 @@ public static class DisplayGuard
         "bilibili", "qqplayer", "iqiyi", "youku", "bdcp"
     };
 
+    // 浏览器窗口化看视频也算：只认"前台是浏览器且确实有声音在放"
+    private static readonly string[] BrowserApps = new string[]
+    {
+        "chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "arc",
+        "360se", "360chrome", "qqbrowser", "sogouexplorer", "chromium"
+    };
+
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
 
@@ -258,6 +274,14 @@ public static class DisplayGuard
                 return (p.ProcessName ?? "").ToLowerInvariant();
         }
         catch { return ""; }
+    }
+
+    private static bool IsBrowser(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return false;
+        for (int i = 0; i < BrowserApps.Length; i++)
+            if (string.Equals(BrowserApps[i], name, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
 
     private static bool IsVideoApp(string name)
