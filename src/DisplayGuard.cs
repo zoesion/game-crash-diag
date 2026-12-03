@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -38,6 +38,7 @@ public static class DisplayGuard
     private static DateTime _lastPoll = DateTime.MinValue;
     private static string _currentGame = "";
     private static string _autoGameLogged = "";
+    private static string _videoAppLogged = "";
     private static DateTime _failAt = DateTime.MinValue;
     private static bool _failLogged;
 
@@ -51,7 +52,7 @@ public static class DisplayGuard
     public static string StatusText()
     {
         string policy = !_enabled ? "不关屏（关屏开关已关）" : "关屏 " + _minutes + " 分钟";
-        if (_applied) return "不关屏中 · 检测到 " + (string.IsNullOrEmpty(_currentGame) ? "游戏" : _currentGame);
+        if (_applied) return "不关屏中 · 检测到 " + (string.IsNullOrEmpty(_currentGame) ? "游戏/视频" : _currentGame);
         return policy + (_enabled && _currentGame.Length > 0 ? " · 检测到 " + _currentGame : "");
     }
 
@@ -146,10 +147,27 @@ public static class DisplayGuard
             catch { }
         }
 
+        // ③ 还不是游戏 → 看前台是不是视频播放器（看视频时也不该关屏）
+        bool video = false;
+        if (game.Length == 0)
+        {
+            string fg = ForegroundProcess();
+            if (IsVideoApp(fg))
+            {
+                video = true;
+                game = fg;
+                if (fg != _videoAppLogged)
+                {
+                    _videoAppLogged = fg;
+                    Log("video app in foreground: " + fg + " -> keeping display on");
+                }
+            }
+        }
+
         _currentGame = game;
 
-        // 玩游戏 → 一定不关屏；不玩 → 按设置（开关关掉或分钟数为 0 也是不关屏）
-        int target = game.Length > 0 ? 0 : ScreenTargetSeconds();
+        // 玩游戏 / 看视频 → 一定不关屏；否则按设置
+        int target = (game.Length > 0) ? 0 : ScreenTargetSeconds();
         if (target == _lastTarget) return;
         _lastTarget = target;
 
@@ -209,6 +227,46 @@ public static class DisplayGuard
         catch (Exception ex) { Log("games list load failed: " + ex.Message); }
     }
 
+    // 视频播放器：这些进程在前台时，说明有人在全屏/窗口看视频，也不该关屏。
+    // 浏览器不在这里 —— 浏览器全屏播放会被"全屏检测"兜住，窗口化播放时多数播放器会自己
+    // 向系统申请 DISPLAY 电源请求，不需要我们干预。
+    private static readonly string[] VideoApps = new string[]
+    {
+        "potplayermini64", "potplayermini", "potplayer64", "potplayer",
+        "vlc", "mpv", "mpc-hc64", "mpc-hc", "mpc-be64", "mpc-be",
+        "kmplayer", "gom", "gomplayer", "wmplayer",
+        "bilibili", "qqplayer", "iqiyi", "youku", "bdcp"
+    };
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+
+    /// <summary>当前前台的进程名（小写，不含 .exe）；取不到返回空串。</summary>
+    private static string ForegroundProcess()
+    {
+        try
+        {
+            IntPtr h = GetForegroundWindow();
+            if (h == IntPtr.Zero) return "";
+            uint pid;
+            GetWindowThreadProcessId(h, out pid);
+            if (pid == 0) return "";
+            using (var p = System.Diagnostics.Process.GetProcessById((int)pid))
+                return (p.ProcessName ?? "").ToLowerInvariant();
+        }
+        catch { return ""; }
+    }
+
+    private static bool IsVideoApp(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return false;
+        for (int i = 0; i < VideoApps.Length; i++)
+            if (string.Equals(VideoApps[i], name, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
     private static string FindRunningGame()
     {
         if (_names.Length == 0) return "";
