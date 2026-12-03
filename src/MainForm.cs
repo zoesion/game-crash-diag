@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.26";
+    public const string AppVersion = "v6.27";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -1259,23 +1259,15 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.26  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v6.27  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
-        try
-        {
-            string lhmDir = Path.Combine(_root, "thirdparty", "lhm");
-            string lhmDll = Path.Combine(lhmDir, "LibreHardwareMonitorLib.dll");
-            string hidDll = Path.Combine(lhmDir, "HidSharp.dll");
-            if (File.Exists(lhmDll) && File.Exists(hidDll))
-            {
-                System.Reflection.Assembly.LoadFrom(hidDll);
-                System.Reflection.Assembly.LoadFrom(lhmDll);
-                _lhmReady = LhmBridge.Init();
-            }
-        }
-        catch { }
+        // 不再加载 LibreHardwareMonitor：
+        // 它要读 CPU 封装温度就得装 WinRing0 内核驱动，而 WinRing0 在微软的"有漏洞驱动"名单里，
+        // Defender 会拦截并提示重启（2026-12-03 就被拦过一次）。本机它本来也读不到（HVCI 开着），
+        // 一直走 ACPI 热区，所以直接去掉，少一个被拦的理由。
+        _lhmReady = false;
         _lblCpuName.Text = string.Format("CPU · {0}   {1} 核 / {2} 线程",
             CpuName(), PhysicalCores(), Environment.ProcessorCount);
     }
@@ -1666,7 +1658,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.26\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.27\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1679,7 +1671,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.26 (C#)\n数据目录: " + _root;
+            "版本: v6.27 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2028,7 +2020,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.26 (C#)";
+        d.Version = "v6.27 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
