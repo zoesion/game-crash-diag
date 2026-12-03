@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.InteropServices;
 
 // 判断"现在系统是不是在放声音"。
@@ -15,7 +15,8 @@ public static class AudioActivity
     private const int CLSCTX_ALL = 23;
     private const int DEVICE_STATE_ACTIVE = 1;
     private const int E_RENDER = 0;       // dataFlow = eRender
-    private const int E_CONSOLE = 0;      // role = eConsole
+    private const int E_CONSOLE = 0;      // 系统声音用的"默认设备"
+    private const int E_MULTIMEDIA = 1;   // 媒体播放用的"默认设备"（可能和上面不是同一个）
 
     [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
     private class MMDeviceEnumerator { }
@@ -49,8 +50,20 @@ public static class AudioActivity
         int QueryHardwareSupport(out int hardwareSupportMask);
     }
 
-    /// <summary>默认播放设备当前的峰值电平（0.0 ~ 1.0）。出错返回 0。</summary>
+    /// <summary>
+    /// 当前的峰值电平（0.0 ~ 1.0），取"系统默认设备"和"媒体默认设备"里较大的那个。
+    /// 为什么要两个：插耳机/蓝牙之后，Windows 有时只把"媒体默认设备"切过去，
+    /// 系统默认设备还是原来的扬声器，只看一个会误判成没声音。
+    /// 麦克风不参与判断 —— 这里读的是播放（render）方向的电平。
+    /// </summary>
     public static float Peak()
+    {
+        float a = PeakForRole(E_CONSOLE);
+        float b = PeakForRole(E_MULTIMEDIA);
+        return a > b ? a : b;
+    }
+
+    private static float PeakForRole(int role)
     {
         object enumeratorObj = null;
         object deviceObj = null;
@@ -60,7 +73,7 @@ public static class AudioActivity
             enumeratorObj = new MMDeviceEnumerator();
             var enumerator = (IMMDeviceEnumerator)enumeratorObj;
             IMMDevice device;
-            if (enumerator.GetDefaultAudioEndpoint(E_RENDER, E_CONSOLE, out device) != 0 || device == null) return 0f;
+            if (enumerator.GetDefaultAudioEndpoint(E_RENDER, role, out device) != 0 || device == null) return 0f;
             deviceObj = device;
 
             Guid iid = typeof(IAudioMeterInformation).GUID;
