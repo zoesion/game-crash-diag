@@ -69,8 +69,15 @@ public sealed class CrashCard : Form
                     System.Diagnostics.Process.Start("explorer.exe", "\"" + snapshotPath + "\"");
             }
             catch { }
+            Close();   // 打开报告后就关掉卡片，免得一直挡在屏幕上
         };
         Controls.Add(btnOpen);
+
+        KeyPreview = true;
+        KeyDown += (s, e) =>
+        {
+            if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); }
+        };
 
         var btnClose = new Button();
         btnClose.Text = "关闭";

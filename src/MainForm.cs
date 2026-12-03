@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.27";
+    public const string AppVersion = "v6.28";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -184,6 +184,7 @@ public sealed class MainForm : Form
                 _nvmlSamplePath = Path.Combine(_root, "data", "nvml-sample.txt");
                 EnsureNvmlHelper();
                 DisplayGuard.Init(_root);
+        GpuHogs.Init(_root);
                 _awakeTimer = new System.Threading.Timer(
                     _ => { try { DisplayGuard.Tick(DateTime.Now); } catch { } }, null, 4000, 10000);
             }
@@ -359,6 +360,8 @@ public sealed class MainForm : Form
         _miAwakeStatus.Enabled = false;
         _miAwakeMin = (ToolStripMenuItem)_menu.Items.Add("关屏设置…（关屏 5 分钟）");
         _miAwakeMin.Click += (s, e) => ShowAwakeSettings();
+        _miGpuHogs = (ToolStripMenuItem)_menu.Items.Add("游戏时清理后台 GPU 占用…");
+        _miGpuHogs.Click += (s, e) => ShowGpuHogsSettings();
         var miAwakeList = _menu.Items.Add("打开游戏名单（games.txt）");
         miAwakeList.Click += (s, e) => OpenGamesList();
         _menu.Opening += (s, e) => RefreshAwakeMenu();
@@ -820,6 +823,7 @@ public sealed class MainForm : Form
                 hit.Name, SafeName(hit.Name));
             _lblHint.ForeColor = CAccent;
             LogLine("game start: " + hit.Name + " -> logs\\" + SafeName(hit.Name));
+            try { GpuHogs.OnGameStart(hit.Name); } catch (Exception ex) { LogLine("gpu hogs: " + ex.Message); }
         }
         else if (hit == null && _game != null)
         {
@@ -827,6 +831,7 @@ public sealed class MainForm : Form
             _game = null;
             DateTime exitTime = DateTime.Now;
             LogLine("game end: " + closed.Name + " after " + Math.Round((exitTime - _gameStart).TotalMinutes, 1) + " min");
+            try { GpuHogs.OnGameEnd(); } catch { }
 
             var verdict = CrashReport.Test(exitTime, closed.Name);
             var input = new CrashReport.ReportInput
@@ -1127,6 +1132,7 @@ public sealed class MainForm : Form
     private ToolStripMenuItem _miAwakeStatus;
     private ToolStripMenuItem _miAwakeToggle;
     private ToolStripMenuItem _miAwakeMin;
+    private ToolStripMenuItem _miGpuHogs;
     private Label _lblSrc;
     private string _sampleSource = "";
     private System.Threading.Timer _awakeTimer;
@@ -1259,7 +1265,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.27  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v6.28  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1658,7 +1664,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.27\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.28\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1671,7 +1677,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.27 (C#)\n数据目录: " + _root;
+            "版本: v6.28 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2020,7 +2026,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.27 (C#)";
+        d.Version = "v6.28 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2103,6 +2109,24 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) { LogLine("awake settings failed: " + ex.Message); }
     }
+    private void ShowGpuHogsSettings()
+    {
+        try
+        {
+            List<GpuHogs.GpuProc> procs = null;
+            try { procs = GpuHogs.Scan(12, new string[] { "bf6", "gamecrashdiag6" }); } catch { }
+            using (var dlg = new GpuHogsForm(GpuHogs.Enabled, GpuHogs.CloseMode, GpuHogs.Names, procs))
+            {
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    GpuHogs.Save(dlg.ResultEnabled, dlg.ResultCloseMode, dlg.ResultNames);
+                    LogLine("gpu hogs saved: enabled=" + dlg.ResultEnabled + " mode=" + (dlg.ResultCloseMode ? "close" : "suspend") + " count=" + dlg.ResultNames.Length);
+                }
+            }
+        }
+        catch (Exception ex) { LogLine("gpu hogs settings failed: " + ex.Message); }
+    }
+
     private void OpenGamesList()
     {
         try
@@ -2533,6 +2557,7 @@ public sealed class MainForm : Form
             return;
         }
         LogLine("closing, reason=" + e.CloseReason + " exitFlag=" + _exitFlag);
+        try { GpuHogs.ResumeAll(); } catch { }
         try
         {
             // 用户主动退出 → 留标记，让看护任务别再把它拉起来
