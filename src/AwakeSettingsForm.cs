@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -19,16 +19,19 @@ public sealed class AwakeSettingsForm : Form
     private readonly CheckBox _chk;
     private readonly ComboBox _cmb;
     private readonly Label _lblPreview;
+    private readonly CheckBox _chkSilent;
 
     public bool ResultEnabled { get; private set; }
     public int ResultMinutes { get; private set; }
+    public bool ResultSilentFullscreenOff { get; private set; }
 
     private int S(float v) { return (int)Math.Round(v * _s); }
 
-    public AwakeSettingsForm(bool enabled, int minutes)
+    public AwakeSettingsForm(bool enabled, int minutes, bool silentFullscreenOff)
     {
         ResultEnabled = enabled;
         ResultMinutes = minutes;
+        ResultSilentFullscreenOff = silentFullscreenOff;
 
         // 按当前屏幕 DPI 算缩放（150% → 1.5）
         float dpi = 96f;
@@ -46,7 +49,7 @@ public sealed class AwakeSettingsForm : Form
         BackColor = CBg;
         ForeColor = CText;
         Font = new Font("Microsoft YaHei UI", 9.5f);
-        ClientSize = new Size(S(380), S(258));
+        ClientSize = new Size(S(380), S(310));
 
         int left = S(20);
         int width = S(340);
@@ -94,21 +97,30 @@ public sealed class AwakeSettingsForm : Form
         lblHint.Location = new Point(left, S(116));
         Controls.Add(lblHint);
 
+        _chkSilent = new CheckBox();
+        _chkSilent.Text = "全屏但没有声音时也关屏（静音视频 / 无声监控）";
+        _chkSilent.ForeColor = CText;
+        _chkSilent.AutoSize = true;
+        _chkSilent.Checked = silentFullscreenOff;
+        _chkSilent.Location = new Point(left, S(162));
+        Controls.Add(_chkSilent);
+
         _lblPreview = new Label();
         _lblPreview.ForeColor = CAccent;
         _lblPreview.AutoSize = true;
-        _lblPreview.Location = new Point(left, S(184));
+        _lblPreview.Location = new Point(left, S(200));
         Controls.Add(_lblPreview);
 
         var btnOk = new Button();
         btnOk.Text = "确定";
         btnOk.Size = new Size(S(82), S(30));
-        btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(212));
+        btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(262));
         btnOk.FlatStyle = FlatStyle.System;
         btnOk.Click += (s, e) =>
         {
             ResultEnabled = _chk.Checked;
             ResultMinutes = _cmb.SelectedIndex + 1;
+            ResultSilentFullscreenOff = _chkSilent.Checked;
             DialogResult = DialogResult.OK;
             Close();
         };
@@ -118,7 +130,7 @@ public sealed class AwakeSettingsForm : Form
         btnCancel.Text = "取消";
         btnCancel.DialogResult = DialogResult.Cancel;
         btnCancel.Size = new Size(S(82), S(30));
-        btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(212));
+        btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(262));
         btnCancel.FlatStyle = FlatStyle.System;
         Controls.Add(btnCancel);
 

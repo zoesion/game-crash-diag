@@ -475,7 +475,7 @@ internal static class Program
         try { Application.EnableVisualStyles(); } catch { }
         try
         {
-            using (var f = new AwakeSettingsForm(true, 5))
+            using (var f = new AwakeSettingsForm(true, 5, true))
             {
                 f.StartPosition = FormStartPosition.Manual;
                 f.Location = new System.Drawing.Point(200, 200);

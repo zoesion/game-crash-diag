@@ -27,6 +27,7 @@ public static class DisplayGuard
 
     private static bool _enabled = true;        // 功能总开关
     private static int _minutes = 5;            // 不玩游戏时的关屏分钟数
+    private static bool _silentFullscreenOff = true;   // 全屏但没声音时，是否照常关屏（默认 true）
     private static bool _applied;               // 当前是否处于"不关屏"
     private static int _lastTarget = -1;        // 上次成功写入的目标秒数
     private static int _baseAcSec = 300;        // 启动时读到的原始 AC 关屏超时
@@ -39,11 +40,13 @@ public static class DisplayGuard
     private static string _currentGame = "";
     private static string _autoGameLogged = "";
     private static string _videoAppLogged = "";
+    private static string _silentLogged = "";
     private static DateTime _failAt = DateTime.MinValue;
     private static bool _failLogged;
 
     public static bool Enabled { get { return _enabled; } }
     public static int Minutes { get { return _minutes; } }
+    public static bool SilentFullscreenOff { get { return _silentFullscreenOff; } }
     public static bool IsAwakeApplied { get { return _applied; } }
     public static string CurrentGame { get { return _currentGame; } }
     public static string ListPath { get { return DefaultListPath; } }
@@ -72,6 +75,7 @@ public static class DisplayGuard
             _haveBase = true;
         }
         Log("display guard ready: enabled=" + _enabled + " minutes=" + _minutes +
+            " silentFullscreenOff=" + _silentFullscreenOff +
             " baseline=" + _baseAcSec + "s/" + _baseDcSec + "s list=" + _names.Length + " names");
     }
 
@@ -103,13 +107,15 @@ public static class DisplayGuard
     }
 
     /// <summary>设置界面用：一次改开关和分钟数。</summary>
-    public static void Apply(bool screenOffEnabled, int minutes)
+    public static void Apply(bool screenOffEnabled, int minutes, bool silentFullscreenOff)
     {
         if (minutes < 1) minutes = 1;
         if (minutes > 60) minutes = 60;
-        bool changed = (_enabled != screenOffEnabled) || (_minutes != minutes);
+        bool changed = (_enabled != screenOffEnabled) || (_minutes != minutes) ||
+                       (_silentFullscreenOff != silentFullscreenOff);
         _enabled = screenOffEnabled;
         _minutes = minutes;
+        _silentFullscreenOff = silentFullscreenOff;
         if (!changed) return;
         SaveSettings();
         Log("settings: screenOff=" + _enabled + " minutes=" + _minutes);
@@ -136,11 +142,26 @@ public static class DisplayGuard
                 GameDetect.Hit hit = GameDetect.Find();
                 if (hit != null)
                 {
-                    game = hit.Name;
-                    if (game != _autoGameLogged)
+                    bool sound = false;
+                    try { sound = AudioActivity.IsPlaying(); } catch { }
+
+                    if (!sound && _silentFullscreenOff)
                     {
-                        _autoGameLogged = game;
-                        Log("auto game detected: " + game + " (not in games.txt, full screen + memory)");
+                        // 全屏但没声音，且设置是"无声也关屏" → 不当作游戏，允许按分钟关屏
+                        if (hit.Name != _silentLogged)
+                        {
+                            _silentLogged = hit.Name;
+                            Log("silent full screen ignored: " + hit.Name + " (no audio, option silentFullscreenOff=on)");
+                        }
+                    }
+                    else
+                    {
+                        game = hit.Name;
+                        if (game != _autoGameLogged)
+                        {
+                            _autoGameLogged = game;
+                            Log("auto game detected: " + game + " (not in games.txt, full screen" + (sound ? " + audio" : " + audio off") + ")");
+                        }
                     }
                 }
             }
@@ -431,6 +452,8 @@ public static class DisplayGuard
                 string v = line.Substring(eq + 1).Trim();
                 if (k.Equals("enabled", StringComparison.OrdinalIgnoreCase))
                     _enabled = v != "0";
+                else if (k.Equals("silent_fullscreen_off", StringComparison.OrdinalIgnoreCase))
+                    _silentFullscreenOff = v != "0";
                 else if (k.Equals("minutes", StringComparison.OrdinalIgnoreCase))
                 {
                     int m;
@@ -447,7 +470,9 @@ public static class DisplayGuard
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_iniPath));
             File.WriteAllText(_iniPath,
-                "# 游戏时暂停关屏\nenabled=" + (_enabled ? "1" : "0") + "\nminutes=" + _minutes + "\n",
+                "# 游戏时暂停关屏\nenabled=" + (_enabled ? "1" : "0") +
+                "\nminutes=" + _minutes +
+                "\nsilent_fullscreen_off=" + (_silentFullscreenOff ? "1" : "0") + "\n",
                 new UTF8Encoding(false));
         }
         catch { }
