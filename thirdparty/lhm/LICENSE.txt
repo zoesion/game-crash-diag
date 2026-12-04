@@ -1,18 +1,15 @@
-﻿LibreHardwareMonitorLib 0.9.3
+LibreHardwareMonitorLib 0.9.5
 https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
 License: Mozilla Public License 2.0 (MPL-2.0)
 Full text: https://www.mozilla.org/en-US/MPL/2.0/
 
-Files bundled here:
-  LibreHardwareMonitorLib.dll  (0.9.3, net472 build)
-  HidSharp.dll                 (2.6.4, netstandard2.0 build)
+版本说明：0.9.5 起改用 PawnIO（签名驱动）读取 MSR，不再使用已被微软列入
+漏洞驱动名单的 WinRing0，因此 Defender 不会拦截。
+PawnIO 本身不随本程序分发：若系统里没有（例如没装 Flydigi 空间站等厂商软件），
+请从 https://github.com/namazso/PawnIO 安装后再使用 DTS 温度读取。
 
-These libraries are used unmodified to read GPU / CPU sensors
-(temperature, power, clocks, fan speeds) on hardware where the
-vendor does not provide a command line tool - AMD GPUs in particular,
-where nvidia-smi has no equivalent.
-
-Source for both packages: https://www.nuget.org/packages/LibreHardwareMonitorLib/0.9.3
-                          https://www.nuget.org/packages/HidSharp/2.6.4
-
-GameCrashDiag itself is licensed under MIT; this directory is MPL-2.0.
+Files bundled here (LibreHardwareMonitorLib 0.9.5 的运行时依赖一并打包):
+  LibreHardwareMonitorLib.dll
+  HidSharp.dll, BlackSharp.Core.dll, DiskInfoToolkit.dll,
+  OxyPlot.dll, OxyPlot.WindowsForms.dll, RAMSPDToolkit-NDD.dll,
+  Microsoft.Bcl.*, System.* (若干 net472 兼容包)
