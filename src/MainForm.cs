@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.10";
+    public const string AppVersion = "v7.11";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -422,6 +422,8 @@ public sealed class MainForm : Form
         _menu.Items.Add(mTools);
         var tDx = mTools.DropDown.Items.Add(I18n.T("MenuDx", "DirectX 检查"));
         tDx.Click += (s, e) => ShowDirectX();
+        var tTemp = mTools.DropDown.Items.Add("温度来源说明（CPU 温度准不准）");
+        tTemp.Click += (s, e) => ShowTempSourceHelp();
         var tCodes = mTools.DropDown.Items.Add(I18n.T("MenuCodes", "错误码对照表"));
         tCodes.Click += (s, e) =>
         {
@@ -1054,10 +1056,18 @@ public sealed class MainForm : Form
                 haveReal = CpuSensors.TryReadFile(cpuSamplePath, out t, out coreMax, out pkgW, out coreCount);
             }
             catch { }
-            string newSource = haveReal ? "DTS" : "ACPI";
-            if (!haveReal || double.IsNaN(t) || t <= 0) t = ReadAcpiTemp();
-            if (haveReal && !double.IsNaN(coreMax) && coreMax > t) t = coreMax;
-            if (newSource != _cpuTempSource) LogLine("temp source changed to " + newSource + (haveReal && coreCount > 0 ? (" (" + coreCount + " cores)") : ""));
+            // 只有"读到并且数值有效"才算 DTS，否则按 ACPI 标注并读取 ACPI
+            string newSource;
+            if (haveReal && !double.IsNaN(t) && t > 0)
+            {
+                newSource = "DTS";
+                if (!double.IsNaN(coreMax) && coreMax > t) t = coreMax;
+            }
+            else
+            {
+                newSource = "ACPI";
+                t = ReadAcpiTemp();
+            }
             _cpuTempSource = newSource;
             _cpuPower = (haveReal && !double.IsNaN(pkgW)) ? pkgW : 0;
             if (!double.IsNaN(t) && t > 0) _lastCpuTemp = Math.Round(t, 1);
@@ -1317,7 +1327,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.10  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.11  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1712,7 +1722,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.10\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.11\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1725,7 +1735,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.10 (C#)\n数据目录: " + _root;
+            "版本: v7.11 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2074,7 +2084,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.10 (C#)";
+        d.Version = "v7.11 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2188,6 +2198,40 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) { LogLine("awake settings failed: " + ex.Message); }
     }
+    private void ShowTempSourceHelp()
+    {
+        try
+        {
+            bool pawn = CpuSensors.IsPawnIoPresent();
+            string cpuSample = Path.Combine(_root, "data", "cpu-sample.txt");
+            bool dts = File.Exists(cpuSample) && (DateTime.Now - File.GetLastWriteTime(cpuSample)).TotalSeconds <= 20;
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("当前状态");
+            sb.AppendLine("  CPU 温度来源 : " + (dts ? "DTS（CPU 内部传感器，准确）" : "ACPI 热区 —— 误差可能很大，仅供参考"));
+            sb.AppendLine("  PawnIO 驱动  : " + (pawn ? "已安装" : "未安装"));
+            sb.AppendLine();
+            sb.AppendLine("为什么会有差别");
+            sb.AppendLine("  · DTS 是 CPU 硅片内部的数字温度传感器，逐核读数，最准");
+            sb.AppendLine("  · ACPI 热区是主板/固件报给系统的平台值，粒度粗、常被封顶");
+            sb.AppendLine("    （本机曾长期报 96.1°C，实际硅片只有 50~60°C）");
+            sb.AppendLine();
+            sb.AppendLine("读 DTS 需要什么");
+            sb.AppendLine("  · 需要一个能读 CPU MSR 寄存器的内核驱动");
+            sb.AppendLine("  · 老方案 WinRing0 已被微软列入漏洞驱动名单，Defender 会拦");
+            sb.AppendLine("  · 现在用 PawnIO（开源 + 官方签名），由 LibreHardwareMonitor 0.9.5 调用");
+            sb.AppendLine();
+            sb.AppendLine("想要准确温度怎么办");
+            sb.AppendLine("  1. 安装 PawnIO： https://github.com/namazso/PawnIO/releases");
+            sb.AppendLine("  2. 装完重启本程序（提权助手会自动开始读 DTS）");
+            sb.AppendLine("  3. 网页/报告的 CPU 温度会变成 (DTS 准确)");
+            sb.AppendLine();
+            sb.AppendLine("注意：不装也能用，只是 CPU 温度按“仅供参考”处理。");
+            var dlg = new TextDialog("温度来源说明", sb.ToString(), false, null);
+            dlg.ShowDialog(this);
+        }
+        catch (Exception ex) { LogLine("temp source help failed: " + ex.Message); }
+    }
+
     private void ShowWebPanelSettings()
     {
         try

@@ -312,11 +312,16 @@ public static class CrashReport
         {
             string cpuSample = Path.Combine(root, "data", "cpu-sample.txt");
             bool dts = File.Exists(cpuSample) && (DateTime.Now - File.GetLastWriteTime(cpuSample)).TotalSeconds <= 20;
-            sb.AppendLine("  CPU 温度来源 : " + (dts ? "DTS（CPU 内部传感器，准确）" : "ACPI 热区（平台近似值，可能被封顶）"));
+            sb.AppendLine("  CPU 温度来源 : " + (dts
+                ? "DTS（CPU 内部传感器，准确）"
+                : "ACPI 热区 —— 误差可能很大，仅供参考"));
             if (!dts)
             {
                 bool pawn = CpuSensors.IsPawnIoPresent();
-                sb.AppendLine("  说明 : 未读到 DTS" + (pawn ? "（已装 PawnIO，但提权助手没在跑？）" : "（系统里没有 PawnIO 驱动，装一个才能读准确温度）"));
+                sb.AppendLine("  说明 : 未读到 DTS" + (pawn
+                    ? "（已装 PawnIO，但提权助手没在跑？）"
+                    : "（系统里没有 PawnIO 驱动）。想要准确温度：安装 PawnIO 后重启本程序，"
+                      + "下载地址 https://github.com/namazso/PawnIO/releases"));
             }
         }
         catch { }

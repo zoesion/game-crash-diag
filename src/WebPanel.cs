@@ -279,7 +279,7 @@ async function tick(){
   document.getElementById('gt').textContent = gt==null?'--':gt+'°C';
   document.getElementById('ct').textContent = ct==null?'--':ct+'°C';
   const csrc = document.getElementById('csrc');
-  if (csrc) { const s = j['cpu_temp_source']||''; csrc.textContent = s==='DTS' ? '(DTS)' : (s ? '(ACPI 近似)' : ''); }
+  if (csrc) { const s = j['cpu_temp_source']||''; csrc.textContent = s==='DTS' ? '(DTS 准确)' : (s==='ACPI' ? '(ACPI 近似 · 误差大 · 仅供参考)' : ''); csrc.style.color = (s==='ACPI') ? '#e8a03c' : '#8b8b9c'; }
   document.getElementById('gp').textContent = (pick(j,['gpu_power_w'])??'--')+' W';
   document.getElementById('gc').textContent = (pick(j,['gpu_clock_mhz'])??'--')+' MHz';
   const used=pick(j,['vram_used_mb']), total=pick(j,['vram_total_mb'])||16384;
