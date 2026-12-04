@@ -495,7 +495,7 @@ internal static class Program
         try { Application.EnableVisualStyles(); } catch { }
         try
         {
-            using (var f = new PowerProfileForm(false, 50, 100, 2, false))
+            using (var f = new PowerProfileForm(false, 50, 100, 2, false, true))
             {
                 f.StartPosition = FormStartPosition.Manual;
                 f.Location = new System.Drawing.Point(240, 160);

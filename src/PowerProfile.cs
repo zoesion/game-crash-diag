@@ -20,6 +20,8 @@ public static class PowerProfile
     private static int _gameMaxPct = 100;
     private static int _gameBoostMode = 2;      // 2 = Aggressive
     private static bool _applied;
+    private static bool _switchScheme = true;         // 游戏时切到专用电源方案
+    private static string _savedScheme = "";          // 进入游戏前的方案 GUID
 
     // 进入游戏前保存的原始值
     private static int _savedMin = -1;
@@ -31,6 +33,8 @@ public static class PowerProfile
     public static int GameMaxPct { get { return _gameMaxPct; } }
     public static int GameBoostMode { get { return _gameBoostMode; } }
     public static bool Applied { get { return _applied; } }
+    public static bool SwitchScheme { get { return _switchScheme; } }
+    public const string GameSchemeName = "GameCrashDiag 游戏";
     /// <summary>这台机器的电源方案是否暴露了睿频模式设置（有些 MSI 机型没有）。</summary>
     public static bool BoostSupported { get { return ReadValue("PERFBOOSTMODE") >= 0; } }
 
@@ -72,6 +76,7 @@ public static class PowerProfile
                 else if (k == "saved_min" && int.TryParse(v, out n)) _savedMin = n;
                 else if (k == "saved_max" && int.TryParse(v, out n)) _savedMax = n;
                 else if (k == "saved_boost" && int.TryParse(v, out n)) _savedBoost = n;
+                else if (k == "switch_scheme") _switchScheme = (v == "1");
             }
         }
         catch { }
@@ -79,6 +84,12 @@ public static class PowerProfile
 
     public static void Save(bool enabled, int minPct, int maxPct, int boostMode)
     {
+        Save(enabled, minPct, maxPct, boostMode, _switchScheme);
+    }
+
+    public static void Save(bool enabled, int minPct, int maxPct, int boostMode, bool switchScheme)
+    {
+        _switchScheme = switchScheme;
         try
         {
             Directory.CreateDirectory(Path.Combine(_root, "data"));
@@ -91,6 +102,7 @@ public static class PowerProfile
             sb.AppendLine("game_min_pct=" + Clamp(minPct, 5, 100));
             sb.AppendLine("game_max_pct=" + Clamp(maxPct, 5, 100));
             sb.AppendLine("game_boost_mode=" + Clamp(boostMode, 0, 6));
+            sb.AppendLine("switch_scheme=" + (_switchScheme ? "1" : "0"));
             if (_savedMin >= 0) sb.AppendLine("saved_min=" + _savedMin);
             if (_savedMax >= 0) sb.AppendLine("saved_max=" + _savedMax);
             if (_savedBoost >= 0) sb.AppendLine("saved_boost=" + _savedBoost);
@@ -135,9 +147,12 @@ public static class PowerProfile
     {
         Load();
         if (!_enabled) return;
+        // 先记下"进入游戏前"的原值，再切方案，否则会把游戏方案的值当成原值
         _savedMin = ReadValue("PROCTHROTTLEMIN");
         _savedMax = ReadValue("PROCTHROTTLEMAX");
         _savedBoost = ReadValue("PERFBOOSTMODE");
+        _savedScheme = ActiveScheme();
+        if (_switchScheme) SwitchToGameScheme();
         Save(_enabled, _gameMinPct, _gameMaxPct, _gameBoostMode);
         SetValue("PROCTHROTTLEMIN", _gameMinPct);
         SetValue("PROCTHROTTLEMAX", _gameMaxPct);
@@ -157,8 +172,76 @@ public static class PowerProfile
         SetValue("PROCTHROTTLEMIN", min);
         SetValue("PROCTHROTTLEMAX", max);
         if (_savedBoost >= 0) SetValue("PERFBOOSTMODE", boost);
+        if (_switchScheme && _savedScheme.Length > 0)
+        {
+            Run("powercfg /setactive " + _savedScheme);
+            Log("power profile: scheme restored to " + _savedScheme);
+        }
         Log(string.Format("power profile: game end -> restored min {0}% max {1}% boost {2}", min, max, BoostName(boost)));
         _applied = false;
+    }
+
+    /// <summary>当前电源方案 GUID。</summary>
+    public static string ActiveScheme()
+    {
+        try
+        {
+            string output = Run("powercfg /getactivescheme");
+            int idx = output.IndexOf("GUID:", StringComparison.OrdinalIgnoreCase);
+            if (idx < 0) return "";
+            string rest = output.Substring(idx + 5).Trim();
+            int sp = rest.IndexOf((char)0x20);
+            if (sp > 0) rest = rest.Substring(0, sp);
+            return rest.Trim();
+        }
+        catch { return ""; }
+    }
+
+    /// <summary>找到（必要时创建）专用游戏方案，然后切过去。</summary>
+    private static void SwitchToGameScheme()
+    {
+        try
+        {
+            string guid = FindSchemeByName(GameSchemeName);
+            if (guid.Length == 0)
+            {
+                // 复制当前方案，再改名
+                string cur = ActiveScheme();
+                if (cur.Length == 0) { Log("power profile: cannot read active scheme, skipped switching"); return; }
+                string output = Run("powercfg -duplicatescheme " + cur);
+                int idx = output.IndexOf("GUID:", StringComparison.OrdinalIgnoreCase);
+                if (idx < 0) { Log("power profile: duplicate failed: " + output.Trim()); return; }
+                string rest = output.Substring(idx + 5).Trim();
+                int sp = rest.IndexOf((char)0x20);
+                if (sp > 0) rest = rest.Substring(0, sp);
+                guid = rest.Trim();
+                Run("powercfg -changename " + guid + " \"" + GameSchemeName + "\" \"GameCrashDiag 游戏时使用：处理器最小状态拉高、PCIe 不节能\"");
+                Log("power profile: created scheme " + guid);
+            }
+            Run("powercfg /setactive " + guid);
+            Log("power profile: switched to game scheme " + guid);
+        }
+        catch (Exception ex) { Log("power profile: switch scheme failed: " + ex.Message); }
+    }
+
+    private static string FindSchemeByName(string name)
+    {
+        try
+        {
+            string output = Run("powercfg /list");
+            foreach (string line in output.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (line.IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                int idx = line.IndexOf("GUID:", StringComparison.OrdinalIgnoreCase);
+                if (idx < 0) continue;
+                string rest = line.Substring(idx + 5).Trim();
+                int sp = rest.IndexOf((char)0x20);
+                if (sp > 0) rest = rest.Substring(0, sp);
+                return rest.Trim();
+            }
+        }
+        catch { }
+        return "";
     }
 
     // ── powercfg 封装 ─────────────────────────────────────────────

@@ -15,16 +15,19 @@ public sealed class PowerProfileForm : Form
     private readonly NumericUpDown _numMin;
     private readonly NumericUpDown _numMax;
     private readonly ComboBox _cmbBoost;
+    private readonly CheckBox _chkScheme;
 
     public bool ResultEnabled { get; private set; }
     public int ResultMinPct { get; private set; }
     public int ResultMaxPct { get; private set; }
     public int ResultBoostMode { get; private set; }
+    public bool ResultSwitchScheme { get; private set; }
 
     private int S(float v) { return (int)Math.Round(v * _s); }
 
-    public PowerProfileForm(bool enabled, int minPct, int maxPct, int boostMode, bool boostSupported)
+    public PowerProfileForm(bool enabled, int minPct, int maxPct, int boostMode, bool boostSupported, bool switchScheme)
     {
+        ResultSwitchScheme = switchScheme;
         ResultEnabled = enabled;
         ResultMinPct = minPct;
         ResultMaxPct = maxPct;
@@ -45,7 +48,7 @@ public sealed class PowerProfileForm : Form
         BackColor = CBg;
         ForeColor = CText;
         Font = new Font("Microsoft YaHei UI", 9.5f);
-        ClientSize = new Size(S(440), S(360));
+        ClientSize = new Size(S(440), S(392));
 
         int left = S(20);
         int width = S(400);
@@ -128,16 +131,24 @@ public sealed class PowerProfileForm : Form
         _cmbBoost.ForeColor = CText;
         Controls.Add(_cmbBoost);
 
+        _chkScheme = new CheckBox();
+        _chkScheme.Text = "游戏时切换到专用电源方案（第一次会自动创建）";
+        _chkScheme.ForeColor = CText;
+        _chkScheme.AutoSize = true;
+        _chkScheme.Checked = switchScheme;
+        _chkScheme.Location = new Point(left, S(228));
+        Controls.Add(_chkScheme);
+
         var lblHint = new Label();
         lblHint.ForeColor = CDim;
-        lblHint.Bounds = new Rectangle(left, S(256), width, S(44));
+        lblHint.Bounds = new Rectangle(left, S(260), width, S(44));
         lblHint.Text = "说明：只改 Windows 电源方案里的处理器设置（powercfg），不需要管理员，不碰固件。";
         Controls.Add(lblHint);
 
         var btnOk = new Button();
         btnOk.Text = "确定";
         btnOk.Size = new Size(S(82), S(30));
-        btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(312));
+        btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(344));
         btnOk.FlatStyle = FlatStyle.Flat;
         btnOk.FlatAppearance.BorderColor = CAccent;
         btnOk.ForeColor = CText;
@@ -147,7 +158,7 @@ public sealed class PowerProfileForm : Form
         var btnCancel = new Button();
         btnCancel.Text = "取消";
         btnCancel.Size = new Size(S(82), S(30));
-        btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(312));
+        btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(344));
         btnCancel.FlatStyle = FlatStyle.Flat;
         btnCancel.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 104);
         btnCancel.ForeColor = CText;
@@ -174,6 +185,7 @@ public sealed class PowerProfileForm : Form
         ResultMinPct = (int)_numMin.Value;
         ResultMaxPct = (int)_numMax.Value;
         ResultBoostMode = _cmbBoost.Enabled ? _cmbBoost.SelectedIndex : ResultBoostMode;
+        ResultSwitchScheme = _chkScheme.Checked;
         DialogResult = DialogResult.OK;
         Close();
     }

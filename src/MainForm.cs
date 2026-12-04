@@ -2094,11 +2094,12 @@ public sealed class MainForm : Form
         {
             PowerProfile.Load();
             using (var dlg = new PowerProfileForm(PowerProfile.Enabled, PowerProfile.GameMinPct,
-                       PowerProfile.GameMaxPct, PowerProfile.GameBoostMode, PowerProfile.BoostSupported))
+                       PowerProfile.GameMaxPct, PowerProfile.GameBoostMode, PowerProfile.BoostSupported,
+                       PowerProfile.SwitchScheme))
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                 {
-                    PowerProfile.Save(dlg.ResultEnabled, dlg.ResultMinPct, dlg.ResultMaxPct, dlg.ResultBoostMode);
+                    PowerProfile.Save(dlg.ResultEnabled, dlg.ResultMinPct, dlg.ResultMaxPct, dlg.ResultBoostMode, dlg.ResultSwitchScheme);
                     LogLine("power profile saved: enabled=" + dlg.ResultEnabled + " min=" + dlg.ResultMinPct +
                             " max=" + dlg.ResultMaxPct + " boost=" + dlg.ResultBoostMode);
                 }
