@@ -20,6 +20,8 @@ $argLine = @(
     '/reference:System.Drawing.dll',
     '/reference:System.Windows.Forms.dll',
     '/reference:System.Management.dll',
+      '/reference:"D:\Program Files\GameCrashDiag7\thirdparty\lhm\LibreHardwareMonitorLib.dll"',
+      '/reference:"D:\Program Files\GameCrashDiag7\thirdparty\lhm\HidSharp.dll"',
     $files
 ) -join ' '
 

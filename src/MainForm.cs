@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.05";
+    public const string AppVersion = "v7.06";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -1038,14 +1038,26 @@ public sealed class MainForm : Form
         s.Time = DateTime.Now;
         _cpu.Read(out s.CpuMhz, out s.CpuLoad, out s.ActiveCores, out s.TotalCores, out s.RamPct);
 
-        // CPU 温度只走 ACPI 热区：v7 不再引用 LibreHardwareMonitor（它需要 WinRing0 驱动）
+        // CPU 温度优先用提权助手写的真实 DTS 读数（PawnIO + LHM），读不到再退回 ACPI 热区
         if ((s.Time - _cpuTempAt).TotalSeconds >= 5)
         {
-            double t = ReadAcpiTemp();
-            string newSource = "ACPI";
-            if (newSource != _cpuTempSource) LogLine("temp source changed to " + newSource);
+            double t = double.NaN;
+            double coreMax = double.NaN;
+            double pkgW = double.NaN;
+            int coreCount = 0;
+            string cpuSamplePath = Path.Combine(_root, "data", "cpu-sample.txt");
+            bool haveReal = false;
+            try
+            {
+                haveReal = CpuSensors.TryReadFile(cpuSamplePath, out t, out coreMax, out pkgW, out coreCount);
+            }
+            catch { }
+            string newSource = haveReal ? "DTS" : "ACPI";
+            if (!haveReal || double.IsNaN(t) || t <= 0) t = ReadAcpiTemp();
+            if (haveReal && !double.IsNaN(coreMax) && coreMax > t) t = coreMax;
+            if (newSource != _cpuTempSource) LogLine("temp source changed to " + newSource + (haveReal && coreCount > 0 ? (" (" + coreCount + " cores)") : ""));
             _cpuTempSource = newSource;
-            _cpuPower = 0;   // 封装功耗需要 Ring0，v7 不读
+            _cpuPower = (haveReal && !double.IsNaN(pkgW)) ? pkgW : 0;
             if (!double.IsNaN(t) && t > 0) _lastCpuTemp = Math.Round(t, 1);
             _cpuTempAt = s.Time;
         }
@@ -1303,7 +1315,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.05  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.06  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1698,7 +1710,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.05\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.06\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1711,7 +1723,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.05 (C#)\n数据目录: " + _root;
+            "版本: v7.06 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2060,7 +2072,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.05 (C#)";
+        d.Version = "v7.06 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

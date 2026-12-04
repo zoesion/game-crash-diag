@@ -214,12 +214,29 @@ public static class GpuControl
         string cmd = Path.Combine(root, "data", "gpu_cmd.txt");
         Directory.CreateDirectory(Path.Combine(root, "data"));
 
-        WriteLog(log, "helper started");
+        // 同一个提权进程顺便把 CPU 真实温度写出来（PawnIO 设备只允许管理员访问）
+        string cpuSample = Path.Combine(root, "data", "cpu-sample.txt");
+        CpuSensors.Init(Path.Combine(root, "thirdparty", "lhm"));
+        WriteLog(log, "helper started, cpu sensors ready=" + CpuSensors.Ready);
         while (true)
         {
             try
             {
                 File.WriteAllText(heartbeat, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), new UTF8Encoding(false));
+                try
+                {
+                    double pkgT, coreT, pkgW;
+                    int cores;
+                    if (CpuSensors.Read(out pkgT, out coreT, out pkgW, out cores))
+                    {
+                        string line = DateTime.Now.Ticks + "|" +
+                                      (double.IsNaN(pkgT) ? "0" : pkgT.ToString("0.0")) + "|" +
+                                      (double.IsNaN(coreT) ? "0" : coreT.ToString("0.0")) + "|" +
+                                      (double.IsNaN(pkgW) ? "0" : pkgW.ToString("0.0")) + "|" + cores;
+                        File.WriteAllText(cpuSample, line, new UTF8Encoding(false));
+                    }
+                }
+                catch { }
                 if (File.Exists(cmd))
                 {
                     string[] queued = File.ReadAllLines(cmd, Encoding.UTF8);
