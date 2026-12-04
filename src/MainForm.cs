@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.02";
+    public const string AppVersion = "v7.03";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -327,84 +327,131 @@ public sealed class MainForm : Form
         _tip.BorderStyle = BorderStyle.FixedSingle;
         Controls.Add(_tip);
 
+        // ── 菜单结构（v7.03 重新分组）──────────────────────────────
+        // 顶部两个高频操作常驻，其余按用途收进子菜单
         _menu = new ContextMenuStrip();
         _miStart = _menu.Items.Add(I18n.T("MenuStart", "开始记录"));
         _miStart.Click += (s, e) => ToggleLogging();
-        var miLog = _menu.Items.Add(I18n.T("MenuLogs", "打开数据目录"));
-        miLog.Click += (s, e) => OpenPath(_store.LogDir);
-        var miLast = _menu.Items.Add(I18n.T("MenuLastReport", "打开最近一份报告"));
-        miLast.Click += (s, e) => OpenLatestReport();
-        var miRep = _menu.Items.Add(I18n.T("MenuReports", "打开报告目录（崩溃 / 对局）"));
-        miRep.Click += (s, e) => OpenPath(Path.Combine(_root, "reports"));
-        var miDiag = _menu.Items.Add(I18n.T("MenuDiag", "诊断报告"));
-        miDiag.Click += (s, e) => ShowDiagnosis();
+        var miMain = _menu.Items.Add("打开主窗口");
+        miMain.Click += (s, e) => ShowFromTray();
         _menu.Items.Add(new ToolStripSeparator());
-        var miClear = new ToolStripMenuItem(I18n.T("MenuClear", "清空数据"));
-        _menu.Items.Add(miClear);
-        var miClearChart = miClear.DropDown.Items.Add(I18n.T("ClearChart", "清空曲线（只清屏幕上的）"));
-        miClearChart.Click += (s, e) =>
+
+        // ── 数据与报告 ─────────────────────────────────────────────
+        var mData = new ToolStripMenuItem("数据与报告");
+        _menu.Items.Add(mData);
+        var dLog = mData.DropDown.Items.Add(I18n.T("MenuLogs", "打开数据目录"));
+        dLog.Click += (s, e) => OpenPath(_store.LogDir);
+        var dLast = mData.DropDown.Items.Add(I18n.T("MenuLastReport", "打开最近一份报告"));
+        dLast.Click += (s, e) => OpenLatestReport();
+        var dRep = mData.DropDown.Items.Add("打开报告目录（崩溃 / 对局）");
+        dRep.Click += (s, e) => OpenPath(Path.Combine(_root, "reports"));
+        var dDiag = mData.DropDown.Items.Add(I18n.T("MenuDiag", "诊断报告"));
+        dDiag.Click += (s, e) => ShowDiagnosis();
+        var dGpu = mData.DropDown.Items.Add(I18n.T("MenuGpuFaults", "显卡报错统计（TDR / SM 异常）"));
+        dGpu.Click += (s, e) =>
+        {
+            var dlg2 = new TextDialog("显卡报错统计", PowerEvents.GpuFaultReport(24), false, null);
+            dlg2.ShowDialog(this);
+        };
+        var dTemp = mData.DropDown.Items.Add("温度档案（每天一行）");
+        dTemp.Click += (s, e) => OpenTempArchive();
+        mData.DropDown.Items.Add(new ToolStripSeparator());
+        var dClear = new ToolStripMenuItem(I18n.T("MenuClear", "清空数据"));
+        mData.DropDown.Items.Add(dClear);
+        var dClearChart = dClear.DropDown.Items.Add(I18n.T("ClearChart", "清空曲线（只清屏幕上的）"));
+        dClearChart.Click += (s, e) =>
         {
             _tTime.Clear(); _gTemp.Clear(); _gPower.Clear();
             _cTime.Clear(); _cTemp.Clear(); _cFreq.Clear();
             _sessionCount = 0;
             Draw();
         };
-        var miClearAll = miClear.DropDown.Items.Add(I18n.T("ClearAll", "清空全部历史（删 logs / reports）"));
-        miClearAll.Click += (s, e) => ClearAllData();
-        _menu.Items.Add(new ToolStripSeparator());
-        var miDx = _menu.Items.Add(I18n.T("MenuDx", "DirectX 检查"));
-        miDx.Click += (s, e) => ShowDirectX();
-        var miAuto = _menu.Items.Add(I18n.T("MenuAuto", "开机自动启动"));
-        miAuto.Click += (s, e) => ToggleAutoStart(miAuto);
+        var dClearAll = dClear.DropDown.Items.Add(I18n.T("ClearAll", "清空全部历史（删 logs / reports）"));
+        dClearAll.Click += (s, e) => ClearAllData();
 
-        // ── 游戏时不关屏 ─────────────────────────────────────────
-        _menu.Items.Add(new ToolStripSeparator());
-        _miAwakeStatus = (ToolStripMenuItem)_menu.Items.Add("状态：读取中");
-        _miAwakeStatus.Enabled = false;
-        _miAwakeMin = (ToolStripMenuItem)_menu.Items.Add("关屏设置…（关屏 5 分钟）");
-        _miAwakeMin.Click += (s, e) => ShowAwakeSettings();
-        _miGpuControl = (ToolStripMenuItem)_menu.Items.Add("显卡控制（实验，默认关闭）…");
+        // ── 查看 ───────────────────────────────────────────────────
+        var mView = new ToolStripMenuItem("查看");
+        _menu.Items.Add(mView);
+        var vWeb = mView.DropDown.Items.Add("监控页面（手机 / 浏览器）");
+        vWeb.Click += (s, e) => OpenWebPanel();
+        var vApi = mView.DropDown.Items.Add(I18n.T("MenuStatusApi", "状态接口说明（-Status）"));
+        vApi.Click += (s, e) => ShowStatusApi();
+
+        // ── 性能与游戏 ─────────────────────────────────────────────
+        var mPerf = new ToolStripMenuItem("性能与游戏");
+        _menu.Items.Add(mPerf);
+        _miGpuControl = (ToolStripMenuItem)mPerf.DropDown.Items.Add("显卡控制…");
         _miGpuControl.Click += (s, e) => ShowGpuControlSettings();
-        var miWeb = _menu.Items.Add("打开监控页面（手机/浏览器）");
-        miWeb.Click += (s, e) => OpenWebPanel();
-        var miTempArchive = _menu.Items.Add("查看温度档案（每天一行）");
-        miTempArchive.Click += (s, e) => OpenTempArchive();
-        _miPowerProfile = (ToolStripMenuItem)_menu.Items.Add("电源与 CPU 状态…");
+        _miPowerProfile = (ToolStripMenuItem)mPerf.DropDown.Items.Add("电源 / CPU…");
         _miPowerProfile.Click += (s, e) => ShowPowerProfileSettings();
-        _miGpuHogs = (ToolStripMenuItem)_menu.Items.Add("游戏时清理后台 GPU 占用…");
+        _miGpuHogs = (ToolStripMenuItem)mPerf.DropDown.Items.Add("游戏时清理后台 GPU 占用…");
         _miGpuHogs.Click += (s, e) => ShowGpuHogsSettings();
-        var miAwakeList = _menu.Items.Add("打开游戏名单（games.txt）");
-        miAwakeList.Click += (s, e) => OpenGamesList();
-        _menu.Opening += (s, e) => { RefreshAwakeMenu(); RefreshGpuControlMenu(); RefreshPowerProfileMenu(); };
+        mPerf.DropDown.Items.Add(new ToolStripSeparator());
+        var pList = mPerf.DropDown.Items.Add("打开游戏名单（games.txt）");
+        pList.Click += (s, e) => OpenGamesList();
+
+        // ── 屏幕与启动 ─────────────────────────────────────────────
+        var mScreen = new ToolStripMenuItem("屏幕与启动");
+        _menu.Items.Add(mScreen);
+        _miAwakeStatus = (ToolStripMenuItem)mScreen.DropDown.Items.Add("关屏：读取中");
+        _miAwakeStatus.Enabled = false;
+        var miAwakeMin = new ToolStripMenuItem("关屏时间");
+        mScreen.DropDown.Items.Add(miAwakeMin);
+        _miAwakeMin = miAwakeMin;
+        var miOff = miAwakeMin.DropDown.Items.Add("关闭（永不关屏）");
+        miOff.Click += (s, e) => { DisplayGuard.Apply(false, DisplayGuard.Minutes, DisplayGuard.SilentFullscreenOff); RefreshAwakeMenu(); };
+        miAwakeMin.DropDown.Items.Add(new ToolStripSeparator());
+        int[] minuteChoices = new int[] { 1, 2, 3, 5, 10, 15, 20, 30, 45, 60 };
+        foreach (int mm in minuteChoices)
+        {
+            int captured = mm;
+            var mi = miAwakeMin.DropDown.Items.Add(captured + " 分钟");
+            mi.Click += (s, e) => { DisplayGuard.Apply(true, captured, DisplayGuard.SilentFullscreenOff); RefreshAwakeMenu(); };
+        }
+        miAwakeMin.DropDown.Items.Add(new ToolStripSeparator());
+        var miAwakeCustom = miAwakeMin.DropDown.Items.Add("其他设置…（开关 / 秒数 / 静音全屏）");
+        miAwakeCustom.Click += (s, e) => ShowAwakeSettings();
+        mScreen.DropDown.Items.Add(new ToolStripSeparator());
+        _miAutoStart = (ToolStripMenuItem)mScreen.DropDown.Items.Add(I18n.T("MenuAuto", "开机自动启动"));
+        _miAutoStart.Click += (s, e) => ToggleAutoStart(_miAutoStart);
+
+        // ── 工具 ───────────────────────────────────────────────────
+        var mTools = new ToolStripMenuItem("工具");
+        _menu.Items.Add(mTools);
+        var tDx = mTools.DropDown.Items.Add(I18n.T("MenuDx", "DirectX 检查"));
+        tDx.Click += (s, e) => ShowDirectX();
+        var tCodes = mTools.DropDown.Items.Add(I18n.T("MenuCodes", "错误码对照表"));
+        tCodes.Click += (s, e) =>
+        {
+            var dlgCodes = new TextDialog("错误码对照表", ErrorCodes.Table(), false, null);
+            dlgCodes.ShowDialog(this);
+        };
+
+        // ── 底部：语言 / 更新 / 关于 / 卸载 / 退出 ──────────────────
+        _menu.Items.Add(new ToolStripSeparator());
         var miLang = new ToolStripMenuItem(I18n.T("MenuLang", "语言 / Language"));
         _menu.Items.Add(miLang);
         var miZh = miLang.DropDown.Items.Add("简体中文");
         miZh.Click += (s, e) => SwitchLanguage("zh-CN");
         var miEn = miLang.DropDown.Items.Add("English");
         miEn.Click += (s, e) => SwitchLanguage("en-US");
-        _menu.Items.Add(new ToolStripSeparator());
-        var miGpu = _menu.Items.Add(I18n.T("MenuGpuFaults", "显卡报错统计（TDR / SM 异常）"));
-        miGpu.Click += (s, e) =>
-        {
-            var dlg2 = new TextDialog("显卡报错统计", PowerEvents.GpuFaultReport(24), false, null);
-            dlg2.ShowDialog(this);
-        };
-        var miCodes = _menu.Items.Add(I18n.T("MenuCodes", "错误码对照表"));
-        miCodes.Click += (s, e) =>
-        {
-            var dlgCodes = new TextDialog("错误码对照表", ErrorCodes.Table(), false, null);
-            dlgCodes.ShowDialog(this);
-        };
         var miUpdate = _menu.Items.Add(I18n.T("MenuUpdate", "检查更新"));
         miUpdate.Click += (s, e) => CheckUpdates();
-        var miUninst = _menu.Items.Add(I18n.T("MenuUninst", "卸载本程序"));
-        miUninst.Click += (s, e) => RunUninstaller();
-        var miApi = _menu.Items.Add(I18n.T("MenuStatusApi", "状态接口说明（-Status）"));
-        miApi.Click += (s, e) => ShowStatusApi();
         var miAbout = _menu.Items.Add(I18n.T("MenuAbout", "关于"));
         miAbout.Click += (s, e) => ShowAbout();
+        _menu.Items.Add(new ToolStripSeparator());
+        var miUninst = _menu.Items.Add(I18n.T("MenuUninst", "卸载本程序"));
+        miUninst.Click += (s, e) => RunUninstaller();
         var miExit = _menu.Items.Add(I18n.T("TrayExit", "退出"));
         miExit.Click += (s, e) => { _exitFlag = true; Close(); };
+
+        _menu.Opening += (s, e) =>
+        {
+            RefreshAwakeMenu();
+            RefreshGpuControlMenu();
+            RefreshPowerProfileMenu();
+            RefreshAutoStartMenu();
+        };
 
         btnMenu.Click += (s, e) => _menu.Show(btnMenu, new Point(0, btnMenu.Height));
 
@@ -1122,6 +1169,7 @@ public sealed class MainForm : Form
     private ToolStripMenuItem _miGpuHogs;
     private ToolStripMenuItem _miGpuControl;
     private ToolStripMenuItem _miPowerProfile;
+    private ToolStripMenuItem _miAutoStart;
     private Label _lblSrc;
     private string _sampleSource = "";
     private System.Threading.Timer _awakeTimer;
@@ -1254,7 +1302,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.02  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.03  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1649,7 +1697,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.02\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.03\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1662,7 +1710,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.02 (C#)\n数据目录: " + _root;
+            "版本: v7.03 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2011,7 +2059,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.02 (C#)";
+        d.Version = "v7.03 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2066,15 +2114,46 @@ public sealed class MainForm : Form
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunName = "GameCrashDiag7";
 
+    private void RefreshAutoStartMenu()
+    {
+        try
+        {
+            if (_miAutoStart == null) return;
+            bool on = false;
+            using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey, false))
+            {
+                if (key != null) on = key.GetValue(RunName) != null;
+            }
+            _miAutoStart.Text = I18n.T("MenuAuto", "开机自动启动") + (on ? "    ✓ 已开启" : "    ✗ 已关闭");
+        }
+        catch { }
+    }
+
     private void RefreshAwakeMenu()
     {
         try
         {
-            if (_miAwakeStatus != null) _miAwakeStatus.Text = "状态：" + DisplayGuard.StatusText();
-            if (_miAwakeToggle != null)
-                _miAwakeToggle.Text = "游戏时暂停关屏：" + (DisplayGuard.Enabled ? "已开启" : "已关闭");
+            if (_miAwakeStatus != null)
+                _miAwakeStatus.Text = "关屏：" + DisplayGuard.StatusText();
             if (_miAwakeMin != null)
-                _miAwakeMin.Text = "关屏时间：" + DisplayGuard.Minutes + " 分钟（点击切换）";
+            {
+                string suffix = DisplayGuard.Enabled ? ("（当前 " + DisplayGuard.Minutes + " 分钟）") : "（已关闭）";
+                _miAwakeMin.Text = "关屏时间" + suffix;
+                foreach (ToolStripItem it in _miAwakeMin.DropDownItems)
+                {
+                    ToolStripMenuItem mi = it as ToolStripMenuItem;
+                    if (mi == null) continue;
+                    if (mi.Text.StartsWith("关闭", StringComparison.Ordinal))
+                    {
+                        mi.Checked = !DisplayGuard.Enabled;
+                        continue;
+                    }
+                    string first = mi.Text.Split((char)32)[0];
+                    int n;
+                    if (int.TryParse(first, out n))
+                        mi.Checked = DisplayGuard.Enabled && (n == DisplayGuard.Minutes);
+                }
+            }
         }
         catch { }
     }

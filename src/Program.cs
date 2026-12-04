@@ -77,9 +77,14 @@ internal static class Program
         bool awakeShot = false;
     bool gpuCtlShot = false;
     bool powerShot = false;
+    bool menuShot = false;
+    bool subMenuShot = false;
+    int subMenuIndex = 0;
         string awakeShotPath = "";
     string gpuCtlShotPath = "";
     string powerShotPath = "";
+    string menuShotPath = "";
+    string subMenuShotPath = "";
         bool trayZoneTest = false;
         bool trayIconsTest = false;
         bool ensureTray = false;
@@ -111,6 +116,8 @@ internal static class Program
             else if (args[i] == "-TestAwakeShot" && i + 1 < args.Length) { awakeShot = true; awakeShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestGpuCtlShot" && i + 1 < args.Length) { gpuCtlShot = true; gpuCtlShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestPowerShot" && i + 1 < args.Length) { powerShot = true; powerShotPath = args[i + 1]; i++; }
+            else if (args[i] == "-TestMenuShot" && i + 1 < args.Length) { menuShot = true; menuShotPath = args[i + 1]; i++; }
+            else if (args[i] == "-TestSubMenuShot" && i + 2 < args.Length) { subMenuShot = true; subMenuShotPath = args[i + 1]; int.TryParse(args[i + 2], out subMenuIndex); i += 2; }
             else if (args[i] == "-TestTrayZone") trayZoneTest = true;
             else if (args[i] == "-TestTrayIcons") trayIconsTest = true;
             else if (args[i] == "-EnsureTray") ensureTray = true;
@@ -142,6 +149,8 @@ internal static class Program
         if (awakeShot) return AwakeShot(awakeShotPath);
         if (gpuCtlShot) return GpuCtlShot(gpuCtlShotPath);
         if (powerShot) return PowerShot(powerShotPath);
+        if (menuShot) return MenuShot(menuShotPath);
+        if (subMenuShot) return SubMenuShot(subMenuShotPath, subMenuIndex);
         if (gpuHelper)
     {
         // 提权助手：必须有管理员权限，否则 nvidia-smi 改不了任何东西
@@ -490,6 +499,93 @@ internal static class Program
         catch { return 1; }
     }
     /// <summary>把"关屏设置"对话框按当前 DPI 画出来截图，用来检查排版。</summary>
+    /// <summary>把托盘菜单（ContextMenuStrip）渲染成截图，用于检查分组和排版。</summary>
+    /// <summary>截取某个子菜单展开后的效果。</summary>
+    private static int SubMenuShot(string path, int index)
+    {
+        try { Application.EnableVisualStyles(); } catch { }
+        try
+        {
+            using (var f = new MainForm(Root, ""))
+            {
+                f.StartPosition = FormStartPosition.Manual;
+                f.Location = new System.Drawing.Point(-3000, -3000);
+                f.Show();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(300);
+                var field = typeof(MainForm).GetField("_menu", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var menu = field != null ? field.GetValue(f) as ContextMenuStrip : null;
+                if (menu == null) { Say("找不到菜单"); return 1; }
+                menu.Show(new System.Drawing.Point(300, 120));
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(400);
+                if (index < 0 || index >= menu.Items.Count) { Say("索引越界"); return 1; }
+                var item = menu.Items[index] as ToolStripMenuItem;
+                if (item == null) { Say("该索引不是子菜单"); return 1; }
+                item.ShowDropDown();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(500);
+                Application.DoEvents();
+                System.Drawing.Rectangle a = menu.Bounds;
+                System.Drawing.Rectangle b = item.DropDown.Bounds;
+                int left = Math.Min(a.Left, b.Left), top = Math.Min(a.Top, b.Top);
+                int right = Math.Max(a.Right, b.Right), bottom = Math.Max(a.Bottom, b.Bottom);
+                var rect = System.Drawing.Rectangle.FromLTRB(left, top, right, bottom);
+                using (var bmp = new System.Drawing.Bitmap(rect.Width, rect.Height))
+                using (var g = System.Drawing.Graphics.FromImage(bmp))
+                {
+                    g.CopyFromScreen(rect.Left, rect.Top, 0, 0, new System.Drawing.Size(rect.Width, rect.Height));
+                    bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                }
+                item.HideDropDown();
+                menu.Close();
+                f.Close();
+                Say("子菜单截图: " + path + "  (" + rect.Width + "x" + rect.Height + ")");
+            }
+            return 0;
+        }
+        catch (Exception ex) { Say("子菜单截图失败: " + ex.Message); return 1; }
+    }
+
+    private static int MenuShot(string path)
+    {
+        try { Application.EnableVisualStyles(); } catch { }
+        try
+        {
+            using (var f = new MainForm(Root, ""))
+            {
+                f.StartPosition = FormStartPosition.Manual;
+                f.Location = new System.Drawing.Point(-3000, -3000);   // 窗口挪到屏幕外，只要菜单
+                f.Show();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(300);
+
+                var field = typeof(MainForm).GetField("_menu", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var menu = field != null ? field.GetValue(f) as ContextMenuStrip : null;
+                if (menu == null) { Say("找不到菜单"); return 1; }
+
+                menu.Show(new System.Drawing.Point(300, 200));
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(500);
+                Application.DoEvents();
+
+                System.Drawing.Rectangle b = menu.Bounds;
+                if (b.Width <= 0 || b.Height <= 0) { Say("菜单没有显示出来"); return 1; }
+                using (var bmp = new System.Drawing.Bitmap(b.Width, b.Height))
+                using (var g = System.Drawing.Graphics.FromImage(bmp))
+                {
+                    g.CopyFromScreen(b.Left, b.Top, 0, 0, new System.Drawing.Size(b.Width, b.Height));
+                    bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                }
+                menu.Close();
+                f.Close();
+                Say("菜单截图: " + path + "  (" + b.Width + "x" + b.Height + ")");
+            }
+            return 0;
+        }
+        catch (Exception ex) { Say("菜单截图失败: " + ex.Message); return 1; }
+    }
+
     private static int PowerShot(string path)
     {
         try { Application.EnableVisualStyles(); } catch { }
