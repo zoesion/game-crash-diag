@@ -150,8 +150,15 @@ public static class WebPanel
                         int q = path.IndexOf('?');
                         if (q > 0) path = path.Substring(0, q);
 
+                        if (request.StartsWith("OPTIONS "))
+                        {
+                            WriteResponse(stream, "text/plain; charset=utf-8", "");
+                            continue;
+                        }
                         if (path == "/api")
                             WriteResponse(stream, "application/json; charset=utf-8", ApiJson());
+                        else if (path == "/widget.js")
+                            WriteResponse(stream, "application/javascript; charset=utf-8", WidgetJs());
                         else if (path == "/" || path == "/index.html")
                             WriteResponse(stream, "text/html; charset=utf-8", Html());
                         else
@@ -184,6 +191,9 @@ public static class WebPanel
         byte[] payload = Encoding.UTF8.GetBytes(body ?? "");
         string header = "HTTP/1.1 200 OK\r\nContent-Type: " + contentType +
                         "\r\nContent-Length: " + payload.Length +
+                        "\r\nAccess-Control-Allow-Origin: *" +
+                        "\r\nAccess-Control-Allow-Methods: GET, OPTIONS" +
+                        "\r\nAccess-Control-Allow-Headers: *" +
                         "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n";
         byte[] head = Encoding.ASCII.GetBytes(header);
         stream.Write(head, 0, head.Length);
@@ -195,6 +205,35 @@ public static class WebPanel
     {
         try { return StatusLine.Build(); }
         catch (Exception ex) { return "{\"error\":\"" + ex.Message.Replace("\"", "'") + "\"}"; }
+    }
+
+    /// <summary>给外部网页用的嵌入式脚本：&lt;script src="http://ip:8765/widget.js"&gt;&lt;/script&gt;</summary>
+    private static string WidgetJs()
+    {
+        const string js = @"(function () {
+  var script = document.currentScript;
+  var target = (script && script.getAttribute('data-target')) || '#gcd-temps';
+  var host = script ? new URL(script.src).origin : '';
+  function render() {
+    var el = document.querySelector(target);
+    if (!el) return;
+    fetch(host + '/api', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var t = function (v, u) { return (v === undefined || v === null) ? '--' : v + u; };
+      el.innerHTML =
+        '<span class=""gcd-item""><b>' + t(j.cpu_temp_c, '°C') + '</b> CPU</span>' +
+        '<span class=""gcd-item""><b>' + t(j.gpu_temp_c, '°C') + '</b> GPU</span>' +
+        '<span class=""gcd-item""><b>' + t(j.gpu_power_w, 'W') + '</b> 显卡功耗</span>' +
+        '<span class=""gcd-item""><b>' + t(j.gpu_clock_mhz, 'MHz') + '</b> 频率</span>' +
+        (j.in_session ? '<span class=""gcd-item"">● 记录中 ' + (j.game || '') + ' ' + (j.session_minutes || 0) + ' 分钟</span>' : '');
+    }).catch(function () {
+      var el2 = document.querySelector(target);
+      if (el2) el2.textContent = 'GameCrashDiag 未连接';
+    });
+  }
+  render();
+  setInterval(render, 2000);
+})();";
+        return js;
     }
 
     private static string Html()
