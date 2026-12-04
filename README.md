@@ -2,12 +2,15 @@
 
 > 仓库地址： <https://github.com/zoesion/game-crash-diag>
 
-**English** · A Windows desktop tool that watches GPU/CPU temperature, power and clocks while you play,
-and turns a game crash into a report you can actually act on: error-code explanations, an idle-vs-in-game
-thermal baseline, and concrete next steps. Chinese UI and reports by default; English is available in-app.
+**English** · A Windows desktop tool that watches GPU/CPU temperature, power and clocks while you play, and turns
+a game crash into a report you can actually act on. v7 goes one step further: it can *treat* what it finds — cap the
+GPU clock through an elevated `nvidia-smi` helper, raise the processor floor, switch to a dedicated game power plan,
+and suspend background GPU hogs for the duration of a match, all reverted when you quit. Diagnose first, then fix,
+with every change logged and reversible. Chinese UI and reports by default; English is available in-app.
 
-**中文** · 一个 Windows 桌面小工具：玩游戏时实时记录显卡和 CPU 的温度、功耗、频率，游戏崩溃后自动生成
-一份能看懂的诊断报告 —— 错误码解读、空闲与游戏内温度基线对比、以及具体的处理建议。界面和报告支持中英双语。
+**中文** · 一个 Windows 桌面小工具：玩游戏时实时记录显卡和 CPU 的温度、功耗、频率，崩溃后自动生成一份能看懂的
+诊断报告；v7 更进一步 —— 不止诊断，还能**动手处理**：用提权助手给显卡频率上硬上限、抬高处理器频率下限、切到专用
+游戏电源方案、游戏期间挂起占用显存的后台程序，退出时全部自动还原。先诊断，再调整，每一步都有日志、都能回滚。
 
 ![主界面](docs/main.png)
 
