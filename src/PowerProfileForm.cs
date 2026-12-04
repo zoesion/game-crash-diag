@@ -1,0 +1,180 @@
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+// 电源与 CPU 状态设置（v7，默认关闭）
+public sealed class PowerProfileForm : Form
+{
+    private static readonly Color CBg = Color.FromArgb(28, 28, 34);
+    private static readonly Color CText = Color.FromArgb(228, 228, 236);
+    private static readonly Color CDim = Color.FromArgb(152, 152, 166);
+    private static readonly Color CAccent = Color.FromArgb(86, 214, 178);
+
+    private readonly float _s;
+    private readonly CheckBox _chkEnable;
+    private readonly NumericUpDown _numMin;
+    private readonly NumericUpDown _numMax;
+    private readonly ComboBox _cmbBoost;
+
+    public bool ResultEnabled { get; private set; }
+    public int ResultMinPct { get; private set; }
+    public int ResultMaxPct { get; private set; }
+    public int ResultBoostMode { get; private set; }
+
+    private int S(float v) { return (int)Math.Round(v * _s); }
+
+    public PowerProfileForm(bool enabled, int minPct, int maxPct, int boostMode, bool boostSupported)
+    {
+        ResultEnabled = enabled;
+        ResultMinPct = minPct;
+        ResultMaxPct = maxPct;
+        ResultBoostMode = boostMode;
+
+        float dpi = 96f;
+        try { using (Graphics g = CreateGraphics()) dpi = g.DpiX; }
+        catch { }
+        _s = Math.Max(1f, dpi / 96f);
+
+        AutoScaleMode = AutoScaleMode.None;
+        Text = "电源与 CPU 状态";
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        StartPosition = FormStartPosition.CenterParent;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ShowInTaskbar = false;
+        BackColor = CBg;
+        ForeColor = CText;
+        Font = new Font("Microsoft YaHei UI", 9.5f);
+        ClientSize = new Size(S(440), S(360));
+
+        int left = S(20);
+        int width = S(400);
+
+        var lblTitle = new Label();
+        lblTitle.Text = "电源与 CPU 状态";
+        lblTitle.Font = new Font("Microsoft YaHei UI", 11f, FontStyle.Bold);
+        lblTitle.ForeColor = CText;
+        lblTitle.AutoSize = true;
+        lblTitle.Location = new Point(left, S(16));
+        Controls.Add(lblTitle);
+
+        _chkEnable = new CheckBox();
+        _chkEnable.Text = "启用（游戏开始时应用，结束后恢复原值）";
+        _chkEnable.ForeColor = CText;
+        _chkEnable.AutoSize = true;
+        _chkEnable.Checked = enabled;
+        _chkEnable.Location = new Point(left, S(48));
+        Controls.Add(_chkEnable);
+
+        var lblMin = new Label();
+        lblMin.Text = "游戏时处理器最小状态 %（拉高 = 频率更稳，默认 50）";
+        lblMin.ForeColor = CDim;
+        lblMin.AutoSize = true;
+        lblMin.Location = new Point(left, S(82));
+        Controls.Add(lblMin);
+
+        _numMin = new NumericUpDown();
+        _numMin.Minimum = 5; _numMin.Maximum = 100; _numMin.Increment = 5;
+        _numMin.Value = Clamp(minPct, 5, 100);
+        _numMin.Location = new Point(left, S(104));
+        _numMin.Size = new Size(S(90), S(26));
+        _numMin.BackColor = Color.FromArgb(38, 38, 46);
+        _numMin.ForeColor = CText;
+        _numMin.BorderStyle = BorderStyle.FixedSingle;
+        Controls.Add(_numMin);
+
+        var lblMax = new Label();
+        lblMax.Text = "游戏时处理器最大状态 %（拉低 = 省电降温，默认 100）";
+        lblMax.ForeColor = CDim;
+        lblMax.AutoSize = true;
+        lblMax.Location = new Point(left, S(142));
+        Controls.Add(lblMax);
+
+        _numMax = new NumericUpDown();
+        _numMax.Minimum = 5; _numMax.Maximum = 100; _numMax.Increment = 5;
+        _numMax.Value = Clamp(maxPct, 5, 100);
+        _numMax.Location = new Point(left, S(164));
+        _numMax.Size = new Size(S(90), S(26));
+        _numMax.BackColor = Color.FromArgb(38, 38, 46);
+        _numMax.ForeColor = CText;
+        _numMax.BorderStyle = BorderStyle.FixedSingle;
+        Controls.Add(_numMax);
+
+        var lblBoost = new Label();
+        lblBoost.Text = "睿频模式";
+        lblBoost.ForeColor = CDim;
+        lblBoost.AutoSize = true;
+        lblBoost.Location = new Point(left, S(202));
+        Controls.Add(lblBoost);
+
+        _cmbBoost = new ComboBox();
+        _cmbBoost.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cmbBoost.Items.AddRange(new object[] { "关闭 (0)", "开启 (1)", "激进 (2)", "高效激进 (3)", "高效开启 (4)" });
+        if (boostSupported)
+        {
+            _cmbBoost.SelectedIndex = Clamp(boostMode, 0, 4);
+        }
+        else
+        {
+            _cmbBoost.Items.Clear();
+            _cmbBoost.Items.Add("此机型未暴露该设置");
+            _cmbBoost.SelectedIndex = 0;
+            _cmbBoost.Enabled = false;
+            lblBoost.Text = "睿频模式（此机型不支持，跳过）";
+        }
+        _cmbBoost.Location = new Point(left, S(224));
+        _cmbBoost.Size = new Size(S(180), S(26));
+        _cmbBoost.BackColor = Color.FromArgb(38, 38, 46);
+        _cmbBoost.ForeColor = CText;
+        Controls.Add(_cmbBoost);
+
+        var lblHint = new Label();
+        lblHint.ForeColor = CDim;
+        lblHint.Bounds = new Rectangle(left, S(256), width, S(44));
+        lblHint.Text = "说明：只改 Windows 电源方案里的处理器设置（powercfg），不需要管理员，不碰固件。";
+        Controls.Add(lblHint);
+
+        var btnOk = new Button();
+        btnOk.Text = "确定";
+        btnOk.Size = new Size(S(82), S(30));
+        btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(312));
+        btnOk.FlatStyle = FlatStyle.Flat;
+        btnOk.FlatAppearance.BorderColor = CAccent;
+        btnOk.ForeColor = CText;
+        btnOk.Click += OnOk;
+        Controls.Add(btnOk);
+
+        var btnCancel = new Button();
+        btnCancel.Text = "取消";
+        btnCancel.Size = new Size(S(82), S(30));
+        btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(312));
+        btnCancel.FlatStyle = FlatStyle.Flat;
+        btnCancel.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 104);
+        btnCancel.ForeColor = CText;
+        btnCancel.DialogResult = DialogResult.Cancel;
+        Controls.Add(btnCancel);
+
+        AcceptButton = btnOk;
+        CancelButton = btnCancel;
+
+        KeyPreview = true;
+        KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) { DialogResult = DialogResult.Cancel; Close(); } };
+    }
+
+    private static int Clamp(int v, int lo, int hi)
+    {
+        if (v < lo) return lo;
+        if (v > hi) return hi;
+        return v;
+    }
+
+    private void OnOk(object sender, EventArgs e)
+    {
+        ResultEnabled = _chkEnable.Checked;
+        ResultMinPct = (int)_numMin.Value;
+        ResultMaxPct = (int)_numMax.Value;
+        ResultBoostMode = _cmbBoost.Enabled ? _cmbBoost.SelectedIndex : ResultBoostMode;
+        DialogResult = DialogResult.OK;
+        Close();
+    }
+}

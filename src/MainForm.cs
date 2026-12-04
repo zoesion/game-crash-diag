@@ -185,6 +185,7 @@ public sealed class MainForm : Form
                 DisplayGuard.Init(_root);
         GpuHogs.Init(_root);
         GpuControl.Init(_root);
+        PowerProfile.Init(_root);
                 _awakeTimer = new System.Threading.Timer(
                     _ => { try { DisplayGuard.Tick(DateTime.Now); } catch { } }, null, 4000, 10000);
             }
@@ -362,11 +363,13 @@ public sealed class MainForm : Form
         _miAwakeMin.Click += (s, e) => ShowAwakeSettings();
         _miGpuControl = (ToolStripMenuItem)_menu.Items.Add("显卡控制（实验，默认关闭）…");
         _miGpuControl.Click += (s, e) => ShowGpuControlSettings();
+        _miPowerProfile = (ToolStripMenuItem)_menu.Items.Add("电源与 CPU 状态…");
+        _miPowerProfile.Click += (s, e) => ShowPowerProfileSettings();
         _miGpuHogs = (ToolStripMenuItem)_menu.Items.Add("游戏时清理后台 GPU 占用…");
         _miGpuHogs.Click += (s, e) => ShowGpuHogsSettings();
         var miAwakeList = _menu.Items.Add("打开游戏名单（games.txt）");
         miAwakeList.Click += (s, e) => OpenGamesList();
-        _menu.Opening += (s, e) => { RefreshAwakeMenu(); RefreshGpuControlMenu(); };
+        _menu.Opening += (s, e) => { RefreshAwakeMenu(); RefreshGpuControlMenu(); RefreshPowerProfileMenu(); };
         var miLang = new ToolStripMenuItem(I18n.T("MenuLang", "语言 / Language"));
         _menu.Items.Add(miLang);
         var miZh = miLang.DropDown.Items.Add("简体中文");
@@ -827,6 +830,7 @@ public sealed class MainForm : Form
             LogLine("game start: " + hit.Name + " -> logs\\" + SafeName(hit.Name));
             try { GpuHogs.OnGameStart(hit.Name); } catch (Exception ex) { LogLine("gpu hogs: " + ex.Message); }
             try { GpuControl.OnGameStart(hit.Name); } catch (Exception ex) { LogLine("gpu control: " + ex.Message); }
+            try { PowerProfile.OnGameStart(hit.Name); } catch (Exception ex) { LogLine("power profile: " + ex.Message); }
         }
         else if (hit == null && _game != null)
         {
@@ -836,6 +840,7 @@ public sealed class MainForm : Form
             LogLine("game end: " + closed.Name + " after " + Math.Round((exitTime - _gameStart).TotalMinutes, 1) + " min");
             try { GpuHogs.OnGameEnd(); } catch { }
             try { GpuControl.OnGameEnd(); } catch { }
+            try { PowerProfile.OnGameEnd(); } catch { }
 
             var verdict = CrashReport.Test(exitTime, closed.Name);
             var input = new CrashReport.ReportInput
@@ -1110,6 +1115,7 @@ public sealed class MainForm : Form
     private ToolStripMenuItem _miAwakeMin;
     private ToolStripMenuItem _miGpuHogs;
     private ToolStripMenuItem _miGpuControl;
+    private ToolStripMenuItem _miPowerProfile;
     private Label _lblSrc;
     private string _sampleSource = "";
     private System.Threading.Timer _awakeTimer;
@@ -2082,6 +2088,31 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) { LogLine("awake settings failed: " + ex.Message); }
     }
+    private void ShowPowerProfileSettings()
+    {
+        try
+        {
+            PowerProfile.Load();
+            using (var dlg = new PowerProfileForm(PowerProfile.Enabled, PowerProfile.GameMinPct,
+                       PowerProfile.GameMaxPct, PowerProfile.GameBoostMode, PowerProfile.BoostSupported))
+            {
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    PowerProfile.Save(dlg.ResultEnabled, dlg.ResultMinPct, dlg.ResultMaxPct, dlg.ResultBoostMode);
+                    LogLine("power profile saved: enabled=" + dlg.ResultEnabled + " min=" + dlg.ResultMinPct +
+                            " max=" + dlg.ResultMaxPct + " boost=" + dlg.ResultBoostMode);
+                }
+            }
+            RefreshPowerProfileMenu();
+        }
+        catch (Exception ex) { LogLine("power profile settings failed: " + ex.Message); }
+    }
+
+    private void RefreshPowerProfileMenu()
+    {
+        try { if (_miPowerProfile != null) _miPowerProfile.Text = PowerProfile.StatusText() + "…"; } catch { }
+    }
+
     private void ShowGpuControlSettings()
     {
         try

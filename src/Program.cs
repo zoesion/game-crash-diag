@@ -76,8 +76,10 @@ internal static class Program
         bool statusTest = false;
         bool awakeShot = false;
     bool gpuCtlShot = false;
+    bool powerShot = false;
         string awakeShotPath = "";
     string gpuCtlShotPath = "";
+    string powerShotPath = "";
         bool trayZoneTest = false;
         bool trayIconsTest = false;
         bool ensureTray = false;
@@ -108,6 +110,7 @@ internal static class Program
             else if (args[i] == "-Status") statusTest = true;
             else if (args[i] == "-TestAwakeShot" && i + 1 < args.Length) { awakeShot = true; awakeShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestGpuCtlShot" && i + 1 < args.Length) { gpuCtlShot = true; gpuCtlShotPath = args[i + 1]; i++; }
+            else if (args[i] == "-TestPowerShot" && i + 1 < args.Length) { powerShot = true; powerShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestTrayZone") trayZoneTest = true;
             else if (args[i] == "-TestTrayIcons") trayIconsTest = true;
             else if (args[i] == "-EnsureTray") ensureTray = true;
@@ -138,6 +141,7 @@ internal static class Program
         // 只读查询类开关必须在单实例检查之前处理，否则托盘版在跑的时候外部程序拿不到状态
         if (awakeShot) return AwakeShot(awakeShotPath);
         if (gpuCtlShot) return GpuCtlShot(gpuCtlShotPath);
+        if (powerShot) return PowerShot(powerShotPath);
         if (gpuHelper)
     {
         // 提权助手：必须有管理员权限，否则 nvidia-smi 改不了任何东西
@@ -486,6 +490,34 @@ internal static class Program
         catch { return 1; }
     }
     /// <summary>把"关屏设置"对话框按当前 DPI 画出来截图，用来检查排版。</summary>
+    private static int PowerShot(string path)
+    {
+        try { Application.EnableVisualStyles(); } catch { }
+        try
+        {
+            using (var f = new PowerProfileForm(false, 50, 100, 2, false))
+            {
+                f.StartPosition = FormStartPosition.Manual;
+                f.Location = new System.Drawing.Point(240, 160);
+                f.Show();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(400);
+                Application.DoEvents();
+                System.Drawing.Rectangle b = f.Bounds;
+                using (var bmp = new System.Drawing.Bitmap(b.Width, b.Height))
+                using (var g = System.Drawing.Graphics.FromImage(bmp))
+                {
+                    g.CopyFromScreen(b.Left, b.Top, 0, 0, new System.Drawing.Size(b.Width, b.Height));
+                    bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                }
+                f.Close();
+                Say("对话框截图: " + path + "  (" + b.Width + "x" + b.Height + ")");
+            }
+            return 0;
+        }
+        catch (Exception ex) { Say("截图失败: " + ex.Message); return 1; }
+    }
+
     private static int GpuCtlShot(string path)
     {
         try { Application.EnableVisualStyles(); } catch { }
