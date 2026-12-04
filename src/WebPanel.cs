@@ -1,0 +1,263 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading;
+
+// 局域网监控页面（v7）：手机/平板/另一台电脑用浏览器看温度。
+//
+// 用 TcpListener 手写一个极简 HTTP 服务，而不是 HttpListener：
+// HttpListener 监听非 localhost 地址需要 URL ACL（要管理员），
+// TcpListener 直接绑 0.0.0.0 就行，只会触发一次 Windows 防火墙提示。
+//
+// 只读、只返回两个东西：
+//   GET /      → 一个深色页面，每 2 秒刷新
+//   GET /api   → 一行 JSON（和 -Status 的字段一致）
+public static class WebPanel
+{
+    private static string _root = "";
+    private static bool _enabled;
+    private static int _port = 8765;
+    private static TcpListener _listener;
+    private static Thread _thread;
+    private static volatile bool _running;
+
+    private static string IniPath { get { return Path.Combine(_root, "data", "web.ini"); } }
+
+    public static bool Enabled { get { return _enabled; } }
+    public static int Port { get { return _port; } }
+    public static bool Running { get { return _running; } }
+
+    public static void Init(string root)
+    {
+        _root = root;
+        Load();
+        if (_enabled) Start();
+    }
+
+    public static void Load()
+    {
+        _enabled = true;      // 首次默认开启（用户主动要的）
+        _port = 8765;
+        try
+        {
+            if (File.Exists(IniPath))
+            {
+                foreach (string raw in File.ReadAllLines(IniPath, Encoding.UTF8))
+                {
+                    string line = raw.Trim();
+                    if (line.Length == 0 || line.StartsWith("#") || line.StartsWith(";")) continue;
+                    int eq = line.IndexOf('=');
+                    if (eq <= 0) continue;
+                    string k = line.Substring(0, eq).Trim().ToLowerInvariant();
+                    string v = line.Substring(eq + 1).Trim();
+                    int n;
+                    if (k == "enabled") _enabled = (v == "1");
+                    else if (k == "port" && int.TryParse(v, out n)) _port = (n >= 1024 && n <= 65535) ? n : 8765;
+                }
+            }
+        }
+        catch { }
+    }
+
+    public static void Save(bool enabled, int port)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(_root, "data"));
+            var sb = new StringBuilder();
+            sb.AppendLine("# 局域网监控页面");
+            sb.AppendLine("enabled=" + (enabled ? "1" : "0"));
+            sb.AppendLine("port=" + port);
+            File.WriteAllText(IniPath, sb.ToString(), new UTF8Encoding(false));
+            _enabled = enabled;
+            _port = port;
+        }
+        catch { }
+    }
+
+    public static void Apply(bool enabled, int port)
+    {
+        bool wasRunning = _running;
+        Stop();
+        Save(enabled, port);
+        if (enabled) Start();
+        if (wasRunning && !enabled) Log("web panel: stopped");
+    }
+
+    public static string Url()
+    {
+        try
+        {
+            foreach (IPAddress ip in Dns.GetHostAddresses(Dns.GetHostName()))
+            {
+                if (ip.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(ip))
+                    return "http://" + ip + ":" + _port + "/";
+            }
+        }
+        catch { }
+        return "http://127.0.0.1:" + _port + "/";
+    }
+
+    public static void Start()
+    {
+        if (_running) return;
+        try
+        {
+            _listener = new TcpListener(IPAddress.Any, _port);
+            _listener.Start();
+            _running = true;
+            _thread = new Thread(Loop);
+            _thread.IsBackground = true;
+            _thread.Name = "web-panel";
+            _thread.Start();
+            Log("web panel: listening on " + Url());
+        }
+        catch (Exception ex)
+        {
+            _running = false;
+            Log("web panel: start failed: " + ex.Message);
+        }
+    }
+
+    public static void Stop()
+    {
+        _running = false;
+        try { if (_listener != null) _listener.Stop(); } catch { }
+        _listener = null;
+    }
+
+    private static void Loop()
+    {
+        while (_running)
+        {
+            try
+            {
+                using (TcpClient client = _listener.AcceptTcpClient())
+                {
+                    client.ReceiveTimeout = 3000;
+                    using (NetworkStream stream = client.GetStream())
+                    {
+                        string request = ReadRequest(stream);
+                        string path = "/";
+                        if (request.StartsWith("GET "))
+                        {
+                            int sp = request.IndexOf(' ', 4);
+                            if (sp > 4) path = request.Substring(4, sp - 4);
+                        }
+                        int q = path.IndexOf('?');
+                        if (q > 0) path = path.Substring(0, q);
+
+                        if (path == "/api")
+                            WriteResponse(stream, "application/json; charset=utf-8", ApiJson());
+                        else if (path == "/" || path == "/index.html")
+                            WriteResponse(stream, "text/html; charset=utf-8", Html());
+                        else
+                            WriteResponse(stream, "text/plain; charset=utf-8", "not found");
+                    }
+                }
+            }
+            catch { Thread.Sleep(200); }
+        }
+    }
+
+    private static string ReadRequest(NetworkStream stream)
+    {
+        var sb = new StringBuilder();
+        var buf = new byte[2048];
+        int total = 0;
+        while (total < 4096)
+        {
+            int n = stream.Read(buf, 0, buf.Length);
+            if (n <= 0) break;
+            sb.Append(Encoding.ASCII.GetString(buf, 0, n));
+            total += n;
+            if (sb.ToString().IndexOf("\r\n\r\n") >= 0) break;
+        }
+        return sb.ToString();
+    }
+
+    private static void WriteResponse(NetworkStream stream, string contentType, string body)
+    {
+        byte[] payload = Encoding.UTF8.GetBytes(body ?? "");
+        string header = "HTTP/1.1 200 OK\r\nContent-Type: " + contentType +
+                        "\r\nContent-Length: " + payload.Length +
+                        "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n";
+        byte[] head = Encoding.ASCII.GetBytes(header);
+        stream.Write(head, 0, head.Length);
+        stream.Write(payload, 0, payload.Length);
+        stream.Flush();
+    }
+
+    private static string ApiJson()
+    {
+        try { return StatusLine.Build(); }
+        catch (Exception ex) { return "{\"error\":\"" + ex.Message.Replace("\"", "'") + "\"}"; }
+    }
+
+    private static string Html()
+    {
+        const string page = @"<!doctype html>
+<html lang=""zh-CN""><head><meta charset=""utf-8"">
+<meta name=""viewport"" content=""width=device-width,initial-scale=1"">
+<title>GameCrashDiag</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe UI','Microsoft YaHei UI',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.wrap{width:min(92vw,520px);padding:18px}
+.h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.t{font-size:20px;font-weight:700;letter-spacing:.5px}
+.dot{width:9px;height:9px;border-radius:50%;background:#56d6b2;display:inline-block;margin-right:6px;box-shadow:0 0 8px #56d6b2}
+.small{font-size:12px;color:#8b8b9c}
+.row{display:flex;justify-content:space-between;padding:14px 16px;background:#1e1e26;border-radius:12px;margin-bottom:10px}
+.k{color:#9a9aad;font-size:14px}
+.v{font-size:22px;font-weight:600}
+.v2{font-size:15px;font-weight:500;color:#cfcfdc}
+.bar{height:6px;background:#2a2a34;border-radius:3px;overflow:hidden;margin-top:10px}
+.fill{height:100%;background:linear-gradient(90deg,#56d6b2,#7aa2ff);width:0%}
+.err{color:#e85c5c}
+.foot{margin-top:14px;display:flex;justify-content:space-between;font-size:12px;color:#7c7c8e}
+</style></head><body><div class=""wrap"">
+<div class=""h""><div class=""t""><span class=""dot""></span>GameCrashDiag</div><div class=""small"" id=""src"">读取中</div></div>
+<div class=""row""><div class=""k"">GPU 温度</div><div class=""v"" id=""gt"">--</div></div>
+<div class=""row""><div class=""k"">CPU 温度</div><div class=""v"" id=""ct"">--</div></div>
+<div class=""row""><div class=""k"">GPU 功耗</div><div class=""v2"" id=""gp"">--</div></div>
+<div class=""row""><div class=""k"">GPU 频率</div><div class=""v2"" id=""gc"">--</div></div>
+<div class=""row""><div class=""k"">显存占用</div><div style=""flex:1;margin-left:18px""><div class=""v2"" id=""vr"">--</div><div class=""bar""><div class=""fill"" id=""vf""></div></div></div></div>
+<div class=""row""><div class=""k"">显卡报错（30 分钟）</div><div class=""v2"" id=""ge"">--</div></div>
+<div class=""foot""><span id=""upd"">--</span><span>只读页面 · 局域网</span></div>
+</div>
+<script>
+function pick(o,ks){for(var i=0;i<ks.length;i++){if(o[ks[i]]!==undefined&&o[ks[i]]!==null)return o[ks[i]];}return null;}
+async function tick(){
+ try{
+  const r=await fetch('/api',{cache:'no-store'});
+  const j=await r.json();
+  const gt=pick(j,['gpu_temp_c','gpu_temp']), ct=pick(j,['cpu_temp_c','cpu_temp']);
+  document.getElementById('gt').textContent = gt==null?'--':gt+'°C';
+  document.getElementById('ct').textContent = ct==null?'--':ct+'°C';
+  document.getElementById('gp').textContent = (pick(j,['gpu_power_w'])??'--')+' W';
+  document.getElementById('gc').textContent = (pick(j,['gpu_clock_mhz'])??'--')+' MHz';
+  const used=pick(j,['vram_used_mb']), total=pick(j,['vram_total_mb'])||16384;
+  if(used!=null){document.getElementById('vr').textContent=Math.round(used)+' / '+Math.round(total)+' MB';
+   document.getElementById('vf').style.width=Math.min(100,used/total*100)+'%';}
+  const ge=pick(j,['gpu_faults_30m']);
+  const gel=document.getElementById('ge');
+  gel.textContent = ge==null?'--':ge+' 条';
+  gel.className = 'v2' + (ge>0?' err':'');
+  document.getElementById('src').textContent = pick(j,['sample_source'])||'';
+  document.getElementById('upd').textContent = new Date().toLocaleTimeString();
+ }catch(e){document.getElementById('src').textContent='连接中断';}
+}
+tick();setInterval(tick,2000);
+</script></body></html>";
+        return page;
+    }
+
+    private static void Log(string msg)
+    {
+        try { Action<string> h = MainForm.LogHook; if (h != null) h(msg); } catch { }
+    }
+}

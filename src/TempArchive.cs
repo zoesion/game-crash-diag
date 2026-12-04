@@ -18,10 +18,35 @@ public static class TempArchive
     private static string LogsDir { get { return Path.Combine(_root, "logs", "system"); } }
     private static string ArchivePath { get { return Path.Combine(_root, "data", "temp-daily.csv"); } }
 
+    /// <summary>原始 CSV 保留天数（档案永久保留）。</summary>
+    public static int RawRetentionDays = 90;
+
     public static void Init(string root)
     {
         _root = root;
         try { Rebuild(false); } catch { }
+        try { PurgeOldRaw(RawRetentionDays); } catch { }
+    }
+
+    /// <summary>删掉超过保留期的原始 CSV：档案已经汇总过，原始文件只是用于回查。</summary>
+    public static int PurgeOldRaw(int days)
+    {
+        int removed = 0;
+        try
+        {
+            if (days <= 0 || !Directory.Exists(LogsDir)) return 0;
+            DateTime cutoff = DateTime.Now.AddDays(-days);
+            foreach (string file in Directory.GetFiles(LogsDir, "*.csv"))
+            {
+                try
+                {
+                    if (File.GetLastWriteTime(file) < cutoff) { File.Delete(file); removed++; }
+                }
+                catch { }
+            }
+        }
+        catch { }
+        return removed;
     }
 
     /// <summary>把目录里每天的 CSV 汇总进档案。full=true 时重算全部（用于首次或修复）。</summary>

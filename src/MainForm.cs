@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.01";
+    public const string AppVersion = "v7.02";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -187,6 +187,7 @@ public sealed class MainForm : Form
         GpuControl.Init(_root);
         PowerProfile.Init(_root);
         TempArchive.Init(_root);
+        WebPanel.Init(_root);
                 _awakeTimer = new System.Threading.Timer(
                     _ => { try { DisplayGuard.Tick(DateTime.Now); } catch { } }, null, 4000, 10000);
             }
@@ -364,6 +365,8 @@ public sealed class MainForm : Form
         _miAwakeMin.Click += (s, e) => ShowAwakeSettings();
         _miGpuControl = (ToolStripMenuItem)_menu.Items.Add("显卡控制（实验，默认关闭）…");
         _miGpuControl.Click += (s, e) => ShowGpuControlSettings();
+        var miWeb = _menu.Items.Add("打开监控页面（手机/浏览器）");
+        miWeb.Click += (s, e) => OpenWebPanel();
         var miTempArchive = _menu.Items.Add("查看温度档案（每天一行）");
         miTempArchive.Click += (s, e) => OpenTempArchive();
         _miPowerProfile = (ToolStripMenuItem)_menu.Items.Add("电源与 CPU 状态…");
@@ -1251,7 +1254,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.01  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.02  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1646,7 +1649,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.01\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.02\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1659,7 +1662,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.01 (C#)\n数据目录: " + _root;
+            "版本: v7.02 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2008,7 +2011,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.01 (C#)";
+        d.Version = "v7.02 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2091,6 +2094,19 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) { LogLine("awake settings failed: " + ex.Message); }
     }
+    private void OpenWebPanel()
+    {
+        try
+        {
+            if (!WebPanel.Enabled) WebPanel.Apply(true, WebPanel.Port);
+            if (!WebPanel.Running) WebPanel.Start();
+            string url = WebPanel.Url();
+            LogLine("web panel opened: " + url);
+            System.Diagnostics.Process.Start(url);
+        }
+        catch (Exception ex) { LogLine("web panel open failed: " + ex.Message); }
+    }
+
     private void OpenTempArchive()
     {
         try
@@ -2604,6 +2620,7 @@ public sealed class MainForm : Form
         }
         LogLine("closing, reason=" + e.CloseReason + " exitFlag=" + _exitFlag);
         try { GpuHogs.ResumeAll(); } catch { }
+        try { WebPanel.Stop(); } catch { }
         try
         {
             // 用户主动退出 → 留标记，让看护任务别再把它拉起来

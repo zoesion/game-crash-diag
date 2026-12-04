@@ -19,6 +19,7 @@ public static class StatusLine
         // 也就不会因为驱动状态而崩（历史上这里崩过 15 次）。
         string gpuName = "";
         double gpuTemp = 0, gpuPower = 0, gpuUtil = 0, vramUsed = 0, vramTotal = 0, powerLimit = 0;
+        int gpuClk = 0;
         bool gotGpu = false;
         string sampleSource = "recovering";
         try
@@ -35,6 +36,7 @@ public static class StatusLine
             {
                 gpuName = name;
                 gpuTemp = t; gpuPower = p; gpuUtil = ug; vramUsed = mu; vramTotal = mt;
+                gpuClk = csm;
                 powerLimit = pl;
                 sampleSource = "isolated";
                 gotGpu = true;
@@ -56,6 +58,7 @@ public static class StatusLine
                     if (Nvml.Read(out t, out p, out csm, out cmem, out ug, out um, out mu, out mt, out ps, out th))
                     {
                         gpuTemp = t; gpuPower = p; gpuUtil = ug; vramUsed = mu; vramTotal = mt;
+                        gpuClk = csm;
                         sampleSource = "fallback";
                     }
                     powerLimit = Nvml.PowerLimitW;
@@ -71,6 +74,7 @@ public static class StatusLine
         sb.Append("\"gpu_temp_c\":" + Num(gpuTemp) + ",");
         sb.Append("\"gpu_power_w\":" + Num(gpuPower) + ",");
         sb.Append("\"gpu_util_pct\":" + Num(gpuUtil) + ",");
+        sb.Append("\"gpu_clock_mhz\":" + gpuClk + ",");
         sb.Append("\"vram_used_mb\":" + Num(vramUsed) + ",");
         sb.Append("\"vram_total_mb\":" + Num(vramTotal) + ",");
         sb.Append("\"power_limit_w\":" + Num(powerLimit) + ",");
