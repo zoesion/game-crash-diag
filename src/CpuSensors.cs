@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -152,7 +152,8 @@ public static class CpuSensors
         try
         {
             if (!File.Exists(path)) return false;
-            if ((DateTime.Now - File.GetLastWriteTime(path)).TotalSeconds > 5) return false;
+            // 提权助手偶尔会被 PawnIO 阻塞一两秒，窗口给宽一点，避免掉回 ACPI 的假 96.1
+            if ((DateTime.Now - File.GetLastWriteTime(path)).TotalSeconds > 20) return false;
             string text = File.ReadAllText(path, Encoding.UTF8).Trim();
             if (text.Length == 0 || text == "unavailable") return false;
             string[] f = text.Split('|');
