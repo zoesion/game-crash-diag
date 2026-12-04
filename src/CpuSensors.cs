@@ -24,6 +24,24 @@ public static class CpuSensors
 
     public static bool Ready { get { return _cpu != null; } }
 
+    private static int _pawnIoState = -1;   // -1 未知 / 0 无 / 1 有
+
+    /// <summary>系统里有没有 PawnIO 驱动（没有的话 DTS 读不到，只能退回 ACPI）。</summary>
+    public static bool IsPawnIoPresent()
+    {
+        if (_pawnIoState >= 0) return _pawnIoState == 1;
+        try
+        {
+            using (var searcher = new System.Management.ManagementObjectSearcher(
+                "SELECT Name FROM Win32_SystemDriver WHERE Name = 'PawnIO'"))
+            {
+                _pawnIoState = searcher.Get().Count > 0 ? 1 : 0;
+            }
+        }
+        catch { _pawnIoState = 0; }
+        return _pawnIoState == 1;
+    }
+
     private static System.Reflection.Assembly ResolveFromLhmDir(object sender, ResolveEventArgs args)
     {
         try

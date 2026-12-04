@@ -95,6 +95,19 @@ public static class StatusLine
             }
         }
         catch { }
+        // CPU 温度来源：cpu-sample 新鲜 → DTS；否则 ACPI（精度差，可能被封顶）
+        string cpuTempSource = "ACPI";
+        try
+        {
+            string cpuSample = System.IO.Path.Combine(
+                System.IO.Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath), "data", "cpu-sample.txt");
+            if (System.IO.File.Exists(cpuSample) &&
+                (DateTime.Now - System.IO.File.GetLastWriteTime(cpuSample)).TotalSeconds <= 20)
+                cpuTempSource = "DTS";
+        }
+        catch { }
+        sb.Append("\"cpu_temp_source\":\"" + cpuTempSource + "\",");
+        sb.Append("\"pawnio\":\"" + (CpuSensors.IsPawnIoPresent() ? "present" : "missing") + "\",");
         sb.Append("\"game\":\"" + Escape(curGame) + "\",");
         sb.Append("\"session_minutes\":" + curMinutes + ",");
         sb.Append("\"in_session\":" + (inSession ? "true" : "false") + ",");

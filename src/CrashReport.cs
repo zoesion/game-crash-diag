@@ -307,6 +307,21 @@ public static class CrashReport
             sb.AppendLine();
         }
 
+        sb.AppendLine("  --- 采样说明 ---");
+        try
+        {
+            string cpuSample = Path.Combine(root, "data", "cpu-sample.txt");
+            bool dts = File.Exists(cpuSample) && (DateTime.Now - File.GetLastWriteTime(cpuSample)).TotalSeconds <= 20;
+            sb.AppendLine("  CPU 温度来源 : " + (dts ? "DTS（CPU 内部传感器，准确）" : "ACPI 热区（平台近似值，可能被封顶）"));
+            if (!dts)
+            {
+                bool pawn = CpuSensors.IsPawnIoPresent();
+                sb.AppendLine("  说明 : 未读到 DTS" + (pawn ? "（已装 PawnIO，但提权助手没在跑？）" : "（系统里没有 PawnIO 驱动，装一个才能读准确温度）"));
+            }
+        }
+        catch { }
+        sb.AppendLine();
+
         sb.AppendLine("  --- 图形设置（从游戏配置读取）---");
         if (!string.IsNullOrEmpty(input.GraphicsSettings))
             sb.Append(input.GraphicsSettings);

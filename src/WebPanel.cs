@@ -262,7 +262,7 @@ body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe 
 <div class=""h""><div class=""t""><span class=""dot""></span>GameCrashDiag</div><div class=""small"" id=""src"">读取中</div></div>
 <div class=""row"" id=""sess"" style=""display:none""><div class=""k"" id=""sessk"">对局</div><div class=""v2"" id=""sessv"">--</div></div>
 <div class=""row""><div class=""k"">GPU 温度</div><div class=""v"" id=""gt"">--</div></div>
-<div class=""row""><div class=""k"">CPU 温度</div><div class=""v"" id=""ct"">--</div></div>
+<div class=""row""><div class=""k"">CPU 温度 <span id=""csrc"" style=""font-size:12px;color:#8b8b9c""></span></div><div class=""v"" id=""ct"">--</div></div>
 <div class=""row""><div class=""k"">GPU 功耗</div><div class=""v2"" id=""gp"">--</div></div>
 <div class=""row""><div class=""k"">GPU 频率</div><div class=""v2"" id=""gc"">--</div></div>
 <div class=""row""><div class=""k"">显存占用</div><div style=""flex:1;margin-left:18px""><div class=""v2"" id=""vr"">--</div><div class=""bar""><div class=""fill"" id=""vf""></div></div></div></div>
@@ -278,6 +278,8 @@ async function tick(){
   const gt=pick(j,['gpu_temp_c','gpu_temp']), ct=pick(j,['cpu_temp_c','cpu_temp']);
   document.getElementById('gt').textContent = gt==null?'--':gt+'°C';
   document.getElementById('ct').textContent = ct==null?'--':ct+'°C';
+  const csrc = document.getElementById('csrc');
+  if (csrc) { const s = j['cpu_temp_source']||''; csrc.textContent = s==='DTS' ? '(DTS)' : (s ? '(ACPI 近似)' : ''); }
   document.getElementById('gp').textContent = (pick(j,['gpu_power_w'])??'--')+' W';
   document.getElementById('gc').textContent = (pick(j,['gpu_clock_mhz'])??'--')+' MHz';
   const used=pick(j,['vram_used_mb']), total=pick(j,['vram_total_mb'])||16384;
