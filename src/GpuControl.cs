@@ -40,6 +40,19 @@ public static class GpuControl
     {
         _root = root;
         Load();
+        ClearLeftoverLock();   // 上次如果崩溃/被强杀，锁频可能还留着，启动时清一次
+    }
+
+    /// <summary>启动时清掉可能残留的锁频（rgc 是幂等的，没有锁也能安全执行）。</summary>
+    public static void ClearLeftoverLock()
+    {
+        try
+        {
+            if (!HelperAlive()) return;
+            Send("rgc");
+            Log("gpu control: sent rgc on startup to clear any leftover clock lock");
+        }
+        catch { }
     }
 
     public static void Load()
@@ -159,8 +172,7 @@ public static class GpuControl
         }
         else if (HelperAlive())
         {
-            Send("rgc");
-            Send("pl 150");
+            Send("rgc");   // 恢复频率上限；本机不支持改功耗，所以不发 pl
         }
         _applied = false;
         Log("gpu control: restored defaults");
@@ -186,8 +198,8 @@ public static class GpuControl
         try
         {
             Directory.CreateDirectory(Path.Combine(_root, "data"));
-            File.WriteAllText(Path.Combine(_root, "data", "gpu_cmd.txt"),
-                command + Environment.NewLine + DateTime.Now.ToString("HH:mm:ss"), new UTF8Encoding(false));
+            // 追加而不是覆盖：游戏结束时可能连着发 rgc 和其它命令，覆盖会丢
+            File.AppendAllText(CmdPath, command + Environment.NewLine, new UTF8Encoding(false));
             Log("gpu control: queued '" + command + "'");
         }
         catch (Exception ex) { Log("gpu control: queue failed: " + ex.Message); }
@@ -210,12 +222,14 @@ public static class GpuControl
                 File.WriteAllText(heartbeat, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), new UTF8Encoding(false));
                 if (File.Exists(cmd))
                 {
-                    string text = File.ReadAllText(cmd, Encoding.UTF8).Trim();
+                    string[] queued = File.ReadAllLines(cmd, Encoding.UTF8);
                     File.Delete(cmd);
-                    string[] parts = text.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-                    if (parts.Length > 0)
+                    foreach (string raw in queued)
                     {
-                        string[] tok = parts[0].Trim().Split(' ');
+                        string line = (raw ?? "").Trim();
+                        if (line.Length == 0) continue;
+                        if (System.Text.RegularExpressions.Regex.IsMatch(line, @"^\d{2}:\d{2}:\d{2}$")) continue;
+                        string[] tok = line.Split(' ');
                         string verb = tok[0].ToLowerInvariant();
                         string result = "";
                         if (verb == "lgc" && tok.Length > 1)
@@ -225,14 +239,14 @@ public static class GpuControl
                         else if (verb == "rgc")
                             result = RunSmi("-rgc");
                         else
-                            result = "unknown command: " + parts[0];
-                        WriteLog(log, parts[0] + " -> " + result);
+                            result = "unknown command: " + line;
+                        WriteLog(log, line + " -> " + result);
                         if (result.IndexOf("not supported", StringComparison.OrdinalIgnoreCase) >= 0)
                             WriteLog(log, "NOTE: this GPU/driver does not support that command (power limit is unsupported on this laptop)");
                         try
                         {
                             File.WriteAllText(Path.Combine(root, "data", "gpu_status.txt"),
-                                DateTime.Now.ToString("HH:mm:ss") + "|" + parts[0] + "|" + result + Environment.NewLine,
+                                DateTime.Now.ToString("HH:mm:ss") + "|" + line + "|" + result + Environment.NewLine,
                                 new UTF8Encoding(false));
                         }
                         catch { }
