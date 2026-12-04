@@ -136,12 +136,12 @@ public sealed class PowerProfileForm : Form
         _chkScheme.ForeColor = CText;
         _chkScheme.AutoSize = true;
         _chkScheme.Checked = switchScheme;
-        _chkScheme.Location = new Point(left, S(228));
+        _chkScheme.Location = new Point(left, S(258));
         Controls.Add(_chkScheme);
 
         var lblHint = new Label();
         lblHint.ForeColor = CDim;
-        lblHint.Bounds = new Rectangle(left, S(260), width, S(44));
+        lblHint.Bounds = new Rectangle(left, S(290), width, S(44));
         lblHint.Text = "说明：只改 Windows 电源方案里的处理器设置（powercfg），不需要管理员，不碰固件。";
         Controls.Add(lblHint);
 

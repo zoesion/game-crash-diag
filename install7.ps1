@@ -74,18 +74,18 @@ $icon = if (Test-Path (Join-Path $InstallDir 'app.ico')) { Join-Path $InstallDir
 
 if ($Shortcut) {
     $desktop = [Environment]::GetFolderPath('Desktop')
-    $lnk = Join-Path $desktop '游戏崩溃诊断器 v6.lnk'
+    $lnk = Join-Path $desktop '游戏崩溃诊断器 v7.lnk'
     $s = $ws.CreateShortcut($lnk)
     $s.TargetPath = $exe
     $s.WorkingDirectory = $InstallDir
     $s.IconLocation = $icon
-    $s.Description = '游戏崩溃诊断器 v6（C# 版）'
+    $s.Description = '游戏崩溃诊断器 v7（C# 版）'
     $s.Save()
     Log "已创建桌面快捷方式"
 
-    $startDir = Join-Path ([Environment]::GetFolderPath('Programs')) '游戏崩溃诊断器 v6'
+    $startDir = Join-Path ([Environment]::GetFolderPath('Programs')) '游戏崩溃诊断器 v7'
     if (-not (Test-Path $startDir)) { New-Item -ItemType Directory -Force -Path $startDir | Out-Null }
-    $s2 = $ws.CreateShortcut((Join-Path $startDir '游戏崩溃诊断器 v6.lnk'))
+    $s2 = $ws.CreateShortcut((Join-Path $startDir '游戏崩溃诊断器 v7.lnk'))
     $s2.TargetPath = $exe
     $s2.WorkingDirectory = $InstallDir
     $s2.IconLocation = $icon
@@ -117,7 +117,7 @@ if ($Autostart) {
 try {
     $uninst = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GameCrashDiag7'
     if (-not (Test-Path $uninst)) { New-Item -Path $uninst -Force | Out-Null }
-    Set-ItemProperty -Path $uninst -Name 'DisplayName' -Value '游戏崩溃诊断器 v6' -Force
+    Set-ItemProperty -Path $uninst -Name 'DisplayName' -Value '游戏崩溃诊断器 v7' -Force
     Set-ItemProperty -Path $uninst -Name 'DisplayVersion' -Value '6.0' -Force
     Set-ItemProperty -Path $uninst -Name 'InstallLocation' -Value $InstallDir -Force
     Set-ItemProperty -Path $uninst -Name 'DisplayIcon' -Value $exe -Force
