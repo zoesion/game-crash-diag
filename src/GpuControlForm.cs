@@ -176,7 +176,7 @@ public sealed class GpuControlForm : Form
         _lblHint = new Label();
         _lblHint.ForeColor = CDim;
         _lblHint.Bounds = new Rectangle(left, S(372), width, S(52));
-        _lblHint.Text = "说明：\n· 这台笔记本 NVML 不支持改功耗，NVAPI 的功耗接口也不可用\n· nvidia-smi -lgc / -pl 可用，但必须管理员权限 → 靠助手执行";
+        _lblHint.Text = "说明：\n· 这台笔记本 NVML 不支持改功耗，NVAPI 的功耗接口也不可用\n· nvidia-smi -lgc 可用（已实测生效），必须管理员 → 靠助手执行\n· -pl 改功耗在这台机型返回 not supported，功耗上限填了也会被忽略";
         Controls.Add(_lblHint);
 
         var btnOk = new Button();

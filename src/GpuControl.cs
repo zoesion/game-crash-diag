@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -46,7 +46,7 @@ public static class GpuControl
     {
         _enabled = false;
         _mode = "helper";
-        _clockCapMhz = 0;
+        _clockCapMhz = 1800;
         _powerLimitW = 0;
         _gameAbProfile = "1";
         _idleAbProfile = "2";
@@ -55,7 +55,7 @@ public static class GpuControl
             if (!File.Exists(IniPath))
             {
                 // 第一次运行写一份默认配置（功能关着）
-                Save(false, "helper", 0, 0, "1", "2");
+                Save(false, "helper", 1800, 0, "1", "2");
                 return;
             }
             foreach (string raw in File.ReadAllLines(IniPath, Encoding.UTF8))
@@ -227,6 +227,8 @@ public static class GpuControl
                         else
                             result = "unknown command: " + parts[0];
                         WriteLog(log, parts[0] + " -> " + result);
+                        if (result.IndexOf("not supported", StringComparison.OrdinalIgnoreCase) >= 0)
+                            WriteLog(log, "NOTE: this GPU/driver does not support that command (power limit is unsupported on this laptop)");
                         try
                         {
                             File.WriteAllText(Path.Combine(root, "data", "gpu_status.txt"),
