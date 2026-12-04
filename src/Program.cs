@@ -145,7 +145,7 @@ internal static class Program
         if (powerTest) return ReadOnlyPowerEvents();
         if (codeTest) return CodeTest();
 
-        string mutexName = "Local\\GameCrashDiag_v6_" + (tag.Length > 0 ? tag : "main");
+        string mutexName = "Local\\GameCrashDiag_v7_" + (tag.Length > 0 ? tag : "main");
         bool created = false;
         Mutex mutex = null;
         if (elevatedRestart) System.Threading.Thread.Sleep(2000);
@@ -432,7 +432,7 @@ internal static class Program
 
             // 已经在跑 → 不动它（排除自己）
             int me = System.Diagnostics.Process.GetCurrentProcess().Id;
-            foreach (var p in System.Diagnostics.Process.GetProcessesByName("GameCrashDiag6"))
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName("GameCrashDiag7"))
             {
                 try { if (p.Id != me) return 0; } catch { }
             }

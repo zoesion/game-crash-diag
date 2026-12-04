@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Text;
 
 // One line of machine readable status, meant for the vision pipeline to poll:
-//   GameCrashDiag6.exe -Status
+//   GameCrashDiag7.exe -Status
 // The pipeline can stop when gpu_faults_30m > 0 or when power_limit is not the
 // expected 150 W (i.e. some tool raised the power budget again).
 public static class StatusLine
@@ -147,7 +147,7 @@ public static class StatusLine
         sb.Append("\"ac_online\":" + (ac ? "true" : "false") + ",");
         sb.Append("\"battery_v\":" + Num(battV) + ",");
         sb.Append("\"monitor_running\":" +
-                  (System.Diagnostics.Process.GetProcessesByName("GameCrashDiag6").Length > 0 ? "true" : "false") + ",");
+                  (System.Diagnostics.Process.GetProcessesByName("GameCrashDiag7").Length > 0 ? "true" : "false") + ",");
         sb.Append("\"time\":\"" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\"");
         sb.Append("}");
         return sb.ToString();

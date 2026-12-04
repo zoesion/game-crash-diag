@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v6.28";
+    public const string AppVersion = "v7.00";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -54,7 +54,6 @@ public sealed class MainForm : Form
     private DateTime _tsChecked = DateTime.MinValue;
     private int _lastCpuFreq = 0;
     private DateTime _cpuTempAt = DateTime.MinValue;
-    private bool _lhmReady;
 
     // controls
     private Label _lblGpuName, _lblStatus, _lblDetail, _lblStats, _lblHint, _lblVer, _lblCpuName, _lblTitle;
@@ -976,24 +975,14 @@ public sealed class MainForm : Form
         s.Time = DateTime.Now;
         _cpu.Read(out s.CpuMhz, out s.CpuLoad, out s.ActiveCores, out s.TotalCores, out s.RamPct);
 
-        // CPU temperature from LibreHardwareMonitor, cached 5 s (it costs ~20 ms)
+        // CPU 温度只走 ACPI 热区：v7 不再引用 LibreHardwareMonitor（它需要 WinRing0 驱动）
         if ((s.Time - _cpuTempAt).TotalSeconds >= 5)
         {
-            double t = double.NaN;
-            if (_lhmReady)
-            {
-                try { t = LhmBridge.ReadCpuTemp(); } catch { }
-            }
-            string newSource = (double.IsNaN(t) || t <= 0) ? "ACPI" : "封装";
+            double t = ReadAcpiTemp();
+            string newSource = "ACPI";
             if (newSource != _cpuTempSource) LogLine("temp source changed to " + newSource);
             _cpuTempSource = newSource;
-            if (double.IsNaN(t) || t <= 0) t = ReadAcpiTemp();
-            try
-            {
-                double cp = LhmBridge.ReadCpuPower();
-                _cpuPower = double.IsNaN(cp) ? 0 : cp;
-            }
-            catch { _cpuPower = 0; }
+            _cpuPower = 0;   // 封装功耗需要 Ring0，v7 不读
             if (!double.IsNaN(t) && t > 0) _lastCpuTemp = Math.Round(t, 1);
             _cpuTempAt = s.Time;
         }
@@ -1035,25 +1024,7 @@ public sealed class MainForm : Form
             _sampleSource = "recovering";
         }
 
-        if (!gotGpu && _lhmReady)
-        {
-            try
-            {
-                double[] g = LhmBridge.ReadGpu();
-                if (g != null && g.Length >= 8)
-                {
-                    if (!double.IsNaN(g[0])) s.GpuTemp = Math.Round(g[0], 1);
-                    if (!double.IsNaN(g[1])) s.GpuPower = Math.Round(g[1], 1);
-                    if (!double.IsNaN(g[2])) s.ClockSm = (int)g[2];
-                    if (!double.IsNaN(g[3])) s.ClockMem = (int)g[3];
-                    if (!double.IsNaN(g[4])) s.UtilGpu = (int)g[4];
-                    if (!double.IsNaN(g[5])) s.MemUsedMb = g[5];
-                    if (!double.IsNaN(g[6])) s.MemTotalMb = g[6];
-                    s.PState = "-";
-                }
-            }
-            catch { }
-        }
+        // v7：不再用 LHM 兜底读显卡（NVML 隔离采样 + 进程内 NVML 已经够用）
         return s;
     }
 
@@ -1265,15 +1236,11 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v6.28  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.00  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
-        // 不再加载 LibreHardwareMonitor：
-        // 它要读 CPU 封装温度就得装 WinRing0 内核驱动，而 WinRing0 在微软的"有漏洞驱动"名单里，
-        // Defender 会拦截并提示重启（2026-12-03 就被拦过一次）。本机它本来也读不到（HVCI 开着），
-        // 一直走 ACPI 热区，所以直接去掉，少一个被拦的理由。
-        _lhmReady = false;
+        // v7 起不再加载 LibreHardwareMonitor（它需要注册被微软列入漏洞名单的 WinRing0 驱动）
         _lblCpuName.Text = string.Format("CPU · {0}   {1} 核 / {2} 线程",
             CpuName(), PhysicalCores(), Environment.ProcessorCount);
     }
@@ -1664,7 +1631,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v6.28\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.00\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1677,7 +1644,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v6.28 (C#)\n数据目录: " + _root;
+            "版本: v7.00 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2026,7 +1993,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v6.28 (C#)";
+        d.Version = "v7.00 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2079,7 +2046,7 @@ public sealed class MainForm : Form
 
     // ── autostart ───────────────────────────────────────────────
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunName = "GameCrashDiag6";
+    private const string RunName = "GameCrashDiag7";
 
     private void RefreshAwakeMenu()
     {
@@ -2114,7 +2081,7 @@ public sealed class MainForm : Form
         try
         {
             List<GpuHogs.GpuProc> procs = null;
-            try { procs = GpuHogs.Scan(12, new string[] { "bf6", "gamecrashdiag6" }); } catch { }
+            try { procs = GpuHogs.Scan(12, new string[] { "bf6", "gamecrashdiag7" }); } catch { }
             using (var dlg = new GpuHogsForm(GpuHogs.Enabled, GpuHogs.CloseMode, GpuHogs.Names, procs))
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK)
@@ -2570,7 +2537,6 @@ public sealed class MainForm : Form
         _timer.Stop();
         _store.SaveMarkers(_markers);
         if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
-        try { LhmBridge.Close(); } catch { }
         try { if (_awakeTimer != null) _awakeTimer.Dispose(); } catch { }
         try { DisplayGuard.RestoreOnExit(); } catch { }
         StopNvmlHelper();

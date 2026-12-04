@@ -19,7 +19,7 @@ public static class GameDetect
 
     private static readonly HashSet<string> Blocked = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "explorer","dwm","powershell","pwsh","windowsterminal","cmd","conhost","gamecrashdiag","gamecrashdiag6",
+        "explorer","dwm","powershell","pwsh","windowsterminal","cmd","conhost","gamecrashdiag","gamecrashdiag7",
         "chrome","msedge","firefox","iexplore","opera","brave","vivaldi",
         "discord","teams","slack","code","devenv","notepad","notepad++","winword","excel","powerpnt",
         "taskmgr","applicationframehost","searchhost","startmenuexperiencehost","textinputhost",
