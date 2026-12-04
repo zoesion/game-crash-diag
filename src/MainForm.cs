@@ -184,6 +184,7 @@ public sealed class MainForm : Form
                 EnsureNvmlHelper();
                 DisplayGuard.Init(_root);
         GpuHogs.Init(_root);
+        GpuControl.Init(_root);
                 _awakeTimer = new System.Threading.Timer(
                     _ => { try { DisplayGuard.Tick(DateTime.Now); } catch { } }, null, 4000, 10000);
             }
@@ -359,11 +360,13 @@ public sealed class MainForm : Form
         _miAwakeStatus.Enabled = false;
         _miAwakeMin = (ToolStripMenuItem)_menu.Items.Add("关屏设置…（关屏 5 分钟）");
         _miAwakeMin.Click += (s, e) => ShowAwakeSettings();
+        _miGpuControl = (ToolStripMenuItem)_menu.Items.Add("显卡控制（实验，默认关闭）…");
+        _miGpuControl.Click += (s, e) => ShowGpuControlSettings();
         _miGpuHogs = (ToolStripMenuItem)_menu.Items.Add("游戏时清理后台 GPU 占用…");
         _miGpuHogs.Click += (s, e) => ShowGpuHogsSettings();
         var miAwakeList = _menu.Items.Add("打开游戏名单（games.txt）");
         miAwakeList.Click += (s, e) => OpenGamesList();
-        _menu.Opening += (s, e) => RefreshAwakeMenu();
+        _menu.Opening += (s, e) => { RefreshAwakeMenu(); RefreshGpuControlMenu(); };
         var miLang = new ToolStripMenuItem(I18n.T("MenuLang", "语言 / Language"));
         _menu.Items.Add(miLang);
         var miZh = miLang.DropDown.Items.Add("简体中文");
@@ -823,6 +826,7 @@ public sealed class MainForm : Form
             _lblHint.ForeColor = CAccent;
             LogLine("game start: " + hit.Name + " -> logs\\" + SafeName(hit.Name));
             try { GpuHogs.OnGameStart(hit.Name); } catch (Exception ex) { LogLine("gpu hogs: " + ex.Message); }
+            try { GpuControl.OnGameStart(hit.Name); } catch (Exception ex) { LogLine("gpu control: " + ex.Message); }
         }
         else if (hit == null && _game != null)
         {
@@ -831,6 +835,7 @@ public sealed class MainForm : Form
             DateTime exitTime = DateTime.Now;
             LogLine("game end: " + closed.Name + " after " + Math.Round((exitTime - _gameStart).TotalMinutes, 1) + " min");
             try { GpuHogs.OnGameEnd(); } catch { }
+            try { GpuControl.OnGameEnd(); } catch { }
 
             var verdict = CrashReport.Test(exitTime, closed.Name);
             var input = new CrashReport.ReportInput
@@ -1104,6 +1109,7 @@ public sealed class MainForm : Form
     private ToolStripMenuItem _miAwakeToggle;
     private ToolStripMenuItem _miAwakeMin;
     private ToolStripMenuItem _miGpuHogs;
+    private ToolStripMenuItem _miGpuControl;
     private Label _lblSrc;
     private string _sampleSource = "";
     private System.Threading.Timer _awakeTimer;
@@ -2076,6 +2082,32 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) { LogLine("awake settings failed: " + ex.Message); }
     }
+    private void ShowGpuControlSettings()
+    {
+        try
+        {
+            GpuControl.Load();
+            using (var dlg = new GpuControlForm(GpuControl.Enabled, GpuControl.Mode,
+                       GpuControl.ClockCapMhz, GpuControl.PowerLimitW, "1", "2", GpuControl.HelperAlive()))
+            {
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    GpuControl.Save(dlg.ResultEnabled, dlg.ResultMode, dlg.ResultClockCap,
+                                    dlg.ResultPowerLimit, dlg.ResultAbGame, dlg.ResultAbIdle);
+                    LogLine("gpu control saved: enabled=" + dlg.ResultEnabled + " mode=" + dlg.ResultMode +
+                            " cap=" + dlg.ResultClockCap + " pl=" + dlg.ResultPowerLimit);
+                }
+            }
+            RefreshGpuControlMenu();
+        }
+        catch (Exception ex) { LogLine("gpu control settings failed: " + ex.Message); }
+    }
+
+    private void RefreshGpuControlMenu()
+    {
+        try { if (_miGpuControl != null) _miGpuControl.Text = GpuControl.StatusText() + "…"; } catch { }
+    }
+
     private void ShowGpuHogsSettings()
     {
         try

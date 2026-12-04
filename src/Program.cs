@@ -75,11 +75,14 @@ internal static class Program
         bool gpuReportTest = false;
         bool statusTest = false;
         bool awakeShot = false;
+    bool gpuCtlShot = false;
         string awakeShotPath = "";
+    string gpuCtlShotPath = "";
         bool trayZoneTest = false;
         bool trayIconsTest = false;
         bool ensureTray = false;
         bool nvmlServer = false;
+    bool gpuHelper = false;
         string nvmlSamplePath = "";
         bool elevatedRestart = false;
         bool shutdownTest = false;
@@ -104,10 +107,12 @@ internal static class Program
             else if (args[i] == "-TestGpuReport") gpuReportTest = true;
             else if (args[i] == "-Status") statusTest = true;
             else if (args[i] == "-TestAwakeShot" && i + 1 < args.Length) { awakeShot = true; awakeShotPath = args[i + 1]; i++; }
+            else if (args[i] == "-TestGpuCtlShot" && i + 1 < args.Length) { gpuCtlShot = true; gpuCtlShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestTrayZone") trayZoneTest = true;
             else if (args[i] == "-TestTrayIcons") trayIconsTest = true;
             else if (args[i] == "-EnsureTray") ensureTray = true;
             else if (args[i] == "-NvmlServer" && i + 1 < args.Length) { nvmlServer = true; nvmlSamplePath = args[i + 1]; i++; }
+            else if (args[i] == "-GpuHelper") gpuHelper = true;
             else if (args[i] == "-Elevated") elevatedRestart = true;
             else if (args[i] == "-TestShutdown") shutdownTest = true;
             else if (args[i] == "-Shot" && i + 1 < args.Length) shotPath = args[++i];
@@ -132,7 +137,18 @@ internal static class Program
 
         // 只读查询类开关必须在单实例检查之前处理，否则托盘版在跑的时候外部程序拿不到状态
         if (awakeShot) return AwakeShot(awakeShotPath);
-        if (nvmlServer) return NvmlServer.Run(nvmlSamplePath);
+        if (gpuCtlShot) return GpuCtlShot(gpuCtlShotPath);
+        if (gpuHelper)
+    {
+        // 提权助手：必须有管理员权限，否则 nvidia-smi 改不了任何东西
+        try
+        {
+            string root = AppDomain.CurrentDomain.BaseDirectory;
+            return GpuControl.RunHelper(root);
+        }
+        catch (Exception ex) { LogFatal("gpuhelper", ex); return 3; }
+    }
+    if (nvmlServer) return NvmlServer.Run(nvmlSamplePath);
         if (ensureTray) return EnsureTray();
         if (trayIconsTest) return TrayIconDebug.Dump();
         if (trayZoneTest) return MainForm.DebugTrayZone();
@@ -470,6 +486,34 @@ internal static class Program
         catch { return 1; }
     }
     /// <summary>把"关屏设置"对话框按当前 DPI 画出来截图，用来检查排版。</summary>
+    private static int GpuCtlShot(string path)
+    {
+        try { Application.EnableVisualStyles(); } catch { }
+        try
+        {
+            using (var f = new GpuControlForm(false, "helper", 1800, 0, "1", "2", true))
+            {
+                f.StartPosition = FormStartPosition.Manual;
+                f.Location = new System.Drawing.Point(200, 120);
+                f.Show();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(400);
+                Application.DoEvents();
+                System.Drawing.Rectangle b = f.Bounds;
+                using (var bmp = new System.Drawing.Bitmap(b.Width, b.Height))
+                using (var g = System.Drawing.Graphics.FromImage(bmp))
+                {
+                    g.CopyFromScreen(b.Left, b.Top, 0, 0, new System.Drawing.Size(b.Width, b.Height));
+                    bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                }
+                f.Close();
+                Say("对话框截图: " + path + "  (" + b.Width + "x" + b.Height + ")");
+            }
+            return 0;
+        }
+        catch (Exception ex) { Say("截图失败: " + ex.Message); return 1; }
+    }
+
     private static int AwakeShot(string path)
     {
         try { Application.EnableVisualStyles(); } catch { }

@@ -1,0 +1,282 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Windows.Forms;
+
+// 显卡频率/功耗控制（v7 实验功能，默认关闭）
+//
+// 为什么需要提权助手：这台笔记本上
+//   · NVML 的 nvmlDeviceSetPowerManagementLimit → Not Supported
+//   · NVAPI 的 ClientPowerPolicies* → 结构不兼容 / 接口未导出
+//   · nvidia-smi -lgc / -pl → 驱动支持，但必须管理员
+// 所以主程序（普通权限）把命令写成文件，由提权助手（计划任务、最高权限）执行 nvidia-smi。
+//
+// 备用通道：如果助手没装，可以退回到让 Afterburner 加载档位（不需要助手）。
+public static class GpuControl
+{
+    private static string _root = "";
+    private static bool _enabled;
+    private static string _mode = "helper";      // helper | afterburner | off
+    private static int _clockCapMhz;              // 0 = 不限制
+    private static int _powerLimitW;              // 0 = 不改
+    private static string _gameAbProfile = "1";
+    private static string _idleAbProfile = "2";
+    private static bool _applied;
+
+    public static bool Enabled { get { return _enabled; } }
+    public static string Mode { get { return _mode; } }
+    public static int ClockCapMhz { get { return _clockCapMhz; } }
+    public static int PowerLimitW { get { return _powerLimitW; } }
+    public static bool Applied { get { return _applied; } }
+
+    private static string IniPath { get { return Path.Combine(_root, "data", "gpu_control.ini"); } }
+    private static string CmdPath { get { return Path.Combine(_root, "data", "gpu_cmd.txt"); } }
+    private static string StatusPath { get { return Path.Combine(_root, "data", "gpu_status.txt"); } }
+    private static string HelperReadyPath { get { return Path.Combine(_root, "data", "gpu_helper.heartbeat"); } }
+
+    public static void Init(string root)
+    {
+        _root = root;
+        Load();
+    }
+
+    public static void Load()
+    {
+        _enabled = false;
+        _mode = "helper";
+        _clockCapMhz = 0;
+        _powerLimitW = 0;
+        _gameAbProfile = "1";
+        _idleAbProfile = "2";
+        try
+        {
+            if (!File.Exists(IniPath))
+            {
+                // 第一次运行写一份默认配置（功能关着）
+                Save(false, "helper", 0, 0, "1", "2");
+                return;
+            }
+            foreach (string raw in File.ReadAllLines(IniPath, Encoding.UTF8))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#") || line.StartsWith(";")) continue;
+                int eq = line.IndexOf('=');
+                if (eq <= 0) continue;
+                string k = line.Substring(0, eq).Trim().ToLowerInvariant();
+                string v = line.Substring(eq + 1).Trim();
+                int n;
+                if (k == "enabled") _enabled = (v == "1");
+                else if (k == "mode") _mode = v.ToLowerInvariant();
+                else if (k == "clock_cap_mhz") { int.TryParse(v, out n); _clockCapMhz = n; }
+                else if (k == "power_limit_w") { int.TryParse(v, out n); _powerLimitW = n; }
+                else if (k == "ab_game_profile") _gameAbProfile = v;
+                else if (k == "ab_idle_profile") _idleAbProfile = v;
+            }
+        }
+        catch { }
+    }
+
+    public static void Save(bool enabled, string mode, int clockCapMhz, int powerLimitW,
+                            string gameProfile, string idleProfile)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(_root, "data"));
+            var sb = new StringBuilder();
+            sb.AppendLine("# 显卡控制（v7 实验功能）");
+            sb.AppendLine("# enabled=1 才生效；mode=helper 用 nvidia-smi 提权助手，mode=afterburner 用 AB 档位");
+            sb.AppendLine("# clock_cap_mhz=0 表示不限制；power_limit_w=0 表示不改");
+            sb.AppendLine("enabled=" + (enabled ? "1" : "0"));
+            sb.AppendLine("mode=" + (mode ?? "helper"));
+            sb.AppendLine("clock_cap_mhz=" + clockCapMhz);
+            sb.AppendLine("power_limit_w=" + powerLimitW);
+            sb.AppendLine("ab_game_profile=" + (gameProfile ?? "1"));
+            sb.AppendLine("ab_idle_profile=" + (idleProfile ?? "2"));
+            File.WriteAllText(IniPath, sb.ToString(), new UTF8Encoding(false));
+        }
+        catch { }
+        Load();
+    }
+
+    /// <summary>助手有没有在跑（心跳文件 5 秒内更新）。</summary>
+    public static bool HelperAlive()
+    {
+        try
+        {
+            if (!File.Exists(HelperReadyPath)) return false;
+            return (DateTime.Now - File.GetLastWriteTime(HelperReadyPath)).TotalSeconds < 6;
+        }
+        catch { return false; }
+    }
+
+    public static string StatusText()
+    {
+        if (!_enabled)
+            return "显卡控制：未启用（默认关闭）";
+        if (_mode == "afterburner")
+            return string.Format("显卡控制：Afterburner 档位（游戏 {0} / 空闲 {1}）", _gameAbProfile, _idleAbProfile);
+        string helper = HelperAlive() ? "助手在线" : "助手未安装";
+        string cap = _clockCapMhz > 0 ? ("上限 " + _clockCapMhz + "MHz") : "不限频";
+        string pl = _powerLimitW > 0 ? (" / " + _powerLimitW + "W") : "";
+        return string.Format("显卡控制：{0} · {1}{2} · {3}", helper, cap, pl, _applied ? "已应用" : "待命");
+    }
+
+    /// <summary>游戏开始：按设置限制频率/功耗。</summary>
+    public static void OnGameStart(string gameName)
+    {
+        Load();
+        if (!_enabled || _mode == "off") return;
+
+        if (_mode == "afterburner")
+        {
+            ApplyAfterburner(_gameAbProfile, "game start");
+            _applied = true;
+            return;
+        }
+
+        if (!HelperAlive())
+        {
+            Log("gpu control: helper not running, skipped (run the one-time install script)");
+            return;
+        }
+        if (_clockCapMhz > 0)
+            Send("lgc 0," + _clockCapMhz);
+        if (_powerLimitW > 0)
+            Send("pl " + _powerLimitW);
+        _applied = true;
+        Log("gpu control: applied clock cap " + _clockCapMhz + "MHz / power " + _powerLimitW + "W");
+    }
+
+    /// <summary>游戏结束：恢复默认。</summary>
+    public static void OnGameEnd()
+    {
+        if (!_applied) return;
+        if (_mode == "afterburner")
+        {
+            ApplyAfterburner(_idleAbProfile, "game end");
+        }
+        else if (HelperAlive())
+        {
+            Send("rgc");
+            Send("pl 150");
+        }
+        _applied = false;
+        Log("gpu control: restored defaults");
+    }
+
+    private static void ApplyAfterburner(string profile, string why)
+    {
+        try
+        {
+            string ab = @"D:\Program Files (x86)\MSI Afterburner\MSIAfterburner.exe";
+            if (!File.Exists(ab)) { Log("gpu control: Afterburner not found"); return; }
+            var psi = new ProcessStartInfo(ab, "/profile" + profile);
+            psi.UseShellExecute = true;
+            psi.WindowStyle = ProcessWindowStyle.Minimized;
+            Process.Start(psi);
+            Log("gpu control: afterburner profile " + profile + " (" + why + ")");
+        }
+        catch (Exception ex) { Log("gpu control: afterburner failed: " + ex.Message); }
+    }
+
+    private static void Send(string command)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(_root, "data"));
+            File.WriteAllText(Path.Combine(_root, "data", "gpu_cmd.txt"),
+                command + Environment.NewLine + DateTime.Now.ToString("HH:mm:ss"), new UTF8Encoding(false));
+            Log("gpu control: queued '" + command + "'");
+        }
+        catch (Exception ex) { Log("gpu control: queue failed: " + ex.Message); }
+    }
+
+    /// <summary>提权助手主循环：读命令文件 → 执行 nvidia-smi → 写结果。</summary>
+    public static int RunHelper(string root)
+    {
+        _root = root;
+        string log = Path.Combine(root, "data", "gpu_helper.log");
+        string heartbeat = Path.Combine(root, "data", "gpu_helper.heartbeat");
+        string cmd = Path.Combine(root, "data", "gpu_cmd.txt");
+        Directory.CreateDirectory(Path.Combine(root, "data"));
+
+        WriteLog(log, "helper started");
+        while (true)
+        {
+            try
+            {
+                File.WriteAllText(heartbeat, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), new UTF8Encoding(false));
+                if (File.Exists(cmd))
+                {
+                    string text = File.ReadAllText(cmd, Encoding.UTF8).Trim();
+                    File.Delete(cmd);
+                    string[] parts = text.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length > 0)
+                    {
+                        string[] tok = parts[0].Trim().Split(' ');
+                        string verb = tok[0].ToLowerInvariant();
+                        string result = "";
+                        if (verb == "lgc" && tok.Length > 1)
+                            result = RunSmi("-lgc " + tok[1]);
+                        else if (verb == "pl" && tok.Length > 1)
+                            result = RunSmi("-pl " + tok[1]);
+                        else if (verb == "rgc")
+                            result = RunSmi("-rgc");
+                        else
+                            result = "unknown command: " + parts[0];
+                        WriteLog(log, parts[0] + " -> " + result);
+                        try
+                        {
+                            File.WriteAllText(Path.Combine(root, "data", "gpu_status.txt"),
+                                DateTime.Now.ToString("HH:mm:ss") + "|" + parts[0] + "|" + result + Environment.NewLine,
+                                new UTF8Encoding(false));
+                        }
+                        catch { }
+                    }
+                }
+            }
+            catch (Exception ex) { WriteLog(log, "helper error: " + ex.Message); }
+            System.Threading.Thread.Sleep(1000);
+        }
+    }
+
+    private static string RunSmi(string args)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo("nvidia-smi", args);
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.RedirectStandardOutput = true;
+            psi.RedirectStandardError = true;
+            using (var p = Process.Start(psi))
+            {
+                string o = p.StandardOutput.ReadToEnd();
+                string e = p.StandardError.ReadToEnd();
+                p.WaitForExit(15000);
+                string s = (o + " " + e).Replace("\r", " ").Replace("\n", " ").Trim();
+                if (s.Length > 200) s = s.Substring(0, 200);
+                return "rc=" + p.ExitCode + " " + s;
+            }
+        }
+        catch (Exception ex) { return "error: " + ex.Message; }
+    }
+
+    private static void WriteLog(string path, string msg)
+    {
+        try
+        {
+            File.AppendAllText(path, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + msg + Environment.NewLine,
+                new UTF8Encoding(false));
+        }
+        catch { }
+    }
+
+    private static void Log(string msg)
+    {
+        try { Action<string> h = MainForm.LogHook; if (h != null) h(msg); }
+        catch { }
+    }
+}
