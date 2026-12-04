@@ -74,7 +74,7 @@ public sealed class PowerProfileForm : Form
         Controls.Add(lblMin);
 
         _numMin = new NumericUpDown();
-        _numMin.Minimum = 5; _numMin.Maximum = 100; _numMin.Increment = 5;
+        _numMin.Minimum = 5; _numMin.Maximum = 100; _numMin.Increment = 1;
         _numMin.Value = Clamp(minPct, 5, 100);
         _numMin.Location = new Point(left, S(104));
         _numMin.Size = new Size(S(90), S(26));
@@ -91,7 +91,7 @@ public sealed class PowerProfileForm : Form
         Controls.Add(lblMax);
 
         _numMax = new NumericUpDown();
-        _numMax.Minimum = 5; _numMax.Maximum = 100; _numMax.Increment = 5;
+        _numMax.Minimum = 5; _numMax.Maximum = 100; _numMax.Increment = 1;
         _numMax.Value = Clamp(maxPct, 5, 100);
         _numMax.Location = new Point(left, S(164));
         _numMax.Size = new Size(S(90), S(26));
