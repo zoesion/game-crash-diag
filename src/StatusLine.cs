@@ -70,6 +70,35 @@ public static class StatusLine
         if (powerLimit <= 0) powerLimit = NvidiaSmiPowerLimit();
 
         sb.Append("\"sample_source\":\"" + sampleSource + "\",");
+        // 当前对局状态（由主程序写进 data\ui-state.txt）
+        string curGame = "";
+        string curMinutes = "0";
+        bool recording = false;
+        bool inSession = false;
+        try
+        {
+            string statePath = System.IO.Path.Combine(
+                System.IO.Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath), "data", "ui-state.txt");
+            if (System.IO.File.Exists(statePath))
+            {
+                foreach (string line in System.IO.File.ReadAllLines(statePath))
+                {
+                    int eq = line.IndexOf('=');
+                    if (eq <= 0) continue;
+                    string k = line.Substring(0, eq);
+                    string v = line.Substring(eq + 1).Trim();
+                    if (k == "game") curGame = v;
+                    else if (k == "minutes") curMinutes = v;
+                    else if (k == "recording") recording = (v == "1");
+                    else if (k == "session") inSession = (v == "1");
+                }
+            }
+        }
+        catch { }
+        sb.Append("\"game\":\"" + Escape(curGame) + "\",");
+        sb.Append("\"session_minutes\":" + curMinutes + ",");
+        sb.Append("\"in_session\":" + (inSession ? "true" : "false") + ",");
+        sb.Append("\"recording\":" + (recording ? "true" : "false") + ",");
         sb.Append("\"gpu_name\":\"" + Escape(gpuName) + "\",");
         sb.Append("\"gpu_temp_c\":" + Num(gpuTemp) + ",");
         sb.Append("\"gpu_power_w\":" + Num(gpuPower) + ",");

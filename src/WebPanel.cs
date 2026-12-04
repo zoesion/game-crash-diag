@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -221,6 +221,7 @@ body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe 
 .foot{margin-top:14px;display:flex;justify-content:space-between;font-size:12px;color:#7c7c8e}
 </style></head><body><div class=""wrap"">
 <div class=""h""><div class=""t""><span class=""dot""></span>GameCrashDiag</div><div class=""small"" id=""src"">读取中</div></div>
+<div class=""row"" id=""sess"" style=""display:none""><div class=""k"" id=""sessk"">对局</div><div class=""v2"" id=""sessv"">--</div></div>
 <div class=""row""><div class=""k"">GPU 温度</div><div class=""v"" id=""gt"">--</div></div>
 <div class=""row""><div class=""k"">CPU 温度</div><div class=""v"" id=""ct"">--</div></div>
 <div class=""row""><div class=""k"">GPU 功耗</div><div class=""v2"" id=""gp"">--</div></div>
@@ -247,6 +248,13 @@ async function tick(){
   const gel=document.getElementById('ge');
   gel.textContent = ge==null?'--':ge+' 条';
   gel.className = 'v2' + (ge>0?' err':'');
+  const inSess = j['in_session']===true;
+  const sess = document.getElementById('sess');
+  if (inSess) {
+    sess.style.display='';
+    document.getElementById('sessk').textContent = j['recording'] ? '● 记录中' : '对局';
+    document.getElementById('sessv').textContent = (j['game']||'') + ' · ' + (j['session_minutes']||0) + ' 分钟';
+  } else { sess.style.display='none'; }
   document.getElementById('src').textContent = pick(j,['sample_source'])||'';
   document.getElementById('upd').textContent = new Date().toLocaleTimeString();
  }catch(e){document.getElementById('src').textContent='连接中断';}
