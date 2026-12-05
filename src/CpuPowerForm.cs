@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -17,6 +17,8 @@ public sealed class CpuPowerForm : Form
     private readonly NumericUpDown _numIdle1;
     private readonly NumericUpDown _numIdle2;
     private readonly TextBox _txtGames;
+    private readonly Label _lblBackend;
+    private readonly Button _btnGetTs;
 
     public bool ResultEnabled { get; private set; }
     public int ResultPl1 { get; private set; }
@@ -103,11 +105,28 @@ public sealed class CpuPowerForm : Form
 
         var lblHint = new Label();
         lblHint.ForeColor = CDim;
-        lblHint.Bounds = new Rectangle(left, S(260), S(404), S(76));
+        lblHint.Bounds = new Rectangle(left, S(252), S(404), S(44));
         lblHint.Text = "原理：借用本机已安装的 ThrottleStop 写入 CPU 的 PL 寄存器，写完立即关闭它（不常驻、不自启）。\n" +
                        "建议：55 / 75 → CPU 约 85~88°C；60 / 85 → 约 90~92°C。\n" +
                        "AI 渲染、编译等非游戏负载不会触发，保持全功率。";
         Controls.Add(lblHint);
+
+        _lblBackend = new Label();
+        _lblBackend.ForeColor = CAccent;
+        _lblBackend.AutoSize = true;
+        _lblBackend.Location = new Point(left, S(300));
+        _lblBackend.Text = "当前后端：" + CpuPower.BackendName;
+        Controls.Add(_lblBackend);
+
+        _btnGetTs = new Button();
+        _btnGetTs.Text = "获取 ThrottleStop（官方下载）";
+        _btnGetTs.Size = new Size(S(200), S(26));
+        _btnGetTs.Location = new Point(left + S(204), S(294));
+        _btnGetTs.FlatStyle = FlatStyle.Flat;
+        _btnGetTs.FlatAppearance.BorderColor = CDim;
+        _btnGetTs.ForeColor = CText;
+        _btnGetTs.Click += OnGetThrottleStop;
+        Controls.Add(_btnGetTs);
 
         var btnOk = new Button();
         btnOk.Text = "确定"; btnOk.Size = new Size(S(82), S(30));
@@ -140,6 +159,18 @@ public sealed class CpuPowerForm : Form
         n.BorderStyle = BorderStyle.FixedSingle;
         Controls.Add(n);
         return n;
+    }
+
+    private void OnGetThrottleStop(object sender, EventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start("https://www.techpowerup.com/download/techpowerup-throttlestop/");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "打不开浏览器：" + ex.Message, "获取 ThrottleStop");
+        }
     }
 
     private void OnOk(object sender, EventArgs e)

@@ -25,6 +25,17 @@ public static class CpuPower
     private static int _gameMaxPct = 85;         // powercfg 模式：游戏时处理器最大状态
     private static int _idleMaxPct = 100;
     public static string Mode { get { return _mode; } }
+    public static bool ThrottleStopAvailable { get { return File.Exists(ThrottleStopExe); } }
+    /// <summary>当前实际会用的后端：MSR（ThrottleStop）或 powercfg。</summary>
+    public static string BackendName
+    {
+        get
+        {
+            if (_mode == "powercfg") return "powercfg（纯 Windows 降频）";
+            if (_mode == "throttlestop") return ThrottleStopAvailable ? "MSR（ThrottleStop）" : "MSR 不可用（缺 ThrottleStop）";
+            return ThrottleStopAvailable ? "MSR（ThrottleStop，推荐）" : "powercfg（未装 ThrottleStop）";
+        }
+    }
     public static int GameMaxPct { get { return _gameMaxPct; } }
 
     public static bool Enabled { get { return _enabled; } }
