@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.29";
+    public const string AppVersion = "v7.30";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -56,7 +56,7 @@ public sealed class MainForm : Form
     private DateTime _cpuTempAt = DateTime.MinValue;
 
     // controls
-    private Label _lblGpuName, _lblStatus, _lblDetail, _lblStats, _lblHint, _lblVer, _lblCpuName, _lblTitle;
+    private Label _lblGpuName, _lblStatus, _lblDetail, _lblStats, _lblHint, _lblVer, _lblCpuName, _lblTitle, _lblUpdate;
     private Label _tip;
     private ToolStripItem _miStart;
     private Label[] _unitLabels;
@@ -226,6 +226,24 @@ public sealed class MainForm : Form
         _lblStatus.AutoSize = false;
         _lblStatus.Size = new Size(S(134), S(22));
         _lblStatus.TextAlign = ContentAlignment.MiddleRight;
+
+        _lblUpdate = MakeLabel("", new Point(S(430), S(14)), 9f, Color.FromArgb(238, 96, 96), false);
+        _lblUpdate.AutoSize = false;
+        _lblUpdate.Size = new Size(S(180), S(20));
+        _lblUpdate.TextAlign = ContentAlignment.MiddleRight;
+        _lblUpdate.Cursor = Cursors.Hand;
+        _lblUpdate.Visible = false;
+        _lblUpdate.Click += (s, e) =>
+        {
+            try
+            {
+                string url = !string.IsNullOrEmpty(_updateHtmlUrl) ? _updateHtmlUrl : Updater.PageUrl;
+                System.Diagnostics.Process.Start(url);
+            }
+            catch { }
+        };
+        _lblUpdate.MouseEnter += (s, e) => { _lblUpdate.ForeColor = Color.FromArgb(255, 140, 140); };
+        _lblUpdate.MouseLeave += (s, e) => { _lblUpdate.ForeColor = Color.FromArgb(238, 96, 96); };
 
         _lblCpuName = MakeLabel("CPU", new Point(S(8), S(250)), 10f, CDim, false);
 
@@ -459,6 +477,8 @@ public sealed class MainForm : Form
         miExit.Click += (s, e) => { _exitFlag = true; Close(); };
 
         // 启动 25 秒后自动检查更新（每天一次，失败静默）
+        LoadUpdateBadge();
+
         var updateTimer = new System.Windows.Forms.Timer();
         updateTimer.Interval = 25000;
         updateTimer.Tick += (s, e) => { updateTimer.Stop(); AutoCheckUpdate(); };
@@ -1357,7 +1377,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.29  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.30  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1761,7 +1781,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.29\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.30\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1774,7 +1794,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.29 (C#)\n数据目录: " + _root;
+            "版本: v7.30 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1869,14 +1889,47 @@ public sealed class MainForm : Form
                     _updateLatestTag = r.LatestTag;
                     _updateAssetUrl = r.AssetUrl;
                     _updateHtmlUrl = r.HtmlUrl;
-                    if (_tray != null)
-                        _tray.ShowBalloonTip(5000, "发现新版本 " + r.LatestTag,
-                            "当前 " + AppVersion + "，点此打开下载页（菜单「检查更新」也可）", ToolTipIcon.Info);
+                    ShowUpdateBadge(r.LatestTag, r.HtmlUrl);
+                    try
+                    {
+                        File.WriteAllText(Path.Combine(_root, "data", "update-available.txt"),
+                            r.LatestTag + "|" + r.HtmlUrl, new System.Text.UTF8Encoding(false));
+                    }
+                    catch { }
                     LogLine("update available: " + r.LatestTag + " (current " + AppVersion + ")");
                 }
                 catch { }
             };
             worker.RunWorkerAsync();
+        }
+        catch { }
+    }
+
+    /// <summary>右上角红字提示有新版本，点一下打开下载页。</summary>
+    private void ShowUpdateBadge(string tag, string url)
+    {
+        try
+        {
+            if (_lblUpdate == null) return;
+            _updateLatestTag = tag;
+            if (!string.IsNullOrEmpty(url)) _updateHtmlUrl = url;
+            _lblUpdate.Text = I18n.L("有新版本 " + tag + " 可更新", tag + " available");
+            _lblUpdate.Visible = true;
+            try { _lblUpdate.BringToFront(); } catch { }
+        }
+        catch { }
+    }
+
+    /// <summary>启动时读上次记下的"有新版本"，离线也能提示。</summary>
+    private void LoadUpdateBadge()
+    {
+        try
+        {
+            string path = Path.Combine(_root, "data", "update-available.txt");
+            if (!File.Exists(path)) return;
+            string[] parts = File.ReadAllText(path).Trim().Split('|');
+            if (parts.Length >= 1 && !string.IsNullOrEmpty(parts[0]))
+                ShowUpdateBadge(parts[0], parts.Length > 1 ? parts[1] : Updater.PageUrl);
         }
         catch { }
     }
@@ -2164,7 +2217,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.29 (C#)";
+        d.Version = "v7.30 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
