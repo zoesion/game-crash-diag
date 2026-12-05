@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.28";
+    public const string AppVersion = "v7.29";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -445,7 +445,8 @@ public sealed class MainForm : Form
         miZh.Click += (s, e) => SwitchLanguage("zh-CN");
         var miEn = miLang.DropDown.Items.Add("English");
         miEn.Click += (s, e) => SwitchLanguage("en-US");
-        var miUpdate = _menu.Items.Add(I18n.T("MenuUpdate", "检查更新"));
+        _miUpdate = _menu.Items.Add(I18n.T("MenuUpdate", "检查更新"));
+        var miUpdate = _miUpdate;
         miUpdate.Click += (s, e) => CheckUpdates();
         var miDonate = _menu.Items.Add(I18n.L("支持开发者…", "Support the developer…"));
         miDonate.Click += (s, e) => ShowDonate();
@@ -456,6 +457,12 @@ public sealed class MainForm : Form
         miUninst.Click += (s, e) => RunUninstaller();
         var miExit = _menu.Items.Add(I18n.T("TrayExit", "退出"));
         miExit.Click += (s, e) => { _exitFlag = true; Close(); };
+
+        // 启动 25 秒后自动检查更新（每天一次，失败静默）
+        var updateTimer = new System.Windows.Forms.Timer();
+        updateTimer.Interval = 25000;
+        updateTimer.Tick += (s, e) => { updateTimer.Stop(); AutoCheckUpdate(); };
+        updateTimer.Start();
 
         _menu.Opening += (s, e) =>
         {
@@ -469,6 +476,15 @@ public sealed class MainForm : Form
         btnMenu.Click += (s, e) => _menu.Show(btnMenu, new Point(0, btnMenu.Height));
 
         _tray = new NotifyIcon();
+        _tray.BalloonTipClicked += (s, e) =>
+        {
+            try
+            {
+                string url = !string.IsNullOrEmpty(_updateHtmlUrl) ? _updateHtmlUrl : Updater.PageUrl;
+                System.Diagnostics.Process.Start(url);
+            }
+            catch { }
+        };
         try
         {
             string icoFile = Path.Combine(_root, "app.ico");
@@ -1206,6 +1222,7 @@ public sealed class MainForm : Form
     private ToolStripMenuItem _miGpuHogs;
     private ToolStripMenuItem _miGpuControl;
     private ToolStripMenuItem _miCpuPower;
+    private ToolStripItem _miUpdate;
     private ToolStripMenuItem _miPowerProfile;
     private ToolStripMenuItem _miAutoStart;
     private Label _lblSrc;
@@ -1340,7 +1357,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.28  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.29  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1744,7 +1761,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.28\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.29\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1757,7 +1774,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.28 (C#)\n数据目录: " + _root;
+            "版本: v7.29 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1821,6 +1838,47 @@ public sealed class MainForm : Form
             Process.Start(psi);
         }
         catch (Exception ex) { MessageBox.Show("启动失败: " + ex.Message, Text); }
+    }
+
+    private string _updateLatestTag = null;
+    private string _updateAssetUrl = null;
+    private string _updateHtmlUrl = null;
+
+    /// <summary>启动后后台检查一次（每天最多一次），发现新版本弹气泡，不打扰。</summary>
+    private void AutoCheckUpdate()
+    {
+        try
+        {
+            string state = Path.Combine(_root, "data", "update-state.txt");
+            DateTime last = DateTime.MinValue;
+            if (File.Exists(state))
+            {
+                DateTime.TryParse(File.ReadAllText(state).Trim(), out last);
+            }
+            if ((DateTime.Now - last).TotalHours < 24) return;
+
+            var worker = new System.ComponentModel.BackgroundWorker();
+            worker.DoWork += (s, e) => { e.Result = Updater.Check(AppVersion); };
+            worker.RunWorkerCompleted += (s, e) =>
+            {
+                try
+                {
+                    File.WriteAllText(state, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                    var r = e.Result as Updater.Result;
+                    if (r == null || !r.Ok || !r.IsNewer) return;
+                    _updateLatestTag = r.LatestTag;
+                    _updateAssetUrl = r.AssetUrl;
+                    _updateHtmlUrl = r.HtmlUrl;
+                    if (_tray != null)
+                        _tray.ShowBalloonTip(5000, "发现新版本 " + r.LatestTag,
+                            "当前 " + AppVersion + "，点此打开下载页（菜单「检查更新」也可）", ToolTipIcon.Info);
+                    LogLine("update available: " + r.LatestTag + " (current " + AppVersion + ")");
+                }
+                catch { }
+            };
+            worker.RunWorkerAsync();
+        }
+        catch { }
     }
 
     private void CheckUpdates()
@@ -2106,7 +2164,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.28 (C#)";
+        d.Version = "v7.29 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

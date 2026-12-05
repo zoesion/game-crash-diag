@@ -20,6 +20,7 @@ public static class Updater
         public string ReleaseName = "";
         public string HtmlUrl = PageUrl;
         public string PublishedAt = "";
+        public string AssetUrl = "";   // 安装包下载地址（browser_download_url）
         public bool IsNewer;
     }
 
