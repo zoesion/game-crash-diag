@@ -21,7 +21,7 @@ public sealed class DonateForm : Form
         _s = Math.Max(1f, dpi / 96f);
 
         AutoScaleMode = AutoScaleMode.None;
-        Text = "支持开发者";
+        Text = I18n.L("支持开发者", "Support the developer");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
@@ -32,14 +32,14 @@ public sealed class DonateForm : Form
         int left = S(18);
 
         var lblTitle = new Label();
-        lblTitle.Text = "如果它帮你省下了一个通宵，可以请作者喝杯咖啡";
+        lblTitle.Text = I18n.L("如果它帮你省下了一个通宵，可以请作者喝杯咖啡", "If this saved you a night of debugging, buy the author a coffee");
         lblTitle.Font = new Font("Microsoft YaHei UI", 10.5f, FontStyle.Bold);
         lblTitle.ForeColor = CText; lblTitle.AutoSize = true;
         lblTitle.Location = new Point(left, S(14));
         Controls.Add(lblTitle);
 
         var lblSub = new Label();
-        lblSub.Text = "完全自愿，不打赏也能用全部功能。";
+        lblSub.Text = I18n.L("完全自愿，不打赏也能用全部功能。", "Entirely optional - every feature stays free.");
         lblSub.ForeColor = CDim; lblSub.AutoSize = true;
         lblSub.Location = new Point(left, S(44));
         Controls.Add(lblSub);
@@ -52,29 +52,29 @@ public sealed class DonateForm : Form
         bool hasAli = File.Exists(ali);
         if (hasWx && hasAli)
         {
-            AddQr(left, S(84), "微信", wx, S(180));
-            AddQr(left + S(210), S(84), "支付宝", ali, S(180));
+            AddQr(left, S(84), "WeChat", wx, S(180));
+            AddQr(left + S(210), S(84), "Alipay", ali, S(180));
         }
         else if (hasWx || hasAli)
         {
-            AddQr(left + S(102), S(80), hasWx ? "微信赞赏码" : "支付宝", hasWx ? wx : ali, S(220));
+            AddQr(left + S(102), S(80), hasWx ? I18n.L("微信赞赏码", "WeChat QR") : "Alipay", hasWx ? wx : ali, S(220));
         }
         else
         {
-            AddQr(left, S(84), "微信", wx, S(180));
-            AddQr(left + S(210), S(84), "支付宝", ali, S(180));
+            AddQr(left, S(84), "WeChat", wx, S(180));
+            AddQr(left + S(210), S(84), "Alipay", ali, S(180));
         }
 
         var lblTip = new Label();
         lblTip.ForeColor = CDim;
         lblTip.Bounds = new Rectangle(left, S(330), S(384), S(56));
         lblTip.Text = File.Exists(afdian)
-            ? "爱发电：" + SafeRead(afdian)
-            : "换码方法：把新的赞赏码图片放到 data\\donate\\wechat.png 覆盖即可，\r\n不用重新安装。也可以放 afdian.txt 显示爱发电主页。";
+            ? I18n.L("爱发电：", "Afdian: ") + SafeRead(afdian)
+            : I18n.L("换码方法：把新的赞赏码图片放到 data\\donate\\wechat.png 覆盖即可，\r\n不用重新安装。也可以放 afdian.txt 显示爱发电主页。", "To change the QR later, overwrite data\\donate\\wechat.png - no reinstall needed. Optional: afdian.txt for an Afdian link.");
         Controls.Add(lblTip);
 
         var btnClose = new Button();
-        btnClose.Text = "关闭";
+        btnClose.Text = I18n.L("关闭", "Close");
         btnClose.Size = new Size(S(82), S(30));
         btnClose.Location = new Point(ClientSize.Width - S(18) - S(82), S(376));
         btnClose.FlatStyle = FlatStyle.Flat;
@@ -114,7 +114,7 @@ public sealed class DonateForm : Form
             else
             {
                 var lblNo = new Label();
-                lblNo.Text = "未放入\r\n" + Path.GetFileName(file);
+                lblNo.Text = I18n.L("未放入\r\n", "not set\r\n") + Path.GetFileName(file);
                 lblNo.ForeColor = Color.FromArgb(120, 120, 134);
                 lblNo.TextAlign = ContentAlignment.MiddleCenter;
                 lblNo.Dock = DockStyle.Fill;

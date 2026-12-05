@@ -40,7 +40,7 @@ public sealed class CpuPowerForm : Form
         _s = Math.Max(1f, dpi / 96f);
 
         AutoScaleMode = AutoScaleMode.None;
-        Text = "CPU 功耗限制";
+        Text = I18n.L("CPU 功耗限制", "CPU power limit");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
@@ -51,21 +51,21 @@ public sealed class CpuPowerForm : Form
         int left = S(18);
 
         var lblTitle = new Label();
-        lblTitle.Text = "游戏时限制 CPU 功耗（PL1 / PL2）";
+        lblTitle.Text = I18n.L("游戏时限制 CPU 功耗（PL1 / PL2）", "Cap CPU power while gaming (PL1 / PL2)");
         lblTitle.Font = new Font("Microsoft YaHei UI", 11f, FontStyle.Bold);
         lblTitle.ForeColor = CText; lblTitle.AutoSize = true;
         lblTitle.Location = new Point(left, S(14));
         Controls.Add(lblTitle);
 
         _chkEnable = new CheckBox();
-        _chkEnable.Text = "启用（游戏开始降低功耗，退出后恢复）";
+        _chkEnable.Text = I18n.L("启用（游戏开始降低功耗，退出后恢复）", "Enable (lower on game start, restore on exit)");
         _chkEnable.ForeColor = CText; _chkEnable.AutoSize = true;
         _chkEnable.Checked = enabled;
         _chkEnable.Location = new Point(left, S(46));
         Controls.Add(_chkEnable);
 
         var lblGame = new Label();
-        lblGame.Text = "游戏时（瓦特）：PL1 持续 / PL2 短时";
+        lblGame.Text = I18n.L("游戏时（瓦特）：PL1 持续 / PL2 短时", "In game (watts): PL1 sustained / PL2 burst");
         lblGame.ForeColor = CDim; lblGame.AutoSize = true;
         lblGame.Location = new Point(left, S(78));
         Controls.Add(lblGame);
@@ -81,7 +81,7 @@ public sealed class CpuPowerForm : Form
         Controls.Add(lbl2);
 
         var lblIdle = new Label();
-        lblIdle.Text = "退出游戏后恢复成（瓦特）：";
+        lblIdle.Text = I18n.L("退出游戏后恢复成（瓦特）：", "Restore after exit (watts):");
         lblIdle.ForeColor = CDim; lblIdle.AutoSize = true;
         lblIdle.Location = new Point(left, S(140));
         Controls.Add(lblIdle);
@@ -91,7 +91,7 @@ public sealed class CpuPowerForm : Form
 
         // 选择游戏（扫描本机）按钮在上，名单输入框在下 —— 与显卡控制对话框一致
         var btnPick = new Button();
-        btnPick.Text = "选择游戏（扫描本机）...";
+        btnPick.Text = I18n.L("选择游戏（扫描本机）...", "Pick games (scan this PC)...");
         btnPick.Size = new Size(S(200), S(28));
         btnPick.Location = new Point(left, S(200));
         btnPick.FlatStyle = FlatStyle.Flat;
@@ -101,7 +101,7 @@ public sealed class CpuPowerForm : Form
         Controls.Add(btnPick);
 
         var lblScope = new Label();
-        lblScope.Text = "只对这些游戏生效（逗号或竖线分隔；留空 = 所有游戏）";
+        lblScope.Text = I18n.L("只对这些游戏生效（逗号或竖线分隔；留空 = 所有游戏）", "Only for these games (comma or pipe separated; empty = all games)");
         lblScope.ForeColor = CDim; lblScope.AutoSize = true;
         lblScope.Location = new Point(left, S(236));
         Controls.Add(lblScope);
@@ -119,7 +119,7 @@ public sealed class CpuPowerForm : Form
         _lblBackend.ForeColor = CAccent;
         _lblBackend.AutoSize = true;
         _lblBackend.Location = new Point(left, S(292));
-        _lblBackend.Text = "当前后端：" + CpuPower.BackendName;
+        _lblBackend.Text = I18n.L("当前后端：", "Backend: ") + CpuPower.BackendName;
         Controls.Add(_lblBackend);
 
         var lblHint = new Label();
@@ -130,7 +130,7 @@ public sealed class CpuPowerForm : Form
         Controls.Add(lblHint);
 
         _btnGetTs = new Button();
-        _btnGetTs.Text = "下载 ThrottleStop";
+        _btnGetTs.Text = I18n.L("下载 ThrottleStop", "Download ThrottleStop");
         _btnGetTs.Size = new Size(S(160), S(30));
         _btnGetTs.Location = new Point(left, S(410));
         _btnGetTs.FlatStyle = FlatStyle.Flat;
@@ -140,14 +140,14 @@ public sealed class CpuPowerForm : Form
         Controls.Add(_btnGetTs);
 
         var btnOk = new Button();
-        btnOk.Text = "确定"; btnOk.Size = new Size(S(82), S(30));
+        btnOk.Text = I18n.L("确定", "OK"); btnOk.Size = new Size(S(82), S(30));
         btnOk.Location = new Point(ClientSize.Width - S(18) - S(82) - S(10) - S(82), S(410));
         btnOk.FlatStyle = FlatStyle.Flat; btnOk.FlatAppearance.BorderColor = CAccent;
         btnOk.ForeColor = CText; btnOk.Click += OnOk;
         Controls.Add(btnOk);
 
         var btnCancel = new Button();
-        btnCancel.Text = "取消"; btnCancel.Size = new Size(S(82), S(30));
+        btnCancel.Text = I18n.L("取消", "Cancel"); btnCancel.Size = new Size(S(82), S(30));
         btnCancel.Location = new Point(ClientSize.Width - S(18) - S(82), S(410));
         btnCancel.FlatStyle = FlatStyle.Flat; btnCancel.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 104);
         btnCancel.ForeColor = CText; btnCancel.DialogResult = DialogResult.Cancel;
@@ -189,7 +189,7 @@ public sealed class CpuPowerForm : Form
                     _txtGames.Text = string.Join(", ", picker.SelectedKeys.ToArray());
             }
         }
-        catch (Exception ex) { MessageBox.Show(this, "扫描游戏失败：" + ex.Message, "选择游戏"); }
+        catch (Exception ex) { MessageBox.Show(this, I18n.L("扫描游戏失败：", "Scan failed: ") + ex.Message, I18n.L("选择游戏", "Pick games")); }
     }
 
     private void OnGetThrottleStop(object sender, EventArgs e)
@@ -200,7 +200,7 @@ public sealed class CpuPowerForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "打不开浏览器：" + ex.Message, "获取 ThrottleStop");
+            MessageBox.Show(this, I18n.L("打不开浏览器：", "Could not open browser: ") + ex.Message, "ThrottleStop");
         }
     }
 

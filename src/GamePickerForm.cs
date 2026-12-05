@@ -35,7 +35,7 @@ public sealed class GamePickerForm : Form
         _s = Math.Max(1f, dpi / 96f);
 
         AutoScaleMode = AutoScaleMode.None;
-        Text = "选择要降低频率的游戏";
+        Text = I18n.L("选择要降低频率的游戏", "Pick the games to cap");
         FormBorderStyle = FormBorderStyle.SizableToolWindow;
         StartPosition = FormStartPosition.CenterParent;
         MinimizeBox = false;
@@ -49,14 +49,14 @@ public sealed class GamePickerForm : Form
         DragDrop += HandleDragDrop;
 
         var lblDrop = new Label();
-        lblDrop.Text = "把游戏的快捷方式 / exe / Steam 链接（.url）拖到这里 → 自动识别并勾选";
+        lblDrop.Text = I18n.L("把游戏的快捷方式 / exe / Steam 链接（.url）拖到这里 → 自动识别并勾选", "Drop a shortcut / exe / Steam .url here - it is detected and ticked automatically");
         lblDrop.ForeColor = CAccent;
         lblDrop.AutoSize = true;
         lblDrop.Location = new Point(S(16), S(14));
         Controls.Add(lblDrop);
 
         _btnHelp = new Button();
-        _btnHelp.Text = "怎么用？";
+        _btnHelp.Text = I18n.L("怎么用？", "How to use");
         _btnHelp.Size = new Size(S(76), S(24));
         _btnHelp.Location = new Point(S(16) + S(70) + S(10), ClientSize.Height - S(40));
         _btnHelp.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
@@ -67,7 +67,7 @@ public sealed class GamePickerForm : Form
         Controls.Add(_btnHelp);
 
         var lblTop = new Label();
-        lblTop.Text = "扫描本机已安装的游戏（Steam / Epic / 检测记录），勾选需要限制频率的：";
+        lblTop.Text = I18n.L("扫描本机已安装的游戏（Steam / Epic / 检测记录），勾选需要限制频率的：", "Games found on this PC (Steam / Epic / history) - tick the ones to cap:");
         lblTop.ForeColor = CDim;
         lblTop.AutoSize = true;
         lblTop.Location = new Point(S(16), S(40));
@@ -101,7 +101,7 @@ public sealed class GamePickerForm : Form
         Controls.Add(_lblCount);
 
         var btnClear = new Button();
-        btnClear.Text = "全不选";
+        btnClear.Text = I18n.L("全不选", "Clear all");
         btnClear.Size = new Size(S(70), S(28));
         btnClear.Location = new Point(S(16), ClientSize.Height - S(40));
         btnClear.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
@@ -112,7 +112,7 @@ public sealed class GamePickerForm : Form
         Controls.Add(btnClear);
 
         var btnOk = new Button();
-        btnOk.Text = "确定";
+        btnOk.Text = I18n.L("确定", "OK");
         btnOk.Size = new Size(S(82), S(28));
         btnOk.Location = new Point(ClientSize.Width - S(16) - S(82) - S(10) - S(82), ClientSize.Height - S(40));
         btnOk.Anchor = AnchorStyles.Right | AnchorStyles.Bottom;
@@ -123,7 +123,7 @@ public sealed class GamePickerForm : Form
         Controls.Add(btnOk);
 
         var btnCancel = new Button();
-        btnCancel.Text = "取消";
+        btnCancel.Text = I18n.L("取消", "Cancel");
         btnCancel.Size = new Size(S(82), S(28));
         btnCancel.Location = new Point(ClientSize.Width - S(16) - S(82), ClientSize.Height - S(40));
         btnCancel.Anchor = AnchorStyles.Right | AnchorStyles.Bottom;
@@ -172,11 +172,11 @@ public sealed class GamePickerForm : Form
             }
             Fill();
             if (added == 0 && lastError != null)
-                MessageBox.Show(this, "没能识别：\\r\\n" + lastError, "拖入游戏");
+                MessageBox.Show(this, I18n.L("没能识别：", "Not recognised: ") + lastError, I18n.L("拖入游戏", "Drop game"));
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "拖入失败：" + ex.Message, "拖入游戏");
+            MessageBox.Show(this, I18n.L("拖入失败：", "Drop failed: ") + ex.Message, I18n.L("拖入游戏", "Drop game"));
         }
     }
 
@@ -258,7 +258,7 @@ public sealed class GamePickerForm : Form
                     var extra = new GameEntry();
                     extra.Key = k;
                     extra.Display = GameCatalog.Label(k, true);
-                    extra.Source = "手动";
+                    extra.Source = I18n.L("手动", "manual");
                     ordered.Insert(0, extra);
                 }
             }
@@ -275,7 +275,7 @@ public sealed class GamePickerForm : Form
                 shown++;
             }
             _list.EndUpdate();
-            _lblCount.Text = "共 " + shown + " 个，已勾选 " + _checked.Count + " 个";
+            _lblCount.Text = I18n.L("共 " + shown + " 个，已勾选 " + _checked.Count + " 个", shown + " games, " + _checked.Count + " selected");
         }
         catch { }
     }

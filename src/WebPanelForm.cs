@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -31,7 +31,7 @@ public sealed class WebPanelForm : Form
         _s = Math.Max(1f, dpi / 96f);
 
         AutoScaleMode = AutoScaleMode.None;
-        Text = "监控页面设置";
+        Text = I18n.L("监控页面设置", "Web page settings");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -45,7 +45,7 @@ public sealed class WebPanelForm : Form
         int left = S(20);
 
         var lblTitle = new Label();
-        lblTitle.Text = "局域网监控页面";
+        lblTitle.Text = I18n.L("局域网监控页面", "LAN monitor page");
         lblTitle.Font = new Font("Microsoft YaHei UI", 11f, FontStyle.Bold);
         lblTitle.ForeColor = CText;
         lblTitle.AutoSize = true;
@@ -53,7 +53,7 @@ public sealed class WebPanelForm : Form
         Controls.Add(lblTitle);
 
         _chkEnable = new CheckBox();
-        _chkEnable.Text = "启用（手机 / 浏览器可访问）";
+        _chkEnable.Text = I18n.L("启用（手机 / 浏览器可访问）", "Enable (reachable from phone / browser)");
         _chkEnable.ForeColor = CText;
         _chkEnable.AutoSize = true;
         _chkEnable.Checked = enabled;
@@ -62,7 +62,7 @@ public sealed class WebPanelForm : Form
         Controls.Add(_chkEnable);
 
         var lblPort = new Label();
-        lblPort.Text = "端口（1024 ~ 65535，改完立即重启监听）";
+        lblPort.Text = I18n.L("端口（1024 ~ 65535，改完立即重启监听）", "Port (1024-65535, applied immediately)");
         lblPort.ForeColor = CDim;
         lblPort.AutoSize = true;
         lblPort.Location = new Point(left, S(84));
@@ -94,7 +94,7 @@ public sealed class WebPanelForm : Form
         Controls.Add(lblHint);
 
         var btnOk = new Button();
-        btnOk.Text = "确定";
+        btnOk.Text = I18n.L("确定", "OK");
         btnOk.Size = new Size(S(82), S(30));
         btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(224));
         btnOk.FlatStyle = FlatStyle.Flat;
@@ -104,7 +104,7 @@ public sealed class WebPanelForm : Form
         Controls.Add(btnOk);
 
         var btnCancel = new Button();
-        btnCancel.Text = "取消";
+        btnCancel.Text = I18n.L("取消", "Cancel");
         btnCancel.Size = new Size(S(82), S(30));
         btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(224));
         btnCancel.FlatStyle = FlatStyle.Flat;

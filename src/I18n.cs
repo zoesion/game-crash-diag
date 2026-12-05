@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -30,6 +30,12 @@ public static class I18n
             val = val.Replace("\\n", "\n");
             _map[key] = val;
         }
+    }
+
+    /// <summary>内联双语：英文环境返回 en，否则 zh。</summary>
+    public static string L(string zh, string en)
+    {
+        return Code != null && Code.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? en : zh;
     }
 
     public static string T(string key, string fallback)

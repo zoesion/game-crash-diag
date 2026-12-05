@@ -189,12 +189,12 @@ public static class CpuPower
 
     public static string StatusText()
     {
-        if (!_enabled) return "CPU 功耗限制：未启用";
+        if (!_enabled) return I18n.L("CPU 功耗限制：未启用", "CPU power: off");
         string scope;
-        if (_onlyGames.Length == 0) scope = "所有游戏";
-        else if (_onlyGames.Length == 1) scope = _onlyGames[0] + "（仅名单）";
-        else scope = _onlyGames[0] + " 等 " + _onlyGames.Length + " 个（仅名单）";
-        return "CPU 功耗限制：" + _gamePl1 + "/" + _gamePl2 + "W · 生效于 " + scope + " · " + (_applied ? "已应用" : "待命");
+        if (_onlyGames.Length == 0) scope = I18n.L("所有游戏", "all games");
+        else if (_onlyGames.Length == 1) scope = _onlyGames[0] + I18n.L("（仅名单）", " (list only)");
+        else scope = _onlyGames[0] + I18n.L(" 等 " + _onlyGames.Length + " 个（仅名单）", " + " + (_onlyGames.Length - 1) + " more (list only)");
+        return I18n.L("CPU 功耗限制：", "CPU power: ") + _gamePl1 + "/" + _gamePl2 + I18n.L("W · 生效于 ", "W · for ") + scope + " · " + (_applied ? I18n.L("已应用", "applied") : I18n.L("待命", "idle"));
     }
 
     private static void Log(string msg)
