@@ -16,6 +16,7 @@ public sealed class GamePickerForm : Form
     private readonly TextBox _txtSearch;
     private readonly CheckedListBox _list;
     private readonly Label _lblCount;
+    private readonly Button _btnHelp;
     private List<GameEntry> _all = new List<GameEntry>();
     private readonly HashSet<string> _checked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -53,6 +54,17 @@ public sealed class GamePickerForm : Form
         lblDrop.AutoSize = true;
         lblDrop.Location = new Point(S(16), S(14));
         Controls.Add(lblDrop);
+
+        _btnHelp = new Button();
+        _btnHelp.Text = "怎么用？";
+        _btnHelp.Size = new Size(S(76), S(24));
+        _btnHelp.Location = new Point(S(16) + S(70) + S(10), ClientSize.Height - S(40));
+        _btnHelp.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+        _btnHelp.FlatStyle = FlatStyle.Flat;
+        _btnHelp.FlatAppearance.BorderColor = CDim;
+        _btnHelp.ForeColor = CText;
+        _btnHelp.Click += OnHelp;
+        Controls.Add(_btnHelp);
 
         var lblTop = new Label();
         lblTop.Text = "扫描本机已安装的游戏（Steam / Epic / 检测记录），勾选需要限制频率的：";
@@ -165,6 +177,49 @@ public sealed class GamePickerForm : Form
         catch (Exception ex)
         {
             MessageBox.Show(this, "拖入失败：" + ex.Message, "拖入游戏");
+        }
+    }
+
+    private void OnHelp(object sender, EventArgs e)
+    {
+        try
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("这个列表是干什么的");
+            sb.AppendLine("  勾选的游戏在启动时会自动给显卡频率上硬上限（默认 1700MHz），");
+            sb.AppendLine("  退出游戏时自动解除；不勾的游戏完全不受影响。");
+            sb.AppendLine();
+            sb.AppendLine("怎么添加游戏（三种方式）");
+            sb.AppendLine("  1. 直接勾选：列表来自本机已安装的 Steam / Epic 游戏，");
+            sb.AppendLine("     以及以前被检测到过的游戏，勾上即可。");
+            sb.AppendLine("  2. 拖快捷方式：把桌面上的游戏快捷方式（.lnk）、游戏 exe、");
+            sb.AppendLine("     或 Steam 链接文件（.url）拖进这个窗口，自动识别并勾选。");
+            sb.AppendLine("  3. 手动填进程名：回到“显卡控制”窗口，在“只对这些游戏生效”");
+            sb.AppendLine("     输入框里写进程名（支持 bf* 通配符，用逗号或竖线分隔）。");
+            sb.AppendLine();
+            sb.AppendLine("不确定进程名怎么办");
+            sb.AppendLine("  · 先开游戏，任务管理器 → 详细信息 → 找到游戏那一行，");
+            sb.AppendLine("    名称去掉 .exe 就是进程名");
+            sb.AppendLine("  · Unreal 引擎的游戏通常叫 xxx-Win64-Shipping");
+            sb.AppendLine("  · 拿不准时优先选标注“已检测”的条目（本机真实抓到过的名字）");
+            sb.AppendLine();
+            sb.AppendLine("怎么确认真的生效");
+            sb.AppendLine("  · 托盘菜单 → 性能与游戏：应显示“显卡控制：助手在线 · 上限 1700MHz");
+            sb.AppendLine("    · 生效于 bf6 · 已应用”");
+            sb.AppendLine("  · 退出游戏后日志写 gpu control: queued 'rgc'（已解除）");
+            sb.AppendLine("  · 网页 http://本机IP:8765/ 可看当前频率");
+            sb.AppendLine();
+            sb.AppendLine("注意");
+            sb.AppendLine("  · 启动器（Steam / EA / Epic 本身）不要勾，勾了没有意义");
+            sb.AppendLine("  · 名单外的游戏默认不锁；想“除名单外都锁”，回“显卡控制”");
+            sb.AppendLine("    勾上“名单外的游戏也锁频”");
+            sb.AppendLine("  · 名单为空 = 所有游戏都锁");
+            var dlg = new TextDialog("游戏选择说明", sb.ToString(), false, null);
+            dlg.ShowDialog(this);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "打开说明失败：" + ex.Message, "说明");
         }
     }
 
