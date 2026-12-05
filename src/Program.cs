@@ -619,7 +619,7 @@ internal static class Program
         try { Application.EnableVisualStyles(); } catch { }
         try
         {
-            using (var f = new GpuControlForm(false, "helper", 1800, 0, "1", "2", true))
+            using (var f = new GpuControlForm(false, "helper", 1800, 0, "1", "2", true, ""))
             {
                 f.StartPosition = FormStartPosition.Manual;
                 f.Location = new System.Drawing.Point(200, 120);

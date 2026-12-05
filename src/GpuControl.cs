@@ -22,6 +22,7 @@ public static class GpuControl
     private static int _clockCapMhz;              // 0 = 不限制
     private static int _powerLimitW;              // 0 = 不改
     private static string _gameAbProfile = "1";
+    private static string[] _onlyGames = new string[0];   // 空 = 所有游戏；否则只对名单里的生效
     private static string _idleAbProfile = "2";
     private static bool _applied;
 
@@ -30,6 +31,7 @@ public static class GpuControl
     public static int ClockCapMhz { get { return _clockCapMhz; } }
     public static int PowerLimitW { get { return _powerLimitW; } }
     public static bool Applied { get { return _applied; } }
+    public static string[] OnlyGames { get { return _onlyGames; } }
 
     private static string IniPath { get { return Path.Combine(_root, "data", "gpu_control.ini"); } }
     private static string CmdPath { get { return Path.Combine(_root, "data", "gpu_cmd.txt"); } }
@@ -63,12 +65,13 @@ public static class GpuControl
         _powerLimitW = 0;
         _gameAbProfile = "1";
         _idleAbProfile = "2";
+        _onlyGames = new string[0];
         try
         {
             if (!File.Exists(IniPath))
             {
                 // 第一次运行写一份默认配置（功能关着）
-                Save(false, "helper", 1800, 0, "1", "2");
+                Save(false, "helper", 1800, 0, "1", "2", "");
                 return;
             }
             foreach (string raw in File.ReadAllLines(IniPath, Encoding.UTF8))
@@ -86,14 +89,16 @@ public static class GpuControl
                 else if (k == "power_limit_w") { int.TryParse(v, out n); _powerLimitW = n; }
                 else if (k == "ab_game_profile") _gameAbProfile = v;
                 else if (k == "ab_idle_profile") _idleAbProfile = v;
+                else if (k == "only_games") _onlyGames = ParseGames(v);
             }
         }
         catch { }
     }
 
     public static void Save(bool enabled, string mode, int clockCapMhz, int powerLimitW,
-                            string gameProfile, string idleProfile)
+                            string gameProfile, string idleProfile, string onlyGames)
     {
+        _onlyGames = ParseGames(onlyGames);
         try
         {
             Directory.CreateDirectory(Path.Combine(_root, "data"));
@@ -107,6 +112,8 @@ public static class GpuControl
             sb.AppendLine("power_limit_w=" + powerLimitW);
             sb.AppendLine("ab_game_profile=" + (gameProfile ?? "1"));
             sb.AppendLine("ab_idle_profile=" + (idleProfile ?? "2"));
+            sb.AppendLine("# only_games: 只对这些游戏生效（逗号分隔）；留空 = 所有游戏");
+            sb.AppendLine("only_games=" + string.Join(", ", _onlyGames));
             File.WriteAllText(IniPath, sb.ToString(), new UTF8Encoding(false));
         }
         catch { }
@@ -131,9 +138,10 @@ public static class GpuControl
         if (_mode == "afterburner")
             return string.Format("显卡控制：Afterburner 档位（游戏 {0} / 空闲 {1}）", _gameAbProfile, _idleAbProfile);
         string helper = HelperAlive() ? "助手在线" : "助手未安装";
+        string scope = _onlyGames.Length == 0 ? "所有游戏" : (string.Join("/", _onlyGames));
         string cap = _clockCapMhz > 0 ? ("上限 " + _clockCapMhz + "MHz") : "不限频";
         string pl = _powerLimitW > 0 ? (" / " + _powerLimitW + "W") : "";
-        return string.Format("显卡控制：{0} · {1}{2} · {3}", helper, cap, pl, _applied ? "已应用" : "待命");
+        return string.Format("显卡控制：{0} · {1}{2} · 生效于 {3} · {4}", helper, cap, pl, scope, _applied ? "已应用" : "待命");
     }
 
     /// <summary>游戏开始：按设置限制频率/功耗。</summary>
@@ -141,6 +149,21 @@ public static class GpuControl
     {
         Load();
         if (!_enabled || _mode == "off") return;
+
+        // 只对指定游戏生效时，先看这一局在不在名单里
+        if (_onlyGames.Length > 0)
+        {
+            string key = (gameName ?? "").ToLowerInvariant();
+            if (key.EndsWith(".exe")) key = key.Substring(0, key.Length - 4);
+            bool match = false;
+            foreach (string g in _onlyGames)
+                if (string.Equals(g, key, StringComparison.OrdinalIgnoreCase)) { match = true; break; }
+            if (!match)
+            {
+                Log("gpu control: " + gameName + " is not in only_games, skipped");
+                return;
+            }
+        }
 
         if (_mode == "afterburner")
         {
@@ -305,6 +328,19 @@ public static class GpuControl
                 new UTF8Encoding(false));
         }
         catch { }
+    }
+
+    private static string[] ParseGames(string value)
+    {
+        var list = new List<string>();
+        if (string.IsNullOrEmpty(value)) return list.ToArray();
+        foreach (string part in value.Split(new char[] { ',', '，', ' ', ';', '；' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string x = part.Trim().ToLowerInvariant();
+            if (x.EndsWith(".exe")) x = x.Substring(0, x.Length - 4);
+            if (x.Length > 0) list.Add(x);
+        }
+        return list.ToArray();
     }
 
     private static void Log(string msg)

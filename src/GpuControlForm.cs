@@ -23,6 +23,7 @@ public sealed class GpuControlForm : Form
     private readonly TextBox _txtAbIdle;
     private readonly Label _lblHelper;
     private readonly Label _lblHint;
+    private readonly TextBox _txtOnlyGames;
 
     public bool ResultEnabled { get; private set; }
     public string ResultMode { get; private set; }
@@ -30,12 +31,14 @@ public sealed class GpuControlForm : Form
     public int ResultPowerLimit { get; private set; }
     public string ResultAbGame { get; private set; }
     public string ResultAbIdle { get; private set; }
+    public string ResultOnlyGames { get; private set; }
 
     private int S(float v) { return (int)Math.Round(v * _s); }
 
     public GpuControlForm(bool enabled, string mode, int clockCap, int powerLimit,
-                          string abGame, string abIdle, bool helperAlive)
+                          string abGame, string abIdle, bool helperAlive, string onlyGames)
     {
+        ResultOnlyGames = onlyGames ?? "";
         ResultEnabled = enabled;
         ResultMode = string.IsNullOrEmpty(mode) ? "helper" : mode;
         ResultClockCap = clockCap;
@@ -58,7 +61,7 @@ public sealed class GpuControlForm : Form
         BackColor = CBg;
         ForeColor = CText;
         Font = new Font("Microsoft YaHei UI", 9.5f);
-        ClientSize = new Size(S(460), S(500));
+        ClientSize = new Size(S(460), S(560));
 
         int left = S(20);
         int width = S(420);
@@ -173,16 +176,32 @@ public sealed class GpuControlForm : Form
         _txtAbIdle.BorderStyle = BorderStyle.FixedSingle;
         Controls.Add(_txtAbIdle);
 
+        var lblOnly = new Label();
+        lblOnly.Text = "只对这些游戏生效（逗号分隔；留空 = 所有游戏）";
+        lblOnly.ForeColor = CDim;
+        lblOnly.AutoSize = true;
+        lblOnly.Location = new Point(left, S(372));
+        Controls.Add(lblOnly);
+
+        _txtOnlyGames = new TextBox();
+        _txtOnlyGames.Location = new Point(left, S(394));
+        _txtOnlyGames.Size = new Size(width, S(26));
+        _txtOnlyGames.Text = ResultOnlyGames;
+        _txtOnlyGames.BackColor = Color.FromArgb(38, 38, 46);
+        _txtOnlyGames.ForeColor = CText;
+        _txtOnlyGames.BorderStyle = BorderStyle.FixedSingle;
+        Controls.Add(_txtOnlyGames);
+
         _lblHint = new Label();
         _lblHint.ForeColor = CDim;
-        _lblHint.Bounds = new Rectangle(left, S(372), width, S(52));
+        _lblHint.Bounds = new Rectangle(left, S(430), width, S(52));
         _lblHint.Text = "说明：\n· 这台笔记本 NVML 不支持改功耗，NVAPI 的功耗接口也不可用\n· nvidia-smi -lgc 可用（已实测生效），必须管理员 → 靠助手执行\n· -pl 改功耗在这台机型返回 not supported，功耗上限填了也会被忽略";
         Controls.Add(_lblHint);
 
         var btnOk = new Button();
         btnOk.Text = "确定";
         btnOk.Size = new Size(S(82), S(30));
-        btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(444));
+        btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(504));
         btnOk.FlatStyle = FlatStyle.Flat;
         btnOk.FlatAppearance.BorderColor = CAccent;
         btnOk.ForeColor = CText;
@@ -192,7 +211,7 @@ public sealed class GpuControlForm : Form
         var btnCancel = new Button();
         btnCancel.Text = "取消";
         btnCancel.Size = new Size(S(82), S(30));
-        btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(444));
+        btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(504));
         btnCancel.FlatStyle = FlatStyle.Flat;
         btnCancel.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 104);
         btnCancel.ForeColor = CText;
@@ -215,6 +234,7 @@ public sealed class GpuControlForm : Form
         ResultPowerLimit = int.TryParse(_txtPower.Text.Trim(), out n) ? Math.Max(0, Math.Min(175, n)) : 0;
         ResultAbGame = _txtAbGame.Text.Trim().Length > 0 ? _txtAbGame.Text.Trim() : "1";
         ResultAbIdle = _txtAbIdle.Text.Trim().Length > 0 ? _txtAbIdle.Text.Trim() : "2";
+        ResultOnlyGames = _txtOnlyGames.Text.Trim();
         DialogResult = DialogResult.OK;
         Close();
     }
