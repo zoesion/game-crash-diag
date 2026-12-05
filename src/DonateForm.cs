@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
@@ -48,15 +48,29 @@ public sealed class DonateForm : Form
         string ali = Path.Combine(root, "data", "donate", "alipay.png");
         string afdian = Path.Combine(root, "data", "donate", "afdian.txt");
 
-        AddQr(left, S(84), "微信（赞赏码 / 收款码）", wx);
-        AddQr(left + S(210), S(84), "支付宝（收钱码）", ali);
+        bool hasWx = File.Exists(wx);
+        bool hasAli = File.Exists(ali);
+        if (hasWx && hasAli)
+        {
+            AddQr(left, S(84), "微信", wx, S(180));
+            AddQr(left + S(210), S(84), "支付宝", ali, S(180));
+        }
+        else if (hasWx || hasAli)
+        {
+            AddQr(left + S(102), S(80), hasWx ? "微信赞赏码" : "支付宝", hasWx ? wx : ali, S(220));
+        }
+        else
+        {
+            AddQr(left, S(84), "微信", wx, S(180));
+            AddQr(left + S(210), S(84), "支付宝", ali, S(180));
+        }
 
         var lblTip = new Label();
         lblTip.ForeColor = CDim;
-        lblTip.Bounds = new Rectangle(left, S(316), S(384), S(52));
+        lblTip.Bounds = new Rectangle(left, S(330), S(384), S(56));
         lblTip.Text = File.Exists(afdian)
             ? "爱发电：" + SafeRead(afdian)
-            : "也可以把二维码图片放到 data\\donate\\ 下：\r\nwechat.png（微信）、alipay.png（支付宝）、afdian.txt（爱发电主页链接）。";
+            : "换码方法：把新的赞赏码图片放到 data\\donate\\wechat.png 覆盖即可，\r\n不用重新安装。也可以放 afdian.txt 显示爱发电主页。";
         Controls.Add(lblTip);
 
         var btnClose = new Button();
@@ -74,7 +88,7 @@ public sealed class DonateForm : Form
         KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) { DialogResult = DialogResult.Cancel; Close(); } };
     }
 
-    private void AddQr(int x, int y, string caption, string file)
+    private void AddQr(int x, int y, string caption, string file, int size)
     {
         var lbl = new Label();
         lbl.Text = caption;
@@ -85,7 +99,7 @@ public sealed class DonateForm : Form
 
         var box = new PictureBox();
         box.Location = new Point(x, y + S(24));
-        box.Size = new Size(S(180), S(180));
+        box.Size = new Size(size, size);
         box.BackColor = Color.FromArgb(38, 38, 46);
         box.BorderStyle = BorderStyle.FixedSingle;
         box.SizeMode = PictureBoxSizeMode.Zoom;
