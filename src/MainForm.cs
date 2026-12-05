@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.30";
+    public const string AppVersion = "v7.31";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -227,7 +227,7 @@ public sealed class MainForm : Form
         _lblStatus.Size = new Size(S(134), S(22));
         _lblStatus.TextAlign = ContentAlignment.MiddleRight;
 
-        _lblUpdate = MakeLabel("", new Point(S(430), S(14)), 9f, Color.FromArgb(238, 96, 96), false);
+        _lblUpdate = MakeLabel("", new Point(S(430), S(14)), 9f, Color.FromArgb(232, 176, 74), false);
         _lblUpdate.AutoSize = false;
         _lblUpdate.Size = new Size(S(180), S(20));
         _lblUpdate.TextAlign = ContentAlignment.MiddleRight;
@@ -242,8 +242,8 @@ public sealed class MainForm : Form
             }
             catch { }
         };
-        _lblUpdate.MouseEnter += (s, e) => { _lblUpdate.ForeColor = Color.FromArgb(255, 140, 140); };
-        _lblUpdate.MouseLeave += (s, e) => { _lblUpdate.ForeColor = Color.FromArgb(238, 96, 96); };
+        _lblUpdate.MouseEnter += (s, e) => { _lblUpdate.ForeColor = Color.FromArgb(250, 200, 120); };
+        _lblUpdate.MouseLeave += (s, e) => { _lblUpdate.ForeColor = Color.FromArgb(232, 176, 74); };
 
         _lblCpuName = MakeLabel("CPU", new Point(S(8), S(250)), 10f, CDim, false);
 
@@ -842,7 +842,9 @@ public sealed class MainForm : Form
                 s.GpuTemp > 0 ? s.GpuTemp.ToString("0") : "--",
                 s.CpuTemp > 0 ? s.CpuTemp.ToString("0") : "--",
                 DisplayGuard.IsAwakeApplied ? " · 不关屏" : "");
-            if (_tray.Text != tip)
+            if (!string.IsNullOrEmpty(_updateLatestTag) && _tray != null)
+            tip = tip + " · 有新版本 " + _updateLatestTag;
+        if (_tray.Text != tip)
             {
                 try { _tray.Text = tip; } catch { }
             }
@@ -1377,7 +1379,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.30  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.31  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1781,7 +1783,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.30\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.31\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1794,7 +1796,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.30 (C#)\n数据目录: " + _root;
+            "版本: v7.31 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1929,7 +1931,18 @@ public sealed class MainForm : Form
             if (!File.Exists(path)) return;
             string[] parts = File.ReadAllText(path).Trim().Split('|');
             if (parts.Length >= 1 && !string.IsNullOrEmpty(parts[0]))
-                ShowUpdateBadge(parts[0], parts.Length > 1 ? parts[1] : Updater.PageUrl);
+            {
+                if (Updater.CompareVersions(parts[0], AppVersion) > 0)
+                {
+                    ShowUpdateBadge(parts[0], parts.Length > 1 ? parts[1] : Updater.PageUrl);
+                }
+                else
+                {
+                    // 升级之后旧记录会残留：只有比当前新才显示
+                    try { File.Delete(path); } catch { }
+                    try { if (_lblUpdate != null) _lblUpdate.Visible = false; } catch { }
+                }
+            }
         }
         catch { }
     }
@@ -2217,7 +2230,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.30 (C#)";
+        d.Version = "v7.31 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
