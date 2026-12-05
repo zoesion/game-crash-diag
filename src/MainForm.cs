@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.14";
+    public const string AppVersion = "v7.15";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -185,6 +185,7 @@ public sealed class MainForm : Form
                 DisplayGuard.Init(_root);
         GpuHogs.Init(_root);
         GameCatalog.Init(_root);
+        GpuControl.GameSkipped += OnGpuGameSkipped;
         GpuControl.Init(_root);
         PowerProfile.Init(_root);
         TempArchive.Init(_root);
@@ -1329,7 +1330,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.14  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.15  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1724,7 +1725,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.14\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.15\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1737,7 +1738,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.14 (C#)\n数据目录: " + _root;
+            "版本: v7.15 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2086,7 +2087,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.14 (C#)";
+        d.Version = "v7.15 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2200,6 +2201,22 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) { LogLine("awake settings failed: " + ex.Message); }
     }
+    private readonly System.Collections.Generic.HashSet<string> _gpuSkipNotified =
+        new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>游戏不在锁频名单时提醒一次：告诉用户怎么把它加进去。</summary>
+    private void OnGpuGameSkipped(string game)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(game)) return;
+            if (!_gpuSkipNotified.Add(game)) return;
+            string zh = GameCatalog.Display(game, true);
+            _tray.ShowBalloonTip(4000, zh + " 不在显卡锁频名单", "这局没有降频。需要的话在 显卡控制 设置里加入 " + game, ToolTipIcon.Info);
+        }
+        catch { }
+    }
+
     private void ShowTempSourceHelp()
     {
         try
@@ -2312,12 +2329,12 @@ public sealed class MainForm : Form
             GpuControl.Load();
             using (var dlg = new GpuControlForm(GpuControl.Enabled, GpuControl.Mode,
                        GpuControl.ClockCapMhz, GpuControl.PowerLimitW, "1", "2", GpuControl.HelperAlive(),
-                       string.Join(",", GpuControl.OnlyGames)))
+                       string.Join(",", GpuControl.OnlyGames), GpuControl.FallbackAll))
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                 {
                     GpuControl.Save(dlg.ResultEnabled, dlg.ResultMode, dlg.ResultClockCap,
-                                    dlg.ResultPowerLimit, dlg.ResultAbGame, dlg.ResultAbIdle, dlg.ResultOnlyGames);
+                                    dlg.ResultPowerLimit, dlg.ResultAbGame, dlg.ResultAbIdle, dlg.ResultOnlyGames, dlg.ResultFallbackAll);
                     LogLine("gpu control saved: enabled=" + dlg.ResultEnabled + " mode=" + dlg.ResultMode +
                             " cap=" + dlg.ResultClockCap + " pl=" + dlg.ResultPowerLimit);
                 }

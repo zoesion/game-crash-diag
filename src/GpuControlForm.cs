@@ -26,6 +26,7 @@ public sealed class GpuControlForm : Form
     private readonly Label _lblHint;
     private readonly TextBox _txtOnlyGames;
     private readonly ComboBox _cmbSeen;
+    private readonly CheckBox _chkFallback;
 
     public bool ResultEnabled { get; private set; }
     public string ResultMode { get; private set; }
@@ -34,13 +35,15 @@ public sealed class GpuControlForm : Form
     public string ResultAbGame { get; private set; }
     public string ResultAbIdle { get; private set; }
     public string ResultOnlyGames { get; private set; }
+    public bool ResultFallbackAll { get; private set; }
 
     private int S(float v) { return (int)Math.Round(v * _s); }
 
     public GpuControlForm(bool enabled, string mode, int clockCap, int powerLimit,
-                          string abGame, string abIdle, bool helperAlive, string onlyGames)
+                          string abGame, string abIdle, bool helperAlive, string onlyGames, bool fallbackAll)
     {
         ResultOnlyGames = onlyGames ?? "";
+        ResultFallbackAll = fallbackAll;
         ResultEnabled = enabled;
         ResultMode = string.IsNullOrEmpty(mode) ? "helper" : mode;
         ResultClockCap = clockCap;
@@ -63,7 +66,7 @@ public sealed class GpuControlForm : Form
         BackColor = CBg;
         ForeColor = CText;
         Font = new Font("Microsoft YaHei UI", 9.5f);
-        ClientSize = new Size(S(460), S(600));
+        ClientSize = new Size(S(460), S(628));
 
         int left = S(20);
         int width = S(420);
@@ -207,15 +210,23 @@ public sealed class GpuControlForm : Form
         _cmbSeen.SelectedIndexChanged += OnSeenPicked;
         Controls.Add(_cmbSeen);
 
+        _chkFallback = new CheckBox();
+        _chkFallback.Text = "名单外的游戏也锁频（不勾 = 只锁上面列出的）";
+        _chkFallback.ForeColor = CText;
+        _chkFallback.AutoSize = true;
+        _chkFallback.Checked = ResultFallbackAll;
+        _chkFallback.Location = new Point(left, S(410));
+        Controls.Add(_chkFallback);
+
         var lblOnly = new Label();
         lblOnly.Text = "只对这些游戏生效（逗号分隔；留空 = 所有游戏）";
         lblOnly.ForeColor = CDim;
         lblOnly.AutoSize = true;
-        lblOnly.Location = new Point(left, S(416));
+        lblOnly.Location = new Point(left, S(444));
         Controls.Add(lblOnly);
 
         _txtOnlyGames = new TextBox();
-        _txtOnlyGames.Location = new Point(left, S(438));
+        _txtOnlyGames.Location = new Point(left, S(466));
         _txtOnlyGames.Size = new Size(width, S(26));
         _txtOnlyGames.Text = ResultOnlyGames;
         _txtOnlyGames.BackColor = Color.FromArgb(38, 38, 46);
@@ -225,14 +236,14 @@ public sealed class GpuControlForm : Form
 
         _lblHint = new Label();
         _lblHint.ForeColor = CDim;
-        _lblHint.Bounds = new Rectangle(left, S(474), width, S(52));
+        _lblHint.Bounds = new Rectangle(left, S(502), width, S(52));
         _lblHint.Text = "说明：\n· 这台笔记本 NVML 不支持改功耗，NVAPI 的功耗接口也不可用\n· nvidia-smi -lgc 可用（已实测生效），必须管理员 → 靠助手执行\n· -pl 改功耗在这台机型返回 not supported，功耗上限填了也会被忽略";
         Controls.Add(_lblHint);
 
         var btnOk = new Button();
         btnOk.Text = "确定";
         btnOk.Size = new Size(S(82), S(30));
-        btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(544));
+        btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(572));
         btnOk.FlatStyle = FlatStyle.Flat;
         btnOk.FlatAppearance.BorderColor = CAccent;
         btnOk.ForeColor = CText;
@@ -242,7 +253,7 @@ public sealed class GpuControlForm : Form
         var btnCancel = new Button();
         btnCancel.Text = "取消";
         btnCancel.Size = new Size(S(82), S(30));
-        btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(544));
+        btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(572));
         btnCancel.FlatStyle = FlatStyle.Flat;
         btnCancel.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 104);
         btnCancel.ForeColor = CText;
@@ -266,6 +277,7 @@ public sealed class GpuControlForm : Form
         ResultAbGame = _txtAbGame.Text.Trim().Length > 0 ? _txtAbGame.Text.Trim() : "1";
         ResultAbIdle = _txtAbIdle.Text.Trim().Length > 0 ? _txtAbIdle.Text.Trim() : "2";
         ResultOnlyGames = _txtOnlyGames.Text.Trim();
+        ResultFallbackAll = _chkFallback.Checked;
         DialogResult = DialogResult.OK;
         Close();
     }

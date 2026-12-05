@@ -23,6 +23,8 @@ public static class GpuControl
     private static int _powerLimitW;              // 0 = 不改
     private static string _gameAbProfile = "1";
     private static string[] _onlyGames = new string[0];   // 空 = 所有游戏；否则只对名单里的生效
+    private static bool _fallbackAll;                     // 名单外的游戏也锁频（只锁名单内 = false）
+    public static event Action<string> GameSkipped;       // 被名单挡下时通知界面（弹气泡）
     private static string _idleAbProfile = "2";
     private static bool _applied;
 
@@ -32,6 +34,7 @@ public static class GpuControl
     public static int PowerLimitW { get { return _powerLimitW; } }
     public static bool Applied { get { return _applied; } }
     public static string[] OnlyGames { get { return _onlyGames; } }
+    public static bool FallbackAll { get { return _fallbackAll; } }
 
     private static string IniPath { get { return Path.Combine(_root, "data", "gpu_control.ini"); } }
     private static string CmdPath { get { return Path.Combine(_root, "data", "gpu_cmd.txt"); } }
@@ -66,12 +69,13 @@ public static class GpuControl
         _gameAbProfile = "1";
         _idleAbProfile = "2";
         _onlyGames = new string[0];
+        _fallbackAll = false;
         try
         {
             if (!File.Exists(IniPath))
             {
                 // 第一次运行写一份默认配置（功能关着）
-                Save(false, "helper", 1800, 0, "1", "2", "");
+                Save(false, "helper", 1800, 0, "1", "2", "", false);
                 return;
             }
             foreach (string raw in File.ReadAllLines(IniPath, Encoding.UTF8))
@@ -90,14 +94,16 @@ public static class GpuControl
                 else if (k == "ab_game_profile") _gameAbProfile = v;
                 else if (k == "ab_idle_profile") _idleAbProfile = v;
                 else if (k == "only_games") _onlyGames = ParseGames(v);
+                else if (k == "fallback_all") _fallbackAll = (v == "1");
             }
         }
         catch { }
     }
 
     public static void Save(bool enabled, string mode, int clockCapMhz, int powerLimitW,
-                            string gameProfile, string idleProfile, string onlyGames)
+                            string gameProfile, string idleProfile, string onlyGames, bool fallbackAll)
     {
+        _fallbackAll = fallbackAll;
         _onlyGames = ParseGames(onlyGames);
         try
         {
@@ -114,6 +120,8 @@ public static class GpuControl
             sb.AppendLine("ab_idle_profile=" + (idleProfile ?? "2"));
             sb.AppendLine("# only_games: 只对这些游戏生效（逗号分隔）；留空 = 所有游戏");
             sb.AppendLine("only_games=" + string.Join(", ", _onlyGames));
+            sb.AppendLine("# fallback_all=1 表示名单外的游戏也锁频；0 表示只锁名单内");
+            sb.AppendLine("fallback_all=" + (_fallbackAll ? "1" : "0"));
             File.WriteAllText(IniPath, sb.ToString(), new UTF8Encoding(false));
         }
         catch { }
@@ -138,7 +146,7 @@ public static class GpuControl
         if (_mode == "afterburner")
             return string.Format("显卡控制：Afterburner 档位（游戏 {0} / 空闲 {1}）", _gameAbProfile, _idleAbProfile);
         string helper = HelperAlive() ? "助手在线" : "助手未安装";
-        string scope = _onlyGames.Length == 0 ? "所有游戏" : (string.Join("/", _onlyGames));
+        string scope = _onlyGames.Length == 0 ? "所有游戏" : (string.Join("/", _onlyGames) + (_fallbackAll ? "（其余也锁）" : "（仅名单）"));
         string cap = _clockCapMhz > 0 ? ("上限 " + _clockCapMhz + "MHz") : "不限频";
         string pl = _powerLimitW > 0 ? (" / " + _powerLimitW + "W") : "";
         return string.Format("显卡控制：{0} · {1}{2} · 生效于 {3} · {4}", helper, cap, pl, scope, _applied ? "已应用" : "待命");
@@ -157,11 +165,16 @@ public static class GpuControl
             if (key.EndsWith(".exe")) key = key.Substring(0, key.Length - 4);
             bool match = false;
             foreach (string g in _onlyGames)
-                if (string.Equals(g, key, StringComparison.OrdinalIgnoreCase)) { match = true; break; }
+                if (Matches(g, key)) { match = true; break; }
             if (!match)
             {
-                Log("gpu control: " + gameName + " is not in only_games, skipped");
-                return;
+                if (!_fallbackAll)
+                {
+                    Log("gpu control: " + gameName + " is not in only_games, skipped");
+                    try { if (GameSkipped != null) GameSkipped(gameName); } catch { }
+                    return;
+                }
+                Log("gpu control: " + gameName + " not in only_games but fallback_all=1, applying anyway");
             }
         }
 
@@ -328,6 +341,30 @@ public static class GpuControl
                 new UTF8Encoding(false));
         }
         catch { }
+    }
+
+    /// <summary>名单匹配：支持通配符 * 和子串（bf 会匹配 bf6、bf2042）。</summary>
+    private static bool Matches(string pattern, string key)
+    {
+        if (string.IsNullOrEmpty(pattern) || string.IsNullOrEmpty(key)) return false;
+        string p = pattern.ToLowerInvariant().Trim();
+        if (p == key) return true;
+        if (p.IndexOf('*') >= 0)
+        {
+            var rx = new System.Text.StringBuilder();
+            rx.Append("^");
+            foreach (char ch in p)
+            {
+                if (ch == '*') rx.Append(".*");
+                else rx.Append(System.Text.RegularExpressions.Regex.Escape(ch.ToString()));
+            }
+            rx.Append("$");
+            try { return System.Text.RegularExpressions.Regex.IsMatch(key, rx.ToString(), System.Text.RegularExpressions.RegexOptions.IgnoreCase); }
+            catch { return false; }
+        }
+        // 无通配符时允许"前缀/子串"：cs2 命中 counterstrike2？反过来 key 包含 p 也算
+        return key.IndexOf(p, StringComparison.OrdinalIgnoreCase) >= 0
+            || p.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     private static string[] ParseGames(string value)
