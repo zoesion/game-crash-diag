@@ -25,7 +25,7 @@ public sealed class GpuControlForm : Form
     private readonly Label _lblHelper;
     private readonly Label _lblHint;
     private readonly TextBox _txtOnlyGames;
-    private readonly ComboBox _cmbSeen;
+    private readonly Button _btnPick;
     private readonly CheckBox _chkFallback;
 
     public bool ResultEnabled { get; private set; }
@@ -182,42 +182,21 @@ public sealed class GpuControlForm : Form
         Controls.Add(_txtAbIdle);
 
         var lblSeen = new Label();
-        lblSeen.Text = "从检测到的游戏里选（选中会加进下面的框）";
+        lblSeen.Text = "扫描本机已安装的游戏，勾选要降频的那些";
         lblSeen.ForeColor = CDim;
         lblSeen.AutoSize = true;
         lblSeen.Location = new Point(left, S(362));
         Controls.Add(lblSeen);
 
-        _cmbSeen = new ComboBox();
-        _cmbSeen.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cmbSeen.Location = new Point(left, S(384));
-        _cmbSeen.Size = new Size(S(240), S(26));
-        _cmbSeen.BackColor = Color.FromArgb(38, 38, 46);
-        _cmbSeen.ForeColor = CText;
-        _cmbSeen.FlatStyle = FlatStyle.Flat;
-        var seen = GameCatalog.Seen();
-        if (seen.Count == 0)
-        {
-            _cmbSeen.Items.Add("（还没有检测到游戏）");
-            _cmbSeen.SelectedIndex = 0;
-            _cmbSeen.Enabled = false;
-        }
-        else
-        {
-            foreach (string k in seen) _cmbSeen.Items.Add(GameCatalog.Label(k, true));
-            _cmbSeen.SelectedIndex = 0;
-        }
-        _cmbSeen.SelectedIndexChanged += OnSeenPicked;
-        Controls.Add(_cmbSeen);
-
-        _chkFallback = new CheckBox();
-        _chkFallback.Text = "名单外的游戏也锁频（不勾 = 只锁上面列出的）";
-        _chkFallback.ForeColor = CText;
-        _chkFallback.AutoSize = true;
-        _chkFallback.Checked = ResultFallbackAll;
-        _chkFallback.Location = new Point(left, S(410));
-        Controls.Add(_chkFallback);
-
+        _btnPick = new Button();
+        _btnPick.Text = "选择游戏（扫描本机）...";
+        _btnPick.Location = new Point(left, S(384));
+        _btnPick.Size = new Size(S(240), S(30));
+        _btnPick.FlatStyle = FlatStyle.Flat;
+        _btnPick.FlatAppearance.BorderColor = CAccent;
+        _btnPick.ForeColor = CText;
+        _btnPick.Click += OnPickGames;
+        Controls.Add(_btnPick);
         var lblOnly = new Label();
         lblOnly.Text = "只对这些游戏生效（逗号分隔；留空 = 所有游戏）";
         lblOnly.ForeColor = CDim;
@@ -282,28 +261,26 @@ public sealed class GpuControlForm : Form
         Close();
     }
 
-    private void OnSeenPicked(object sender, EventArgs e)
+    private void OnPickGames(object sender, EventArgs e)
     {
         try
         {
-            if (_cmbSeen == null || _cmbSeen.SelectedIndex < 0) return;
-            string text = _cmbSeen.SelectedItem as string;
-            if (string.IsNullOrEmpty(text) || text.StartsWith("（")) return;
-            int open = text.LastIndexOf((char)0xFF08);
-            int close = text.LastIndexOf((char)0xFF09);
-            string key = (open >= 0 && close > open) ? text.Substring(open + 1, close - open - 1) : text;
-            key = key.Trim().ToLowerInvariant();
-            if (key.Length == 0) return;
-            var existing = new List<string>();
-            foreach (string part in _txtOnlyGames.Text.Split(new char[] { ',', '，', '|' }, StringSplitOptions.RemoveEmptyEntries))
+            var current = new List<string>();
+            foreach (string part in _txtOnlyGames.Text.Split(new char[] { ',', '，', '|', ' ', ';', '；' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 string p = part.Trim().ToLowerInvariant();
-                if (p.Length > 0 && !existing.Contains(p)) existing.Add(p);
+                if (p.EndsWith(".exe")) p = p.Substring(0, p.Length - 4);
+                if (p.Length > 0) current.Add(p);
             }
-            if (existing.Contains(key)) return;
-            existing.Add(key);
-            _txtOnlyGames.Text = string.Join(", ", existing.ToArray());
+            using (var picker = new GamePickerForm(current))
+            {
+                if (picker.ShowDialog(this) == DialogResult.OK)
+                    _txtOnlyGames.Text = string.Join(", ", picker.SelectedKeys.ToArray());
+            }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "扫描游戏失败：" + ex.Message, "游戏选择");
+        }
     }
 }

@@ -48,6 +48,14 @@ public static class GameCatalog
         catch { return ""; }
     }
 
+    /// <summary>内置名单里的所有进程名（小写）。</summary>
+    public static string[] KnownKeys()
+    {
+        var list = new List<string>(Known.GetLength(0));
+        for (int i = 0; i < Known.GetLength(0); i++) list.Add(Known[i, 0]);
+        return list.ToArray();
+    }
+
     /// <summary>进程名 → 显示名（中文优先）。</summary>
     public static string Display(string key, bool chinese)
     {

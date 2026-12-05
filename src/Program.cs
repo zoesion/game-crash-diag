@@ -76,12 +76,14 @@ internal static class Program
         bool statusTest = false;
         bool awakeShot = false;
     bool gpuCtlShot = false;
+    bool pickShot = false;
     bool powerShot = false;
     bool menuShot = false;
     bool subMenuShot = false;
     int subMenuIndex = 0;
         string awakeShotPath = "";
     string gpuCtlShotPath = "";
+    string pickShotPath = "";
     string powerShotPath = "";
     string menuShotPath = "";
     string subMenuShotPath = "";
@@ -115,6 +117,7 @@ internal static class Program
             else if (args[i] == "-Status") statusTest = true;
             else if (args[i] == "-TestAwakeShot" && i + 1 < args.Length) { awakeShot = true; awakeShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestGpuCtlShot" && i + 1 < args.Length) { gpuCtlShot = true; gpuCtlShotPath = args[i + 1]; i++; }
+        else if (args[i] == "-TestPickShot" && i + 1 < args.Length) { pickShot = true; pickShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestPowerShot" && i + 1 < args.Length) { powerShot = true; powerShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestMenuShot" && i + 1 < args.Length) { menuShot = true; menuShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestSubMenuShot" && i + 2 < args.Length) { subMenuShot = true; subMenuShotPath = args[i + 1]; int.TryParse(args[i + 2], out subMenuIndex); i += 2; }
@@ -148,6 +151,7 @@ internal static class Program
         // 只读查询类开关必须在单实例检查之前处理，否则托盘版在跑的时候外部程序拿不到状态
         if (awakeShot) return AwakeShot(awakeShotPath);
         if (gpuCtlShot) return GpuCtlShot(gpuCtlShotPath);
+  if (pickShot) return PickShot(pickShotPath);
         if (powerShot) return PowerShot(powerShotPath);
         if (menuShot) return MenuShot(menuShotPath);
         if (subMenuShot) return SubMenuShot(subMenuShotPath, subMenuIndex);
@@ -612,6 +616,35 @@ internal static class Program
             return 0;
         }
         catch (Exception ex) { Say("截图失败: " + ex.Message); return 1; }
+    }
+
+    private static int PickShot(string path)
+    {
+        try
+        {
+            Application.EnableVisualStyles();
+            GameCatalog.Init(AppDomain.CurrentDomain.BaseDirectory);
+            var form = new GamePickerForm(new string[] { "bf6" });
+            form.Shown += delegate
+            {
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(1500);
+                Application.DoEvents();
+                try
+                {
+                    using (var bmp = new System.Drawing.Bitmap(form.Width, form.Height))
+                    {
+                        form.DrawToBitmap(bmp, new System.Drawing.Rectangle(0, 0, form.Width, form.Height));
+                        bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                }
+                catch { }
+                form.Close();
+            };
+            Application.Run(form);
+            return 0;
+        }
+        catch { return 1; }
     }
 
     private static int GpuCtlShot(string path)
