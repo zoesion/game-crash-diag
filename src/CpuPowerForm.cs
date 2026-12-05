@@ -1,4 +1,5 @@
-﻿using System;
+﻿using System.Collections.Generic;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -45,7 +46,7 @@ public sealed class CpuPowerForm : Form
         MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
         BackColor = CBg; ForeColor = CText;
         Font = new Font("Microsoft YaHei UI", 9.5f);
-        ClientSize = new Size(S(440), S(392));
+        ClientSize = new Size(S(460), S(430));
 
         int left = S(18);
 
@@ -105,7 +106,7 @@ public sealed class CpuPowerForm : Form
 
         var lblHint = new Label();
         lblHint.ForeColor = CDim;
-        lblHint.Bounds = new Rectangle(left, S(252), S(404), S(44));
+        lblHint.Bounds = new Rectangle(left, S(326), S(424), S(48));
         lblHint.Text = "原理：借用本机已安装的 ThrottleStop 写入 CPU 的 PL 寄存器，写完立即关闭它（不常驻、不自启）。\n" +
                        "建议：55 / 75 → CPU 约 85~88°C；60 / 85 → 约 90~92°C。\n" +
                        "AI 渲染、编译等非游戏负载不会触发，保持全功率。";
@@ -114,30 +115,39 @@ public sealed class CpuPowerForm : Form
         _lblBackend = new Label();
         _lblBackend.ForeColor = CAccent;
         _lblBackend.AutoSize = true;
-        _lblBackend.Location = new Point(left, S(300));
+        _lblBackend.Location = new Point(left, S(258));
         _lblBackend.Text = "当前后端：" + CpuPower.BackendName;
         Controls.Add(_lblBackend);
 
+        var btnPick = new Button();
+        btnPick.Text = "选择游戏（扫描本机）...";
+        btnPick.Size = new Size(S(200), S(28));
+        btnPick.Location = new Point(left, S(288));
+        btnPick.FlatStyle = FlatStyle.Flat;
+        btnPick.FlatAppearance.BorderColor = CAccent;
+        btnPick.ForeColor = CText;
+        btnPick.Click += OnPickGames;
+        Controls.Add(btnPick);
+
         _btnGetTs = new Button();
-        _btnGetTs.Text = "获取 ThrottleStop（官方下载）";
-        _btnGetTs.Size = new Size(S(200), S(26));
-        _btnGetTs.Location = new Point(left + S(204), S(294));
+        _btnGetTs.Text = "下载 ThrottleStop";
+        _btnGetTs.Size = new Size(S(160), S(28));
+        _btnGetTs.Location = new Point(left + S(212), S(288));
         _btnGetTs.FlatStyle = FlatStyle.Flat;
         _btnGetTs.FlatAppearance.BorderColor = CDim;
         _btnGetTs.ForeColor = CText;
         _btnGetTs.Click += OnGetThrottleStop;
         Controls.Add(_btnGetTs);
-
         var btnOk = new Button();
         btnOk.Text = "确定"; btnOk.Size = new Size(S(82), S(30));
-        btnOk.Location = new Point(ClientSize.Width - S(18) - S(82) - S(10) - S(82), S(346));
+        btnOk.Location = new Point(ClientSize.Width - S(18) - S(82) - S(10) - S(82), S(384));
         btnOk.FlatStyle = FlatStyle.Flat; btnOk.FlatAppearance.BorderColor = CAccent;
         btnOk.ForeColor = CText; btnOk.Click += OnOk;
         Controls.Add(btnOk);
 
         var btnCancel = new Button();
         btnCancel.Text = "取消"; btnCancel.Size = new Size(S(82), S(30));
-        btnCancel.Location = new Point(ClientSize.Width - S(18) - S(82), S(346));
+        btnCancel.Location = new Point(ClientSize.Width - S(18) - S(82), S(384));
         btnCancel.FlatStyle = FlatStyle.Flat; btnCancel.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 104);
         btnCancel.ForeColor = CText; btnCancel.DialogResult = DialogResult.Cancel;
         Controls.Add(btnCancel);
@@ -159,6 +169,26 @@ public sealed class CpuPowerForm : Form
         n.BorderStyle = BorderStyle.FixedSingle;
         Controls.Add(n);
         return n;
+    }
+
+    private void OnPickGames(object sender, EventArgs e)
+    {
+        try
+        {
+            var current = new List<string>();
+            foreach (string part in _txtGames.Text.Split(new char[] { ',', '，', '|', ' ', ';', '；' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string p = part.Trim().ToLowerInvariant();
+                if (p.EndsWith(".exe")) p = p.Substring(0, p.Length - 4);
+                if (p.Length > 0) current.Add(p);
+            }
+            using (var picker = new GamePickerForm(current))
+            {
+                if (picker.ShowDialog(this) == DialogResult.OK)
+                    _txtGames.Text = string.Join(", ", picker.SelectedKeys.ToArray());
+            }
+        }
+        catch (Exception ex) { MessageBox.Show(this, "扫描游戏失败：" + ex.Message, "选择游戏"); }
     }
 
     private void OnGetThrottleStop(object sender, EventArgs e)
