@@ -229,7 +229,7 @@ public static class GpuControl
         catch (Exception ex) { Log("gpu control: afterburner failed: " + ex.Message); }
     }
 
-    private static void Send(string command)
+    public static void Send(string command)
     {
         try
         {
@@ -291,6 +291,14 @@ public static class GpuControl
                             result = RunSmi("-pl " + tok[1]);
                         else if (verb == "rgc")
                             result = RunSmi("-rgc");
+                        else if (verb == "cpupl" && tok.Length > 2)
+                        {
+                            int pl1v, pl2v;
+                            if (int.TryParse(tok[1], out pl1v) && int.TryParse(tok[2], out pl2v))
+                                result = CpuPower.ApplyPl(pl1v, pl2v, log);
+                            else
+                                result = "bad cpupl args (need: cpupl 55 75)";
+                        }
                         else
                             result = "unknown command: " + line;
                         WriteLog(log, line + " -> " + result);

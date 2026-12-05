@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+
+// CPU 功耗限制（PL1/PL2）：只在游戏时降功耗，退出后恢复。
+//
+// 为什么这么做而不是直接写 MSR：
+//   · 写 MSR 需要内核驱动的写权限，我们不走自研驱动（签名成本/风控）
+//   · 本机已有 ThrottleStop（能写 MSR），但它没有命令行接口
+//   · 方案：改它的 ini（PL1/PL2 + NoSetPL），由提权助手启动它一次把值写进 MSR，然后立即关闭
+//     —— ThrottleStop 退出后 MSR 保持，直到重启；不常驻、不自启
+public static class CpuPower
+{
+    private static string _root;
+    private static bool _enabled;
+    private static int _gamePl1 = 55;
+    private static int _gamePl2 = 75;
+    private static int _idlePl1 = 120;   // "不限"用较高值代替（CPU 会自己按温度降频）
+    private static int _idlePl2 = 150;
+    private static bool _applied;
+    private static string[] _onlyGames = new string[0];
+
+    public static bool Enabled { get { return _enabled; } }
+    public static bool Applied { get { return _applied; } }
+    public static int GamePl1 { get { return _gamePl1; } }
+    public static int GamePl2 { get { return _gamePl2; } }
+    public static int IdlePl1 { get { return _idlePl1; } }
+    public static int IdlePl2 { get { return _idlePl2; } }
+
+    private static string IniPath { get { return Path.Combine(_root, "data", "cpu_pl.ini"); } }
+
+    public static void Init(string root)
+    {
+        _root = root;
+        Load();
+    }
+
+    public static void Load()
+    {
+        _enabled = false;
+        _gamePl1 = 55; _gamePl2 = 75; _idlePl1 = 120; _idlePl2 = 150;
+        _onlyGames = new string[0];
+        try
+        {
+            if (!File.Exists(IniPath))
+            {
+                Save(_enabled, _gamePl1, _gamePl2, _idlePl1, _idlePl2, "");
+                return;
+            }
+            foreach (string raw in File.ReadAllLines(IniPath, Encoding.UTF8))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#") || line.StartsWith(";")) continue;
+                int eq = line.IndexOf('=');
+                if (eq <= 0) continue;
+                string k = line.Substring(0, eq).Trim().ToLowerInvariant();
+                string v = line.Substring(eq + 1).Trim();
+                if (k == "enabled") _enabled = (v == "1");
+                else if (k == "game_pl1") int.TryParse(v, out _gamePl1);
+                else if (k == "game_pl2") int.TryParse(v, out _gamePl2);
+                else if (k == "idle_pl1") int.TryParse(v, out _idlePl1);
+                else if (k == "idle_pl2") int.TryParse(v, out _idlePl2);
+                else if (k == "only_games") _onlyGames = ParseGames(v);
+            }
+        }
+        catch { }
+    }
+
+    public static void Save(bool enabled, int gamePl1, int gamePl2, int idlePl1, int idlePl2, string onlyGames)
+    {
+        _enabled = enabled;
+        _gamePl1 = Math.Max(5, gamePl1);
+        _gamePl2 = Math.Max(_gamePl1, gamePl2);
+        _idlePl1 = Math.Max(5, idlePl1);
+        _idlePl2 = Math.Max(_idlePl1, idlePl2);
+        _onlyGames = ParseGames(onlyGames);
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(_root, "data"));
+            var sb = new StringBuilder();
+            sb.AppendLine("# CPU 功耗限制（只在游戏时生效）");
+            sb.AppendLine("# PL 单位 W；idle_* 是退出游戏后恢复的值（不用 0，用较高值代表“不限”）");
+            sb.AppendLine("enabled=" + (_enabled ? "1" : "0"));
+            sb.AppendLine("game_pl1=" + _gamePl1);
+            sb.AppendLine("game_pl2=" + _gamePl2);
+            sb.AppendLine("idle_pl1=" + _idlePl1);
+            sb.AppendLine("idle_pl2=" + _idlePl2);
+            sb.AppendLine("# only_games：只对这些游戏生效，留空 = 所有游戏（与显卡控制的名单独立）");
+            sb.AppendLine("only_games=" + string.Join(", ", _onlyGames));
+            File.WriteAllText(IniPath, sb.ToString(), new UTF8Encoding(false));
+        }
+        catch { }
+    }
+
+    private static string[] ParseGames(string value)
+    {
+        var list = new List<string>();
+        if (string.IsNullOrEmpty(value)) return list.ToArray();
+        foreach (string part in value.Split(new char[] { ',', '，', '|', ';', '；', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string x = part.Trim().ToLowerInvariant();
+            if (x.EndsWith(".exe")) x = x.Substring(0, x.Length - 4);
+            if (x.Length > 0) list.Add(x);
+        }
+        return list.ToArray();
+    }
+
+    private static bool InScope(string gameName)
+    {
+        if (_onlyGames.Length == 0) return true;
+        string key = (gameName ?? "").ToLowerInvariant();
+        if (key.EndsWith(".exe")) key = key.Substring(0, key.Length - 4);
+        foreach (string g in _onlyGames)
+            if (string.Equals(g, key, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    /// <summary>游戏开始：把 PL 降到 game_*。</summary>
+    public static void OnGameStart(string gameName)
+    {
+        try
+        {
+            Load();
+            if (!_enabled) return;
+            if (!InScope(gameName)) { Log("cpu power: " + gameName + " 不在 only_games，跳过"); return; }
+            if (!GpuControl.HelperAlive()) { Log("cpu power: 助手没在跑，跳过"); return; }
+            GpuControl.Send("cpupl " + _gamePl1 + " " + _gamePl2);
+            _applied = true;
+            Log("cpu power: 游戏开始，PL 降到 " + _gamePl1 + "/" + _gamePl2 + "W");
+        }
+        catch (Exception ex) { Log("cpu power: start 失败 " + ex.Message); }
+    }
+
+    /// <summary>游戏结束：恢复到 idle_*。</summary>
+    public static void OnGameEnd()
+    {
+        try
+        {
+            if (!_applied) return;
+            if (GpuControl.HelperAlive())
+            {
+                GpuControl.Send("cpupl " + _idlePl1 + " " + _idlePl2);
+                Log("cpu power: 游戏结束，PL 恢复 " + _idlePl1 + "/" + _idlePl2 + "W");
+            }
+            _applied = false;
+        }
+        catch (Exception ex) { Log("cpu power: end 失败 " + ex.Message); }
+    }
+
+    public static string StatusText()
+    {
+        if (!_enabled) return "CPU 功耗：未启用";
+        string scope = _onlyGames.Length == 0 ? "所有游戏" : string.Join("/", _onlyGames);
+        return "CPU 功耗：" + _gamePl1 + "/" + _gamePl2 + "W · 生效于 " + scope + " · " + (_applied ? "已应用" : "待命");
+    }
+
+    private static void Log(string msg)
+    {
+        try
+        {
+            if (MainForm.LogHook != null) MainForm.LogHook(msg);
+        }
+        catch { }
+    }
+
+    // ---------- 助手侧：改 ini + 短暂启动 ThrottleStop 写入 MSR ----------
+
+    public const string ThrottleStopExe = @"D:\Tools\ThrottleStop_9.7\ThrottleStop.exe";
+    private const string ThrottleStopIni = @"D:\Tools\ThrottleStop_9.7\ThrottleStop.ini";
+
+    /// <summary>提权助手执行：把指定 PL 写进 MSR（借 ThrottleStop 一次启动）。</summary>
+    public static string ApplyPl(int pl1, int pl2, string logPath)
+    {
+        var sb = new StringBuilder();
+        try
+        {
+            if (!File.Exists(ThrottleStopExe)) return "throttlestop not found";
+            if (!File.Exists(ThrottleStopIni)) return "throttlestop ini not found";
+
+            string backup = ThrottleStopIni + ".gcd-bak";
+            if (!File.Exists(backup)) File.Copy(ThrottleStopIni, backup, true);
+
+            // 已经开着就先关掉，避免它持有旧值
+            try { foreach (System.Diagnostics.Process p in System.Diagnostics.Process.GetProcessesByName("ThrottleStop")) p.Kill(); } catch { }
+            System.Threading.Thread.Sleep(500);
+
+            string text = File.ReadAllText(ThrottleStopIni, Encoding.UTF8);
+            text = SetIniValue(text, "PowerLimitEAX0", "0x" + EncodeMsrEax(pl1).ToString("X8"));
+            text = SetIniValue(text, "PowerLimitEDX0", "0x" + EncodeMsrEdx(pl2).ToString("X8"));
+            text = SetIniValue(text, "NoSetPL", "0xE");   // 让档位 1 应用 PL
+            File.WriteAllText(ThrottleStopIni, text, new UTF8Encoding(false));
+
+            var psi = new System.Diagnostics.ProcessStartInfo(ThrottleStopExe);
+            psi.UseShellExecute = false;
+            psi.WorkingDirectory = Path.GetDirectoryName(ThrottleStopExe);
+            var proc = System.Diagnostics.Process.Start(psi);
+            System.Threading.Thread.Sleep(3500);           // 给它时间写 MSR
+            try { if (proc != null && !proc.HasExited) proc.Kill(); } catch { }
+            System.Threading.Thread.Sleep(500);
+
+            // 退出时它可能回写 ini，这里再写一次目标值，保持"下次启动也是这个数"
+            if (File.Exists(ThrottleStopIni))
+            {
+                string again = File.ReadAllText(ThrottleStopIni, Encoding.UTF8);
+                again = SetIniValue(again, "PowerLimitEAX0", "0x" + EncodeMsrEax(pl1).ToString("X8"));
+                again = SetIniValue(again, "PowerLimitEDX0", "0x" + EncodeMsrEdx(pl2).ToString("X8"));
+                again = SetIniValue(again, "NoSetPL", "0xE");
+                File.WriteAllText(ThrottleStopIni, again, new UTF8Encoding(false));
+            }
+
+            sb.Append("applied PL1=" + pl1 + "W PL2=" + pl2 + "W");
+            return sb.ToString();
+        }
+        catch (Exception ex) { return "cpupl error: " + ex.Message; }
+    }
+
+    private static string SetIniValue(string text, string key, string value)
+    {
+        var lines = text.Replace("\r\n", "\n").Split('\n');
+        bool found = false;
+        for (int i = 0; i < lines.Length; i++)
+        {
+            if (lines[i].StartsWith(key + "=", StringComparison.OrdinalIgnoreCase)) { lines[i] = key + "=" + value; found = true; }
+        }
+        if (!found) return text.TrimEnd() + "\n" + key + "=" + value + "\n";
+        return string.Join("\r\n", lines);
+    }
+
+    /// <summary>MSR 0x610 低 15 位：PL1（1/8 W）</summary>
+    private static uint EncodeMsrEax(int watts)
+    {
+        uint units = (uint)Math.Round(watts * 8.0);
+        if (units > 0x7FFF) units = 0x7FFF;
+        return 0x00DC8000u | (units & 0x7FFFu);   // 保留原来的时间窗位
+    }
+
+    /// <summary>MSR 0x610 的 EDX 低 15 位：PL2（1/8 W）</summary>
+    private static uint EncodeMsrEdx(int watts)
+    {
+        uint units = (uint)Math.Round(watts * 8.0);
+        if (units > 0x7FFF) units = 0x7FFF;
+        return 0x00428000u | (units & 0x7FFFu);
+    }
+}

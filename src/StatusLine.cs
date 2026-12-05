@@ -134,22 +134,48 @@ public static class StatusLine
             cpuMhz = mhz; cpuUtil = load;
         }
         catch { }
+        // 优先用提权助手写的 DTS 真实值（和主界面、报告保持一致）
+        bool gotDts = false;
         try
         {
-            var m = new System.Management.ManagementObjectSearcher("SELECT HighPrecisionTemperature FROM Win32_PerfFormattedData_Counters_ThermalZoneInformation");
-            double best = 0;
-            foreach (System.Management.ManagementObject mo in m.Get())
+            string sample = System.IO.Path.Combine(
+                System.IO.Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath), "data", "cpu-sample.txt");
+            if (System.IO.File.Exists(sample) &&
+                (DateTime.Now - System.IO.File.GetLastWriteTime(sample)).TotalSeconds <= 20)
             {
-                object v = mo["HighPrecisionTemperature"];
-                if (v == null) continue;
-                double raw = Convert.ToDouble(v);
-                if (raw <= 2732) continue;
-                double c = raw / 10.0 - 273.15;
-                if (c > best) best = c;
+                string[] parts = System.IO.File.ReadAllText(sample, System.Text.Encoding.UTF8).Trim().Split('|');
+                if (parts.Length >= 3)
+                {
+                    double pkg, core;
+                    if (double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out pkg) &&
+                        double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out core))
+                    {
+                        double best2 = Math.Max(pkg, core);
+                        if (best2 > 0) { cpuTemp = Math.Round(best2, 1); gotDts = true; }
+                    }
+                }
             }
-            cpuTemp = Math.Round(best, 1);
         }
         catch { }
+        if (!gotDts)
+        {
+            try
+            {
+                var m = new System.Management.ManagementObjectSearcher("SELECT HighPrecisionTemperature FROM Win32_PerfFormattedData_Counters_ThermalZoneInformation");
+                double best = 0;
+                foreach (System.Management.ManagementObject mo in m.Get())
+                {
+                    object v = mo["HighPrecisionTemperature"];
+                    if (v == null) continue;
+                    double raw = Convert.ToDouble(v);
+                    if (raw <= 2732) continue;
+                    double c = raw / 10.0 - 273.15;
+                    if (c > best) best = c;
+                }
+                cpuTemp = Math.Round(best, 1);
+            }
+            catch { }
+        }
 
         sb.Append("\"cpu_temp_c\":" + Num(cpuTemp) + ",");
         sb.Append("\"cpu_mhz\":" + cpuMhz.ToString(CultureInfo.InvariantCulture) + ",");
