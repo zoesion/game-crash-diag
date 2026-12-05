@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -46,7 +46,7 @@ public sealed class CpuPowerForm : Form
         MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
         BackColor = CBg; ForeColor = CText;
         Font = new Font("Microsoft YaHei UI", 9.5f);
-        ClientSize = new Size(S(460), S(430));
+        ClientSize = new Size(S(460), S(458));
 
         int left = S(18);
 
@@ -89,65 +89,66 @@ public sealed class CpuPowerForm : Form
         _numIdle1 = MakeNum(left, S(162), idle1);
         _numIdle2 = MakeNum(left + S(140), S(162), idle2);
 
-        var lblScope = new Label();
-        lblScope.Text = "只对这些游戏生效（逗号或竖线分隔；留空 = 所有游戏）";
-        lblScope.ForeColor = CDim; lblScope.AutoSize = true;
-        lblScope.Location = new Point(left, S(202));
-        Controls.Add(lblScope);
-
-        _txtGames = new TextBox();
-        _txtGames.Location = new Point(left, S(224));
-        _txtGames.Size = new Size(S(400), S(26));
-        _txtGames.Text = games ?? "";
-        _txtGames.BackColor = Color.FromArgb(38, 38, 46);
-        _txtGames.ForeColor = CText;
-        _txtGames.BorderStyle = BorderStyle.FixedSingle;
-        Controls.Add(_txtGames);
-
-        var lblHint = new Label();
-        lblHint.ForeColor = CDim;
-        lblHint.Bounds = new Rectangle(left, S(326), S(424), S(48));
-        lblHint.Text = "原理：借用本机已安装的 ThrottleStop 写入 CPU 的 PL 寄存器，写完立即关闭它（不常驻、不自启）。\n" +
-                       "建议：55 / 75 → CPU 约 85~88°C；60 / 85 → 约 90~92°C。\n" +
-                       "AI 渲染、编译等非游戏负载不会触发，保持全功率。";
-        Controls.Add(lblHint);
-
-        _lblBackend = new Label();
-        _lblBackend.ForeColor = CAccent;
-        _lblBackend.AutoSize = true;
-        _lblBackend.Location = new Point(left, S(258));
-        _lblBackend.Text = "当前后端：" + CpuPower.BackendName;
-        Controls.Add(_lblBackend);
-
+        // 选择游戏（扫描本机）按钮在上，名单输入框在下 —— 与显卡控制对话框一致
         var btnPick = new Button();
         btnPick.Text = "选择游戏（扫描本机）...";
         btnPick.Size = new Size(S(200), S(28));
-        btnPick.Location = new Point(left, S(288));
+        btnPick.Location = new Point(left, S(200));
         btnPick.FlatStyle = FlatStyle.Flat;
         btnPick.FlatAppearance.BorderColor = CAccent;
         btnPick.ForeColor = CText;
         btnPick.Click += OnPickGames;
         Controls.Add(btnPick);
 
+        var lblScope = new Label();
+        lblScope.Text = "只对这些游戏生效（逗号或竖线分隔；留空 = 所有游戏）";
+        lblScope.ForeColor = CDim; lblScope.AutoSize = true;
+        lblScope.Location = new Point(left, S(236));
+        Controls.Add(lblScope);
+
+        _txtGames = new TextBox();
+        _txtGames.Location = new Point(left, S(258));
+        _txtGames.Size = new Size(S(424), S(26));
+        _txtGames.Text = games ?? "";
+        _txtGames.BackColor = Color.FromArgb(38, 38, 46);
+        _txtGames.ForeColor = CText;
+        _txtGames.BorderStyle = BorderStyle.FixedSingle;
+        Controls.Add(_txtGames);
+
+        _lblBackend = new Label();
+        _lblBackend.ForeColor = CAccent;
+        _lblBackend.AutoSize = true;
+        _lblBackend.Location = new Point(left, S(292));
+        _lblBackend.Text = "当前后端：" + CpuPower.BackendName;
+        Controls.Add(_lblBackend);
+
+        var lblHint = new Label();
+        lblHint.ForeColor = CDim;
+        lblHint.Bounds = new Rectangle(left, S(316), S(424), S(76));
+        lblHint.Text = "原理：借用本机已安装的 ThrottleStop 写入 CPU 的 PL 寄存器，写完立即关闭它（不常驻、不自启）。\n" +
+                       "建议：55 / 75 → 85~88°C；60 / 85 → 90~92°C。\nAI 渲染等非游戏负载不会触发。";
+        Controls.Add(lblHint);
+
         _btnGetTs = new Button();
         _btnGetTs.Text = "下载 ThrottleStop";
-        _btnGetTs.Size = new Size(S(160), S(28));
-        _btnGetTs.Location = new Point(left + S(212), S(288));
+        _btnGetTs.Size = new Size(S(160), S(30));
+        _btnGetTs.Location = new Point(left, S(410));
         _btnGetTs.FlatStyle = FlatStyle.Flat;
         _btnGetTs.FlatAppearance.BorderColor = CDim;
         _btnGetTs.ForeColor = CText;
         _btnGetTs.Click += OnGetThrottleStop;
         Controls.Add(_btnGetTs);
+
         var btnOk = new Button();
         btnOk.Text = "确定"; btnOk.Size = new Size(S(82), S(30));
-        btnOk.Location = new Point(ClientSize.Width - S(18) - S(82) - S(10) - S(82), S(384));
+        btnOk.Location = new Point(ClientSize.Width - S(18) - S(82) - S(10) - S(82), S(410));
         btnOk.FlatStyle = FlatStyle.Flat; btnOk.FlatAppearance.BorderColor = CAccent;
         btnOk.ForeColor = CText; btnOk.Click += OnOk;
         Controls.Add(btnOk);
 
         var btnCancel = new Button();
         btnCancel.Text = "取消"; btnCancel.Size = new Size(S(82), S(30));
-        btnCancel.Location = new Point(ClientSize.Width - S(18) - S(82), S(384));
+        btnCancel.Location = new Point(ClientSize.Width - S(18) - S(82), S(410));
         btnCancel.FlatStyle = FlatStyle.Flat; btnCancel.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 104);
         btnCancel.ForeColor = CText; btnCancel.DialogResult = DialogResult.Cancel;
         Controls.Add(btnCancel);

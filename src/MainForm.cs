@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.23";
+    public const string AppVersion = "v7.24";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -391,11 +391,12 @@ public sealed class MainForm : Form
         _miPowerProfile.Click += (s, e) => ShowPowerProfileSettings();
         _miGpuHogs = (ToolStripMenuItem)mPerf.DropDown.Items.Add("游戏时清理后台 GPU 占用…");
         _miGpuHogs.Click += (s, e) => ShowGpuHogsSettings();
-        var mPerfCpu = mPerf.DropDown.Items.Add("CPU 功耗限制…（只在游戏里降功耗）");
-        mPerfCpu.Click += (s, e) => ShowCpuPowerSettings();
+        _miCpuPower = (ToolStripMenuItem)mPerf.DropDown.Items.Add("CPU 功耗限制…");
+        _miCpuPower.Click += (s, e) => ShowCpuPowerSettings();
         mPerf.DropDown.Items.Add(new ToolStripSeparator());
         var pList = mPerf.DropDown.Items.Add("打开游戏名单（games.txt）");
         pList.Click += (s, e) => OpenGamesList();
+        RefreshCpuPowerMenu();
 
         // ── 屏幕与启动 ─────────────────────────────────────────────
         var mScreen = new ToolStripMenuItem("屏幕与启动");
@@ -459,6 +460,7 @@ public sealed class MainForm : Form
             RefreshAwakeMenu();
             RefreshGpuControlMenu();
             RefreshPowerProfileMenu();
+            RefreshCpuPowerMenu();
             RefreshAutoStartMenu();
         };
 
@@ -1201,6 +1203,7 @@ public sealed class MainForm : Form
     private ToolStripMenuItem _miAwakeMin;
     private ToolStripMenuItem _miGpuHogs;
     private ToolStripMenuItem _miGpuControl;
+    private ToolStripMenuItem _miCpuPower;
     private ToolStripMenuItem _miPowerProfile;
     private ToolStripMenuItem _miAutoStart;
     private Label _lblSrc;
@@ -1335,7 +1338,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.23  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.24  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1730,7 +1733,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.23\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.24\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1743,7 +1746,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.23 (C#)\n数据目录: " + _root;
+            "版本: v7.24 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2092,7 +2095,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.23 (C#)";
+        d.Version = "v7.24 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2234,6 +2237,7 @@ public sealed class MainForm : Form
                 {
                     CpuPower.Save(dlg.ResultEnabled, dlg.ResultPl1, dlg.ResultPl2,
                                   dlg.ResultIdle1, dlg.ResultIdle2, dlg.ResultGames);
+                    RefreshCpuPowerMenu();
                     LogLine("cpu power saved: enabled=" + dlg.ResultEnabled + " pl=" + dlg.ResultPl1 + "/" + dlg.ResultPl2
                             + " idle=" + dlg.ResultIdle1 + "/" + dlg.ResultIdle2);
                     MessageBox.Show(dlg.ResultEnabled
@@ -2396,6 +2400,11 @@ public sealed class MainForm : Form
     private void RefreshGpuControlMenu()
     {
         try { if (_miGpuControl != null) _miGpuControl.Text = GpuControl.StatusText() + "…"; } catch { }
+    }
+
+    private void RefreshCpuPowerMenu()
+    {
+        try { if (_miCpuPower != null) _miCpuPower.Text = CpuPower.StatusText() + "…"; } catch { }
     }
 
     private void ShowGpuHogsSettings()

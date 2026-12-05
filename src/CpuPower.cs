@@ -189,9 +189,12 @@ public static class CpuPower
 
     public static string StatusText()
     {
-        if (!_enabled) return "CPU 功耗：未启用";
-        string scope = _onlyGames.Length == 0 ? "所有游戏" : string.Join("/", _onlyGames);
-        return "CPU 功耗：" + _gamePl1 + "/" + _gamePl2 + "W · 生效于 " + scope + " · " + (_applied ? "已应用" : "待命");
+        if (!_enabled) return "CPU 功耗限制：未启用";
+        string scope;
+        if (_onlyGames.Length == 0) scope = "所有游戏";
+        else if (_onlyGames.Length == 1) scope = _onlyGames[0] + "（仅名单）";
+        else scope = _onlyGames[0] + " 等 " + _onlyGames.Length + " 个（仅名单）";
+        return "CPU 功耗限制：" + _gamePl1 + "/" + _gamePl2 + "W · 生效于 " + scope + " · " + (_applied ? "已应用" : "待命");
     }
 
     private static void Log(string msg)
