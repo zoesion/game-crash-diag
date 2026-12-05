@@ -52,6 +52,87 @@ public static class GameScanner
         map[k] = e;
     }
 
+    /// <summary>按 Steam appid 找到安装目录里的主程序（给快捷方式/url 解析用）。</summary>
+    public static GameEntry FindBySteamAppId(string appId)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(appId)) return null;
+            foreach (string lib in SteamLibraries())
+            {
+                string acf = Path.Combine(lib, "steamapps", "appmanifest_" + appId + ".acf");
+                if (!File.Exists(acf)) continue;
+                string text = File.ReadAllText(acf, Encoding.UTF8);
+                Match mName = Regex.Match(text, "\"name\"\\s+\"(.+?)\"");
+                Match mDir = Regex.Match(text, "\"installdir\"\\s+\"(.+?)\"");
+                if (!mDir.Success) continue;
+                string name = mName.Success ? mName.Groups[1].Value : appId;
+                string dir = Path.Combine(lib, "steamapps", "common", mDir.Groups[1].Value);
+                string exe = FindMainExe(dir, mDir.Groups[1].Value);
+                if (exe == null) continue;
+                var e = new GameEntry();
+                e.Key = Path.GetFileNameWithoutExtension(exe).ToLowerInvariant();
+                string zh = GameCatalog.Display(e.Key, true);
+                bool hasZh = !string.Equals(zh, e.Key, StringComparison.OrdinalIgnoreCase);
+                string clean = CleanName(name);
+                e.Display = hasZh && !string.Equals(clean, zh, StringComparison.OrdinalIgnoreCase) ? zh + " / " + clean : (hasZh ? zh : clean);
+                e.Source = "Steam";
+                e.Path = exe;
+                return e;
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    /// <summary>Steam 库目录列表（含主安装目录）。</summary>
+    public static List<string> SteamLibraries()
+    {
+        var libs = new List<string>();
+        string steam = null;
+        try { steam = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string; } catch { }
+        if (string.IsNullOrEmpty(steam))
+        {
+            try { steam = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath", null) as string; } catch { }
+        }
+        if (string.IsNullOrEmpty(steam) || !Directory.Exists(steam)) return libs;
+
+        string vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
+        if (File.Exists(vdf))
+        {
+            try
+            {
+                foreach (string line in File.ReadAllLines(vdf, Encoding.UTF8))
+                {
+                    Match m = Regex.Match(line, "\"path\"\\s+\"(.+?)\"");
+                    if (!m.Success) continue;
+                    string p = m.Groups[1].Value.Replace(@"\\", @"\");
+                    if (Directory.Exists(p) && !libs.Contains(p)) libs.Add(p);
+                }
+            }
+            catch { }
+        }
+        if (!libs.Contains(steam)) libs.Add(steam);
+        return libs;
+    }
+
+    /// <summary>把一个 exe 路径包装成条目（拖拽/手动指定时用）。</summary>
+    public static GameEntry FromExe(string exePath, string source)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(exePath) || !File.Exists(exePath)) return null;
+            var e = new GameEntry();
+            e.Key = Path.GetFileNameWithoutExtension(exePath).ToLowerInvariant();
+            string zh = GameCatalog.Display(e.Key, true);
+            e.Display = string.Equals(zh, e.Key, StringComparison.OrdinalIgnoreCase) ? e.Key : zh + " / " + e.Key;
+            e.Source = source;
+            e.Path = exePath;
+            return e;
+        }
+        catch { return null; }
+    }
+
     private static void ScanSteam(Dictionary<string, GameEntry> map)
     {
         string steam = null;
@@ -62,7 +143,7 @@ public static class GameScanner
         }
         if (string.IsNullOrEmpty(steam) || !Directory.Exists(steam)) return;
 
-        var libs = new List<string>();
+        var libs = SteamLibraries();
         string vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
         if (File.Exists(vdf))
         {

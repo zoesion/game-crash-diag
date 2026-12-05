@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -42,17 +42,27 @@ public sealed class GamePickerForm : Form
         BackColor = CBg;
         ForeColor = CText;
         Font = new Font("Microsoft YaHei UI", 9.5f);
-        ClientSize = new Size(S(520), S(560));
+        ClientSize = new Size(S(520), S(600));
+        AllowDrop = true;
+        DragEnter += HandleDragEnter;
+        DragDrop += HandleDragDrop;
+
+        var lblDrop = new Label();
+        lblDrop.Text = "把游戏的快捷方式 / exe / Steam 链接（.url）拖到这里 → 自动识别并勾选";
+        lblDrop.ForeColor = CAccent;
+        lblDrop.AutoSize = true;
+        lblDrop.Location = new Point(S(16), S(14));
+        Controls.Add(lblDrop);
 
         var lblTop = new Label();
         lblTop.Text = "扫描本机已安装的游戏（Steam / Epic / 检测记录），勾选需要限制频率的：";
         lblTop.ForeColor = CDim;
         lblTop.AutoSize = true;
-        lblTop.Location = new Point(S(16), S(14));
+        lblTop.Location = new Point(S(16), S(40));
         Controls.Add(lblTop);
 
         _txtSearch = new TextBox();
-        _txtSearch.Location = new Point(S(16), S(40));
+        _txtSearch.Location = new Point(S(16), S(66));
         _txtSearch.Size = new Size(ClientSize.Width - S(32), S(26));
         _txtSearch.BackColor = Color.FromArgb(38, 38, 46);
         _txtSearch.ForeColor = CText;
@@ -61,8 +71,8 @@ public sealed class GamePickerForm : Form
         Controls.Add(_txtSearch);
 
         _list = new CheckedListBox();
-        _list.Location = new Point(S(16), S(76));
-        _list.Size = new Size(ClientSize.Width - S(32), ClientSize.Height - S(160));
+        _list.Location = new Point(S(16), S(102));
+        _list.Size = new Size(ClientSize.Width - S(32), ClientSize.Height - S(190));
         _list.BackColor = Color.FromArgb(38, 38, 46);
         _list.ForeColor = CText;
         _list.BorderStyle = BorderStyle.FixedSingle;
@@ -74,7 +84,7 @@ public sealed class GamePickerForm : Form
         _lblCount = new Label();
         _lblCount.ForeColor = CDim;
         _lblCount.AutoSize = true;
-        _lblCount.Location = new Point(S(16), ClientSize.Height - S(72));
+        _lblCount.Location = new Point(S(16), ClientSize.Height - S(70));
         _lblCount.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
         Controls.Add(_lblCount);
 
@@ -120,6 +130,44 @@ public sealed class GamePickerForm : Form
         Load += (s, e) => { ScanNow(); };
     }
 
+    private void HandleDragEnter(object sender, DragEventArgs e)
+    {
+        try
+        {
+            e.Effect = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
+        }
+        catch { }
+    }
+
+    private void HandleDragDrop(object sender, DragEventArgs e)
+    {
+        try
+        {
+            string[] files = e.Data.GetData(DataFormats.FileDrop) as string[];
+            if (files == null || files.Length == 0) return;
+            string lastError = null;
+            int added = 0;
+            foreach (string f in files)
+            {
+                var res = ShortcutResolver.Resolve(f);
+                if (!res.Ok) { lastError = res.Error; continue; }
+                GameEntry en = res.Entry;
+                bool exists = false;
+                foreach (GameEntry x in _all) if (string.Equals(x.Key, en.Key, StringComparison.OrdinalIgnoreCase)) { exists = true; break; }
+                if (!exists) _all.Insert(0, en);
+                _checked.Add(en.Key);
+                added++;
+            }
+            Fill();
+            if (added == 0 && lastError != null)
+                MessageBox.Show(this, "没能识别：\\r\\n" + lastError, "拖入游戏");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "拖入失败：" + ex.Message, "拖入游戏");
+        }
+    }
+
     private void ScanNow()
     {
         try
@@ -137,10 +185,32 @@ public sealed class GamePickerForm : Form
         try
         {
             string q = _txtSearch.Text.Trim();
+            // 已勾选的排最前，其余按显示名
+            var ordered = new List<GameEntry>(_all);
+            ordered.Sort(delegate (GameEntry a, GameEntry b)
+            {
+                bool ca = _checked.Contains(a.Key), cb = _checked.Contains(b.Key);
+                if (ca != cb) return ca ? -1 : 1;
+                return string.Compare(a.Display, b.Display, StringComparison.CurrentCultureIgnoreCase);
+            });
+            // 勾选了但列表里没有的（例如拖入后又被过滤），补在最后
+            foreach (string k in _checked)
+            {
+                bool found = false;
+                foreach (GameEntry e2 in ordered) if (string.Equals(e2.Key, k, StringComparison.OrdinalIgnoreCase)) { found = true; break; }
+                if (!found)
+                {
+                    var extra = new GameEntry();
+                    extra.Key = k;
+                    extra.Display = GameCatalog.Label(k, true);
+                    extra.Source = "手动";
+                    ordered.Insert(0, extra);
+                }
+            }
             _list.BeginUpdate();
             _list.Items.Clear();
             int shown = 0;
-            foreach (GameEntry e in _all)
+            foreach (GameEntry e in ordered)
             {
                 string label = e.Display + "（" + e.Key + "）";
                 if (q.Length > 0 && label.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) < 0) continue;
