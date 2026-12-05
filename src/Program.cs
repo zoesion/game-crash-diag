@@ -78,6 +78,7 @@ internal static class Program
     bool gpuCtlShot = false;
     bool pickShot = false;
     bool cpuPlShot = false;
+    bool donateShot = false;
     bool powerShot = false;
     bool menuShot = false;
     bool subMenuShot = false;
@@ -86,6 +87,7 @@ internal static class Program
     string gpuCtlShotPath = "";
     string pickShotPath = "";
     string cpuPlShotPath = "";
+    string donateShotPath = "";
     string powerShotPath = "";
     string menuShotPath = "";
     string subMenuShotPath = "";
@@ -121,6 +123,7 @@ internal static class Program
             else if (args[i] == "-TestGpuCtlShot" && i + 1 < args.Length) { gpuCtlShot = true; gpuCtlShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestPickShot" && i + 1 < args.Length) { pickShot = true; pickShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestCpuPlShot" && i + 1 < args.Length) { cpuPlShot = true; cpuPlShotPath = args[i + 1]; i++; }
+        else if (args[i] == "-TestDonateShot" && i + 1 < args.Length) { donateShot = true; donateShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestPowerShot" && i + 1 < args.Length) { powerShot = true; powerShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestMenuShot" && i + 1 < args.Length) { menuShot = true; menuShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestSubMenuShot" && i + 2 < args.Length) { subMenuShot = true; subMenuShotPath = args[i + 1]; int.TryParse(args[i + 2], out subMenuIndex); i += 2; }
@@ -156,6 +159,7 @@ internal static class Program
         if (gpuCtlShot) return GpuCtlShot(gpuCtlShotPath);
   if (pickShot) return PickShot(pickShotPath);
   if (cpuPlShot) return CpuPlShot(cpuPlShotPath);
+  if (donateShot) return DonateShot(donateShotPath);
         if (powerShot) return PowerShot(powerShotPath);
         if (menuShot) return MenuShot(menuShotPath);
         if (subMenuShot) return SubMenuShot(subMenuShotPath, subMenuIndex);
@@ -620,6 +624,34 @@ internal static class Program
             return 0;
         }
         catch (Exception ex) { Say("截图失败: " + ex.Message); return 1; }
+    }
+
+    private static int DonateShot(string path)
+    {
+        try
+        {
+            Application.EnableVisualStyles();
+            var form = new DonateForm(AppDomain.CurrentDomain.BaseDirectory);
+            form.Shown += delegate
+            {
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(600);
+                Application.DoEvents();
+                try
+                {
+                    using (var bmp = new System.Drawing.Bitmap(form.Width, form.Height))
+                    {
+                        form.DrawToBitmap(bmp, new System.Drawing.Rectangle(0, 0, form.Width, form.Height));
+                        bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                }
+                catch { }
+                form.Close();
+            };
+            Application.Run(form);
+            return 0;
+        }
+        catch { return 1; }
     }
 
     private static int CpuPlShot(string path)

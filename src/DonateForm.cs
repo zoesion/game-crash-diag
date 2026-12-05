@@ -1,0 +1,118 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Windows.Forms;
+
+// 支持开发者 / 打赏：显示收款码；没放图片时给出说明。
+public sealed class DonateForm : Form
+{
+    private static readonly Color CBg = Color.FromArgb(28, 28, 34);
+    private static readonly Color CText = Color.FromArgb(228, 228, 236);
+    private static readonly Color CDim = Color.FromArgb(152, 152, 166);
+    private static readonly Color CAccent = Color.FromArgb(86, 214, 178);
+
+    private readonly float _s;
+    private int S(float v) { return (int)Math.Round(v * _s); }
+
+    public DonateForm(string root)
+    {
+        float dpi = 96f;
+        try { using (Graphics g = CreateGraphics()) dpi = g.DpiX; } catch { }
+        _s = Math.Max(1f, dpi / 96f);
+
+        AutoScaleMode = AutoScaleMode.None;
+        Text = "支持开发者";
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        StartPosition = FormStartPosition.CenterParent;
+        MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+        BackColor = CBg; ForeColor = CText;
+        Font = new Font("Microsoft YaHei UI", 9.5f);
+        ClientSize = new Size(S(420), S(420));
+
+        int left = S(18);
+
+        var lblTitle = new Label();
+        lblTitle.Text = "如果它帮你省下了一个通宵，可以请作者喝杯咖啡";
+        lblTitle.Font = new Font("Microsoft YaHei UI", 10.5f, FontStyle.Bold);
+        lblTitle.ForeColor = CText; lblTitle.AutoSize = true;
+        lblTitle.Location = new Point(left, S(14));
+        Controls.Add(lblTitle);
+
+        var lblSub = new Label();
+        lblSub.Text = "完全自愿，不打赏也能用全部功能。";
+        lblSub.ForeColor = CDim; lblSub.AutoSize = true;
+        lblSub.Location = new Point(left, S(44));
+        Controls.Add(lblSub);
+
+        string wx = Path.Combine(root, "data", "donate", "wechat.png");
+        string ali = Path.Combine(root, "data", "donate", "alipay.png");
+        string afdian = Path.Combine(root, "data", "donate", "afdian.txt");
+
+        AddQr(left, S(84), "微信（赞赏码 / 收款码）", wx);
+        AddQr(left + S(210), S(84), "支付宝（收钱码）", ali);
+
+        var lblTip = new Label();
+        lblTip.ForeColor = CDim;
+        lblTip.Bounds = new Rectangle(left, S(316), S(384), S(52));
+        lblTip.Text = File.Exists(afdian)
+            ? "爱发电：" + SafeRead(afdian)
+            : "也可以把二维码图片放到 data\\donate\\ 下：\r\nwechat.png（微信）、alipay.png（支付宝）、afdian.txt（爱发电主页链接）。";
+        Controls.Add(lblTip);
+
+        var btnClose = new Button();
+        btnClose.Text = "关闭";
+        btnClose.Size = new Size(S(82), S(30));
+        btnClose.Location = new Point(ClientSize.Width - S(18) - S(82), S(376));
+        btnClose.FlatStyle = FlatStyle.Flat;
+        btnClose.FlatAppearance.BorderColor = CAccent;
+        btnClose.ForeColor = CText;
+        btnClose.DialogResult = DialogResult.OK;
+        Controls.Add(btnClose);
+        AcceptButton = btnClose; CancelButton = btnClose;
+
+        KeyPreview = true;
+        KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) { DialogResult = DialogResult.Cancel; Close(); } };
+    }
+
+    private void AddQr(int x, int y, string caption, string file)
+    {
+        var lbl = new Label();
+        lbl.Text = caption;
+        lbl.ForeColor = CDim;
+        lbl.AutoSize = true;
+        lbl.Location = new Point(x, y);
+        Controls.Add(lbl);
+
+        var box = new PictureBox();
+        box.Location = new Point(x, y + S(24));
+        box.Size = new Size(S(180), S(180));
+        box.BackColor = Color.FromArgb(38, 38, 46);
+        box.BorderStyle = BorderStyle.FixedSingle;
+        box.SizeMode = PictureBoxSizeMode.Zoom;
+        try
+        {
+            if (File.Exists(file))
+            {
+                using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read))
+                using (var img = Image.FromStream(fs))
+                    box.Image = new Bitmap(img);
+            }
+            else
+            {
+                var lblNo = new Label();
+                lblNo.Text = "未放入\r\n" + Path.GetFileName(file);
+                lblNo.ForeColor = Color.FromArgb(120, 120, 134);
+                lblNo.TextAlign = ContentAlignment.MiddleCenter;
+                lblNo.Dock = DockStyle.Fill;
+                box.Controls.Add(lblNo);
+            }
+        }
+        catch { }
+        Controls.Add(box);
+    }
+
+    private static string SafeRead(string path)
+    {
+        try { return File.ReadAllText(path).Trim(); } catch { return ""; }
+    }
+}

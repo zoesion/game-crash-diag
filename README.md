@@ -667,3 +667,14 @@ technical moat, and free alternatives already exist (HWiNFO, Afterburner, Rigsig
 - If your device is still under warranty, contact official support before opening the
   laptop or replacing thermal paste.
 
+
+## Support / 支持开发者
+
+这个工具免费开源，不打赏也能用全部功能。如果它帮你省下了一个通宵，可以扫码请作者喝杯咖啡（金额随意）：
+
+| 微信 | 支付宝 |
+|---|---|
+| ![微信](docs/donate-wechat.png) | ![支付宝](docs/donate-alipay.png) |
+
+把二维码图片放到 `data\\donate\\` 下，程序内「支持开发者」页面就会显示：
+`wechat.png`、`alipay.png`、`afdian.txt`（爱发电主页链接）。
