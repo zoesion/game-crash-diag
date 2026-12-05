@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.13";
+    public const string AppVersion = "v7.14";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -184,6 +184,7 @@ public sealed class MainForm : Form
                 EnsureNvmlHelper();
                 DisplayGuard.Init(_root);
         GpuHogs.Init(_root);
+        GameCatalog.Init(_root);
         GpuControl.Init(_root);
         PowerProfile.Init(_root);
         TempArchive.Init(_root);
@@ -884,6 +885,7 @@ public sealed class MainForm : Form
             _lblHint.Text = string.Format(I18n.T("HintGame", "已检测到游戏 {0}，正在记录到 logs\\{1}\\"),
                 hit.Name, SafeName(hit.Name));
             _lblHint.ForeColor = CAccent;
+        GameCatalog.Remember(hit.Name);
             LogLine("game start: " + hit.Name + " -> logs\\" + SafeName(hit.Name));
             try { GpuHogs.OnGameStart(hit.Name); } catch (Exception ex) { LogLine("gpu hogs: " + ex.Message); }
             try { GpuControl.OnGameStart(hit.Name); } catch (Exception ex) { LogLine("gpu control: " + ex.Message); }
@@ -1327,7 +1329,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.13  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.14  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1722,7 +1724,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.13\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.14\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1735,7 +1737,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.13 (C#)\n数据目录: " + _root;
+            "版本: v7.14 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2084,7 +2086,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.13 (C#)";
+        d.Version = "v7.14 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

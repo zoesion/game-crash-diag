@@ -1,4 +1,5 @@
-﻿using System;
+﻿using System.Collections.Generic;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -24,6 +25,7 @@ public sealed class GpuControlForm : Form
     private readonly Label _lblHelper;
     private readonly Label _lblHint;
     private readonly TextBox _txtOnlyGames;
+    private readonly ComboBox _cmbSeen;
 
     public bool ResultEnabled { get; private set; }
     public string ResultMode { get; private set; }
@@ -61,7 +63,7 @@ public sealed class GpuControlForm : Form
         BackColor = CBg;
         ForeColor = CText;
         Font = new Font("Microsoft YaHei UI", 9.5f);
-        ClientSize = new Size(S(460), S(560));
+        ClientSize = new Size(S(460), S(600));
 
         int left = S(20);
         int width = S(420);
@@ -176,15 +178,44 @@ public sealed class GpuControlForm : Form
         _txtAbIdle.BorderStyle = BorderStyle.FixedSingle;
         Controls.Add(_txtAbIdle);
 
+        var lblSeen = new Label();
+        lblSeen.Text = "从检测到的游戏里选（选中会加进下面的框）";
+        lblSeen.ForeColor = CDim;
+        lblSeen.AutoSize = true;
+        lblSeen.Location = new Point(left, S(362));
+        Controls.Add(lblSeen);
+
+        _cmbSeen = new ComboBox();
+        _cmbSeen.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cmbSeen.Location = new Point(left, S(384));
+        _cmbSeen.Size = new Size(S(240), S(26));
+        _cmbSeen.BackColor = Color.FromArgb(38, 38, 46);
+        _cmbSeen.ForeColor = CText;
+        _cmbSeen.FlatStyle = FlatStyle.Flat;
+        var seen = GameCatalog.Seen();
+        if (seen.Count == 0)
+        {
+            _cmbSeen.Items.Add("（还没有检测到游戏）");
+            _cmbSeen.SelectedIndex = 0;
+            _cmbSeen.Enabled = false;
+        }
+        else
+        {
+            foreach (string k in seen) _cmbSeen.Items.Add(GameCatalog.Label(k, true));
+            _cmbSeen.SelectedIndex = 0;
+        }
+        _cmbSeen.SelectedIndexChanged += OnSeenPicked;
+        Controls.Add(_cmbSeen);
+
         var lblOnly = new Label();
         lblOnly.Text = "只对这些游戏生效（逗号分隔；留空 = 所有游戏）";
         lblOnly.ForeColor = CDim;
         lblOnly.AutoSize = true;
-        lblOnly.Location = new Point(left, S(372));
+        lblOnly.Location = new Point(left, S(416));
         Controls.Add(lblOnly);
 
         _txtOnlyGames = new TextBox();
-        _txtOnlyGames.Location = new Point(left, S(394));
+        _txtOnlyGames.Location = new Point(left, S(438));
         _txtOnlyGames.Size = new Size(width, S(26));
         _txtOnlyGames.Text = ResultOnlyGames;
         _txtOnlyGames.BackColor = Color.FromArgb(38, 38, 46);
@@ -194,14 +225,14 @@ public sealed class GpuControlForm : Form
 
         _lblHint = new Label();
         _lblHint.ForeColor = CDim;
-        _lblHint.Bounds = new Rectangle(left, S(430), width, S(52));
+        _lblHint.Bounds = new Rectangle(left, S(474), width, S(52));
         _lblHint.Text = "说明：\n· 这台笔记本 NVML 不支持改功耗，NVAPI 的功耗接口也不可用\n· nvidia-smi -lgc 可用（已实测生效），必须管理员 → 靠助手执行\n· -pl 改功耗在这台机型返回 not supported，功耗上限填了也会被忽略";
         Controls.Add(_lblHint);
 
         var btnOk = new Button();
         btnOk.Text = "确定";
         btnOk.Size = new Size(S(82), S(30));
-        btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(504));
+        btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(544));
         btnOk.FlatStyle = FlatStyle.Flat;
         btnOk.FlatAppearance.BorderColor = CAccent;
         btnOk.ForeColor = CText;
@@ -211,7 +242,7 @@ public sealed class GpuControlForm : Form
         var btnCancel = new Button();
         btnCancel.Text = "取消";
         btnCancel.Size = new Size(S(82), S(30));
-        btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(504));
+        btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(544));
         btnCancel.FlatStyle = FlatStyle.Flat;
         btnCancel.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 104);
         btnCancel.ForeColor = CText;
@@ -237,5 +268,30 @@ public sealed class GpuControlForm : Form
         ResultOnlyGames = _txtOnlyGames.Text.Trim();
         DialogResult = DialogResult.OK;
         Close();
+    }
+
+    private void OnSeenPicked(object sender, EventArgs e)
+    {
+        try
+        {
+            if (_cmbSeen == null || _cmbSeen.SelectedIndex < 0) return;
+            string text = _cmbSeen.SelectedItem as string;
+            if (string.IsNullOrEmpty(text) || text.StartsWith("（")) return;
+            int open = text.LastIndexOf((char)0xFF08);
+            int close = text.LastIndexOf((char)0xFF09);
+            string key = (open >= 0 && close > open) ? text.Substring(open + 1, close - open - 1) : text;
+            key = key.Trim().ToLowerInvariant();
+            if (key.Length == 0) return;
+            var existing = new List<string>();
+            foreach (string part in _txtOnlyGames.Text.Split(new char[] { ',', '，' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string p = part.Trim().ToLowerInvariant();
+                if (p.Length > 0 && !existing.Contains(p)) existing.Add(p);
+            }
+            if (existing.Contains(key)) return;
+            existing.Add(key);
+            _txtOnlyGames.Text = string.Join(", ", existing.ToArray());
+        }
+        catch { }
     }
 }
