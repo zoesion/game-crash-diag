@@ -27,7 +27,7 @@ public sealed class DonateForm : Form
         MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
         BackColor = CBg; ForeColor = CText;
         Font = new Font("Microsoft YaHei UI", 9.5f);
-        ClientSize = new Size(S(420), S(420));
+        ClientSize = new Size(S(420), S(392));
 
         int left = S(18);
 
@@ -46,7 +46,7 @@ public sealed class DonateForm : Form
 
         string wx = Path.Combine(root, "data", "donate", "wechat.png");
         string ali = Path.Combine(root, "data", "donate", "alipay.png");
-        string afdian = Path.Combine(root, "data", "donate", "afdian.txt");
+
 
         bool hasWx = File.Exists(wx);
         bool hasAli = File.Exists(ali);
@@ -65,18 +65,10 @@ public sealed class DonateForm : Form
             AddQr(left + S(210), S(84), "Alipay", ali, S(180));
         }
 
-        var lblTip = new Label();
-        lblTip.ForeColor = CDim;
-        lblTip.Bounds = new Rectangle(left, S(330), S(384), S(56));
-        lblTip.Text = File.Exists(afdian)
-            ? I18n.L("爱发电：", "Afdian: ") + SafeRead(afdian)
-            : I18n.L("换码方法：把新的赞赏码图片放到 data\\donate\\wechat.png 覆盖即可，\r\n不用重新安装。也可以放 afdian.txt 显示爱发电主页。", "To change the QR later, overwrite data\\donate\\wechat.png - no reinstall needed. Optional: afdian.txt for an Afdian link.");
-        Controls.Add(lblTip);
-
         var btnClose = new Button();
         btnClose.Text = I18n.L("关闭", "Close");
         btnClose.Size = new Size(S(82), S(30));
-        btnClose.Location = new Point(ClientSize.Width - S(18) - S(82), S(376));
+        btnClose.Location = new Point(ClientSize.Width - S(18) - S(82), S(344));
         btnClose.FlatStyle = FlatStyle.Flat;
         btnClose.FlatAppearance.BorderColor = CAccent;
         btnClose.ForeColor = CText;
