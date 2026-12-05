@@ -295,7 +295,7 @@ public sealed class GpuControlForm : Form
             key = key.Trim().ToLowerInvariant();
             if (key.Length == 0) return;
             var existing = new List<string>();
-            foreach (string part in _txtOnlyGames.Text.Split(new char[] { ',', '，' }, StringSplitOptions.RemoveEmptyEntries))
+            foreach (string part in _txtOnlyGames.Text.Split(new char[] { ',', '，', '|' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 string p = part.Trim().ToLowerInvariant();
                 if (p.Length > 0 && !existing.Contains(p)) existing.Add(p);

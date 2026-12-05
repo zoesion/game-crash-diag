@@ -371,7 +371,7 @@ public static class GpuControl
     {
         var list = new List<string>();
         if (string.IsNullOrEmpty(value)) return list.ToArray();
-        foreach (string part in value.Split(new char[] { ',', '，', ' ', ';', '；' }, StringSplitOptions.RemoveEmptyEntries))
+        foreach (string part in value.Split(new char[] { ',', '，', '|', ' ', ';', '；' }, StringSplitOptions.RemoveEmptyEntries))
         {
             string x = part.Trim().ToLowerInvariant();
             if (x.EndsWith(".exe")) x = x.Substring(0, x.Length - 4);
