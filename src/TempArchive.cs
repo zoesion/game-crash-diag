@@ -79,7 +79,7 @@ public static class TempArchive
 
             string today = DateTime.Now.ToString("yyyyMMdd");
             var sb = new StringBuilder();
-            sb.AppendLine("日期,采样数,CPU平均,CPU最高,GPU平均,GPU最高,频率峰值MHz,功耗峰值W,功耗墙占比,温度墙占比");
+            sb.AppendLine("日期,采样数,CPU平均,CPU最高,CPU90占比,GPU平均,GPU最高,频率峰值MHz,功耗峰值W,功耗墙占比,温度墙占比");
 
             var dates = new List<string>(byDate.Keys);
             dates.Sort();
@@ -108,7 +108,7 @@ public static class TempArchive
 
     private static string Summarize(string date, List<string> files)
     {
-        long n = 0, cpuCount = 0, gpuCount = 0;
+        long n = 0, cpuCount = 0, gpuCount = 0, cpu90 = 0;
         double cpuSum = 0, gpuSum = 0;
         double cpuMax = 0, gpuMax = 0, vramMax = 0, clkMax = 0, powMax = 0;
         long powerWall = 0, tempWall = 0;
@@ -134,7 +134,7 @@ public static class TempArchive
                         bool gpuOk = !double.IsNaN(gpu) && gpu >= 20 && gpu <= 110;
                         if (!cpuOk && !gpuOk) continue;
                         n++;
-                        if (cpuOk) { cpuSum += cpu; cpuCount++; if (cpu > cpuMax) cpuMax = cpu; }
+                        if (cpuOk) { cpuSum += cpu; cpuCount++; if (cpu > cpuMax) cpuMax = cpu; if (cpu >= 90) cpu90++; }
                         if (gpuOk) { gpuSum += gpu; gpuCount++; if (gpu > gpuMax) gpuMax = gpu; }
 
                         double c = Parse(f[3]); if (c > 0 && c <= 2500 && c > clkMax) clkMax = c;
@@ -148,9 +148,10 @@ public static class TempArchive
         }
         if (n == 0) return null;
         return string.Format(CultureInfo.InvariantCulture,
-            "{0},{1},{2:0.0},{3:0.0},{4:0.0},{5:0.0},{6},{7:0},{8:0.0}%,{9:0.0}%",
+            "{0},{1},{2:0.0},{3:0.0},{4:0.0},{5:0.0},{6:0.0},{7:0},{8:0},{9:0.0}%,{10:0.0}%",
             FormatDate(date), n,
             cpuSum / Math.Max(1, cpuCount), cpuMax,
+            cpu90 * 100.0 / Math.Max(1, cpuCount),
             gpuSum / Math.Max(1, gpuCount), gpuMax,
             (long)clkMax, powMax,
             powerWall * 100.0 / n, tempWall * 100.0 / n);

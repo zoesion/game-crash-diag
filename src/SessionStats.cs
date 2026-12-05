@@ -159,6 +159,13 @@ public sealed class SessionStats
         sb.AppendLine(string.Format("  CPU 温度 : 平均 {0:0.0}°C  最高 {1:0.0}°C  最低 {2:0.0}°C", CpuTempAvg, CpuTempMax, CpuTempMin == double.MaxValue ? 0 : CpuTempMin));
         sb.AppendLine(string.Format("  CPU 频率 : 平均 {0:0} MHz  最高 {1:0} MHz", CpuFreqAvg, CpuFreqMax));
         sb.AppendLine(string.Format("  CPU 占用 : 平均 {0:0}%  最高 {1:0}%  活跃核心最多 {2}", CpuUtilAvg, CpuUtilMax, ActiveCoresMax));
+        if (Samples > 0)
+        {
+            double pct90 = HotCpu90Samples * 100.0 / Samples;
+            double pct95 = HotCpuSamples * 100.0 / Samples;
+            sb.AppendLine(string.Format("  CPU 高温 : 90°C 以上 {0:0.0}%（{1}/{2}）  95°C 以上 {3:0.0}%（{4}/{5}）",
+                pct90, HotCpu90Samples, Samples, pct95, HotCpuSamples, Samples));
+        }
         sb.AppendLine(string.Format("  降频情况 : 温度墙 {0} 次  功耗墙 {1} 次", TempWallSamples, PowerWallSamples));
         return sb.ToString();
     }
