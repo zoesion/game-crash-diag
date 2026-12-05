@@ -678,3 +678,8 @@ technical moat, and free alternatives already exist (HWiNFO, Afterburner, Rigsig
 
 把二维码图片放到 `data\\donate\\` 下，程序内「支持开发者」页面就会显示：
 `wechat.png`、`alipay.png`、`afdian.txt`（爱发电主页链接）。
+
+## 下载 / Download
+
+只提供最新稳定版：[Latest release](https://github.com/zoesion/game-crash-diag/releases/latest)。
+历史版本仅保留 tag，不再提供安装包（见 [docs/发布流程.md](docs/发布流程.md)）。
