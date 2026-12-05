@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -21,6 +21,11 @@ public static class CpuPower
     private static int _idlePl2 = 150;
     private static bool _applied;
     private static string[] _onlyGames = new string[0];
+    private static string _mode = "auto";        // auto = 有 ThrottleStop 用它，否则用 powercfg 降频
+    private static int _gameMaxPct = 85;         // powercfg 模式：游戏时处理器最大状态
+    private static int _idleMaxPct = 100;
+    public static string Mode { get { return _mode; } }
+    public static int GameMaxPct { get { return _gameMaxPct; } }
 
     public static bool Enabled { get { return _enabled; } }
     public static bool Applied { get { return _applied; } }
@@ -63,6 +68,9 @@ public static class CpuPower
                 else if (k == "idle_pl1") int.TryParse(v, out _idlePl1);
                 else if (k == "idle_pl2") int.TryParse(v, out _idlePl2);
                 else if (k == "only_games") _onlyGames = ParseGames(v);
+                else if (k == "mode") _mode = v.ToLowerInvariant();
+                else if (k == "game_max_pct") int.TryParse(v, out _gameMaxPct);
+                else if (k == "idle_max_pct") int.TryParse(v, out _idleMaxPct);
             }
         }
         catch { }
@@ -89,6 +97,10 @@ public static class CpuPower
             sb.AppendLine("idle_pl2=" + _idlePl2);
             sb.AppendLine("# only_games：只对这些游戏生效，留空 = 所有游戏（与显卡控制的名单独立）");
             sb.AppendLine("only_games=" + string.Join(", ", _onlyGames));
+            sb.AppendLine("# mode: auto = 有 ThrottleStop 就用它写 MSR（最准）；powercfg = 只用 Windows 降频（不依赖第三方）");
+            sb.AppendLine("mode=" + _mode);
+            sb.AppendLine("game_max_pct=" + _gameMaxPct);
+            sb.AppendLine("idle_max_pct=" + _idleMaxPct);
             File.WriteAllText(IniPath, sb.ToString(), new UTF8Encoding(false));
         }
         catch { }
@@ -125,6 +137,14 @@ public static class CpuPower
             Load();
             if (!_enabled) return;
             if (!InScope(gameName)) { Log("cpu power: " + gameName + " 不在 only_games，跳过"); return; }
+            bool haveTs = File.Exists(ThrottleStopExe);
+            if (_mode == "powercfg" || (_mode == "auto" && !haveTs))
+            {
+                SetMaxState(_gameMaxPct);
+                _applied = true;
+                Log("cpu power: 游戏开始，处理器最大状态 " + _gameMaxPct + "%（powercfg 模式）");
+                return;
+            }
             if (!GpuControl.HelperAlive()) { Log("cpu power: 助手没在跑，跳过"); return; }
             GpuControl.Send("cpupl " + _gamePl1 + " " + _gamePl2);
             _applied = true;
@@ -139,6 +159,13 @@ public static class CpuPower
         try
         {
             if (!_applied) return;
+            if (_mode == "powercfg" || (_mode == "auto" && !File.Exists(ThrottleStopExe)))
+            {
+                SetMaxState(_idleMaxPct);
+                _applied = false;
+                Log("cpu power: 游戏结束，处理器最大状态恢复 " + _idleMaxPct + "%");
+                return;
+            }
             if (GpuControl.HelperAlive())
             {
                 GpuControl.Send("cpupl " + _idlePl1 + " " + _idlePl2);
@@ -214,6 +241,25 @@ public static class CpuPower
             return sb.ToString();
         }
         catch (Exception ex) { return "cpupl error: " + ex.Message; }
+    }
+
+    /// <summary>用 powercfg 调"处理器最大状态"（纯 Windows API，不依赖任何第三方程序）。</summary>
+    private static void SetMaxState(int pct)
+    {
+        try
+        {
+            const string guid = "bc5038f7-23e0-4960-96da-33abaf5935ec";
+            var psi = new System.Diagnostics.ProcessStartInfo("powercfg",
+                "/setacvalueindex SCHEME_CURRENT SUB_PROCESSOR " + guid + " " + pct);
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            using (var p = System.Diagnostics.Process.Start(psi)) p.WaitForExit(5000);
+            var psi2 = new System.Diagnostics.ProcessStartInfo("powercfg", "/setactive SCHEME_CURRENT");
+            psi2.UseShellExecute = false;
+            psi2.CreateNoWindow = true;
+            using (var p2 = System.Diagnostics.Process.Start(psi2)) p2.WaitForExit(5000);
+        }
+        catch (Exception ex) { Log("cpu power: powercfg 失败 " + ex.Message); }
     }
 
     private static string SetIniValue(string text, string key, string value)
