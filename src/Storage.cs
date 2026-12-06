@@ -19,6 +19,7 @@ public struct Sample
     public string PState;
     public ulong Throttle;
     public double CpuTemp;
+    public double CpuPower;
     public int CpuMhz;
     public int CpuLoad;
     public int ActiveCores;
@@ -44,7 +45,7 @@ public sealed class Storage
         Directory.CreateDirectory(dir);
         LogFile = Path.Combine(dir, category + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".csv");
         string header = "时间,GPU温度(°C),GPU功耗(W),GPU核心频率(MHz),GPU显存频率(MHz),GPU占用(%),显存占用(%),显存已用(MB)," +
-                        "电源状态,降频原因码,功耗墙,硬件降频,温度墙,降频说明,CPU温度(°C),CPU频率(MHz),CPU占用(%),活跃核心数,总核心数,内存占用(%)";
+                        "电源状态,降频原因码,功耗墙,硬件降频,温度墙,降频说明,CPU温度(°C),CPU频率(MHz),CPU占用(%),活跃核心数,总核心数,内存占用(%),CPU功耗(W)";
         File.WriteAllText(LogFile, header + Environment.NewLine, new UTF8Encoding(true));
         return LogFile;
     }
@@ -58,11 +59,11 @@ public sealed class Storage
         bool thermal = (s.Throttle & 0x20UL) != 0 || (s.Throttle & 0x40UL) != 0;
         string text = thermal ? "温度墙" : (powerCap ? "功耗墙" : (hwSlow ? "硬件降频" : "正常"));
         string line = string.Format(CultureInfo.InvariantCulture,
-            "{0},{1:0.00},{2:0.00},{3},{4},{5},{6},{7},{8},0x{9:X16},{10},{11},{12},{13},{14:0.0},{15},{16},{17},{18},{19}",
+            "{0},{1:0.00},{2:0.00},{3},{4},{5},{6},{7},{8},0x{9:X16},{10},{11},{12},{13},{14:0.0},{15},{16},{17},{18},{19},{20:0.0}",
             s.Time.ToString("HH:mm:ss"), s.GpuTemp, s.GpuPower, s.ClockSm, s.ClockMem, s.UtilGpu, s.UtilMem,
             (long)s.MemUsedMb, s.PState, s.Throttle,
             powerCap ? 1 : 0, hwSlow ? 1 : 0, thermal ? 1 : 0, text,
-            s.CpuTemp, s.CpuMhz, s.CpuLoad, s.ActiveCores, s.TotalCores, (int)s.RamPct);
+            s.CpuTemp, s.CpuMhz, s.CpuLoad, s.ActiveCores, s.TotalCores, (int)s.RamPct, s.CpuPower);
         try { File.AppendAllText(LogFile, line + Environment.NewLine, new UTF8Encoding(true)); } catch { }
         return line;
     }

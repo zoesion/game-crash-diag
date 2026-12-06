@@ -110,12 +110,142 @@ public static class Recommender
         public bool Ok;
     }
 
+    /// <summary>用最近的会话 CSV 做二元回归：T = a + b*Pcpu + c*Pgpu。
+    /// CSV 里同时有 CPU功耗(W)、GPU功耗(W)、CPU温度(°C)，按行即天然对齐。</summary>
+    private static bool TwoVariableFit(string root, int targetTemp, out CpuResult result)
+    {
+        result = null;
+        try
+        {
+            string logDir = Path.Combine(root, "logs");
+            if (!Directory.Exists(logDir)) return false;
+
+            var files = new System.Collections.Generic.List<string>();
+            foreach (string d in Directory.GetDirectories(logDir))
+            {
+                foreach (string f in Directory.GetFiles(d, "*.csv"))
+                {
+                    try
+                    {
+                        if ((DateTime.Now - File.GetLastWriteTime(f)).TotalDays > 14) continue;
+                        files.Add(f);
+                    }
+                    catch { }
+                }
+            }
+            files.Sort(delegate (string a, string b) { return File.GetLastWriteTime(b).CompareTo(File.GetLastWriteTime(a)); });
+            if (files.Count > 8) files = files.GetRange(0, 8);
+
+            var rows = new System.Collections.Generic.List<double[]>();
+            foreach (string f in files)
+            {
+                try
+                {
+                    string[] lines = File.ReadAllLines(f);
+                    if (lines.Length < 2) continue;
+                    string[] head = lines[0].Split(',');
+                    int iCpuP = -1, iGpuP = -1, iCpuT = -1;
+                    for (int i = 0; i < head.Length; i++)
+                    {
+                        string h = head[i].Trim();
+                        if (h == "CPU功耗(W)") iCpuP = i;
+                        else if (h == "GPU功耗(W)") iGpuP = i;
+                        else if (h == "CPU温度(°C)") iCpuT = i;
+                    }
+                    if (iCpuP < 0 || iGpuP < 0 || iCpuT < 0) continue;
+                    for (int r = 1; r < lines.Length; r++)
+                    {
+                        string[] p = lines[r].Split(',');
+                        if (p.Length <= Math.Max(iCpuP, Math.Max(iGpuP, iCpuT))) continue;
+                        double cp, gp, ct;
+                        if (!double.TryParse(p[iCpuP], NumberStyles.Float, CultureInfo.InvariantCulture, out cp)) continue;
+                        if (!double.TryParse(p[iGpuP], NumberStyles.Float, CultureInfo.InvariantCulture, out gp)) continue;
+                        if (!double.TryParse(p[iCpuT], NumberStyles.Float, CultureInfo.InvariantCulture, out ct)) continue;
+                        if (cp <= 10 || gp <= 10 || ct <= 40) continue;
+                        rows.Add(new double[] { 1.0, cp, gp, ct });
+                    }
+                }
+                catch { }
+            }
+            if (rows.Count < 100) return false;
+
+            // 正态方程 (X'X)β = X'y
+            double s00 = 0, s01 = 0, s02 = 0, s11 = 0, s12 = 0, s22 = 0;
+            double y0 = 0, y1 = 0, y2 = 0;
+            foreach (double[] r in rows)
+            {
+                s00 += 1; s01 += r[1]; s02 += r[2];
+                s11 += r[1] * r[1]; s12 += r[1] * r[2]; s22 += r[2] * r[2];
+                y0 += r[3]; y1 += r[1] * r[3]; y2 += r[2] * r[3];
+            }
+            double[,] A = { { s00, s01, s02 }, { s01, s11, s12 }, { s02, s12, s22 } };
+            double[] B = { y0, y1, y2 };
+            double[] beta = Solve3(A, B);
+            if (beta == null) return false;
+            double fa = beta[0], fb = beta[1], fc = beta[2];
+            if (fb <= 0.05) return false;
+
+            // 取 90 分位的显卡功耗作为"典型满载"
+            var gpus = new System.Collections.Generic.List<double>();
+            foreach (double[] r in rows) gpus.Add(r[2]);
+            gpus.Sort();
+            double typicalGpu = gpus[(int)(gpus.Count * 0.9) - 1];
+            if (typicalGpu < 50) return false;
+
+            double budget = (targetTemp - fa - fc * typicalGpu) / fb;
+            int pl1 = Round5(budget * 0.85);
+            int pl2 = Round5(budget * 1.15);
+            if (pl1 < 35) pl1 = 35;
+            if (pl1 > 110) pl1 = 110;
+            if (pl2 < pl1 + 10) pl2 = pl1 + 10;
+            if (pl2 > 130) pl2 = 130;
+
+            var rr = new CpuResult();
+            rr.Resistance = fb;
+            rr.AvgTemp = targetTemp; rr.AvgPower = budget;
+            rr.Reason = string.Format("二元回归（{0} 个采样点）：T = {1:0.0} + {2:0.00}×Pcpu + {3:0.00}×Pgpu；按显卡 {4:0}W，目标 {5}°C 对应 CPU {6:0}W",
+                rows.Count, fa, fb, fc, typicalGpu, targetTemp, budget);
+            result = rr;
+            return true;
+        }
+        catch { return false; }
+    }
+
+    private static double[] Solve3(double[,] A, double[] B)
+    {
+        try
+        {
+            double[,] m = new double[3, 4];
+            for (int i = 0; i < 3; i++) { for (int j = 0; j < 3; j++) m[i, j] = A[i, j]; m[i, 3] = B[i]; }
+            for (int col = 0; col < 3; col++)
+            {
+                int piv = col;
+                for (int r = col + 1; r < 3; r++) if (Math.Abs(m[r, col]) > Math.Abs(m[piv, col])) piv = r;
+                if (Math.Abs(m[piv, col]) < 1e-9) return null;
+                if (piv != col) for (int k = 0; k < 4; k++) { double tmp = m[col, k]; m[col, k] = m[piv, k]; m[piv, k] = tmp; }
+                double d = m[col, col];
+                for (int k = col; k < 4; k++) m[col, k] /= d;
+                for (int r = 0; r < 3; r++)
+                {
+                    if (r == col) continue;
+                    double factor = m[r, col];
+                    if (Math.Abs(factor) < 1e-12) continue;
+                    for (int k = col; k < 4; k++) m[r, k] -= factor * m[col, k];
+                }
+            }
+            return new double[] { m[0, 3], m[1, 3], m[2, 3] };
+        }
+        catch { return null; }
+    }
     /// <summary>在游戏运行时采样 20 秒，用 (温度-室温)/功耗 估热阻，再反解"目标温度对应的功耗"。</summary>
     public static CpuResult CpuPower(string root, int targetTemp, int ambient, int seconds)
     {
         var r = new CpuResult();
         try
         {
+            CpuResult fit;
+            if (TwoVariableFit(root, targetTemp, out fit) && fit != null) return fit;
+
             string sample = Path.Combine(root, "data", "cpu-sample.txt");
             string logPath = Path.Combine(root, "data", "cpu-log.csv");
 

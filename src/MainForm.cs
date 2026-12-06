@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.37";
+    public const string AppVersion = "v7.38";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -971,6 +971,23 @@ public sealed class MainForm : Form
                 BatteryLine = BatteryLine(),
                 GpuFaults = SafeGpuFaults()
             };
+            // 记录"用了什么设置、结果如何"，供以后算个性化推荐
+            try
+            {
+                string prof = Path.Combine(_root, "data", "profile.csv");
+                if (!File.Exists(prof))
+                    File.WriteAllText(prof, "时间,游戏,GPU上限,PL1,PL2,CPU平均,CPU最高,GPU平均,GPU最高,报错,崩溃,分钟" + Environment.NewLine,
+                        new System.Text.UTF8Encoding(true));
+                string line = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "{0:yyyy-MM-dd HH:mm},{1},{2},{3},{4},{5:0.0},{6:0.0},{7:0.0},{8:0.0},{9},{10},{11:0.0}",
+                    exitTime, closed.Name, GpuControl.ClockCapMhz, CpuPower.GamePl1, CpuPower.GamePl2,
+                    _stats.CpuTempAvg, _stats.CpuTempMax, _stats.GpuTempAvg, _stats.GpuTempMax,
+                    verdict.IsCrash ? "?" : "0", verdict.IsCrash ? "1" : "0",
+                    (exitTime - _gameStart).TotalMinutes);
+                File.AppendAllText(prof, line + Environment.NewLine, new System.Text.UTF8Encoding(false));
+            }
+            catch { }
+
             string report = CrashReport.Write(_root, input);
             string snap = verdict.IsCrash
                 ? CrashReport.SaveSnapshot(_root, _bmpFront, _bmpCpuFront)
@@ -1122,6 +1139,7 @@ public sealed class MainForm : Form
             _cpuTempAt = s.Time;
         }
         s.CpuTemp = _lastCpuTemp;
+        s.CpuPower = _cpuPower;
         WriteUiState();
 
         double gt, gp, mu, mt; int cs, cm, ug, um; string ps; ulong th;
@@ -1377,7 +1395,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.37  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.38  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
         _nvmlReady = false;
@@ -1781,7 +1799,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.37\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.38\n\n" +
             "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
             "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
             "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
@@ -1794,7 +1812,7 @@ public sealed class MainForm : Form
             "【技术】\n" +
             "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
             "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.37 (C#)\n数据目录: " + _root;
+            "版本: v7.38 (C#)\n数据目录: " + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2245,7 +2263,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.37 (C#)";
+        d.Version = "v7.38 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
