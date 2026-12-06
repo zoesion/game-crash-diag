@@ -20,6 +20,7 @@ public sealed class CpuPowerForm : Form
     private readonly TextBox _txtGames;
     private readonly Label _lblBackend;
     private readonly Button _btnGetTs;
+    private readonly Button _btnRec;
 
     public bool ResultEnabled { get; private set; }
     public int ResultPl1 { get; private set; }
@@ -100,6 +101,16 @@ public sealed class CpuPowerForm : Form
         btnPick.Click += OnPickGames;
         Controls.Add(btnPick);
 
+        _btnRec = new Button();
+        _btnRec.Text = I18n.L("推荐值（采样 20 秒）", "Recommend (sample 20s)");
+        _btnRec.Size = new Size(S(200), S(28));
+        _btnRec.Location = new Point(left + S(212), S(200));
+        _btnRec.FlatStyle = FlatStyle.Flat;
+        _btnRec.FlatAppearance.BorderColor = CDim;
+        _btnRec.ForeColor = CText;
+        _btnRec.Click += OnRecommendPl;
+        Controls.Add(_btnRec);
+
         var lblScope = new Label();
         lblScope.Text = I18n.L("只对这些游戏生效（逗号或竖线分隔；留空 = 所有游戏）", "Only for these games (comma or pipe separated; empty = all games)");
         lblScope.ForeColor = CDim; lblScope.AutoSize = true;
@@ -170,6 +181,39 @@ public sealed class CpuPowerForm : Form
         n.BorderStyle = BorderStyle.FixedSingle;
         Controls.Add(n);
         return n;
+    }
+
+    private void OnRecommendPl(object sender, EventArgs e)
+    {
+        try
+        {
+            if (MessageBox.Show(this,
+                I18n.L("请在游戏运行中（或高负载时）点确定，采样 20 秒后给出建议。", "Run this while a game or heavy load is active; it samples for 20 seconds."),
+                I18n.L("推荐值", "Recommendation"), MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+            _btnRec.Enabled = false;
+            _btnRec.Text = I18n.L("采样中…", "Sampling…");
+            Cursor = Cursors.WaitCursor;
+            string root = AppDomain.CurrentDomain.BaseDirectory;
+            System.Threading.Tasks.Task.Factory.StartNew(delegate
+            {
+                var r = Recommender.CpuPower(root, Recommender.TargetCpuTemp, Recommender.AmbientC, 20);
+                try
+                {
+                    BeginInvoke((Action)delegate
+                    {
+                        _numPl1.Value = Math.Max(_numPl1.Minimum, Math.Min(_numPl1.Maximum, r.Pl1));
+                        _numPl2.Value = Math.Max(_numPl2.Minimum, Math.Min(_numPl2.Maximum, r.Pl2));
+                        _btnRec.Enabled = true;
+                        _btnRec.Text = I18n.L("推荐值（采样 20 秒）", "Recommend (sample 20s)");
+                        Cursor = Cursors.Default;
+                        MessageBox.Show(this, I18n.L("推荐：", "Recommended: ") + r.Pl1 + " / " + r.Pl2 + "W\r\n\r\n" +
+                            I18n.L("依据：", "Based on: ") + r.Reason, I18n.L("推荐值", "Recommendation"));
+                    });
+                }
+                catch { }
+            });
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, I18n.L("推荐值", "Recommendation")); }
     }
 
     private void OnPickGames(object sender, EventArgs e)

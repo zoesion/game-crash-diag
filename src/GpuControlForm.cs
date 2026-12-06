@@ -124,6 +124,16 @@ public sealed class GpuControlForm : Form
         lblClock.Location = new Point(left, S(182));
         Controls.Add(lblClock);
 
+        var btnRec = new Button();
+        btnRec.Text = I18n.L("推荐值", "Recommend");
+        btnRec.Size = new Size(S(80), S(26));
+        btnRec.Location = new Point(left + S(130), S(203));
+        btnRec.FlatStyle = FlatStyle.Flat;
+        btnRec.FlatAppearance.BorderColor = CDim;
+        btnRec.ForeColor = CText;
+        btnRec.Click += OnRecommendClock;
+        Controls.Add(btnRec);
+
         _txtClock = new TextBox();
         _txtClock.Location = new Point(left, S(204));
         _txtClock.Size = new Size(S(120), S(26));
@@ -244,6 +254,18 @@ public sealed class GpuControlForm : Form
 
         KeyPreview = true;
         KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) { DialogResult = DialogResult.Cancel; Close(); } };
+    }
+
+    private void OnRecommendClock(object sender, EventArgs e)
+    {
+        try
+        {
+            var r = Recommender.GpuClockCap(AppDomain.CurrentDomain.BaseDirectory);
+            _txtClock.Text = r.CapMhz.ToString();
+            MessageBox.Show(this, I18n.L("推荐上限：", "Recommended cap: ") + r.CapMhz + " MHz\r\n\r\n" +
+                I18n.L("依据：", "Based on: ") + r.Reason, I18n.L("推荐值", "Recommendation"));
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "推荐值"); }
     }
 
     private void OnOk(object sender, EventArgs e)
