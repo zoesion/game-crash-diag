@@ -15,8 +15,8 @@ public static class CpuPower
 {
     private static string _root;
     private static bool _enabled;
-    private static int _gamePl1 = 55;
-    private static int _gamePl2 = 75;
+    private static int _gamePl1 = 50;
+    private static int _gamePl2 = 65;
     private static int _idlePl1 = 120;   // "不限"用较高值代替（CPU 会自己按温度降频）
     private static int _idlePl2 = 150;
     private static bool _applied;
@@ -56,7 +56,7 @@ public static class CpuPower
     public static void Load()
     {
         _enabled = false;
-        _gamePl1 = 55; _gamePl2 = 75; _idlePl1 = 120; _idlePl2 = 150;
+        _gamePl1 = 50; _gamePl2 = 65; _idlePl1 = 120; _idlePl2 = 150;
         _onlyGames = new string[0];
         try
         {
