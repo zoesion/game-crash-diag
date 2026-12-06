@@ -17,7 +17,6 @@ public sealed class GpuHogsForm : Form
     private readonly RadioButton _rbSuspend;
     private readonly RadioButton _rbClose;
     private readonly CheckedListBox _list;
-    private readonly TextBox _txtExtra;
     private readonly Label _lblScan;
 
     public bool ResultEnabled { get; private set; }
@@ -110,20 +109,6 @@ public sealed class GpuHogsForm : Form
         _lblScan.Location = new Point(left, S(352));
         Controls.Add(_lblScan);
 
-        var lblExtra = new Label();
-        lblExtra.Text = "手动添加（多个用逗号分隔，比如 rainmeter, memtest_vulkan）";
-        lblExtra.ForeColor = CDim;
-        lblExtra.AutoSize = true;
-        lblExtra.Location = new Point(left, S(378));
-        Controls.Add(lblExtra);
-
-        _txtExtra = new TextBox();
-        _txtExtra.Location = new Point(left, S(400));
-        _txtExtra.Size = new Size(width, S(26));
-        _txtExtra.BackColor = Color.FromArgb(38, 38, 46);
-        _txtExtra.ForeColor = CText;
-        _txtExtra.BorderStyle = BorderStyle.FixedSingle;
-        Controls.Add(_txtExtra);
 
         var btnOk = new Button();
         btnOk.Text = "确定";
@@ -209,16 +194,6 @@ public sealed class GpuHogsForm : Form
             if (cut > 0) text = text.Substring(0, cut);
             text = text.Trim();
             if (text.Length > 0 && !names.Contains(text)) names.Add(text);
-        }
-
-        string extra = _txtExtra.Text;
-        if (!string.IsNullOrEmpty(extra))
-        {
-            foreach (string part in extra.Split(new char[] { ',', '，', ';', '；', ' ' }, StringSplitOptions.RemoveEmptyEntries))
-            {
-                string x = part.Trim();
-                if (x.Length > 0 && !names.Contains(x)) names.Add(x);
-            }
         }
 
         ResultNames = names.ToArray();

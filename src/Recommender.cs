@@ -173,75 +173,72 @@ public static class Recommender
         try
         {
             string logDir = Path.Combine(root, "logs");
-            if (!Directory.Exists(logDir)) return list;
-
-            foreach (string dir in Directory.GetDirectories(logDir))
-            {
-                string game = Path.GetFileName(dir);
-                if (string.Equals(game, "system", StringComparison.OrdinalIgnoreCase)) continue;
-
-                var rows = new System.Collections.Generic.List<double[]>();
-                var files = Directory.GetFiles(dir, "*.csv");
-                System.Array.Sort(files, delegate (string a, string b)
-                { return File.GetLastWriteTime(b).CompareTo(File.GetLastWriteTime(a)); });
-                int used = 0;
-                foreach (string f in files)
+            var games = new System.Collections.Generic.List<string>();
+            if (Directory.Exists(logDir))
+                foreach (string d in Directory.GetDirectories(logDir))
                 {
-                    try
-                    {
-                        if ((DateTime.Now - File.GetLastWriteTime(f)).TotalDays > 14) continue;
-                        string[] lines = File.ReadAllLines(f);
-                        if (lines.Length < 2) continue;
-                        string[] head = lines[0].Split(',');
-                        int iCpuP = -1, iGpuP = -1, iCpuT = -1;
-                        for (int i = 0; i < head.Length; i++)
-                        {
-                            string h = head[i].Trim();
-                            if (h == "CPU功耗(W)") iCpuP = i;
-                            else if (h == "GPU功耗(W)") iGpuP = i;
-                            else if (h == "CPU温度(°C)") iCpuT = i;
-                        }
-                        if (iCpuP < 0 || iGpuP < 0 || iCpuT < 0) continue;
-                        bool any = false;
-                        for (int r = 1; r < lines.Length; r++)
-                        {
-                            string[] p = lines[r].Split(',');
-                            if (p.Length <= Math.Max(iCpuP, Math.Max(iGpuP, iCpuT))) continue;
-                            double cp, gp, ct;
-                            if (!double.TryParse(p[iCpuP], NumberStyles.Float, CultureInfo.InvariantCulture, out cp)) continue;
-                            if (!double.TryParse(p[iGpuP], NumberStyles.Float, CultureInfo.InvariantCulture, out gp)) continue;
-                            if (!double.TryParse(p[iCpuT], NumberStyles.Float, CultureInfo.InvariantCulture, out ct)) continue;
-                            if (cp <= 10 || gp <= 10 || ct <= 40) continue;
-                            rows.Add(new double[] { 1.0, cp, gp, ct });
-                            any = true;
-                        }
-                        if (any) used++;
-                    }
-                    catch { }
+                    string g = Path.GetFileName(d);
+                    if (!string.Equals(g, "system", StringComparison.OrdinalIgnoreCase)) games.Add(g);
                 }
 
+            var hist = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string[]>>(StringComparer.OrdinalIgnoreCase);
+            string prof = Path.Combine(root, "data", "profile.csv");
+            if (File.Exists(prof))
+            {
+                string[] lines = File.ReadAllLines(prof);
+                for (int i = 1; i < lines.Length; i++)
+                {
+                    string[] p = lines[i].Split(',');
+                    if (p.Length < 12) continue;
+                    string g = p[1].Trim();
+                    if (g.Length == 0) continue;
+                    if (!hist.ContainsKey(g)) hist[g] = new System.Collections.Generic.List<string[]>();
+                    hist[g].Add(p);
+                }
+            }
+
+            foreach (string game in games)
+            {
                 var rec = new GameRec();
                 rec.Game = game;
-                rec.Sessions = used;
-                rec.Samples = rows.Count;
-                if (rows.Count < 100)
+                System.Collections.Generic.List<string[]> rows;
+                if (!hist.TryGetValue(game, out rows) || rows.Count == 0)
                 {
-                    rec.Reason = "数据不足（需要 ≥100 个带 CPU 功耗的采样点）";
+                    rec.Reason = "还没有对局记录（打一局后就会有）";
                     list.Add(rec);
                     continue;
                 }
-                var fit = Fit(rows, targetTemp, ambient);
-                if (fit == null) { rec.Reason = "拟合失败"; list.Add(rec); continue; }
-                rec.Pl1 = (int)fit[0]; rec.Pl2 = (int)fit[1]; rec.Ok = true;
-                rec.Reason = string.Format("T = {0:0.0} + {1:0.00}×Pcpu + {2:0.00}×Pgpu；按显卡 {3:0}W → CPU {4:0}W",
-                    fit[3], fit[5], fit[6], fit[4], fit[2]);
+
+                rec.Sessions = rows.Count;
+                string[] last = rows[rows.Count - 1];
+                int pl1, pl2, crash;
+                double avgT, maxT, minutes;
+                if (!int.TryParse(last[3], out pl1) || !int.TryParse(last[4], out pl2)) { rec.Reason = "配置解析失败"; list.Add(rec); continue; }
+                if (!double.TryParse(last[5], NumberStyles.Float, CultureInfo.InvariantCulture, out avgT)) { rec.Reason = "温度解析失败"; list.Add(rec); continue; }
+                if (!double.TryParse(last[6], NumberStyles.Float, CultureInfo.InvariantCulture, out maxT)) { rec.Reason = "温度解析失败"; list.Add(rec); continue; }
+                if (!int.TryParse(last[10], out crash)) crash = 0;
+                if (!double.TryParse(last[11], NumberStyles.Float, CultureInfo.InvariantCulture, out minutes)) minutes = 0;
+
+                rec.Samples = (int)Math.Round(minutes * 120);
+                int sug1 = pl1, sug2 = pl2;
+                string verdict;
+                if (crash == 0 && avgT <= 84 && maxT <= 92) { sug1 = pl1 + 5; sug2 = pl2 + 10; verdict = "温度还有余量，可上调一档"; }
+                else if (crash == 0 && avgT <= 86 && maxT <= 96) { verdict = "温度合适，保持"; }
+                else { sug1 = pl1 - 5; sug2 = pl2 - 10; verdict = "温度偏高，建议下调一档"; }
+
+                if (sug1 < 35) sug1 = 35;
+                if (sug1 > 110) sug1 = 110;
+                if (sug2 < sug1 + 10) sug2 = sug1 + 10;
+
+                rec.Pl1 = sug1; rec.Pl2 = sug2; rec.Ok = true;
+                rec.Reason = string.Format("上一局 {0}/{1}W：平均 {2:0}°C、最高 {3:0}°C（{4:0} 分钟）→ {5}",
+                    pl1, pl2, avgT, maxT, minutes, verdict);
                 list.Add(rec);
             }
         }
         catch { }
         return list;
     }
-
     /// <summary>返回 [pl1, pl2, budget, typicalGpu, samples, a, b, c]</summary>
     private static double[] Fit(System.Collections.Generic.List<double[]> rows, int targetTemp, int ambient)
     {
