@@ -261,9 +261,16 @@ public sealed class GpuControlForm : Form
         try
         {
             var r = Recommender.GpuClockCap(AppDomain.CurrentDomain.BaseDirectory);
-            _txtClock.Text = r.CapMhz.ToString();
-            MessageBox.Show(this, I18n.L("推荐上限：", "Recommended cap: ") + r.CapMhz + " MHz\r\n\r\n" +
-                I18n.L("依据：", "Based on: ") + r.Reason, I18n.L("推荐值", "Recommendation"));
+            string headline = I18n.L("推荐上限 ", "Recommended cap ") + r.CapMhz + " MHz";
+            string body = I18n.L("依据：", "Based on: ") + "\r\n" + r.Reason + "\r\n\r\n" +
+                          I18n.L("点「应用」把这组值填进输入框；点「取消」保持不变。",
+                                 "Apply fills the field with this value; Cancel leaves it unchanged.");
+            using (var dlg = new ApplyDialog(I18n.L("推荐值（显卡频率上限）", "Recommendation (GPU clock cap)"),
+                                             headline, body,
+                                             I18n.L("应用", "Apply"), I18n.L("取消", "Cancel")))
+            {
+                if (dlg.ShowDialog(this) == DialogResult.OK) _txtClock.Text = r.CapMhz.ToString();
+            }
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "推荐值"); }
     }
