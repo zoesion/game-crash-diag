@@ -105,6 +105,125 @@ public static class Recommender
         }
     }
 
+    public sealed class GameRec
+    {
+        public string Game = "";
+        public int Sessions;
+        public int Samples;
+        public int Pl1;
+        public int Pl2;
+        public string Reason = "";
+        public bool Ok;
+    }
+
+    /// <summary>按游戏分别算推荐的 PL（每个 logs\子目录一个游戏）。</summary>
+    public static System.Collections.Generic.List<GameRec> PerGameResults(string root, int targetTemp, int ambient)
+    {
+        var list = new System.Collections.Generic.List<GameRec>();
+        try
+        {
+            string logDir = Path.Combine(root, "logs");
+            if (!Directory.Exists(logDir)) return list;
+
+            foreach (string dir in Directory.GetDirectories(logDir))
+            {
+                string game = Path.GetFileName(dir);
+                if (string.Equals(game, "system", StringComparison.OrdinalIgnoreCase)) continue;
+
+                var rows = new System.Collections.Generic.List<double[]>();
+                var files = Directory.GetFiles(dir, "*.csv");
+                System.Array.Sort(files, delegate (string a, string b)
+                { return File.GetLastWriteTime(b).CompareTo(File.GetLastWriteTime(a)); });
+                int used = 0;
+                foreach (string f in files)
+                {
+                    try
+                    {
+                        if ((DateTime.Now - File.GetLastWriteTime(f)).TotalDays > 14) continue;
+                        string[] lines = File.ReadAllLines(f);
+                        if (lines.Length < 2) continue;
+                        string[] head = lines[0].Split(',');
+                        int iCpuP = -1, iGpuP = -1, iCpuT = -1;
+                        for (int i = 0; i < head.Length; i++)
+                        {
+                            string h = head[i].Trim();
+                            if (h == "CPU功耗(W)") iCpuP = i;
+                            else if (h == "GPU功耗(W)") iGpuP = i;
+                            else if (h == "CPU温度(°C)") iCpuT = i;
+                        }
+                        if (iCpuP < 0 || iGpuP < 0 || iCpuT < 0) continue;
+                        bool any = false;
+                        for (int r = 1; r < lines.Length; r++)
+                        {
+                            string[] p = lines[r].Split(',');
+                            if (p.Length <= Math.Max(iCpuP, Math.Max(iGpuP, iCpuT))) continue;
+                            double cp, gp, ct;
+                            if (!double.TryParse(p[iCpuP], NumberStyles.Float, CultureInfo.InvariantCulture, out cp)) continue;
+                            if (!double.TryParse(p[iGpuP], NumberStyles.Float, CultureInfo.InvariantCulture, out gp)) continue;
+                            if (!double.TryParse(p[iCpuT], NumberStyles.Float, CultureInfo.InvariantCulture, out ct)) continue;
+                            if (cp <= 10 || gp <= 10 || ct <= 40) continue;
+                            rows.Add(new double[] { 1.0, cp, gp, ct });
+                            any = true;
+                        }
+                        if (any) used++;
+                    }
+                    catch { }
+                }
+
+                var rec = new GameRec();
+                rec.Game = game;
+                rec.Sessions = used;
+                rec.Samples = rows.Count;
+                if (rows.Count < 100)
+                {
+                    rec.Reason = "数据不足（需要 ≥100 个带 CPU 功耗的采样点）";
+                    list.Add(rec);
+                    continue;
+                }
+                var fit = Fit(rows, targetTemp, ambient);
+                if (fit == null) { rec.Reason = "拟合失败"; list.Add(rec); continue; }
+                rec.Pl1 = (int)fit[0]; rec.Pl2 = (int)fit[1]; rec.Ok = true;
+                rec.Reason = string.Format("T = {0:0.0} + {1:0.00}×Pcpu + {2:0.00}×Pgpu；按显卡 {3:0}W → CPU {4:0}W",
+                    fit[3], fit[5], fit[6], fit[4], fit[2]);
+                list.Add(rec);
+            }
+        }
+        catch { }
+        return list;
+    }
+
+    /// <summary>返回 [pl1, pl2, budget, typicalGpu, samples, a, b, c]</summary>
+    private static double[] Fit(System.Collections.Generic.List<double[]> rows, int targetTemp, int ambient)
+    {
+        try
+        {
+            double s00 = 0, s01 = 0, s02 = 0, s11 = 0, s12 = 0, s22 = 0, y0 = 0, y1 = 0, y2 = 0;
+            foreach (double[] r in rows)
+            {
+                s00 += 1; s01 += r[1]; s02 += r[2];
+                s11 += r[1] * r[1]; s12 += r[1] * r[2]; s22 += r[2] * r[2];
+                y0 += r[3]; y1 += r[1] * r[3]; y2 += r[2] * r[3];
+            }
+            double[,] A = { { s00, s01, s02 }, { s01, s11, s12 }, { s02, s12, s22 } };
+            double[] B = { y0, y1, y2 };
+            double[] beta = Solve3(A, B);
+            if (beta == null || beta[1] <= 0.05) return null;
+            var gpus = new System.Collections.Generic.List<double>();
+            foreach (double[] r in rows) gpus.Add(r[2]);
+            gpus.Sort();
+            double typicalGpu = gpus[(int)(gpus.Count * 0.9) - 1];
+            double budget = (targetTemp - beta[0] - beta[2] * typicalGpu) / beta[1];
+            int pl1 = Round5(budget * 0.85);
+            int pl2 = Round5(budget * 1.15);
+            if (pl1 < 35) pl1 = 35;
+            if (pl1 > 110) pl1 = 110;
+            if (pl2 < pl1 + 10) pl2 = pl1 + 10;
+            if (pl2 > 130) pl2 = 130;
+            return new double[] { pl1, pl2, budget, typicalGpu, rows.Count, beta[0], beta[1], beta[2] };
+        }
+        catch { return null; }
+    }
+
     public sealed class CpuResult
     {
         public int Pl1;

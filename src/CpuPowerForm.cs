@@ -102,7 +102,7 @@ public sealed class CpuPowerForm : Form
         Controls.Add(btnPick);
 
         _btnRec = new Button();
-        _btnRec.Text = I18n.L("推荐值（采样 20 秒）", "Recommend (sample 20s)");
+        _btnRec.Text = I18n.L("推荐值（按游戏统计）", "Recommend (per game)");
         _btnRec.Size = new Size(S(200), S(28));
         _btnRec.Location = new Point(left + S(212), S(200));
         _btnRec.FlatStyle = FlatStyle.Flat;
@@ -195,35 +195,50 @@ public sealed class CpuPowerForm : Form
     {
         try
         {
-            if (MessageBox.Show(this,
-                I18n.L("请在游戏运行中（或高负载时）点确定，采样 20 秒后给出建议。", "Run this while a game or heavy load is active; it samples for 20 seconds."),
-                I18n.L("推荐值", "Recommendation"), MessageBoxButtons.OKCancel) != DialogResult.OK) return;
-            _btnRec.Enabled = false;
-            _btnRec.Text = I18n.L("采样中…", "Sampling…");
-            Cursor = Cursors.WaitCursor;
-            string root = AppDomain.CurrentDomain.BaseDirectory;
-            System.Threading.Tasks.Task.Factory.StartNew(delegate
+            var scope = new List<string>();
+            foreach (string part in _txtGames.Text.Split(new char[] { ',', '，', '|', ' ', ';', '；' }, StringSplitOptions.RemoveEmptyEntries))
             {
-                var r = Recommender.CpuPower(root, Recommender.TargetCpuTemp, Recommender.AmbientC, 20);
-                try
+                string p = part.Trim().ToLowerInvariant();
+                if (p.EndsWith(".exe")) p = p.Substring(0, p.Length - 4);
+                if (p.Length > 0) scope.Add(p);
+            }
+            string root = AppDomain.CurrentDomain.BaseDirectory;
+            using (var dlg = new RecommendForm(root, scope))
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                if (dlg.Selected.Count == 0)
                 {
-                    BeginInvoke((Action)delegate
-                    {
-                        _numPl1.Value = Math.Max(_numPl1.Minimum, Math.Min(_numPl1.Maximum, r.Pl1));
-                        _numPl2.Value = Math.Max(_numPl2.Minimum, Math.Min(_numPl2.Maximum, r.Pl2));
-                        _btnRec.Enabled = true;
-                        _btnRec.Text = I18n.L("推荐值（采样 20 秒）", "Recommend (sample 20s)");
-                        Cursor = Cursors.Default;
-                        MessageBox.Show(this, I18n.L("推荐：", "Recommended: ") + r.Pl1 + " / " + r.Pl2 + "W\r\n\r\n" +
-                            I18n.L("依据：", "Based on: ") + r.Reason, I18n.L("推荐值", "Recommendation"));
-                    });
+                    MessageBox.Show(this, I18n.L("没有勾选任何游戏。", "Nothing selected."), I18n.L("推荐值", "Recommendation"));
+                    return;
                 }
-                catch { }
-            });
-        }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, I18n.L("推荐值", "Recommendation")); }
-    }
 
+                var sb = new System.Text.StringBuilder();
+                foreach (Recommender.GameRec r in dlg.Selected)
+                {
+                    CpuPower.SetPerGamePl(r.Game, r.Pl1, r.Pl2);
+                    sb.AppendLine("· " + r.Game + " → " + r.Pl1 + "/" + r.Pl2 + "W");
+                }
+                // 输入框显示第一个（或名单内第一个）的值，方便立刻看到
+                Recommender.GameRec first = dlg.Selected[0];
+                foreach (Recommender.GameRec r in dlg.Selected)
+                    if (scope.Contains(r.Game.ToLowerInvariant())) { first = r; break; }
+                _numPl1.Value = Math.Max(_numPl1.Minimum, Math.Min(_numPl1.Maximum, first.Pl1));
+                _numPl2.Value = Math.Max(_numPl2.Minimum, Math.Min(_numPl2.Maximum, first.Pl2));
+
+                // 立刻落盘（按游戏的值写在 game_pl 行里）
+                CpuPower.Save(_chkEnable.Checked, (int)_numPl1.Value, (int)_numPl2.Value,
+                              (int)_numIdle1.Value, (int)_numIdle2.Value, _txtGames.Text.Trim());
+
+                MessageBox.Show(this, I18n.L("已写入按游戏的推荐值：", "Applied per-game values:") + "\r\n\r\n" + sb.ToString() +
+                    "\r\n" + I18n.L("下一局开始时按对应游戏生效。", "They take effect at that game's next start."),
+                    I18n.L("推荐值", "Recommendation"));
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, I18n.L("推荐值", "Recommendation"));
+        }
+    }
     private void OnPickGames(object sender, EventArgs e)
     {
         try

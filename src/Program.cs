@@ -78,6 +78,7 @@ internal static class Program
     bool gpuCtlShot = false;
     bool pickShot = false;
     bool cpuPlShot = false;
+    bool recShot = false;
     bool donateShot = false;
     bool powerShot = false;
     bool menuShot = false;
@@ -87,6 +88,7 @@ internal static class Program
     string gpuCtlShotPath = "";
     string pickShotPath = "";
     string cpuPlShotPath = "";
+    string recShotPath = "";
     string donateShotPath = "";
     string powerShotPath = "";
     string menuShotPath = "";
@@ -123,6 +125,7 @@ internal static class Program
             else if (args[i] == "-TestGpuCtlShot" && i + 1 < args.Length) { gpuCtlShot = true; gpuCtlShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestPickShot" && i + 1 < args.Length) { pickShot = true; pickShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestCpuPlShot" && i + 1 < args.Length) { cpuPlShot = true; cpuPlShotPath = args[i + 1]; i++; }
+        else if (args[i] == "-TestRecShot" && i + 1 < args.Length) { recShot = true; recShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestDonateShot" && i + 1 < args.Length) { donateShot = true; donateShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestPowerShot" && i + 1 < args.Length) { powerShot = true; powerShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestMenuShot" && i + 1 < args.Length) { menuShot = true; menuShotPath = args[i + 1]; i++; }
@@ -159,6 +162,7 @@ internal static class Program
         if (gpuCtlShot) return GpuCtlShot(gpuCtlShotPath);
   if (pickShot) return PickShot(pickShotPath);
   if (cpuPlShot) return CpuPlShot(cpuPlShotPath);
+  if (recShot) return RecShot(recShotPath);
   if (donateShot) return DonateShot(donateShotPath);
         if (powerShot) return PowerShot(powerShotPath);
         if (menuShot) return MenuShot(menuShotPath);
@@ -636,6 +640,35 @@ internal static class Program
             {
                 Application.DoEvents();
                 System.Threading.Thread.Sleep(600);
+                Application.DoEvents();
+                try
+                {
+                    using (var bmp = new System.Drawing.Bitmap(form.Width, form.Height))
+                    {
+                        form.DrawToBitmap(bmp, new System.Drawing.Rectangle(0, 0, form.Width, form.Height));
+                        bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                }
+                catch { }
+                form.Close();
+            };
+            Application.Run(form);
+            return 0;
+        }
+        catch { return 1; }
+    }
+
+    private static int RecShot(string path)
+    {
+        try
+        {
+            Application.EnableVisualStyles();
+            CpuPower.Init(AppDomain.CurrentDomain.BaseDirectory);
+            var form = new RecommendForm(AppDomain.CurrentDomain.BaseDirectory, new System.Collections.Generic.List<string> { "bf6" });
+            form.Shown += delegate
+            {
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(1200);
                 Application.DoEvents();
                 try
                 {

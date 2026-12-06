@@ -22,6 +22,9 @@ public static class CpuPower
     private static bool _applied;
     // PL 时间窗（秒）：设短一点，进游戏后 1 秒内就生效，而不是等原厂的 ~28 秒
     private static int _tauSec = 1;
+    // 每个游戏单独的 PL（优先于全局值）：game_pl=bf6:55/75
+    private static readonly System.Collections.Generic.Dictionary<string, int[]> PerGame =
+        new System.Collections.Generic.Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
     private static string[] _onlyGames = new string[0];
     private static string _mode = "auto";        // auto = 有 ThrottleStop 用它，否则用 powercfg 降频
     private static int _gameMaxPct = 85;         // powercfg 模式：游戏时处理器最大状态
@@ -43,6 +46,12 @@ public static class CpuPower
     public static bool Enabled { get { return _enabled; } }
     public static bool Applied { get { return _applied; } }
     public static int GamePl1 { get { return _gamePl1; } }
+    public static System.Collections.Generic.Dictionary<string, int[]> PerGamePls { get { return PerGame; } }
+    public static void SetPerGamePl(string game, int pl1, int pl2)
+    {
+        if (string.IsNullOrEmpty(game)) return;
+        PerGame[game.Trim().ToLowerInvariant()] = new int[] { pl1, pl2 };
+    }
     public static int GamePl2 { get { return _gamePl2; } }
     public static int IdlePl1 { get { return _idlePl1; } }
     public static int IdlePl2 { get { return _idlePl2; } }
@@ -81,6 +90,19 @@ public static class CpuPower
                 else if (k == "idle_pl1") int.TryParse(v, out _idlePl1);
                 else if (k == "idle_pl2") int.TryParse(v, out _idlePl2);
                 else if (k == "only_games") _onlyGames = ParseGames(v);
+                else if (k == "game_pl")
+                {
+                    int colon = v.IndexOf(':');
+                    int slash = v.IndexOf('/');
+                    if (colon > 0 && slash > colon)
+                    {
+                        string g = v.Substring(0, colon).Trim().ToLowerInvariant();
+                        int p1, p2;
+                        if (int.TryParse(v.Substring(colon + 1, slash - colon - 1), out p1) &&
+                            int.TryParse(v.Substring(slash + 1), out p2) && g.Length > 0)
+                            PerGame[g] = new int[] { p1, p2 };
+                    }
+                }
                 else if (k == "mode") _mode = v.ToLowerInvariant();
                 else if (k == "game_max_pct") int.TryParse(v, out _gameMaxPct);
                 else if (k == "idle_max_pct") int.TryParse(v, out _idleMaxPct);
@@ -110,6 +132,8 @@ public static class CpuPower
             sb.AppendLine("idle_pl2=" + _idlePl2);
             sb.AppendLine("# only_games：只对这些游戏生效，留空 = 所有游戏（与显卡控制的名单独立）");
             sb.AppendLine("only_games=" + string.Join(", ", _onlyGames));
+            foreach (var kv in PerGame)
+                sb.AppendLine("game_pl=" + kv.Key + ":" + kv.Value[0] + "/" + kv.Value[1]);
             sb.AppendLine("# mode: auto = 有 ThrottleStop 就用它写 MSR（最准）；powercfg = 只用 Windows 降频（不依赖第三方）");
             sb.AppendLine("mode=" + _mode);
             sb.AppendLine("game_max_pct=" + _gameMaxPct);
@@ -150,6 +174,12 @@ public static class CpuPower
             Load();
             if (!_enabled) return;
             if (!InScope(gameName)) { Log("cpu power: " + gameName + " 不在 only_games，跳过"); return; }
+            int usePl1 = _gamePl1, usePl2 = _gamePl2;
+            string keyGame = (gameName ?? "").ToLowerInvariant();
+            if (keyGame.EndsWith(".exe")) keyGame = keyGame.Substring(0, keyGame.Length - 4);
+            int[] per;
+            if (PerGame.TryGetValue(keyGame, out per)) { usePl1 = per[0]; usePl2 = per[1]; }
+
             bool haveTs = File.Exists(ThrottleStopExe);
             if (_mode == "powercfg" || (_mode == "auto" && !haveTs))
             {
@@ -159,9 +189,9 @@ public static class CpuPower
                 return;
             }
             if (!GpuControl.HelperAlive()) { Log("cpu power: 助手没在跑，跳过"); return; }
-            GpuControl.Send("cpupl " + _gamePl1 + " " + _gamePl2);
+            GpuControl.Send("cpupl " + usePl1 + " " + usePl2);
             _applied = true;
-            Log("cpu power: 游戏开始，PL 降到 " + _gamePl1 + "/" + _gamePl2 + "W");
+            Log("cpu power: 游戏开始，PL 降到 " + usePl1 + "/" + usePl2 + "W" + (per != null ? "（按游戏）" : ""));
         }
         catch (Exception ex) { Log("cpu power: start 失败 " + ex.Message); }
     }
