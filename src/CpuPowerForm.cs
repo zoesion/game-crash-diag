@@ -137,7 +137,7 @@ public sealed class CpuPowerForm : Form
         lblHint.ForeColor = CDim;
         lblHint.Bounds = new Rectangle(left, S(316), S(424), S(76));
         lblHint.Text = "原理：借用本机已安装的 ThrottleStop 写入 CPU 的 PL 寄存器，写完立即关闭它（不常驻、不自启）。\n" +
-                       "建议：55 / 75 → 85~88°C；60 / 85 → 90~92°C。\nAI 渲染等非游戏负载不会触发。";
+                       "时间窗已设为 1 秒，进游戏即刻生效（原厂约 28 秒才开始压）。\n建议：55 / 75 → 78~82°C；50 / 65 → 74~76°C。";
         Controls.Add(lblHint);
 
         _btnGetTs = new Button();

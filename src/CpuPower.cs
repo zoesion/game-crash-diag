@@ -15,11 +15,13 @@ public static class CpuPower
 {
     private static string _root;
     private static bool _enabled;
-    private static int _gamePl1 = 50;
-    private static int _gamePl2 = 65;
+    private static int _gamePl1 = 55;
+    private static int _gamePl2 = 75;
     private static int _idlePl1 = 120;   // "不限"用较高值代替（CPU 会自己按温度降频）
     private static int _idlePl2 = 150;
     private static bool _applied;
+    // PL 时间窗（秒）：设短一点，进游戏后 1 秒内就生效，而不是等原厂的 ~28 秒
+    private static int _tauSec = 1;
     private static string[] _onlyGames = new string[0];
     private static string _mode = "auto";        // auto = 有 ThrottleStop 用它，否则用 powercfg 降频
     private static int _gameMaxPct = 85;         // powercfg 模式：游戏时处理器最大状态
@@ -56,7 +58,7 @@ public static class CpuPower
     public static void Load()
     {
         _enabled = false;
-        _gamePl1 = 50; _gamePl2 = 65; _idlePl1 = 120; _idlePl2 = 150;
+        _gamePl1 = 55; _gamePl2 = 75; _idlePl1 = 120; _idlePl2 = 150;
         _onlyGames = new string[0];
         try
         {
@@ -288,19 +290,30 @@ public static class CpuPower
         return string.Join("\r\n", lines);
     }
 
-    /// <summary>MSR 0x610 低 15 位：PL1（1/8 W）</summary>
+    /// <summary>MSR 0x610 的 EAX：PL1（位 14:0，1/8 W）+ 使能（位 15）+ 时间窗（位 23:17，0.25 秒单位）。</summary>
     private static uint EncodeMsrEax(int watts)
     {
         uint units = (uint)Math.Round(watts * 8.0);
         if (units > 0x7FFF) units = 0x7FFF;
-        return 0x00DC8000u | (units & 0x7FFFu);   // 保留原来的时间窗位
+        uint tau = TauUnits();
+        return (units & 0x7FFFu) | 0x8000u | ((tau & 0x7Fu) << 17);
     }
 
-    /// <summary>MSR 0x610 的 EDX 低 15 位：PL2（1/8 W）</summary>
+    /// <summary>MSR 0x610 的 EDX：PL2（位 14:0）+ 使能（位 15）+ 时间窗（位 23:17）。</summary>
     private static uint EncodeMsrEdx(int watts)
     {
         uint units = (uint)Math.Round(watts * 8.0);
         if (units > 0x7FFF) units = 0x7FFF;
-        return 0x00428000u | (units & 0x7FFFu);
+        uint tau = TauUnits();
+        return (units & 0x7FFFu) | 0x8000u | ((tau & 0x7Fu) << 17);
+    }
+
+    /// <summary>时间窗换算：单位 0.25 秒，范围 1~31 秒。</summary>
+    private static uint TauUnits()
+    {
+        int sec = _tauSec;
+        if (sec < 1) sec = 1;
+        if (sec > 31) sec = 31;
+        return (uint)Math.Round(sec / 0.25);
     }
 }
