@@ -181,6 +181,7 @@ public static class Recommender
                     if (!string.Equals(g, "system", StringComparison.OrdinalIgnoreCase)) games.Add(g);
                 }
 
+            // profile.csv：每个游戏用过的 PL 与结果
             var hist = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string[]>>(StringComparer.OrdinalIgnoreCase);
             string prof = Path.Combine(root, "data", "profile.csv");
             if (File.Exists(prof))
@@ -211,33 +212,97 @@ public static class Recommender
 
                 rec.Sessions = rows.Count;
                 string[] last = rows[rows.Count - 1];
-                int pl1, pl2, crash;
-                double avgT, maxT, minutes;
+                int pl1, pl2;
                 if (!int.TryParse(last[3], out pl1) || !int.TryParse(last[4], out pl2)) { rec.Reason = "配置解析失败"; list.Add(rec); continue; }
-                if (!double.TryParse(last[5], NumberStyles.Float, CultureInfo.InvariantCulture, out avgT)) { rec.Reason = "温度解析失败"; list.Add(rec); continue; }
-                if (!double.TryParse(last[6], NumberStyles.Float, CultureInfo.InvariantCulture, out maxT)) { rec.Reason = "温度解析失败"; list.Add(rec); continue; }
-                if (!int.TryParse(last[10], out crash)) crash = 0;
-                if (!double.TryParse(last[11], NumberStyles.Float, CultureInfo.InvariantCulture, out minutes)) minutes = 0;
 
-                rec.Samples = (int)Math.Round(minutes * 120);
+                // 用最近一局的遥测分布判断，而不是单个最高值（瞬时尖刺不代表持续过热）
+                double avg = 0, p95 = 0, share90 = 0, minutes = 0;
+                int samples = 0;
+                string latestCsv = LatestCsv(Path.Combine(logDir, game));
+                if (latestCsv != null) ReadTempStats(latestCsv, out avg, out p95, out share90, out samples);
+                if (samples == 0)
+                {
+                    // 没有 CSV 就退回 profile 里的平均值/最高值
+                    double.TryParse(last[5], NumberStyles.Float, CultureInfo.InvariantCulture, out avg);
+                    double.TryParse(last[6], NumberStyles.Float, CultureInfo.InvariantCulture, out p95);
+                    share90 = 0;
+                    samples = (int)Math.Round((double.TryParse(last[11], NumberStyles.Float, CultureInfo.InvariantCulture, out minutes) ? minutes : 0) * 120);
+                }
+                else
+                {
+                    double m;
+                    double.TryParse(last[11], NumberStyles.Float, CultureInfo.InvariantCulture, out m);
+                    minutes = m;
+                }
+                rec.Samples = samples;
+
                 int sug1 = pl1, sug2 = pl2;
                 string verdict;
-                if (crash == 0 && avgT <= 84 && maxT <= 92) { sug1 = pl1 + 5; sug2 = pl2 + 10; verdict = "温度还有余量，可上调一档"; }
-                else if (crash == 0 && avgT <= 86 && maxT <= 96) { verdict = "温度合适，保持"; }
-                else { sug1 = pl1 - 5; sug2 = pl2 - 10; verdict = "温度偏高，建议下调一档"; }
+                if (avg >= 88 || share90 >= 25) { sug1 = pl1 - 5; sug2 = pl2 - 10; verdict = "持续偏热，建议下调一档"; }
+                else if (avg <= 82 && share90 <= 5 && p95 <= 90) { sug1 = pl1 + 5; sug2 = pl2 + 10; verdict = "余量充足，可上调一档"; }
+                else { verdict = "温度合适，保持"; }
 
                 if (sug1 < 35) sug1 = 35;
                 if (sug1 > 110) sug1 = 110;
                 if (sug2 < sug1 + 10) sug2 = sug1 + 10;
 
                 rec.Pl1 = sug1; rec.Pl2 = sug2; rec.Ok = true;
-                rec.Reason = string.Format("上一局 {0}/{1}W：平均 {2:0}°C、最高 {3:0}°C（{4:0} 分钟）→ {5}",
-                    pl1, pl2, avgT, maxT, minutes, verdict);
+                rec.Reason = string.Format("上一局 {0}/{1}W：平均 {2:0}°C、95 分位 {3:0}°C、超 90°C 占 {4:0}%（{5:0} 分钟）→ {6}",
+                    pl1, pl2, avg, p95, share90, minutes, verdict);
                 list.Add(rec);
             }
         }
         catch { }
         return list;
+    }
+
+    private static string LatestCsv(string dir)
+    {
+        try
+        {
+            if (!Directory.Exists(dir)) return null;
+            string[] files = Directory.GetFiles(dir, "*.csv");
+            if (files.Length == 0) return null;
+            Array.Sort(files, delegate (string a, string b) { return File.GetLastWriteTime(b).CompareTo(File.GetLastWriteTime(a)); });
+            return files[0];
+        }
+        catch { return null; }
+    }
+
+    /// <summary>读一局的 CPU 温度分布：平均、95 分位、超过 90°C 的比例。</summary>
+    private static void ReadTempStats(string csv, out double avg, out double p95, out double share90, out int samples)
+    {
+        avg = 0; p95 = 0; share90 = 0; samples = 0;
+        try
+        {
+            string[] lines = File.ReadAllLines(csv);
+            if (lines.Length < 2) return;
+            string[] head = lines[0].Split(',');
+            int idx = -1;
+            for (int i = 0; i < head.Length; i++) if (head[i].Trim() == "CPU温度(°C)") { idx = i; break; }
+            if (idx < 0) return;
+
+            var temps = new System.Collections.Generic.List<double>();
+            foreach (string ln in lines)
+            {
+                string[] p = ln.Split(',');
+                if (p.Length <= idx) continue;
+                double v;
+                if (!double.TryParse(p[idx], NumberStyles.Float, CultureInfo.InvariantCulture, out v)) continue;
+                if (v <= 20) continue;
+                temps.Add(v);
+            }
+            if (temps.Count < 20) return;
+            temps.Sort();
+            samples = temps.Count;
+            double sum = 0;
+            int hot = 0;
+            foreach (double v in temps) { sum += v; if (v >= 90) hot++; }
+            avg = sum / temps.Count;
+            p95 = temps[(int)(temps.Count * 0.95) - 1];
+            share90 = 100.0 * hot / temps.Count;
+        }
+        catch { }
     }
     /// <summary>返回 [pl1, pl2, budget, typicalGpu, samples, a, b, c]</summary>
     private static double[] Fit(System.Collections.Generic.List<double[]> rows, int targetTemp, int ambient)
