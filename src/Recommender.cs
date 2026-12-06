@@ -11,6 +11,10 @@ public static class Recommender
     public const int AmbientC = 26;
     // 均匀负载测到的热阻偏乐观：游戏里热点集中在少数核心，实际更差，留 25% 安全系数
     public const double SafetyFactor = 1.25;
+    private static string _lastFitGame = "";
+    private static int _lastFitSessions;
+    public static string LastFitGame { get { return _lastFitGame; } }
+    public static int LastFitSessions { get { return _lastFitSessions; } }
 
     public sealed class GpuResult
     {
@@ -50,6 +54,8 @@ public static class Recommender
                     int peak = 0;
                     if (mRange.Success) peak = int.Parse(mRange.Groups[2].Value);
                     else if (mPeak.Success) peak = int.Parse(mPeak.Groups[1].Value);
+                    int cfgCap = GpuControl.ClockCapMhz;
+                    if (cfgCap > 0 && peak > cfgCap + 30) peak = cfgCap;   // 忽略锁频生效前的峰值
                     if (peak > cleanMax) cleanMax = peak;
                     cleanCount++;
                 }
@@ -167,6 +173,7 @@ public static class Recommender
                 }
                 catch { }
             }
+            _lastFitSessions = files.Count;
             if (rows.Count < 100) return false;
 
             // 正态方程 (X'X)β = X'y

@@ -47,7 +47,7 @@ public sealed class CpuPowerForm : Form
         MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
         BackColor = CBg; ForeColor = CText;
         Font = new Font("Microsoft YaHei UI", 9.5f);
-        ClientSize = new Size(S(460), S(458));
+        ClientSize = new Size(S(460), S(474));
 
         int left = S(18);
 
@@ -111,14 +111,22 @@ public sealed class CpuPowerForm : Form
         _btnRec.Click += OnRecommendPl;
         Controls.Add(_btnRec);
 
+        var lblData = new Label();
+        lblData.ForeColor = Color.FromArgb(120, 120, 134);
+        lblData.AutoSize = true;
+        lblData.Location = new Point(left, S(232));
+        lblData.Text = I18n.L("推荐值由本机多组对局数据分析推算：数据越多越准，且按游戏分开统计",
+                               "Recommendations come from this machine''s own sessions - more data means better numbers, counted per game");
+        Controls.Add(lblData);
+
         var lblScope = new Label();
         lblScope.Text = I18n.L("只对这些游戏生效（逗号或竖线分隔；留空 = 所有游戏）", "Only for these games (comma or pipe separated; empty = all games)");
         lblScope.ForeColor = CDim; lblScope.AutoSize = true;
-        lblScope.Location = new Point(left, S(236));
+        lblScope.Location = new Point(left, S(252));
         Controls.Add(lblScope);
 
         _txtGames = new TextBox();
-        _txtGames.Location = new Point(left, S(258));
+        _txtGames.Location = new Point(left, S(274));
         _txtGames.Size = new Size(S(424), S(26));
         _txtGames.Text = games ?? "";
         _txtGames.BackColor = Color.FromArgb(38, 38, 46);
@@ -129,13 +137,13 @@ public sealed class CpuPowerForm : Form
         _lblBackend = new Label();
         _lblBackend.ForeColor = CAccent;
         _lblBackend.AutoSize = true;
-        _lblBackend.Location = new Point(left, S(292));
+        _lblBackend.Location = new Point(left, S(308));
         _lblBackend.Text = I18n.L("当前后端：", "Backend: ") + CpuPower.BackendName;
         Controls.Add(_lblBackend);
 
         var lblHint = new Label();
         lblHint.ForeColor = CDim;
-        lblHint.Bounds = new Rectangle(left, S(316), S(424), S(76));
+        lblHint.Bounds = new Rectangle(left, S(332), S(424), S(76));
         lblHint.Text = "原理：借用本机已安装的 ThrottleStop 写入 CPU 的 PL 寄存器，写完立即关闭它（不常驻、不自启）。\n" +
                        "时间窗已设为 1 秒，进游戏即刻生效（原厂约 28 秒才开始压）。\n建议：55 / 75 → 78~82°C；50 / 65 → 74~76°C。";
         Controls.Add(lblHint);
@@ -143,7 +151,7 @@ public sealed class CpuPowerForm : Form
         _btnGetTs = new Button();
         _btnGetTs.Text = I18n.L("下载 ThrottleStop", "Download ThrottleStop");
         _btnGetTs.Size = new Size(S(160), S(30));
-        _btnGetTs.Location = new Point(left, S(410));
+        _btnGetTs.Location = new Point(left, S(426));
         _btnGetTs.FlatStyle = FlatStyle.Flat;
         _btnGetTs.FlatAppearance.BorderColor = CDim;
         _btnGetTs.ForeColor = CText;
@@ -152,14 +160,14 @@ public sealed class CpuPowerForm : Form
 
         var btnOk = new Button();
         btnOk.Text = I18n.L("确定", "OK"); btnOk.Size = new Size(S(82), S(30));
-        btnOk.Location = new Point(ClientSize.Width - S(18) - S(82) - S(10) - S(82), S(410));
+        btnOk.Location = new Point(ClientSize.Width - S(18) - S(82) - S(10) - S(82), S(426));
         btnOk.FlatStyle = FlatStyle.Flat; btnOk.FlatAppearance.BorderColor = CAccent;
         btnOk.ForeColor = CText; btnOk.Click += OnOk;
         Controls.Add(btnOk);
 
         var btnCancel = new Button();
         btnCancel.Text = I18n.L("取消", "Cancel"); btnCancel.Size = new Size(S(82), S(30));
-        btnCancel.Location = new Point(ClientSize.Width - S(18) - S(82), S(410));
+        btnCancel.Location = new Point(ClientSize.Width - S(18) - S(82), S(426));
         btnCancel.FlatStyle = FlatStyle.Flat; btnCancel.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 104);
         btnCancel.ForeColor = CText; btnCancel.DialogResult = DialogResult.Cancel;
         Controls.Add(btnCancel);
