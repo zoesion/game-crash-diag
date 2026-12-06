@@ -26,11 +26,61 @@ public static class Recommender
     /// <summary>从历史报告里推荐 GPU 频率上限：
     /// 取"0 报错的对局"里出现过的最高频率，再往下留 25MHz 余量；
     /// 如果有崩溃报告，则确保上限比崩溃时的峰值低 150MHz。</summary>
+    /// <summary>阶梯法：按 profile.csv 统计每个上限的存活情况，取"最高且安全"的档位。</summary>
+    private static GpuResult GpuLadder(string root)
+    {
+        try
+        {
+            string prof = Path.Combine(root, "data", "profile.csv");
+            if (!File.Exists(prof)) return null;
+
+            var caps = new System.Collections.Generic.SortedDictionary<int, int[]>();
+            string[] lines = File.ReadAllLines(prof);
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string[] p = lines[i].Split(',');
+                if (p.Length < 12) continue;
+                int cap, crash;
+                double minutes;
+                if (!int.TryParse(p[2].Trim(), out cap) || cap <= 0) continue;
+                if (!int.TryParse(p[10].Trim(), out crash)) continue;
+                if (!double.TryParse(p[11].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out minutes)) continue;
+                if (!caps.ContainsKey(cap)) caps[cap] = new int[3];
+                caps[cap][0] += 1;
+                caps[cap][1] += (int)Math.Round(minutes);
+                if (crash != 0) caps[cap][2] += 1;
+            }
+            if (caps.Count == 0) return null;
+
+            int best = 0, bestSessions = 0, bestMinutes = 0;
+            var notes = new System.Text.StringBuilder();
+            foreach (var kv in caps)
+            {
+                int cap = kv.Key, sessions = kv.Value[0], mins = kv.Value[1], crashes = kv.Value[2];
+                bool safe = crashes == 0 && mins >= 30;
+                notes.Append(cap + "：" + sessions + " 局/" + mins + " 分/" + (crashes == 0 ? "0 崩" : crashes + " 崩") + "；");
+                if (safe && cap > best) { best = cap; bestSessions = sessions; bestMinutes = mins; }
+            }
+            if (best == 0) return null;
+
+            var r = new GpuResult();
+            r.CapMhz = best;
+            r.Ok = true;
+            r.Reason = "阶梯统计：" + notes.ToString().TrimEnd('；') + " → 推荐 " + best + " MHz（" + bestSessions + " 局 " + bestMinutes + " 分钟 0 崩）";
+            int next = best + 50;
+            if (next <= 2000 && !caps.ContainsKey(next)) r.Reason += "；下个可试档位 " + next + "（暂无数据）";
+            return r;
+        }
+        catch { return null; }
+    }
+
     public static GpuResult GpuClockCap(string root)
     {
         var r = new GpuResult();
         try
         {
+            var ladder = GpuLadder(root);
+            if (ladder != null && ladder.Ok) return ladder;
             string reports = Path.Combine(root, "reports");
             if (!Directory.Exists(reports)) { r.Reason = "还没有报告数据，先用默认 1700"; r.CapMhz = 1700; return r; }
 
