@@ -83,6 +83,7 @@ internal static class Program
     bool donateShot = false;
     bool powerShot = false;
     bool menuShot = false;
+    bool mainShot = false;
     bool subMenuShot = false;
     int subMenuIndex = 0;
         string awakeShotPath = "";
@@ -94,6 +95,7 @@ internal static class Program
     string donateShotPath = "";
     string powerShotPath = "";
     string menuShotPath = "";
+    string mainShotPath = "";
     string subMenuShotPath = "";
         bool trayZoneTest = false;
         bool trayIconsTest = false;
@@ -132,8 +134,10 @@ internal static class Program
         else if (args[i] == "-TestDonateShot" && i + 1 < args.Length) { donateShot = true; donateShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestPowerShot" && i + 1 < args.Length) { powerShot = true; powerShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestMenuShot" && i + 1 < args.Length) { menuShot = true; menuShotPath = args[i + 1]; i++; }
+        else if (args[i] == "-TestMainShot" && i + 1 < args.Length) { mainShot = true; mainShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestSubMenuShot" && i + 2 < args.Length) { subMenuShot = true; subMenuShotPath = args[i + 1]; int.TryParse(args[i + 2], out subMenuIndex); i += 2; }
-            else if (args[i] == "-TestTrayZone") trayZoneTest = true;
+            else if (args[i] == "-TestMainShot2") { }
+        else if (args[i] == "-TestTrayZone") trayZoneTest = true;
             else if (args[i] == "-TestTrayIcons") trayIconsTest = true;
             else if (args[i] == "-EnsureTray") ensureTray = true;
             else if (args[i] == "-NvmlServer" && i + 1 < args.Length) { nvmlServer = true; nvmlSamplePath = args[i + 1]; i++; }
@@ -169,6 +173,7 @@ internal static class Program
   if (gpuRecShot) return GpuRecShot(gpuRecShotPath);
   if (donateShot) return DonateShot(donateShotPath);
         if (powerShot) return PowerShot(powerShotPath);
+        if (mainShot) return MainShot(mainShotPath);
         if (menuShot) return MenuShot(menuShotPath);
         if (subMenuShot) return SubMenuShot(subMenuShotPath, subMenuIndex);
         if (gpuHelper)
@@ -565,6 +570,31 @@ internal static class Program
             return 0;
         }
         catch (Exception ex) { Say("子菜单截图失败: " + ex.Message); return 1; }
+    }
+
+    private static int MainShot(string path)
+    {
+        try { Application.EnableVisualStyles(); } catch { }
+        try
+        {
+            using (var f = new MainForm(Root, ""))
+            {
+                f.StartPosition = FormStartPosition.Manual;
+                f.Location = new System.Drawing.Point(0, 0);
+                f.Show();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(1500);
+                Application.DoEvents();
+                using (var bmp = new System.Drawing.Bitmap(f.Width, f.Height))
+                {
+                    f.DrawToBitmap(bmp, new System.Drawing.Rectangle(0, 0, f.Width, f.Height));
+                    bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                }
+                f.Close();
+            }
+            return 0;
+        }
+        catch (Exception ex) { Say(ex.Message); return 1; }
     }
 
     private static int MenuShot(string path)
