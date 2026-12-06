@@ -252,7 +252,15 @@ public static class GpuControl
 
         // 同一个提权进程顺便把 CPU 真实温度写出来（PawnIO 设备只允许管理员访问）
         string cpuSample = Path.Combine(root, "data", "cpu-sample.txt");
+        string cpuLog = Path.Combine(root, "data", "cpu-log.csv");
+        object tempLock = new object();
+        System.Threading.Tasks.Task tempTask = null;
+        double tempPkg = 0, tempCore = 0, lastPower = 0, _tmpPower = 0, tempPower = 0;
+        int tempCores = 0;
+        DateTime tempAt = DateTime.MinValue;
         CpuSensors.Init(Path.Combine(root, "thirdparty", "lhm"));
+        CpuMsrPower.Init(Path.Combine(root, "thirdparty", "lhm"));
+        WriteLog(log, "cpu msr power available=" + CpuMsrPower.Ready);
         WriteLog(log, "helper started, cpu sensors ready=" + CpuSensors.Ready);
         while (true)
         {
@@ -261,16 +269,68 @@ public static class GpuControl
                 File.WriteAllText(heartbeat, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), new UTF8Encoding(false));
                 try
                 {
-                    double pkgT, coreT, pkgW;
-                    int cores;
-                    if (CpuSensors.Read(out pkgT, out coreT, out pkgW, out cores))
+                    // 温度：后台线程读，卡住就沿用上次值（LHM 轮询在满载下可能阻塞十几秒）
+                    if (tempTask == null || tempTask.IsCompleted)
                     {
-                        string line = DateTime.Now.Ticks + "|" +
-                                      (double.IsNaN(pkgT) ? "0" : pkgT.ToString("0.0")) + "|" +
-                                      (double.IsNaN(coreT) ? "0" : coreT.ToString("0.0")) + "|" +
-                                      (double.IsNaN(pkgW) ? "0" : pkgW.ToString("0.0")) + "|" + cores;
-                        File.WriteAllText(cpuSample, line, new UTF8Encoding(false));
+                        tempTask = System.Threading.Tasks.Task.Factory.StartNew(delegate
+                        {
+                            try
+                            {
+                                double pT, cT, pW;
+                                int c;
+                                if (CpuSensors.Read(out pT, out cT, out pW, out c))
+                                {
+                                    _tmpPower = pW;
+                                    lock (tempLock)
+                                    {
+                                        tempPkg = pT; tempCore = cT; tempCores = c; tempPower = _tmpPower;
+                                        tempAt = DateTime.Now;
+                                    }
+                                }
+                            }
+                            catch { }
+                        });
                     }
+
+                    // 功耗：直接读 MSR 能量计数器（0x611），几毫秒，不受负载影响
+                    double msrWatts = CpuMsrPower.Ready ? CpuMsrPower.ReadWatts() : lastPower;
+                    bool tempFresh = tempAt != DateTime.MinValue && (DateTime.Now - tempAt).TotalSeconds <= 5;
+                    double watts = tempFresh ? tempPower : msrWatts;
+                    lastPower = watts;
+
+                    double pkg, core; int cores; DateTime at;
+                    lock (tempLock) { pkg = tempPkg; core = tempCore; cores = tempCores; at = tempAt; }
+
+                    string line = DateTime.Now.Ticks + "|" +
+                                  (pkg <= 0 ? "0" : pkg.ToString("0.0")) + "|" +
+                                  (core <= 0 ? "0" : core.ToString("0.0")) + "|" +
+                                  (watts <= 0 ? "0" : watts.ToString("0.0")) + "|" + cores +
+                                  "|" + (tempFresh ? "1" : "0");
+                    File.WriteAllText(cpuSample, line, new UTF8Encoding(false));
+                    try
+                    {
+                        var sbLog = new StringBuilder();
+                        sbLog.Append(DateTime.Now.ToString("HH:mm:ss")).Append(',')
+                             .Append((pkg <= 0 ? "0" : pkg.ToString("0.0"))).Append(',')
+                             .Append((watts <= 0 ? "0" : watts.ToString("0.0"))).Append(',')
+                             .Append(tempFresh ? "1" : "0").AppendLine();
+                        File.AppendAllText(cpuLog, sbLog.ToString(), new UTF8Encoding(false));
+                        // 控制文件大小：超过约 200KB 就只留最后 3000 行
+                        try
+                        {
+                            var fi = new FileInfo(cpuLog);
+                            if (fi.Exists && fi.Length > 200 * 1024)
+                            {
+                                string[] all = File.ReadAllLines(cpuLog);
+                                int keep = Math.Min(3000, all.Length);
+                                var tail = new string[keep];
+                                Array.Copy(all, all.Length - keep, tail, 0, keep);
+                                File.WriteAllLines(cpuLog, tail, new UTF8Encoding(false));
+                            }
+                        }
+                        catch { }
+                    }
+                    catch { }
                 }
                 catch { }
                 if (File.Exists(cmd))
