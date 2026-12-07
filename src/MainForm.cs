@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.56";
+    public const string AppVersion = "v7.57";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -1444,7 +1444,7 @@ public sealed class MainForm : Form
                 if ((DateTime.Now - mk.Time).TotalMinutes > 60) continue;   // 只看最近一小时
                 if (!CrashReport.DetectUncleanShutdown(mk.Time)) continue;
                 mk.Kind = "down";
-                mk.Note = I18n.L("宕机", "power loss");
+                mk.Note = "";
                 _markers[i] = mk;
                 changed = true;
                 LogLine("marker upgraded to down at " + mk.Time.ToString("HH:mm:ss"));
@@ -1456,7 +1456,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.56  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.57  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
@@ -1563,6 +1563,45 @@ public sealed class MainForm : Form
             _bmpCpuFront = new Bitmap(_cpuChart.Width, _cpuChart.Height);
             _bmpCpuBack = new Bitmap(_cpuChart.Width, _cpuChart.Height);
         }
+    }
+
+    /// <summary>标记文字按当前语言生成；旧数据里存的中文会被识别并转换。</summary>
+    private string MarkerText(Marker m)
+    {
+        if (m.Kind == "crash") return I18n.L("崩溃", "crash");
+        if (m.Kind == "down") return I18n.L("宕机", "power loss");
+        double mins = ParseGapMinutes(m.Note);
+        if (mins >= 60) return I18n.L("隔 " + Math.Round(mins / 60.0, 1) + " 小时", Math.Round(mins / 60.0, 1) + " h ago");
+        if (mins >= 2) return I18n.L("隔 " + (int)mins + " 分钟", (int)mins + " min ago");
+        return I18n.L("续接", "resumed");
+    }
+
+    /// <summary>把旧版本存进 Note 的中文（"隔 2.7 小时"/"续接"）算出分钟数。</summary>
+    private static double ParseGapMinutes(string note)
+    {
+        if (string.IsNullOrEmpty(note)) return 0;
+        double v;
+        if (double.TryParse(note, System.Globalization.NumberStyles.Float,
+                            System.Globalization.CultureInfo.InvariantCulture, out v)) return v;
+        int h = note.IndexOf("小时");
+        int mIdx = note.IndexOf("分钟");
+        try
+        {
+            if (h > 0)
+            {
+                string num = note.Substring(0, h).Replace("隔", "").Trim();
+                if (double.TryParse(num, System.Globalization.NumberStyles.Float,
+                                    System.Globalization.CultureInfo.InvariantCulture, out v)) return v * 60;
+            }
+            if (mIdx > 0)
+            {
+                string num = note.Substring(0, mIdx).Replace("隔", "").Trim();
+                if (double.TryParse(num, System.Globalization.NumberStyles.Float,
+                                    System.Globalization.CultureInfo.InvariantCulture, out v)) return v;
+            }
+        }
+        catch { }
+        return 0;
     }
 
     private void DrawMarkers(Bitmap bmp, int from, int count)
@@ -1864,7 +1903,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.56\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.57\n\n" +
             I18n.L("【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n",
                    "[What it is]\nA lightweight local monitor and crash-forensics tool: while a game runs it records GPU and CPU temperature, power, clock and usage,\n") +
             I18n.L("游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n",
@@ -1887,7 +1926,7 @@ public sealed class MainForm : Form
                    "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
             I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
                    "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
-            I18n.L("版本: v7.56 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
+            I18n.L("版本: v7.57 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2351,7 +2390,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.56 (C#)";
+        d.Version = "v7.57 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
