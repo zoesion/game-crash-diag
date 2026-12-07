@@ -498,3 +498,7 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 ## 案例 / Case study
 
 战地 6 DXGI_ERROR_DEVICE_HUNG 的完整诊断与缓解记录：[docs/诊断结论-BF6闪退.md](docs/诊断结论-BF6闪退.md)
+
+## 接口 / Status API
+
+只读状态接口（-Status）的字段与约定：[中文](docs/Status-API.md) · [English](docs/Status-API.en.md)

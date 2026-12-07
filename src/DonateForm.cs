@@ -34,14 +34,16 @@ public sealed class DonateForm : Form
         var lblTitle = new Label();
         lblTitle.Text = I18n.L("如果它帮你省下了一个通宵，可以请作者喝杯咖啡", "If this saved you a night of debugging, buy the author a coffee");
         lblTitle.Font = new Font("Microsoft YaHei UI", 10.5f, FontStyle.Bold);
-        lblTitle.ForeColor = CText; lblTitle.AutoSize = true;
+        lblTitle.ForeColor = CText;
+        lblTitle.AutoSize = false;
+        lblTitle.Bounds = new Rectangle(left, S(10), S(384), S(46));
         lblTitle.Location = new Point(left, S(14));
         Controls.Add(lblTitle);
 
         var lblSub = new Label();
         lblSub.Text = I18n.L("完全自愿，不打赏也能用全部功能。", "Entirely optional - every feature stays free.");
         lblSub.ForeColor = CDim; lblSub.AutoSize = true;
-        lblSub.Location = new Point(left, S(44));
+        lblSub.Location = new Point(left, S(58));
         Controls.Add(lblSub);
 
         string wx = Path.Combine(root, "data", "donate", "wechat.png");

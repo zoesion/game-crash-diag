@@ -1,4 +1,6 @@
-# GameCrashDiag v6 · 状态接口（-Status）
+﻿# GameCrashDiag · 状态接口（-Status）
+
+[English version](Status-API.en.md)
 
 **版本：schema 1 / api 1.0**　调用方式：命令行，输出一行 JSON。
 
