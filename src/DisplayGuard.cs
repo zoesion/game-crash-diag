@@ -54,9 +54,13 @@ public static class DisplayGuard
     /// <summary>菜单/托盘上显示的一行状态。</summary>
     public static string StatusText()
     {
-        string policy = !_enabled ? "不关屏（关屏开关已关）" : "关屏 " + _minutes + " 分钟";
-        if (_applied) return "不关屏中 · 检测到 " + (string.IsNullOrEmpty(_currentGame) ? "游戏/视频" : _currentGame);
-        return policy + (_enabled && _currentGame.Length > 0 ? " · 检测到 " + _currentGame : "");
+            string policy = !_enabled
+                ? I18n.L("不关屏（关屏开关已关）", "disabled")
+                : I18n.L("关屏 " + _minutes + " 分钟", _minutes + " min");
+            if (_applied)
+                return I18n.L("不关屏中", "staying on") + I18n.L(" · 检测到 ", " · detected: ") +
+                       (string.IsNullOrEmpty(_currentGame) ? I18n.L("游戏/视频", "game/video") : _currentGame);
+            return policy + (_enabled && _currentGame.Length > 0 ? I18n.L(" · 检测到 ", " · detected: ") + _currentGame : "");
     }
 
     public static void Init(string root)
