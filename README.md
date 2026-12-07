@@ -1,36 +1,66 @@
 ﻿# 游戏崩溃诊断器 · GameCrashDiag
 
-> 仓库地址： <https://github.com/zoesion/game-crash-diag>
+**降频、降功耗、局域网实时监控、崩溃诊断 —— 专治 `DXGI_ERROR_DEVICE_HUNG` 这类 DX 闪退。**
 
-**English** · A Windows desktop tool that watches GPU/CPU temperature, power and clocks while you play, and turns
-a game crash into a report you can actually act on. v7 goes one step further: it can *treat* what it finds — cap the
-GPU clock through an elevated `nvidia-smi` helper, raise the processor floor, switch to a dedicated game power plan,
-and suspend background GPU hogs for the duration of a match, all reverted when you quit. Diagnose first, then fix,
-with every change logged and reversible. Chinese UI and reports by default; English is available in-app.
+[![Latest release](https://img.shields.io/github/v/release/zoesion/game-crash-diag?label=release)](https://github.com/zoesion/game-crash-diag/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-2b7)](https://github.com/zoesion/game-crash-diag/releases/latest)
+[![License](https://img.shields.io/github/license/zoesion/game-crash-diag)](LICENSE)
+[![Language](https://img.shields.io/badge/UI-中文%20%7C%20English-56d6b2)](docs/本地化备忘录.md)
 
-**中文** · 一个 Windows 桌面小工具：玩游戏时实时记录显卡和 CPU 的温度、功耗、频率，崩溃后自动生成一份能看懂的
-**中文** · 一个 Windows 桌面小工具：**先诊断，再治疗**。
+## 它做三件事
 
-- **诊断**：游戏时每 0.5 秒记录显卡/处理器温度、功耗、频率，崩溃后生成带现场数据的报告
-- **治疗**：显卡频率上限、CPU 功耗限制、游戏电源方案、游戏期间挂起后台占显存的程序 —— 退出后全部自动还原，
-  每一步有日志、能回滚
-- **看数据**：手机浏览器打开局域网端口即可看实时曲线，游戏时不用切窗口
+| | 能力 | 说明 |
+|---|---|---|
+| **1** | **降频 / 降功耗**（治疗） | 给显卡芯片频率上硬上限；限制 CPU 封装功耗（PL1/PL2 + **1 秒时间窗**）。按游戏生效，退出自动还原 |
+| **2** | **局域网实时监控** | 手机/平板浏览器打开 `http://<电脑IP>:8765/`，游戏全屏时不用切窗口就能看温度功耗曲线 |
+| **3** | **崩溃诊断** | 每 0.5 秒采样，崩溃后生成报告：现场遥测、系统事件、显卡报错、热阻趋势、可执行建议 |
 
-专门针对 `DXGI_ERROR_DEVICE_HUNG`（`0x887A0006` / `0x887A0005`）这类"崩完什么都不留下"的 DX 闪退。
-![主界面](docs/main.png)
+**实测效果**（同一台机器，战地 6）：
 
-![关于](docs/about.png)
+| | 干预前 | 干预后 |
+|---|---|---|
+| 存活时长 | 20~30 分钟必崩 | **79 分钟 0 崩溃** |
+| 显卡报错 | 33 次 `nvlddmkm` id 13 | **0 条** |
+| CPU 温度 | 95~100°C | **77~84°C**（同一套 55/75） |
+
+完整排查与数据：[docs/诊断结论-BF6闪退.md](docs/诊断结论-BF6闪退.md)
+
+## 截图 · Screenshots
+
+![主界面：游戏记录中](docs/main.png)
+
+**主界面** —— GPU / CPU 双曲线，崩溃标记、接续分隔线、显卡报错统计（图为 v7.58 实际界面）。 /
+**Main window** — live GPU & CPU curves with crash markers, resume lines and GPU fault counts.
 
 ![诊断报告](docs/diagnosis.png)
 
-> 任意游戏运行时 GPU / CPU 实时监控与崩溃取证工具 —— 专治 `DXGI_ERROR_DEVICE_HUNG` 这类 DX 报错。
+**诊断报告** —— 崩溃前 40 条遥测、前后 10 分钟系统事件、热阻估算、按优先级排列的建议。 /
+**Crash report** — last 40 telemetry rows, the surrounding event log, thermal resistance and ranked advice.
 
-**英文名 / 仓库名：GameCrashDiag / game-crash-diag**
+![关于](docs/about.png)
 
-一个 PowerShell + C# 写的桌面小工具，**不需要安装任何运行库**，Windows 自带的 PowerShell 就能跑。
-游戏运行时自动记录显卡和处理器状态，崩溃时自动生成带现场数据的报告，用来定位到底是超频、散热、驱动还是硬件的问题。
+**关于** —— 版本、数据目录、开源组件说明。 /
+**About** — version, data folder and third-party notices.
 
-![界面](preview.png)
+## English
+
+A Windows 10/11 tool for people whose games die with `DXGI_ERROR_DEVICE_HUNG` (`0x887A0006` / `0x887A0005`).
+
+- **Fix, not just watch** — cap the GPU clock through an elevated `nvidia-smi` helper and limit CPU package power by
+  writing MSR 0x610 (PL1/PL2 plus a **1-second time window**, which is what makes the limit actually bite).
+  Both are applied per game and reverted when you quit.
+- **LAN dashboard** — read-only page at `http://<pc-ip>:8765/` (plus `/api` and `/widget.js`) so you can watch
+  temperatures on a phone while the game stays fullscreen.
+- **Crash forensics** — 0.5-second sampling, then a report with the last samples, system events, GPU fault counts,
+  thermal resistance and concrete suggestions.
+
+![English main window](docs/main.en.png)
+
+*English UI: same window with the language set to English.*
+
+On one MSI GE76 (i9-12900HK + RTX 3080 Ti Laptop) this combination changed "crashes within 20-30 minutes" into
+"79 minutes, zero GPU faults, 77-84 °C". Numbers and the full investigation:
+[docs/诊断结论-BF6闪退.md](docs/诊断结论-BF6闪退.md).
 
 ---
 
@@ -437,8 +467,7 @@ GameCrashDiag.ps1 -ForceGeneric
 - 不需要管理员权限（安装器要 UAC 只是为了写 Program Files）
 - 传感器库随程序分发，不联网下载
 
-程序本身是 **PowerShell + C# 混合**：界面用 PowerShell，性能敏感的图表渲染
-（`ChartRenderer.cs`）和传感器桥接（`LhmBridge.cs`）用 C# 编译后调用。
+程序本身是 **纯 C# 编译的单个 exe**（v6 起从 PowerShell 重写）：界面、图表、传感器读取都在同一个进程里，`r`n不再需要 PowerShell 宿主，启动更快、内存更省。旧版 v5 的 PowerShell 脚本仍保留在仓库里。
 
 ### 崩溃诊断不受显卡品牌影响
 
@@ -546,3 +575,12 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 ## 接口 / Status API
 
 只读状态接口（-Status）的字段与约定：[中文](docs/Status-API.md) · [English](docs/Status-API.en.md)
+## 关键词 / Keywords
+
+**中文**：游戏崩溃诊断、DXGI_ERROR_DEVICE_HUNG、0x887A0006、0x887A0005、显卡驱动 TDR、nvlddmkm、游戏闪退、
+显卡降频、GPU 锁频、CPU 功耗限制、PL1 PL2、MSR 0x610、降压、功耗墙、温度墙、温度监控、功耗监控、局域网监控、
+手机看温度、硬件诊断、崩溃报告、游戏本散热、Windows 游戏工具
+
+**English**: game crash diagnostics, DXGI_ERROR_DEVICE_HUNG, 0x887A0006, 0x887A0005, TDR, nvlddmkm, GPU downclock,
+GPU clock cap, nvidia-smi -lgc, CPU power limit, PL1 PL2, MSR 0x610, undervolt, power wall, thermal throttling,
+temperature monitor, LAN dashboard, hardware diagnostics, crash report, gaming laptop cooling, Windows gaming tool
