@@ -438,7 +438,7 @@ internal static class Program
             st.Add(55 + rndStats.Next(0, 12), 140 + rndStats.Next(0, 50), 1650 + rndStats.Next(0, 200),
                    92 + rndStats.Next(0, 8), 11800 + rndStats.Next(0, 900),
                    84 + rndStats.Next(0, 13), 55 + rndStats.Next(0, 25), 3400 + rndStats.Next(0, 400),
-                   18 + rndStats.Next(0, 3), (ulong)(i % 7 == 0 ? 4UL : 0UL));
+                   18 + rndStats.Next(0, 3), (ulong)(i % 7 == 0 ? 4UL : 0UL), 45 + rndStats.Next(0, 10));
         input.Stats = st;
         try
         {

@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.49";
+    public const string AppVersion = "v7.50";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -692,7 +692,7 @@ public sealed class MainForm : Form
             if (s.GpuTemp > 0) { _gameGpuSum += s.GpuTemp; if (s.GpuTemp > _gameGpuMax) _gameGpuMax = s.GpuTemp; _gameCount++; }
             if (s.CpuTemp > 0) _gameCpuSum += s.CpuTemp;
             _stats.Add(s.GpuTemp, s.GpuPower, s.ClockSm, s.UtilGpu, s.MemUsedMb,
-                       s.CpuTemp, s.CpuLoad, s.CpuMhz, s.ActiveCores, s.Throttle);
+                       s.CpuTemp, s.CpuLoad, s.CpuMhz, s.ActiveCores, s.Throttle, s.CpuPower);
         }
 
         _lastClock = s.ClockSm;
@@ -991,7 +991,8 @@ public sealed class MainForm : Form
                 GraphicsSettings = GameSettings.Read(closed.Name),
                 PowerSummary = SafePowerSummary(),
                 BatteryLine = BatteryLine(),
-                GpuFaults = SafeGpuFaults()
+                GpuFaults = SafeGpuFaults(),
+                ThermalLine = ThermalTrendLine()
             };
             // 记录"用了什么设置、结果如何"，供以后算个性化推荐
             try
@@ -1326,6 +1327,41 @@ public sealed class MainForm : Form
 
     private string _powerWarn = "";
 
+    /// <summary>热阻趋势：本局 (CPU 平均温度 − 26°C) / CPU 平均功耗，并与首次基线比较。</summary>
+    private string ThermalTrendLine()
+    {
+        try
+        {
+            double r = _stats.ThermalResistance;
+            if (r <= 0) return "";
+            string path = Path.Combine(_root, "data", "thermal-baseline.txt");
+            double baseline = 0;
+            if (File.Exists(path))
+            {
+                string[] parts = File.ReadAllText(path).Trim().Split(',');
+                double.TryParse(parts[0], System.Globalization.NumberStyles.Float,
+                                System.Globalization.CultureInfo.InvariantCulture, out baseline);
+            }
+            if (baseline <= 0)
+            {
+                File.WriteAllText(path, r.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) +
+                                        "," + DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
+                                  new System.Text.UTF8Encoding(false));
+                baseline = r;
+            }
+            string verdict;
+            if (r <= baseline * 1.12) verdict = I18n.L("正常", "normal");
+            else if (r <= baseline * 1.30) verdict = I18n.L("略差于基线", "slightly worse than baseline");
+            else verdict = I18n.L("明显变差，建议检查散热（硅脂 / 风扇 / 铜管）", "clearly worse - check paste, fans or heat pipes");
+
+            return I18n.L("  热阻估算 : ", "  Thermal resistance : ") + r.ToString("0.00") + " °C/W" +
+                   I18n.L("（CPU 平均 ", " (CPU avg ") + _stats.CpuTempAvg.ToString("0.0") + "°C / " +
+                   _stats.CpuPowerAvg.ToString("0.0") + "W" +
+                   I18n.L("；基线 ", "; baseline ") + baseline.ToString("0.00") + I18n.L("，", ", ") + verdict + "）";
+        }
+        catch { return ""; }
+    }
+
     private string BatteryLine()
     {
         if (_battVMin <= 0) return "";
@@ -1420,7 +1456,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.49  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.50  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
@@ -1825,7 +1861,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.49\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.50\n\n" +
             I18n.L("【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n",
                    "[What it is]\nA lightweight local monitor and crash-forensics tool: while a game runs it records GPU and CPU temperature, power, clock and usage,\n") +
             I18n.L("游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n",
@@ -1848,7 +1884,7 @@ public sealed class MainForm : Form
                    "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
             I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
                    "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
-            I18n.L("版本: v7.49 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
+            I18n.L("版本: v7.50 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2305,7 +2341,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.49 (C#)";
+        d.Version = "v7.50 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

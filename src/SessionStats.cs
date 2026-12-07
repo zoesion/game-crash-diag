@@ -11,6 +11,7 @@ public sealed class SessionStats
     public int Samples;
     public double GpuTempSum, GpuTempMax = double.MinValue, CpuTempSum, CpuTempMax = double.MinValue, CpuTempMin = double.MaxValue;
     public double PowerSum, PowerMax;
+    public double CpuPowerSum;              // 用于估算热阻
     public double ClockSum, ClockMin = double.MaxValue, ClockMax;
     public double UtilSum, UtilMax;
     public double VramMax;
@@ -22,7 +23,7 @@ public sealed class SessionStats
     public void Reset()
     {
         Samples = 0;
-        GpuTempSum = CpuTempSum = PowerSum = ClockSum = UtilSum = CpuUtilSum = CpuFreqSum = 0;
+        GpuTempSum = CpuTempSum = PowerSum = ClockSum = UtilSum = CpuUtilSum = CpuFreqSum = CpuPowerSum = 0;
         GpuTempMax = CpuTempMax = PowerMax = ClockMax = UtilMax = VramMax = CpuUtilMax = CpuFreqMax = 0;
         CpuTempMin = double.MaxValue; ClockMin = double.MaxValue; CpuFreqMin = double.MaxValue;
         TempWallSamples = PowerWallSamples = HotCpuSamples = HotCpu90Samples = HotGpuSamples = VramTightSamples = 0;
@@ -30,7 +31,7 @@ public sealed class SessionStats
     }
 
     public void Add(double gpuTemp, double power, double clock, double util, double vramMb,
-                    double cpuTemp, double cpuUtil, double cpuFreq, int activeCores, ulong throttle)
+                    double cpuTemp, double cpuUtil, double cpuFreq, int activeCores, ulong throttle, double cpuPower)
     {
         Samples++;
         if (gpuTemp > 0)
@@ -64,6 +65,7 @@ public sealed class SessionStats
             if (cpuFreq > CpuFreqMax) CpuFreqMax = cpuFreq;
             if (cpuFreq < CpuFreqMin) CpuFreqMin = cpuFreq;
         }
+        if (cpuPower > 0) CpuPowerSum += cpuPower;
         if (activeCores > ActiveCoresMax) ActiveCoresMax = activeCores;
         // 0x20 SwThermal / 0x40 HwThermal 才是温度墙；0x4 是 SwPowerCap
         if ((throttle & 0x40UL) != 0 || (throttle & 0x20UL) != 0) TempWallSamples++;
@@ -73,6 +75,10 @@ public sealed class SessionStats
     public double GpuTempAvg { get { return Samples > 0 ? GpuTempSum / Samples : 0; } }
     public double CpuTempAvg { get { return Samples > 0 ? CpuTempSum / Samples : 0; } }
     public double PowerAvg { get { return Samples > 0 ? PowerSum / Samples : 0; } }
+    public double CpuPowerAvg { get { return Samples > 0 ? CpuPowerSum / Samples : 0; } }
+
+    /// <summary>热阻估算 (平均温度 − 室温) / 平均功耗，室温按 26°C。</summary>
+    public double ThermalResistance { get { return CpuPowerAvg > 15 ? (CpuTempAvg - 26.0) / CpuPowerAvg : 0; } }
     public double ClockAvg { get { return Samples > 0 ? ClockSum / Samples : 0; } }
     public double UtilAvg { get { return Samples > 0 ? UtilSum / Samples : 0; } }
     public double CpuUtilAvg { get { return Samples > 0 ? CpuUtilSum / Samples : 0; } }

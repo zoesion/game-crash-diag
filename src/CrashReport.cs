@@ -230,6 +230,7 @@ public static class CrashReport
         public string BatteryLine = "";
         public int GpuFaults;
         public string GraphicsSettings = "";
+        public string ThermalLine = "";      // 热阻趋势（可选）
     }
 
     public static string Write(string root, ReportInput input)
@@ -292,6 +293,7 @@ public static class CrashReport
             sb.AppendLine("  " + input.Stats.How() + I18n.L("，时长 ", ", duration ") + Math.Round(dur.TotalMinutes, 1) + I18n.L(" 分钟", " min"));
             sb.Append(input.Stats.Summary());
             sb.AppendLine(string.Format(I18n.L("  显卡报错 : {0} 条（TDR / SM 异常）", "  GPU faults : {0} (TDR / SM errors)"), input.GpuFaults));
+            if (!string.IsNullOrEmpty(input.ThermalLine)) sb.AppendLine(input.ThermalLine);
             sb.AppendLine();
 
             sb.AppendLine(I18n.L("  --- 注意事项 ---", "  --- Watch out for ---"));
