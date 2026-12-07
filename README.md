@@ -25,6 +25,51 @@
 
 完整排查与数据：[docs/诊断结论-BF6闪退.md](docs/诊断结论-BF6闪退.md)
 
+## 推荐值：用得越多越准
+
+装完不会给你一组拍脑袋的数字，而是**用你自己的历史对局推算**。每局结束写一条记录到 `data\profile.csv`：
+
+```
+时间, 游戏, GPU上限, PL1, PL2, CPU平均, CPU最高, GPU平均, GPU最高, 报错, 崩溃, 分钟
+2026-12-07 02:32,bf6,1700,55,75,81.9,99.0,59.2,62.0,0,0,78.9
+```
+
+### GPU 频率上限：存活阶梯
+
+把历史上用过的每个上限分组，统计**局数 / 累计分钟 / 崩溃次数**，取"0 崩溃且累计 ≥30 分钟"的最高一档：
+
+```
+1700：5 局 / 320 分钟 / 0 崩   ← 推荐
+1800：1 局 / 18 分钟  / 0 崩   （时长不够，不算数）
+1900：2 局 / 40 分钟  / 1 崩   （崩过，排除）
+  ↓
+还会提示：下个可试档位 1750（暂无数据）
+```
+
+### CPU 功耗：温度分布
+
+读最近一局的温度分布，而不是单个峰值（尖刺会误判）：平均、95 分位、超过 90°C 的占比。
+
+| 条件 | 建议 |
+|---|---|
+| 平均 ≥88°C 或 >90°C 占比 ≥25% | 下调一档（-5/-10W） |
+| 平均 ≤82°C 且 95 分位 ≤90°C 且 >90°C 占比 ≤5% | 上调一档（+5/+10W） |
+| 其它 | 保持 |
+
+### 为什么"用得越多越可靠"
+
+- 每个结论都带**样本量**：`上一局 55/75W：平均 82°C、95 分位 92°C、超 90°C 占 9%（79 分钟）`
+- 采样点不足 100 个时直接说"数据不足"，不给数字
+- 局数越多、单局越长，"0 崩溃"这个结论越可信；只有 1 局时它会偏保守
+- **按游戏分开统计**：战地和 CS2 的负载不同，混在一起会互相污染
+- 全部在本机计算，**不上传任何数据**
+
+### 推荐值怎么用
+
+托盘菜单 → 性能与游戏 → CPU 功耗限制 → **推荐值（按游戏统计）**，勾选后应用；GPU 那边同理，弹窗里能看到依据。
+
+---
+
 ## 截图 · Screenshots
 
 ![主界面：游戏记录中](docs/main.png)
@@ -57,6 +102,13 @@ A Windows 10/11 tool for people whose games die with `DXGI_ERROR_DEVICE_HUNG` (`
 ![English main window](docs/main.en.png)
 
 *English UI: same window with the language set to English.*
+
+**Recommendations are computed from your own sessions, not hard-coded.** Each finished session appends one row to
+`data\profile.csv` (cap, PL1/PL2, temperatures, faults, crash flag, minutes). The GPU suggestion is a survival ladder -
+the highest cap whose sessions never crashed and ran at least 30 minutes in total - and it names the next untested step.
+The CPU suggestion reads the latest session's temperature distribution (average, 95th percentile, share above 90 C) and
+moves one step up, holds, or moves one step down. Everything shows its sample count, refuses to guess below 100 samples,
+is counted per game, and never leaves the machine.
 
 On one MSI GE76 (i9-12900HK + RTX 3080 Ti Laptop) this combination changed "crashes within 20-30 minutes" into
 "79 minutes, zero GPU faults, 77-84 °C". Numbers and the full investigation:
@@ -125,7 +177,7 @@ JSON 接口：            http://<电脑IP>:8765/api
 | **崩溃取证** | 自动区分「崩溃」和「正常退出」，只对真崩溃告警 |
 | **GPU 降频** | 提权助手写 `nvidia-smi -lgc`，按游戏生效，退出自动解除 |
 | **CPU 降功耗** | 写 MSR 0x610（PL1/PL2 + 1 秒时间窗），按游戏生效 |
-| **推荐值** | 按本机历史对局统计：GPU 取"0 崩溃的最高档"，CPU 按温度分布建议 |
+| **推荐值** | 按本机历史对局推算：GPU 取"0 崩溃的最高档"，CPU 按温度分布建议；样本越多越准 |
 | **网页监控** | 局域网 8765 端口，手机浏览器看实时曲线（只读） |
 | **热阻趋势** | 每局报告附带 `°C/W`，保养前后可对比散热是否退化 |
 | **A 卡 / 核显支持** | 内置 LibreHardwareMonitor，AMD、Intel 也能读温度功耗频率 |
@@ -579,7 +631,7 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 
 **中文**：游戏崩溃诊断、DXGI_ERROR_DEVICE_HUNG、0x887A0006、0x887A0005、显卡驱动 TDR、nvlddmkm、游戏闪退、
 显卡降频、GPU 锁频、CPU 功耗限制、PL1 PL2、MSR 0x610、降压、功耗墙、温度墙、温度监控、功耗监控、局域网监控、
-手机看温度、硬件诊断、崩溃报告、游戏本散热、Windows 游戏工具
+手机看温度、硬件诊断、崩溃报告、游戏本散热、Windows 游戏工具、推荐值、自动调参、个性化
 
 **English**: game crash diagnostics, DXGI_ERROR_DEVICE_HUNG, 0x887A0006, 0x887A0005, TDR, nvlddmkm, GPU downclock,
 GPU clock cap, nvidia-smi -lgc, CPU power limit, PL1 PL2, MSR 0x610, undervolt, power wall, thermal throttling,
