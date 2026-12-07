@@ -273,7 +273,7 @@ public sealed class GpuControlForm : Form
                 if (dlg.ShowDialog(this) == DialogResult.OK) _txtClock.Text = r.CapMhz.ToString();
             }
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, I18n.L("推荐值", "Recommendation")); }
+        catch (Exception ex) { UiBox.Show(this, ex.Message, I18n.L("推荐值", "Recommendation")); }
     }
 
     private void OnOk(object sender, EventArgs e)
@@ -310,7 +310,7 @@ public sealed class GpuControlForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, I18n.L("扫描游戏失败：", "Game scan failed: ") + ex.Message, I18n.L("游戏选择", "Game selection"));
+            UiBox.Show(this, I18n.L("扫描游戏失败：", "Game scan failed: ") + ex.Message, I18n.L("游戏选择", "Game selection"));
         }
     }
 }

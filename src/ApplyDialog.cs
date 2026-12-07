@@ -38,12 +38,14 @@ public sealed class ApplyDialog : Form
         ClientSize = new Size(S(470), S(300));
         int left = S(18);
 
+        bool plain = string.IsNullOrEmpty(headline);
         var lblHead = new Label();
         lblHead.Text = headline;
         lblHead.Font = new Font("Microsoft YaHei UI", 12f, FontStyle.Bold);
         lblHead.ForeColor = CText;
         lblHead.AutoSize = true;
         lblHead.Location = new Point(left, S(18));
+        lblHead.Visible = !plain;
         Controls.Add(lblHead);
 
         var txt = new TextBox();
@@ -57,7 +59,8 @@ public sealed class ApplyDialog : Form
         txt.Text = body;
         txt.TabStop = false;
         txt.Select(0, 0);
-        txt.Bounds = new Rectangle(left, S(58), S(434), S(186));
+        int bodyTop = plain ? S(22) : S(58);
+        txt.Bounds = new Rectangle(left, bodyTop, S(434), plain ? S(222) : S(186));
         Controls.Add(txt);
 
         var btnApply = new Button();

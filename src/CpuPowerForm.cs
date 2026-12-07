@@ -211,7 +211,7 @@ public sealed class CpuPowerForm : Form
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 if (dlg.Selected.Count == 0)
                 {
-                    MessageBox.Show(this, I18n.L("没有勾选任何游戏。", "Nothing selected."), I18n.L("推荐值", "Recommendation"));
+                    UiBox.Show(this, I18n.L("没有勾选任何游戏。", "Nothing selected."), I18n.L("推荐值", "Recommendation"));
                     return;
                 }
 
@@ -232,14 +232,14 @@ public sealed class CpuPowerForm : Form
                 CpuPower.Save(_chkEnable.Checked, (int)_numPl1.Value, (int)_numPl2.Value,
                               (int)_numIdle1.Value, (int)_numIdle2.Value, _txtGames.Text.Trim());
 
-                MessageBox.Show(this, I18n.L("已写入按游戏的推荐值：", "Applied per-game values:") + "\r\n\r\n" + sb.ToString() +
+                UiBox.Show(this, I18n.L("已写入按游戏的推荐值：", "Applied per-game values:") + "\r\n\r\n" + sb.ToString() +
                     "\r\n" + I18n.L("下一局开始时按对应游戏生效。", "They take effect at that game's next start."),
                     I18n.L("推荐值", "Recommendation"));
             }
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, I18n.L("推荐值", "Recommendation"));
+            UiBox.Show(this, ex.Message, I18n.L("推荐值", "Recommendation"));
         }
     }
     private void OnPickGames(object sender, EventArgs e)
@@ -259,7 +259,7 @@ public sealed class CpuPowerForm : Form
                     _txtGames.Text = string.Join(", ", picker.SelectedKeys.ToArray());
             }
         }
-        catch (Exception ex) { MessageBox.Show(this, I18n.L("扫描游戏失败：", "Scan failed: ") + ex.Message, I18n.L("选择游戏", "Pick games")); }
+        catch (Exception ex) { UiBox.Show(this, I18n.L("扫描游戏失败：", "Scan failed: ") + ex.Message, I18n.L("选择游戏", "Pick games")); }
     }
 
     private void OnGetThrottleStop(object sender, EventArgs e)
@@ -270,7 +270,7 @@ public sealed class CpuPowerForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, I18n.L("打不开浏览器：", "Could not open browser: ") + ex.Message, "ThrottleStop");
+            UiBox.Show(this, I18n.L("打不开浏览器：", "Could not open browser: ") + ex.Message, "ThrottleStop");
         }
     }
 

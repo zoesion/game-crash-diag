@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.51";
+    public const string AppVersion = "v7.52";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -1456,7 +1456,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.51  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.52  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
@@ -1795,7 +1795,7 @@ public sealed class MainForm : Form
 
     private void ClearAllData()
     {
-        var ans = MessageBox.Show(I18n.T("ClearAsk", "确定清空全部历史数据？会删除 logs 和 reports 里的所有文件，不可恢复。"),
+        var ans = UiBox.Show(I18n.T("ClearAsk", "确定清空全部历史数据？会删除 logs 和 reports 里的所有文件，不可恢复。"),
             Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
         if (ans != DialogResult.Yes) return;
         _timer.Stop();
@@ -1861,7 +1861,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.51\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.52\n\n" +
             I18n.L("【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n",
                    "[What it is]\nA lightweight local monitor and crash-forensics tool: while a game runs it records GPU and CPU temperature, power, clock and usage,\n") +
             I18n.L("游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n",
@@ -1884,7 +1884,7 @@ public sealed class MainForm : Form
                    "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
             I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
                    "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
-            I18n.L("版本: v7.51 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
+            I18n.L("版本: v7.52 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1938,7 +1938,7 @@ public sealed class MainForm : Form
 
     private void RunDxRepair()
     {
-        var ans = MessageBox.Show(
+        var ans = UiBox.Show(
             I18n.L("将用管理员权限运行系统文件检查：\n\nDISM /Online /Cleanup-Image /RestoreHealth\n\n这可能需要几分钟，确定继续？",
                    "This runs a system file check as administrator:\n\nDISM /Online /Cleanup-Image /RestoreHealth\n\nIt can take a few minutes. Continue?"),
             Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
@@ -1950,7 +1950,7 @@ public sealed class MainForm : Form
             { Verb = "runas", UseShellExecute = true };
             Process.Start(psi);
         }
-        catch (Exception ex) { MessageBox.Show(I18n.L("启动失败: ", "Start failed: ") + ex.Message, Text); }
+        catch (Exception ex) { UiBox.Show(I18n.L("启动失败: ", "Start failed: ") + ex.Message, Text); }
     }
 
     private string _updateLatestTag = null;
@@ -2068,7 +2068,7 @@ public sealed class MainForm : Form
             {
                 _lblHint.Text = I18n.L("检查更新失败：", "Update check failed: ") + (r != null ? r.Error : I18n.L("未知错误", "unknown error"));
                 _lblHint.ForeColor = CWarn;
-                MessageBox.Show(I18n.L("检查更新失败：\r\n\r\n", "Update check failed: \r\n\r\n") + (r != null ? r.Error : I18n.L("未知错误", "unknown error")) +
+                UiBox.Show(I18n.L("检查更新失败：\r\n\r\n", "Update check failed: \r\n\r\n") + (r != null ? r.Error : I18n.L("未知错误", "unknown error")) +
                     I18n.L("\r\n\r\n可以手动打开下载页：\r\n", "\r\n\r\nYou can open the download page manually:\r\n") + Updater.PageUrl, Text);
                 return;
             }
@@ -2076,13 +2076,20 @@ public sealed class MainForm : Form
             _lblHint.ForeColor = CDim;
             if (!r.IsNewer)
             {
-                MessageBox.Show(I18n.L("已经是最新版本。\r\n\r\n当前：", "Already up to date.\r\n\r\nCurrent: ") + AppVersion + I18n.L("\r\n最新：", "\r\nLatest: ") + r.LatestTag, Text,
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                int cmp = Updater.CompareVersions(r.LatestTag, AppVersion);
+                string head = cmp == 0
+                    ? I18n.L("已经是最新版本", "Already up to date")
+                    : I18n.L("本地版本比发布版新", "Local build is newer than the latest release");
+                string body = I18n.L("当前版本：", "Current: ") + AppVersion +
+                              I18n.L("\r\n发布版本：", "\r\nReleased: ") + r.LatestTag +
+                              (cmp < 0 ? I18n.L("\r\n\r\n（本地预览版，未发布到 GitHub）", "\r\n\r\n(local preview build, not published to GitHub)") : "");
+                using (var dlg = new ApplyDialog(Text, head, body, I18n.L("确定", "OK"), "", true, DialogResult.Cancel))
+                    dlg.ShowDialog(this);
                 return;
             }
             string msg = I18n.L("发现新版本 ", "New version available: ") + r.LatestTag + I18n.L("\r\n\r\n当前：", "\r\n\r\nCurrent: ") + AppVersion +
                          I18n.L("\r\n最新：", "\r\nLatest: ") + r.LatestTag + I18n.L("\r\n发布：", "\r\nPublished: ") + r.PublishedAt + I18n.L("\r\n\r\n要打开下载页吗？", "\r\n\r\nOpen the download page?");
-            if (MessageBox.Show(msg, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+            if (UiBox.Show(msg, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
             {
                 try { Process.Start(r.HtmlUrl); } catch { }
             }
@@ -2095,11 +2102,11 @@ public sealed class MainForm : Form
         string script = Path.Combine(_root, "uninstall6.ps1");
         if (!File.Exists(script))
         {
-            MessageBox.Show(I18n.L("找不到卸载脚本 uninstall6.ps1，请从安装目录手动删除。",
+            UiBox.Show(I18n.L("找不到卸载脚本 uninstall6.ps1，请从安装目录手动删除。",
                 "Uninstall script uninstall6.ps1 not found - delete the folder manually from the install directory."), Text);
             return;
         }
-        var ans = MessageBox.Show(I18n.L("确定要卸载本程序吗？日志和崩溃报告会保留。",
+        var ans = UiBox.Show(I18n.L("确定要卸载本程序吗？日志和崩溃报告会保留。",
             "Uninstall this app? Logs and crash reports are kept."), Text,
             MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
         if (ans != DialogResult.Yes) return;
@@ -2112,7 +2119,7 @@ public sealed class MainForm : Form
             _exitFlag = true;
             Close();
         }
-        catch (Exception ex) { MessageBox.Show(I18n.L("启动卸载程序失败: ", "Could not start the uninstaller: ") + ex.Message, Text); }
+        catch (Exception ex) { UiBox.Show(I18n.L("启动卸载程序失败: ", "Could not start the uninstaller: ") + ex.Message, Text); }
     }
 
     private void SwitchLanguage(string code)
@@ -2122,7 +2129,7 @@ public sealed class MainForm : Form
             string dir = Path.Combine(_root, "data");
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, "settings.ini"), "lang=" + code, new System.Text.UTF8Encoding(false));
-            var ans = MessageBox.Show(
+            var ans = UiBox.Show(
                 code == "en-US" ? "Language will be applied after restart. Restart now?" : "语言将在重启后生效，现在就重启吗？",
                 Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (ans != DialogResult.Yes) return;
@@ -2341,7 +2348,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.51 (C#)";
+        d.Version = "v7.52 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2489,7 +2496,7 @@ public sealed class MainForm : Form
                     RefreshCpuPowerMenu();
                     LogLine("cpu power saved: enabled=" + dlg.ResultEnabled + " pl=" + dlg.ResultPl1 + "/" + dlg.ResultPl2
                             + " idle=" + dlg.ResultIdle1 + "/" + dlg.ResultIdle2);
-                    MessageBox.Show(dlg.ResultEnabled
+                    UiBox.Show(dlg.ResultEnabled
                         ? I18n.L("已启用。\r\n游戏开始：PL ", "Enabled.\r\nOn game start: PL ") + dlg.ResultPl1 + "/" + dlg.ResultPl2 + I18n.L("W\r\n退出游戏：恢复 ", "W\r\nOn game exit: restore ") + dlg.ResultIdle1 + "/" + dlg.ResultIdle2 + "W"
                         : I18n.L("已关闭 CPU 功耗限制。", "CPU power limit disabled."), Text);
                 }
@@ -2543,7 +2550,7 @@ public sealed class MainForm : Form
                 {
                     WebPanel.Apply(dlg.ResultEnabled, dlg.ResultPort);
                     LogLine("web panel saved: enabled=" + dlg.ResultEnabled + " port=" + dlg.ResultPort);
-                    MessageBox.Show(dlg.ResultEnabled
+                    UiBox.Show(dlg.ResultEnabled
                         ? I18n.L("已保存，访问地址：\r\n\r\n", "Saved. Open: \r\n\r\n") + WebPanel.Url()
                         : I18n.L("已关闭监控页面。", "Monitor page disabled."), Text);
                 }
@@ -2572,7 +2579,7 @@ public sealed class MainForm : Form
             string path = Path.Combine(_root, "data", "temp-daily.csv");
             TempArchive.Rebuild(false);
             if (File.Exists(path)) System.Diagnostics.Process.Start("notepad.exe", "\"" + path + "\"");
-            else MessageBox.Show(I18n.L("温度档案还没有生成，等监控运行一天后再看。", "The temperature archive is not ready yet - check again after a day of monitoring."), Text);
+            else UiBox.Show(I18n.L("温度档案还没有生成，等监控运行一天后再看。", "The temperature archive is not ready yet - check again after a day of monitoring."), Text);
         }
         catch (Exception ex) { LogLine("temp archive open failed: " + ex.Message); }
     }
@@ -2691,14 +2698,14 @@ public sealed class MainForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(I18n.L("打开名单失败：", "Could not open the list: ") + ex.Message, Text);
+            UiBox.Show(I18n.L("打开名单失败：", "Could not open the list: ") + ex.Message, Text);
         }
     }
     private void ToggleAutoStart(ToolStripItem item)
     {
         if (!string.IsNullOrEmpty(_tag))
         {
-            MessageBox.Show(I18n.L("测试副本不注册开机自启，避免顶掉正式版。", "The test copy does not register auto-start, so it cannot replace the release build."), Text);
+            UiBox.Show(I18n.L("测试副本不注册开机自启，避免顶掉正式版。", "The test copy does not register auto-start, so it cannot replace the release build."), Text);
             return;
         }
         try
@@ -2709,16 +2716,16 @@ public sealed class MainForm : Form
                 if (key.GetValue(RunName) != null)
                 {
                     key.DeleteValue(RunName, false);
-                    MessageBox.Show(I18n.L("已关闭开机自动启动。", "Auto-start disabled."), Text);
+                    UiBox.Show(I18n.L("已关闭开机自动启动。", "Auto-start disabled."), Text);
                 }
                 else
                 {
                     key.SetValue(RunName, "\"" + Application.ExecutablePath + "\" -Tray");
-                    MessageBox.Show(I18n.L("已开启开机自动启动（启动后进托盘）。", "Auto-start enabled (it starts in the tray)."), Text);
+                    UiBox.Show(I18n.L("已开启开机自动启动（启动后进托盘）。", "Auto-start enabled (it starts in the tray)."), Text);
                 }
             }
         }
-        catch (Exception ex) { MessageBox.Show(I18n.L("修改失败: ", "Change failed: ") + ex.Message, Text); }
+        catch (Exception ex) { UiBox.Show(I18n.L("修改失败: ", "Change failed: ") + ex.Message, Text); }
     }
 
     private void PromoteTrayIcon()
@@ -2817,7 +2824,7 @@ public sealed class MainForm : Form
         {
             if (!string.IsNullOrEmpty(path) && File.Exists(path)) Process.Start("notepad.exe", "\"" + path + "\"");
         }
-        catch (Exception ex) { MessageBox.Show(I18n.L("打开失败: ", "Open failed: ") + ex.Message, Text); }
+        catch (Exception ex) { UiBox.Show(I18n.L("打开失败: ", "Open failed: ") + ex.Message, Text); }
     }
 
     private void ClearReportBanner()
@@ -2831,13 +2838,13 @@ public sealed class MainForm : Form
         try
         {
             string dir = Path.Combine(_root, "reports");
-            if (!Directory.Exists(dir)) { MessageBox.Show(I18n.L("还没有任何报告。", "No reports yet."), Text); return; }
+            if (!Directory.Exists(dir)) { UiBox.Show(I18n.L("还没有任何报告。", "No reports yet."), Text); return; }
             var files = new DirectoryInfo(dir).GetFiles("*.txt");
-            if (files.Length == 0) { MessageBox.Show(I18n.L("还没有任何报告。", "No reports yet."), Text); return; }
+            if (files.Length == 0) { UiBox.Show(I18n.L("还没有任何报告。", "No reports yet."), Text); return; }
             Array.Sort(files, delegate (FileInfo a, FileInfo b) { return b.LastWriteTime.CompareTo(a.LastWriteTime); });
             Process.Start("notepad.exe", "\"" + files[0].FullName + "\"");
         }
-        catch (Exception ex) { MessageBox.Show(I18n.L("打开失败: ", "Open failed: ") + ex.Message, Text); }
+        catch (Exception ex) { UiBox.Show(I18n.L("打开失败: ", "Open failed: ") + ex.Message, Text); }
     }
 
     /// <summary>Renders the tray hover popup with sample values (test hook).</summary>

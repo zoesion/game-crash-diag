@@ -172,11 +172,11 @@ public sealed class GamePickerForm : Form
             }
             Fill();
             if (added == 0 && lastError != null)
-                MessageBox.Show(this, I18n.L("没能识别：", "Not recognised: ") + lastError, I18n.L("拖入游戏", "Drop game"));
+                UiBox.Show(this, I18n.L("没能识别：", "Not recognised: ") + lastError, I18n.L("拖入游戏", "Drop game"));
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, I18n.L("拖入失败：", "Drop failed: ") + ex.Message, I18n.L("拖入游戏", "Drop game"));
+            UiBox.Show(this, I18n.L("拖入失败：", "Drop failed: ") + ex.Message, I18n.L("拖入游戏", "Drop game"));
         }
     }
 
@@ -219,7 +219,7 @@ public sealed class GamePickerForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, I18n.L("打开说明失败：", "Could not open help: ") + ex.Message, I18n.L("说明", "Help"));
+            UiBox.Show(this, I18n.L("打开说明失败：", "Could not open help: ") + ex.Message, I18n.L("说明", "Help"));
         }
     }
 
