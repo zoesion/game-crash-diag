@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.57";
+    public const string AppVersion = "v7.58";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -1297,9 +1297,29 @@ public sealed class MainForm : Form
     private string _gpuNameFromHelper = "";
     private bool _gpuNameShown;
 
+    /// <summary>同一类型、5 分钟内已存在标记时不再重复添加（重启会造成重复）。</summary>
+    private bool HasNearMarker(DateTime t, string kind)
+    {
+        foreach (Marker mk in _markers)
+        {
+            if (string.Equals(mk.Kind, kind, StringComparison.OrdinalIgnoreCase)
+                && Math.Abs((mk.Time - t).TotalMinutes) <= 5) return true;
+        }
+        return false;
+    }
+
     private void RestoreHistory()
     {
-        _markers.AddRange(_store.LoadMarkers());
+        var loaded = _store.LoadMarkers();
+        loaded.Sort(delegate (Marker a, Marker b) { return a.Time.CompareTo(b.Time); });
+        foreach (Marker mk in loaded)
+        {
+            bool near = false;
+            foreach (Marker have in _markers)
+                if (string.Equals(have.Kind, mk.Kind, StringComparison.OrdinalIgnoreCase)
+                    && Math.Abs((have.Time - mk.Time).TotalMinutes) <= 5) { near = true; break; }
+            if (!near) _markers.Add(mk);
+        }
         int n = _store.LoadHistory(6.0, _maxPoints, _tTime, _gTemp, _gPower, _cTemp, _cFreq);
         for (int i = 0; i < n; i++) _cTime.Add(_tTime[_tTime.Count - n + i]);
         if (n > 0)
@@ -1456,7 +1476,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.57  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.58  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
@@ -1631,10 +1651,7 @@ public sealed class MainForm : Form
                         if (m.Kind == "gap") pen.DashStyle = DashStyle.Dash;
                         g.DrawLine(pen, x, 4, x, bmp.Height - 4);
                     }
-                    string txt = !string.IsNullOrEmpty(m.Note) ? m.Note
-                               : m.Kind == "crash" ? I18n.T("MarkerCrash", "崩溃")
-                               : m.Kind == "down" ? I18n.T("MarkerDown", "宕机")
-                               : I18n.T("MarkerGap", "中断");
+                    string txt = MarkerText(m);
                     using (var brush = new SolidBrush(col))
                     {
                         SizeF sz = g.MeasureString(txt, font);
@@ -1903,7 +1920,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.57\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.58\n\n" +
             I18n.L("【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n",
                    "[What it is]\nA lightweight local monitor and crash-forensics tool: while a game runs it records GPU and CPU temperature, power, clock and usage,\n") +
             I18n.L("游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n",
@@ -1926,7 +1943,7 @@ public sealed class MainForm : Form
                    "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
             I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
                    "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
-            I18n.L("版本: v7.57 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
+            I18n.L("版本: v7.58 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2390,7 +2407,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.57 (C#)";
+        d.Version = "v7.58 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
