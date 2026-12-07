@@ -185,41 +185,41 @@ public sealed class GamePickerForm : Form
         try
         {
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("这个列表是干什么的");
-            sb.AppendLine("  勾选的游戏在启动时会自动给显卡频率上硬上限（默认 1700MHz），");
-            sb.AppendLine("  退出游戏时自动解除；不勾的游戏完全不受影响。");
+            sb.AppendLine(I18n.L("这个列表是干什么的", "What this list is for"));
+            sb.AppendLine(I18n.L("  勾选的游戏在启动时会自动给显卡频率上硬上限（默认 1700MHz），", "  Ticked games get a hard clock cap when they start (1700 MHz by default),"));
+            sb.AppendLine(I18n.L("  退出游戏时自动解除；不勾的游戏完全不受影响。", "  lifted automatically when the game exits; unticked games are unaffected."));
             sb.AppendLine();
-            sb.AppendLine("怎么添加游戏（三种方式）");
-            sb.AppendLine("  1. 直接勾选：列表来自本机已安装的 Steam / Epic 游戏，");
-            sb.AppendLine("     以及以前被检测到过的游戏，勾上即可。");
-            sb.AppendLine("  2. 拖快捷方式：把桌面上的游戏快捷方式（.lnk）、游戏 exe、");
-            sb.AppendLine("     或 Steam 链接文件（.url）拖进这个窗口，自动识别并勾选。");
-            sb.AppendLine("  3. 手动填进程名：回到“显卡控制”窗口，在“只对这些游戏生效”");
-            sb.AppendLine("     输入框里写进程名（支持 bf* 通配符，用逗号或竖线分隔）。");
+            sb.AppendLine(I18n.L("怎么添加游戏（三种方式）", "How to add games (three ways)"));
+            sb.AppendLine(I18n.L("  1. 直接勾选：列表来自本机已安装的 Steam / Epic 游戏，", "  1. Just tick: the list comes from Steam / Epic games installed on this PC,"));
+            sb.AppendLine(I18n.L("     以及以前被检测到过的游戏，勾上即可。", "     plus games detected before - tick one and you are done."));
+            sb.AppendLine(I18n.L("  2. 拖快捷方式：把桌面上的游戏快捷方式（.lnk）、游戏 exe、", "  2. Drag a shortcut: drag a desktop game shortcut (.lnk), a game exe,"));
+            sb.AppendLine(I18n.L("     或 Steam 链接文件（.url）拖进这个窗口，自动识别并勾选。", "     or a Steam .url file into this window to detect and tick it."));
+            sb.AppendLine(I18n.L("  3. 手动填进程名：回到“显卡控制”窗口，在“只对这些游戏生效”", "  3. Type a process name: back in “GPU Control”, under “Only applies to these games”"));
+            sb.AppendLine(I18n.L("     输入框里写进程名（支持 bf* 通配符，用逗号或竖线分隔）。", "     write the process name (bf* wildcards work; separate with commas or pipes)."));
             sb.AppendLine();
-            sb.AppendLine("不确定进程名怎么办");
-            sb.AppendLine("  · 先开游戏，任务管理器 → 详细信息 → 找到游戏那一行，");
-            sb.AppendLine("    名称去掉 .exe 就是进程名");
-            sb.AppendLine("  · Unreal 引擎的游戏通常叫 xxx-Win64-Shipping");
-            sb.AppendLine("  · 拿不准时优先选标注“已检测”的条目（本机真实抓到过的名字）");
+            sb.AppendLine(I18n.L("不确定进程名怎么办", "Not sure of the process name?"));
+            sb.AppendLine(I18n.L("  · 先开游戏，任务管理器 → 详细信息 → 找到游戏那一行，", "  · Start the game, Task Manager → Details → find the game's row;"));
+            sb.AppendLine(I18n.L("    名称去掉 .exe 就是进程名", "    drop .exe from the name and that is the process name"));
+            sb.AppendLine(I18n.L("  · Unreal 引擎的游戏通常叫 xxx-Win64-Shipping", "  · Unreal Engine games are usually named xxx-Win64-Shipping"));
+            sb.AppendLine(I18n.L("  · 拿不准时优先选标注“已检测”的条目（本机真实抓到过的名字）", "  · When unsure, prefer entries marked “detected” (names really seen on this PC)"));
             sb.AppendLine();
-            sb.AppendLine("怎么确认真的生效");
-            sb.AppendLine("  · 托盘菜单 → 性能与游戏：应显示“显卡控制：助手在线 · 上限 1700MHz");
-            sb.AppendLine("    · 生效于 bf6 · 已应用”");
-            sb.AppendLine("  · 退出游戏后日志写 gpu control: queued 'rgc'（已解除）");
-            sb.AppendLine("  · 网页 http://本机IP:8765/ 可看当前频率");
+            sb.AppendLine(I18n.L("怎么确认真的生效", "How to confirm it is working"));
+            sb.AppendLine(I18n.L("  · 托盘菜单 → 性能与游戏：应显示“显卡控制：助手在线 · 上限 1700MHz", "  · Tray menu → Performance & games: it should show “GPU control: helper online · cap 1700MHz"));
+            sb.AppendLine(I18n.L("    · 生效于 bf6 · 已应用”", "    · active for bf6 · applied”"));
+            sb.AppendLine(I18n.L("  · 退出游戏后日志写 gpu control: queued 'rgc'（已解除）", "  · After the game exits the log writes gpu control: queued 'rgc' (released)"));
+            sb.AppendLine(I18n.L("  · 网页 http://本机IP:8765/ 可看当前频率", "  · The web page http://<this PC's IP>:8765/ shows the current clock"));
             sb.AppendLine();
-            sb.AppendLine("注意");
-            sb.AppendLine("  · 启动器（Steam / EA / Epic 本身）不要勾，勾了没有意义");
-            sb.AppendLine("  · 名单外的游戏默认不锁；想“除名单外都锁”，回“显卡控制”");
-            sb.AppendLine("    勾上“名单外的游戏也锁频”");
-            sb.AppendLine("  · 名单为空 = 所有游戏都锁");
-            var dlg = new TextDialog("游戏选择说明", sb.ToString(), false, null);
+            sb.AppendLine(I18n.L("注意", "Notes"));
+            sb.AppendLine(I18n.L("  · 启动器（Steam / EA / Epic 本身）不要勾，勾了没有意义", "  · Do not tick launchers (Steam / EA / Epic themselves) - it does nothing"));
+            sb.AppendLine(I18n.L("  · 名单外的游戏默认不锁；想“除名单外都锁”，回“显卡控制”", "  · Games outside the list stay unlocked; to cap everything else, go back to “GPU Control”"));
+            sb.AppendLine(I18n.L("    勾上“名单外的游戏也锁频”", "    and tick “also cap games outside the list”"));
+            sb.AppendLine(I18n.L("  · 名单为空 = 所有游戏都锁", "  · Empty list = every game is capped"));
+            var dlg = new TextDialog(I18n.L("游戏选择说明", "Game Selection Help"), sb.ToString(), false, null);
             dlg.ShowDialog(this);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "打开说明失败：" + ex.Message, "说明");
+            MessageBox.Show(this, I18n.L("打开说明失败：", "Could not open help: ") + ex.Message, I18n.L("说明", "Help"));
         }
     }
 
@@ -293,7 +293,7 @@ public sealed class GamePickerForm : Form
             string key = text.Substring(open + 1, close - open - 1).Trim().ToLowerInvariant();
             if (e.NewValue == CheckState.Checked) _checked.Add(key);
             else _checked.Remove(key);
-            _lblCount.Text = "已勾选 " + _checked.Count + " 个";
+            _lblCount.Text = I18n.L("已勾选 ", "Selected ") + _checked.Count + I18n.L(" 个", "");
         }
         catch { }
     }

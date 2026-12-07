@@ -142,14 +142,14 @@ public static class GpuControl
     public static string StatusText()
     {
         if (!_enabled)
-            return "显卡控制：未启用（默认关闭）";
+            return I18n.L("显卡控制：未启用（默认关闭）", "GPU control: off (disabled by default)");
         if (_mode == "afterburner")
-            return string.Format("显卡控制：Afterburner 档位（游戏 {0} / 空闲 {1}）", _gameAbProfile, _idleAbProfile);
-        string helper = HelperAlive() ? "助手在线" : "助手未安装";
-        string scope = _onlyGames.Length == 0 ? "所有游戏" : (string.Join("/", _onlyGames) + (_fallbackAll ? "（其余也锁）" : "（仅名单）"));
-        string cap = _clockCapMhz > 0 ? ("上限 " + _clockCapMhz + "MHz") : "不限频";
+            return string.Format(I18n.L("显卡控制：Afterburner 档位（游戏 {0} / 空闲 {1}）", "GPU control: Afterburner profile (game {0} / idle {1})"), _gameAbProfile, _idleAbProfile);
+        string helper = HelperAlive() ? I18n.L("助手在线", "helper online") : I18n.L("助手未安装", "helper not installed");
+        string scope = _onlyGames.Length == 0 ? I18n.L("所有游戏", "all games") : (string.Join("/", _onlyGames) + (_fallbackAll ? I18n.L("（其余也锁）", " (others capped too)") : I18n.L("（仅名单）", " (list only)")));
+        string cap = _clockCapMhz > 0 ? (I18n.L("上限 ", "cap ") + _clockCapMhz + "MHz") : I18n.L("不限频", "no clock cap");
         string pl = _powerLimitW > 0 ? (" / " + _powerLimitW + "W") : "";
-        return string.Format("显卡控制：{0} · {1}{2} · 生效于 {3} · {4}", helper, cap, pl, scope, _applied ? "已应用" : "待命");
+        return string.Format(I18n.L("显卡控制：{0} · {1}{2} · 生效于 {3} · {4}", "GPU control: {0} · {1}{2} · for {3} · {4}"), helper, cap, pl, scope, _applied ? I18n.L("已应用", "applied") : I18n.L("待命", "idle"));
     }
 
     /// <summary>游戏开始：按设置限制频率/功耗。</summary>

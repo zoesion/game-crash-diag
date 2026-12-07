@@ -9,6 +9,7 @@ if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDi
 $files = (Get-ChildItem $src -Filter '*.cs' | ForEach-Object { '"' + $_.FullName + '"' }) -join ' '
 $argLine = @(
     '/nologo',
+    '/codepage:65001',
     '/target:winexe',
     '/platform:x64',
     '/optimize+',

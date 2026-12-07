@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -29,18 +29,18 @@ public sealed class TextDialog : Form
         box.Text = body;
         Controls.Add(box);
 
-        var btnCopy = MakeButton("复制报告", 380, 560, 110);
-        btnCopy.Click += (s, e) => { try { Clipboard.SetText(box.Text); btnCopy.Text = "已复制"; } catch { } };
+        var btnCopy = MakeButton(I18n.L("复制报告", "Copy report"), 380, 560, 110);
+        btnCopy.Click += (s, e) => { try { Clipboard.SetText(box.Text); btnCopy.Text = I18n.L("已复制", "Copied"); } catch { } };
         Controls.Add(btnCopy);
 
         if (showFixButton)
         {
-            var btnFix = MakeButton("修复 DirectX", 10, 560, 120);
+            var btnFix = MakeButton(I18n.L("修复 DirectX", "Fix DirectX"), 10, 560, 120);
             btnFix.Click += (s, e) => { if (onFix != null) onFix(); };
             Controls.Add(btnFix);
         }
 
-        var btnClose = MakeButton("关闭", 500, 560, 110);
+        var btnClose = MakeButton(I18n.L("关闭", "Close"), 500, 560, 110);
         btnClose.Click += (s, e) => Close();
         Controls.Add(btnClose);
     }

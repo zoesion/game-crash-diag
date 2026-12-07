@@ -137,6 +137,6 @@ public static class GameCatalog
     {
         string d = Display(key, chinese);
         if (string.Equals(d, key, StringComparison.OrdinalIgnoreCase)) return key;
-        return d + "（" + key + "）";
+        return d + I18n.L("（", " (") + key + I18n.L("）", ")");
     }
 }

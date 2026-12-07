@@ -122,23 +122,23 @@ public static class PowerProfile
     public static string StatusText()
     {
         int cur = ReadValue("PROCTHROTTLEMIN");
-        string state = cur >= 0 ? ("当前最小状态 " + cur + "%") : "读不到当前状态";
-        if (!_enabled) return "电源/CPU：未启用（" + state + "）";
-        return string.Format("电源/CPU：游戏 {0}%~{1}% · 睿频 {2} · {3}",
-            _gameMinPct, _gameMaxPct, BoostName(_gameBoostMode), _applied ? "已应用" : state);
+        string state = cur >= 0 ? (I18n.L("当前最小状态 ", "current min state ") + cur + "%") : I18n.L("读不到当前状态", "cannot read current state");
+        if (!_enabled) return I18n.L("电源/CPU：未启用（", "Power/CPU: off (") + state + I18n.L("）", ")");
+        return string.Format(I18n.L("电源/CPU：游戏 {0}%~{1}% · 睿频 {2} · {3}", "Power/CPU: in game {0}%~{1}% · boost {2} · {3}"),
+            _gameMinPct, _gameMaxPct, BoostName(_gameBoostMode), _applied ? I18n.L("已应用", "applied") : state);
     }
 
     public static string BoostName(int mode)
     {
         switch (mode)
         {
-            case 0: return "关闭";
-            case 1: return "开启";
-            case 2: return "激进";
-            case 3: return "高效激进";
-            case 4: return "高效开启";
-            case 5: return "保障";
-            case 6: return "极致";
+            case 0: return I18n.L("关闭", "Off");
+            case 1: return I18n.L("开启", "On");
+            case 2: return I18n.L("激进", "Aggressive");
+            case 3: return I18n.L("高效激进", "Efficient Aggressive");
+            case 4: return I18n.L("高效开启", "Efficient On");
+            case 5: return I18n.L("保障", "Guaranteed");
+            case 6: return I18n.L("极致", "Ultimate");
             default: return mode.ToString();
         }
     }

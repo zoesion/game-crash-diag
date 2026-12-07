@@ -58,7 +58,7 @@ public static class Recommender
             {
                 int cap = kv.Key, sessions = kv.Value[0], mins = kv.Value[1], crashes = kv.Value[2];
                 bool safe = crashes == 0 && mins >= 30;
-                notes.Append(cap + "：" + sessions + " 局/" + mins + " 分/" + (crashes == 0 ? "0 崩" : crashes + " 崩") + "；");
+                notes.Append(cap + I18n.L("：", ": ") + sessions + I18n.L(" 局/", " sessions / ") + mins + I18n.L(" 分/", " min / ") + (crashes == 0 ? I18n.L("0 崩", "0 crashes") : crashes + I18n.L(" 崩", " crashes")) + I18n.L("；", "; "));
                 if (safe && cap > best) { best = cap; bestSessions = sessions; bestMinutes = mins; }
             }
             if (best == 0) return null;
@@ -66,9 +66,10 @@ public static class Recommender
             var r = new GpuResult();
             r.CapMhz = best;
             r.Ok = true;
-            r.Reason = "阶梯统计：" + notes.ToString().TrimEnd('；') + " → 推荐 " + best + " MHz（" + bestSessions + " 局 " + bestMinutes + " 分钟 0 崩）";
+            r.Reason = I18n.L("阶梯统计：", "Ladder stats: ") + notes.ToString().TrimEnd('；', ';', ' ') + I18n.L(" → 推荐 ", " -> recommended ") + best + " MHz" +
+                       I18n.L("（", " (") + bestSessions + I18n.L(" 局 ", " sessions ") + bestMinutes + I18n.L(" 分钟 0 崩）", " min, 0 crashes)");
             int next = best + 50;
-            if (next <= 2000 && !caps.ContainsKey(next)) r.Reason += "；下个可试档位 " + next + "（暂无数据）";
+            if (next <= 2000 && !caps.ContainsKey(next)) r.Reason += I18n.L("；下个可试档位 ", "; next ladder step to try ") + next + I18n.L("（暂无数据）", " (no data yet)");
             return r;
         }
         catch { return null; }
@@ -82,7 +83,7 @@ public static class Recommender
             var ladder = GpuLadder(root);
             if (ladder != null && ladder.Ok) return ladder;
             string reports = Path.Combine(root, "reports");
-            if (!Directory.Exists(reports)) { r.Reason = "还没有报告数据，先用默认 1700"; r.CapMhz = 1700; return r; }
+            if (!Directory.Exists(reports)) { r.Reason = I18n.L("还没有报告数据，先用默认 1700", "No reports yet - starting from the default 1700"); r.CapMhz = 1700; return r; }
 
             int cleanMax = 0, cleanCount = 0;
             int crashPeak = 0, crashCount = 0;
@@ -124,12 +125,12 @@ public static class Recommender
             if (cleanMax > 0)
             {
                 cap = Round25(cleanMax - 25);
-                reason = "0 报错的对局里最高 " + cleanMax + " MHz（" + cleanCount + " 局）";
+                reason = I18n.L("0 报错的对局里最高 ", "Highest in clean sessions: ") + cleanMax + " MHz" + I18n.L("（", " (") + cleanCount + I18n.L(" 局）", " sessions)");
             }
             else
             {
                 cap = 1700;
-                reason = "还没有 0 报错的对局记录，先用默认 1700";
+                reason = I18n.L("还没有 0 报错的对局记录，先用默认 1700", "No clean sessions recorded yet - starting from the default 1700");
             }
             if (crashPeak > 0 && crashCount > 0)
             {
@@ -137,7 +138,7 @@ public static class Recommender
                 if (limit < cap)
                 {
                     cap = limit;
-                    reason += "；崩溃局峰值 " + crashPeak + " MHz（" + crashCount + " 局），再低 150";
+                    reason += I18n.L("；崩溃局峰值 ", "; crash-session peak ") + crashPeak + " MHz" + I18n.L("（", " (") + crashCount + I18n.L(" 局），再低 150", " sessions), lowered another 150");
                 }
             }
             if (cap < 1500) cap = 1500;
@@ -150,7 +151,7 @@ public static class Recommender
         catch (Exception ex)
         {
             r.CapMhz = 1700;
-            r.Reason = "计算失败（" + ex.Message + "），用默认 1700";
+            r.Reason = I18n.L("计算失败（", "Calculation failed (") + ex.Message + I18n.L("），用默认 1700", ") - using the default 1700");
             return r;
         }
     }
@@ -205,7 +206,7 @@ public static class Recommender
                 System.Collections.Generic.List<string[]> rows;
                 if (!hist.TryGetValue(game, out rows) || rows.Count == 0)
                 {
-                    rec.Reason = "还没有对局记录（打一局后就会有）";
+                    rec.Reason = I18n.L("还没有对局记录（打一局后就会有）", "No sessions recorded yet (play one game and it appears)");
                     list.Add(rec);
                     continue;
                 }
@@ -213,7 +214,7 @@ public static class Recommender
                 rec.Sessions = rows.Count;
                 string[] last = rows[rows.Count - 1];
                 int pl1, pl2;
-                if (!int.TryParse(last[3], out pl1) || !int.TryParse(last[4], out pl2)) { rec.Reason = "配置解析失败"; list.Add(rec); continue; }
+                if (!int.TryParse(last[3], out pl1) || !int.TryParse(last[4], out pl2)) { rec.Reason = I18n.L("配置解析失败", "Could not parse the saved config"); list.Add(rec); continue; }
 
                 // 用最近一局的遥测分布判断，而不是单个最高值（瞬时尖刺不代表持续过热）
                 double avg = 0, p95 = 0, share90 = 0, minutes = 0;
@@ -238,16 +239,18 @@ public static class Recommender
 
                 int sug1 = pl1, sug2 = pl2;
                 string verdict;
-                if (avg >= 88 || share90 >= 25) { sug1 = pl1 - 5; sug2 = pl2 - 10; verdict = "持续偏热，建议下调一档"; }
-                else if (avg <= 82 && share90 <= 5 && p95 <= 90) { sug1 = pl1 + 5; sug2 = pl2 + 10; verdict = "余量充足，可上调一档"; }
-                else { verdict = "温度合适，保持"; }
+                if (avg >= 88 || share90 >= 25) { sug1 = pl1 - 5; sug2 = pl2 - 10; verdict = I18n.L("持续偏热，建议下调一档", "Sustained heat - step down one notch"); }
+                else if (avg <= 82 && share90 <= 5 && p95 <= 90) { sug1 = pl1 + 5; sug2 = pl2 + 10; verdict = I18n.L("余量充足，可上调一档", "Plenty of headroom - step up one notch"); }
+                else { verdict = I18n.L("温度合适，保持", "Temperature is fine - keep it"); }
 
                 if (sug1 < 35) sug1 = 35;
                 if (sug1 > 110) sug1 = 110;
                 if (sug2 < sug1 + 10) sug2 = sug1 + 10;
 
                 rec.Pl1 = sug1; rec.Pl2 = sug2; rec.Ok = true;
-                rec.Reason = string.Format("上一局 {0}/{1}W：平均 {2:0}°C、95 分位 {3:0}°C、超 90°C 占 {4:0}%（{5:0} 分钟）→ {6}",
+                rec.Reason = string.Format(I18n.L(
+                    "上一局 {0}/{1}W：平均 {2:0}°C、95 分位 {3:0}°C、超 90°C 占 {4:0}%（{5:0} 分钟）→ {6}",
+                    "Last session {0}/{1}W: avg {2:0}°C, p95 {3:0}°C, {4:0}% above 90°C ({5:0} min) -> {6}"),
                     pl1, pl2, avg, p95, share90, minutes, verdict);
                 list.Add(rec);
             }
@@ -441,7 +444,9 @@ public static class Recommender
             var rr = new CpuResult();
             rr.Resistance = fb;
             rr.AvgTemp = targetTemp; rr.AvgPower = budget;
-            rr.Reason = string.Format("二元回归（{0} 个采样点）：T = {1:0.0} + {2:0.00}×Pcpu + {3:0.00}×Pgpu；按显卡 {4:0}W，目标 {5}°C 对应 CPU {6:0}W",
+            rr.Reason = string.Format(I18n.L(
+                "二元回归（{0} 个采样点）：T = {1:0.0} + {2:0.00}×Pcpu + {3:0.00}×Pgpu；按显卡 {4:0}W，目标 {5}°C 对应 CPU {6:0}W",
+                "Two-variable fit ({0} samples): T = {1:0.0} + {2:0.00}xPcpu + {3:0.00}xPgpu; at {4:0}W GPU, a {5}°C target means {6:0}W CPU"),
                 rows.Count, fa, fb, fc, typicalGpu, targetTemp, budget);
             result = rr;
             return true;
@@ -524,7 +529,9 @@ public static class Recommender
                         var rr = new CpuResult();
                         rr.Pl1 = pl1b; rr.Pl2 = pl2b; rr.Resistance = res2;
                         rr.AvgTemp = st / sn; rr.AvgPower = sp / sn; rr.Ok = true;
-                        rr.Reason = string.Format("用最近 {0} 个采样点：平均 {1:0}°C / {2:0}W → 热阻 {3:0.00} °C/W；按 ×{4:0.00} 热点系数，目标 {5}°C 对应 {6:0}W",
+                        rr.Reason = string.Format(I18n.L(
+                            "用最近 {0} 个采样点：平均 {1:0}°C / {2:0}W → 热阻 {3:0.00} °C/W；按 ×{4:0.00} 热点系数，目标 {5}°C 对应 {6:0}W",
+                            "Last {0} samples: avg {1:0}°C / {2:0}W -> thermal resistance {3:0.00} °C/W; with a {4:0.00}x hotspot factor, a {5}°C target means {6:0}W"),
                             sn, rr.AvgTemp, rr.AvgPower, res2, SafetyFactor, targetTemp, allowed2);
                         return rr;
                     }
@@ -567,8 +574,8 @@ public static class Recommender
             if (n < 3 || strong < 3)
             {
                 r.Reason = strong < 3
-                    ? "负载不足（需要持续 ≥35W 的 CPU 负载；请进游戏后重试），先用默认 55/75"
-                    : "采样不足（游戏没在跑？），先用默认 55/75";
+                    ? I18n.L("负载不足（需要持续 ≥35W 的 CPU 负载；请进游戏后重试），先用默认 55/75", "Not enough load (needs a sustained >=35W CPU load; retry while in game) - starting from the default 55/75")
+                    : I18n.L("采样不足（游戏没在跑？），先用默认 55/75", "Not enough samples (is the game running?) - starting from the default 55/75");
                 r.Pl1 = 55; r.Pl2 = 75;
                 return r;
             }
@@ -593,14 +600,16 @@ public static class Recommender
             r.AvgTemp = t;
             r.AvgPower = p;
             r.Ok = true;
-            r.Reason = string.Format("实测 {0:0}°C / {1:0}W → 热阻 {2:0.00} °C/W；按 ×{3:0.00} 热点系数，目标 {4}°C 对应 {5:0}W",
+            r.Reason = string.Format(I18n.L(
+                "实测 {0:0}°C / {1:0}W → 热阻 {2:0.00} °C/W；按 ×{3:0.00} 热点系数，目标 {4}°C 对应 {5:0}W",
+                "Measured {0:0}°C / {1:0}W -> thermal resistance {2:0.00} °C/W; with a {3:0.00}x hotspot factor, a {4}°C target means {5:0}W"),
                 t, p, res, SafetyFactor, targetTemp, allowed);
             return r;
         }
         catch (Exception ex)
         {
             r.Pl1 = 55; r.Pl2 = 75;
-            r.Reason = "计算失败（" + ex.Message + "），用默认 55/75";
+            r.Reason = I18n.L("计算失败（", "Calculation failed (") + ex.Message + I18n.L("），用默认 55/75", ") - using the default 55/75");
             return r;
         }
     }

@@ -68,9 +68,9 @@ public static class GameDetect
                 foreach (System.Diagnostics.ProcessModule m in p.Modules)
                 {
                     string n = m.ModuleName.ToLowerInvariant();
-                    if (n.Contains("nvngx_dlssg")) AddOnce(found, "DLSS 帧生成");
-                    else if (n.Contains("nvngx_dlssd")) AddOnce(found, "DLSS 光线重建");
-                    else if (n.Contains("nvngx_dlss")) AddOnce(found, "DLSS 超分辨率");
+                    if (n.Contains("nvngx_dlssg")) AddOnce(found, I18n.L("DLSS 帧生成", "DLSS Frame Generation"));
+                    else if (n.Contains("nvngx_dlssd")) AddOnce(found, I18n.L("DLSS 光线重建", "DLSS Ray Reconstruction"));
+                    else if (n.Contains("nvngx_dlss")) AddOnce(found, I18n.L("DLSS 超分辨率", "DLSS Super Resolution"));
                     else if (n.Contains("nvngx")) AddOnce(found, "DLSS");
                     else if (n.Contains("sl.reflex") || n.Contains("nvreflex")) AddOnce(found, "Reflex");
                 }

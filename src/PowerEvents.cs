@@ -140,62 +140,62 @@ public sealed class PowerEvents
 
             int total = 0;
             foreach (var kv in byId) total += kv.Value;
-            sb.AppendLine("=== 显卡驱动报错（最近 " + hours + " 小时）===");
+            sb.AppendLine(I18n.L("=== 显卡驱动报错（最近 " + hours + " 小时）===", "=== GPU driver errors (last " + hours + " h) ==="));
             sb.AppendLine();
-            sb.AppendLine("  总计: " + total + " 条");
+            sb.AppendLine(I18n.L("  总计: ", "  Total: ") + total + I18n.L(" 条", " events"));
             sb.AppendLine();
-            sb.AppendLine("  按类型:");
+            sb.AppendLine(I18n.L("  按类型:", "  By type:"));
             int tdr = 0, sm = 0, other = 0;
             foreach (var kv in byId)
             {
-                string name = "其他";
-                if (kv.Key == 153) { name = "TDR 重置（显卡挂死被重置）"; tdr += kv.Value; }
-                else if (kv.Key == 13) { name = "SM 异常（流处理器计算错误）"; sm += kv.Value; }
-                else if (kv.Key == 14) { name = "显存/引擎异常"; other += kv.Value; }
-                else if (kv.Key == 106) { name = "命令队列异常"; other += kv.Value; }
-                sb.AppendLine(string.Format("    id={0,-4} {1,-28} {2} 条", kv.Key, name, kv.Value));
+                string name = I18n.L("其他", "other");
+                if (kv.Key == 153) { name = I18n.L("TDR 重置（显卡挂死被重置）", "TDR reset (GPU hung and was reset)"); tdr += kv.Value; }
+                else if (kv.Key == 13) { name = I18n.L("SM 异常（流处理器计算错误）", "SM error (shader arithmetic error)"); sm += kv.Value; }
+                else if (kv.Key == 14) { name = I18n.L("显存/引擎异常", "VRAM / engine error"); other += kv.Value; }
+                else if (kv.Key == 106) { name = I18n.L("命令队列异常", "Command queue error"); other += kv.Value; }
+                sb.AppendLine(string.Format(I18n.L("    id={0,-4} {1,-28} {2} 条", "    id={0,-4} {1,-28} {2} events"), kv.Key, name, kv.Value));
             }
             sb.AppendLine();
-            sb.AppendLine("  最近几条:");
+            sb.AppendLine(I18n.L("  最近几条:", "  Most recent:"));
             foreach (string line in recent) sb.AppendLine("    " + line);
             sb.AppendLine();
 
             if (total == 0)
             {
-                sb.AppendLine("  结论: 没有检测到显卡报错 ✅");
+                sb.AppendLine(I18n.L("  结论: 没有检测到显卡报错 ✅", "  Verdict: no GPU driver errors ✅"));
             }
             else if (tdr >= 3)
             {
-                sb.AppendLine("  结论: 出现多次 TDR（显卡挂死重置）");
-                sb.AppendLine("    → 先确认没开超频（核心偏移 0、功耗限制 150W）");
-                sb.AppendLine("    → 仍出现则换驱动（DDU 后装旧版）");
-                sb.AppendLine("    → 还出现则显存/显卡硬件问题，考虑送修");
+                sb.AppendLine(I18n.L("  结论: 出现多次 TDR（显卡挂死重置）", "  Verdict: multiple TDRs (GPU hung and was reset)"));
+                sb.AppendLine(I18n.L("    → 先确认没开超频（核心偏移 0、功耗限制 150W）", "    → first make sure no overclock is applied (core offset 0, power limit 150W)"));
+                sb.AppendLine(I18n.L("    → 仍出现则换驱动（DDU 后装旧版）", "    → if it continues, change driver (DDU, then install an older version)"));
+                sb.AppendLine(I18n.L("    → 还出现则显存/显卡硬件问题，考虑送修", "    → if it still happens, suspect VRAM / GPU hardware and consider RMA"));
             }
             else if (total >= 50)
             {
-                sb.AppendLine("  结论: 报错较多，建议先关超频、降低功耗限制后复测");
+                sb.AppendLine(I18n.L("  结论: 报错较多，建议先关超频、降低功耗限制后复测", "  Verdict: many errors - turn off overclocking, lower the power limit and retest"));
             }
             else
             {
-                sb.AppendLine("  结论: 少量报错，可能是一次性事件（切换分辨率/驱动重置等）");
+                sb.AppendLine(I18n.L("  结论: 少量报错，可能是一次性事件（切换分辨率/驱动重置等）", "  Verdict: a few errors, possibly one-off events (resolution switch / driver reset)"));
             }
         }
-        catch (Exception ex) { sb.AppendLine("读取失败: " + ex.Message); }
+        catch (Exception ex) { sb.AppendLine(I18n.L("读取失败: ", "Read failed: ") + ex.Message); }
         return sb.ToString();
     }
     public string Summary()
     {
         var sb = new StringBuilder();
-        sb.AppendLine(string.Format("  EC 通信超时 : {0} 次{1}", EcTimeouts,
-            LastEc != DateTime.MinValue ? "（最近 " + LastEc.ToString("HH:mm:ss") + "）" : ""));
-        sb.AppendLine(string.Format("  临界电量误报: {0} 次{1}", CriticalBattery,
-            LastBattery != DateTime.MinValue ? "（最近 " + LastBattery.ToString("HH:mm:ss") + "）" : ""));
-        if (LowBattery > 0) sb.AppendLine(string.Format("  低电量事件  : {0} 次", LowBattery));
-        if (SleepCount > 0) sb.AppendLine(string.Format("  睡眠/唤醒   : {0} 次", SleepCount));
-        if (UnexpectedShutdown > 0) sb.AppendLine(string.Format("  非正常关机  : {0} 次", UnexpectedShutdown));
-        if (GpuFaults > 0) sb.AppendLine(string.Format("  显卡报错    : {0} 次（最近 {1}）", GpuFaults, LastGpuFault.ToString("HH:mm:ss")));
-        if (!string.IsNullOrEmpty(LastGpuFaultText)) sb.AppendLine("    最近一条: " + LastGpuFaultText);
-        if (AcpiOther > 0) sb.AppendLine(string.Format("  其他 ACPI   : {0} 次", AcpiOther));
+        sb.AppendLine(string.Format(I18n.L("  EC 通信超时 : {0} 次{1}", "  EC timeouts : {0}x{1}"), EcTimeouts,
+            LastEc != DateTime.MinValue ? I18n.L("（最近 " + LastEc.ToString("HH:mm:ss") + "）", " (last " + LastEc.ToString("HH:mm:ss") + ")") : ""));
+        sb.AppendLine(string.Format(I18n.L("  临界电量误报: {0} 次{1}", "  Battery err : {0}x{1}"), CriticalBattery,
+            LastBattery != DateTime.MinValue ? I18n.L("（最近 " + LastBattery.ToString("HH:mm:ss") + "）", " (last " + LastBattery.ToString("HH:mm:ss") + ")") : ""));
+        if (LowBattery > 0) sb.AppendLine(string.Format(I18n.L("  低电量事件  : {0} 次", "  Low battery : {0}x"), LowBattery));
+        if (SleepCount > 0) sb.AppendLine(string.Format(I18n.L("  睡眠/唤醒   : {0} 次", "  Sleep/wake  : {0}x"), SleepCount));
+        if (UnexpectedShutdown > 0) sb.AppendLine(string.Format(I18n.L("  非正常关机  : {0} 次", "  Unclean off : {0}x"), UnexpectedShutdown));
+        if (GpuFaults > 0) sb.AppendLine(string.Format(I18n.L("  显卡报错    : {0} 次（最近 {1}）", "  GPU errors  : {0}x (last {1})"), GpuFaults, LastGpuFault.ToString("HH:mm:ss")));
+        if (!string.IsNullOrEmpty(LastGpuFaultText)) sb.AppendLine(I18n.L("    最近一条: ", "    Latest: ") + LastGpuFaultText);
+        if (AcpiOther > 0) sb.AppendLine(string.Format(I18n.L("  其他 ACPI   : {0} 次", "  Other ACPI  : {0}x"), AcpiOther));
         return sb.ToString();
     }
 
@@ -203,11 +203,11 @@ public sealed class PowerEvents
     public string WarnText()
     {
         var parts = new List<string>();
-        if (EcTimeouts > 0) parts.Add("EC 通信超时 " + EcTimeouts + " 次");
-        if (CriticalBattery > 0) parts.Add("临界电量误报 " + CriticalBattery + " 次");
-        if (UnexpectedShutdown > 0) parts.Add("非正常关机 " + UnexpectedShutdown + " 次");
-        if (GpuFaults >= 50) parts.Add("显卡驱动报错 " + GpuFaults + " 次（可能是 GPU 不稳定）");
+        if (EcTimeouts > 0) parts.Add(I18n.L("EC 通信超时 " + EcTimeouts + " 次", "EC timeouts " + EcTimeouts + "x"));
+        if (CriticalBattery > 0) parts.Add(I18n.L("临界电量误报 " + CriticalBattery + " 次", "battery miscounts " + CriticalBattery + "x"));
+        if (UnexpectedShutdown > 0) parts.Add(I18n.L("非正常关机 " + UnexpectedShutdown + " 次", "unclean shutdowns " + UnexpectedShutdown + "x"));
+        if (GpuFaults >= 50) parts.Add(I18n.L("显卡驱动报错 " + GpuFaults + " 次（可能是 GPU 不稳定）", "GPU driver errors " + GpuFaults + "x (GPU may be unstable)"));
         if (parts.Count == 0) return "";
-        return string.Join("，", parts.ToArray()) + "（建议做 EC 复位：关机拔电源，长按电源键 30 秒）";
+        return string.Join(I18n.L("，", ", "), parts.ToArray()) + I18n.L("（建议做 EC 复位：关机拔电源，长按电源键 30 秒）", " (try an EC reset: power off, unplug, hold the power button for 30 s)");
     }
 }

@@ -89,7 +89,7 @@ public static class Updater
         {
             string atom = Download(AtomUrl, "application/atom+xml");
             Match m = Regex.Match(atom, "/releases/tag/([^\"<]+)");
-            if (!m.Success) { r.Error = "Atom 源里没有 tag"; return r; }
+            if (!m.Success) { r.Error = I18n.L("Atom 源里没有 tag", "no tag in the Atom feed"); return r; }
             r.LatestTag = m.Groups[1].Value.Trim();
             r.ReleaseName = r.LatestTag;
             r.HtmlUrl = "https://github.com/zoesion/game-crash-diag/releases/tag/" + r.LatestTag;
@@ -126,7 +126,7 @@ public static class Updater
                         m = Regex.Match(html, "/releases/tag/(v[0-9][0-9A-Za-z\\.\\-]*)");
                     }
                 }
-                if (!m.Success) { r.Error = "取不到最新版本号（跳转页里没有 tag）"; return r; }
+                if (!m.Success) { r.Error = I18n.L("取不到最新版本号（跳转页里没有 tag）", "could not read the latest version (no tag on the redirect page)"); return r; }
 
                 r.LatestTag = m.Groups[1].Value.Trim();
                 r.HtmlUrl = "https://github.com/zoesion/game-crash-diag/releases/tag/" + r.LatestTag;

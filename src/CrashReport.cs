@@ -12,7 +12,7 @@ public static class CrashReport
     public sealed class Verdict
     {
         public bool IsCrash;
-        public string Reason = "无崩溃特征";
+        public string Reason = I18n.L("无崩溃特征", "No crash signature");
     }
 
     /// <summary>Three signals: fresh crash dump, Application error 1000 for this process, or a
@@ -30,7 +30,7 @@ public static class CrashReport
                 {
                     if (File.GetLastWriteTime(f) >= since)
                     {
-                        return new Verdict { IsCrash = true, Reason = "产生崩溃转储 " + Path.GetFileName(f) };
+                        return new Verdict { IsCrash = true, Reason = I18n.L("产生崩溃转储 ", "Crash dump created ") + Path.GetFileName(f) };
                     }
                 }
             }
@@ -52,7 +52,7 @@ public static class CrashReport
                         string msg = "";
                         try { msg = rec.FormatDescription() ?? ""; } catch { }
                         if (msg.IndexOf(pattern, StringComparison.OrdinalIgnoreCase) >= 0)
-                            return new Verdict { IsCrash = true, Reason = "应用错误事件 1000" };
+                            return new Verdict { IsCrash = true, Reason = I18n.L("应用错误事件 1000", "Application error event 1000") };
                     }
                 }
             }
@@ -67,7 +67,7 @@ public static class CrashReport
             using (var reader2 = new EventLogReader(q2))
             {
                 EventRecord rec = reader2.ReadEvent();
-                if (rec != null) { rec.Dispose(); return new Verdict { IsCrash = true, Reason = "nvlddmkm 驱动错误" }; }
+                if (rec != null) { rec.Dispose(); return new Verdict { IsCrash = true, Reason = I18n.L("nvlddmkm 驱动错误", "nvlddmkm driver error") }; }
             }
         }
         catch { }
@@ -240,21 +240,21 @@ public static class CrashReport
         string path = Path.Combine(dir, (input.IsCrash ? "crash-" : "session-") + stamp + ".txt");
 
         var sb = new StringBuilder();
-        string title = input.IsCrash ? "崩溃报告" : "对局记录";
+        string title = input.IsCrash ? I18n.L("崩溃报告", "Crash report") : I18n.L("对局记录", "Session log");
         sb.AppendLine("==================================================================");
-        sb.AppendLine(string.Format("{0} {1}  {2}    [判定依据: {3}]",
-            string.IsNullOrEmpty(input.GameName) ? "游戏" : input.GameName,
+        sb.AppendLine(string.Format(I18n.L("{0} {1}  {2}    [判定依据: {3}]", "{0} {1}  {2}    [Verdict: {3}]"),
+            string.IsNullOrEmpty(input.GameName) ? I18n.L("游戏", "Game") : input.GameName,
             title, input.ExitTime.ToString("yyyy-MM-dd HH:mm:ss"),
-            string.IsNullOrEmpty(input.Reason) ? "正常退出" : input.Reason));
+            string.IsNullOrEmpty(input.Reason) ? I18n.L("正常退出", "Normal exit") : input.Reason));
         sb.AppendLine("==================================================================");
-        sb.AppendLine("  游戏开始 : " + input.StartTime.ToString("yyyy-MM-dd HH:mm:ss"));
-        sb.AppendLine("  运行时长 : " + Math.Round((input.ExitTime - input.StartTime).TotalMinutes, 1) + " 分钟");
-        sb.AppendLine("  记录条数 : " + input.TailRows.Count);
-        sb.AppendLine("  遥测文件 : " + input.TelemetryFile);
+        sb.AppendLine(I18n.L("  游戏开始 : ", "  Game start : ") + input.StartTime.ToString("yyyy-MM-dd HH:mm:ss"));
+        sb.AppendLine(I18n.L("  运行时长 : ", "  Duration   : ") + Math.Round((input.ExitTime - input.StartTime).TotalMinutes, 1) + I18n.L(" 分钟", " min"));
+        sb.AppendLine(I18n.L("  记录条数 : ", "  Samples    : ") + input.TailRows.Count);
+        sb.AppendLine(I18n.L("  遥测文件 : ", "  Telemetry  : ") + input.TelemetryFile);
         sb.AppendLine();
         if (input.IsCrash)
         {
-        sb.AppendLine("  --- 最后 40 条遥测 ---");
+        sb.AppendLine(I18n.L("  --- 最后 40 条遥测 ---", "  --- Last 40 telemetry rows ---"));
         int from = Math.Max(0, input.TailRows.Count - 40);
         for (int i = from; i < input.TailRows.Count; i++) sb.AppendLine("  " + input.TailRows[i]);
         sb.AppendLine();
@@ -262,7 +262,7 @@ public static class CrashReport
         // simple signal summary so the report is readable on its own
         }
 
-        sb.AppendLine("  --- 数据摘要 ---");
+        sb.AppendLine(I18n.L("  --- 数据摘要 ---", "  --- Data summary ---"));
         sb.AppendLine(Summary(input.TailRows));
         sb.AppendLine();
         // 错误码解读：从事件日志 + 遥测尾部里找已知代码
@@ -270,15 +270,17 @@ public static class CrashReport
         // 温度基线：空闲 vs 游戏内
         if (input.IdleGpuTemp > 0 && input.GameGpuAvg > 0)
         {
-            sb.AppendLine("  --- 温度基线（空闲 vs 游戏内）---");
-            sb.AppendLine(string.Format("  GPU : 空闲 {0:0.0}°C  →  游戏平均 {1:0.0}°C  最高 {2:0.0}°C   升幅 {3:+0.0;-0.0}°C",
+            sb.AppendLine(I18n.L("  --- 温度基线（空闲 vs 游戏内）---", "  --- Temperature baseline (idle vs in-game) ---"));
+            sb.AppendLine(string.Format(I18n.L("  GPU : 空闲 {0:0.0}°C  →  游戏平均 {1:0.0}°C  最高 {2:0.0}°C   升幅 {3:+0.0;-0.0}°C",
+                "  GPU : idle {0:0.0}°C  →  game avg {1:0.0}°C  max {2:0.0}°C   rise {3:+0.0;-0.0}°C"),
                 input.IdleGpuTemp, input.GameGpuAvg, input.GameGpuMax, input.GameGpuAvg - input.IdleGpuTemp));
             if (input.IdleCpuTemp > 0 && input.GameCpuAvg > 0)
-                sb.AppendLine(string.Format("  CPU : 空闲 {0:0.0}°C  →  游戏平均 {1:0.0}°C   升幅 {2:+0.0;-0.0}°C",
+                sb.AppendLine(string.Format(I18n.L("  CPU : 空闲 {0:0.0}°C  →  游戏平均 {1:0.0}°C   升幅 {2:+0.0;-0.0}°C",
+                    "  CPU : idle {0:0.0}°C  →  game avg {1:0.0}°C   rise {2:+0.0;-0.0}°C"),
                     input.IdleCpuTemp, input.GameCpuAvg, input.GameCpuAvg - input.IdleCpuTemp));
             double rise = input.GameGpuAvg - input.IdleGpuTemp;
-            if (rise > 45) sb.AppendLine("  升幅超过 45°C，散热余量偏紧，建议检查风扇曲线和硅脂");
-            else if (rise < 20) sb.AppendLine("  升幅较小，散热状态良好");
+            if (rise > 45) sb.AppendLine(I18n.L("  升幅超过 45°C，散热余量偏紧，建议检查风扇曲线和硅脂", "  Rise above 45°C - cooling headroom is tight; check the fan curve and thermal paste"));
+            else if (rise < 20) sb.AppendLine(I18n.L("  升幅较小，散热状态良好", "  Small rise - cooling is in good shape"));
             sb.AppendLine();
         }
 
@@ -286,67 +288,67 @@ public static class CrashReport
         if (input.Stats != null)
         {
             TimeSpan dur = input.ExitTime - input.StartTime;
-            sb.AppendLine("  --- 会话统计 ---");
-            sb.AppendLine("  " + input.Stats.How() + "，时长 " + Math.Round(dur.TotalMinutes, 1) + " 分钟");
+            sb.AppendLine(I18n.L("  --- 会话统计 ---", "  --- Session stats ---"));
+            sb.AppendLine("  " + input.Stats.How() + I18n.L("，时长 ", ", duration ") + Math.Round(dur.TotalMinutes, 1) + I18n.L(" 分钟", " min"));
             sb.Append(input.Stats.Summary());
-            sb.AppendLine(string.Format("  显卡报错 : {0} 条（TDR / SM 异常）", input.GpuFaults));
+            sb.AppendLine(string.Format(I18n.L("  显卡报错 : {0} 条（TDR / SM 异常）", "  GPU faults : {0} (TDR / SM errors)"), input.GpuFaults));
             sb.AppendLine();
 
-            sb.AppendLine("  --- 注意事项 ---");
+            sb.AppendLine(I18n.L("  --- 注意事项 ---", "  --- Watch out for ---"));
             if (input.GpuFaults > 0)
-                sb.AppendLine(string.Format("  · 本局期间显卡驱动报错 {0} 条（TDR/SM 异常），建议降低功耗限制或排查驱动", input.GpuFaults));
+                sb.AppendLine(string.Format(I18n.L("  · 本局期间显卡驱动报错 {0} 条（TDR/SM 异常），建议降低功耗限制或排查驱动", "  · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver"), input.GpuFaults));
             foreach (string o in input.Stats.Observations(dur)) sb.AppendLine("  · " + o);
             sb.AppendLine();
         }
 
         if (!string.IsNullOrEmpty(input.PowerSummary))
         {
-            sb.AppendLine("  --- 电源 / EC 事件（本局期间）---");
+            sb.AppendLine(I18n.L("  --- 电源 / EC 事件（本局期间）---", "  --- Power / EC events (this session) ---"));
             sb.Append(input.PowerSummary);
             if (!string.IsNullOrEmpty(input.BatteryLine)) sb.AppendLine(input.BatteryLine);
             sb.AppendLine();
         }
 
-        sb.AppendLine("  --- 采样说明 ---");
+        sb.AppendLine(I18n.L("  --- 采样说明 ---", "  --- Sampling notes ---"));
         try
         {
             string cpuSample = Path.Combine(root, "data", "cpu-sample.txt");
             bool dts = File.Exists(cpuSample) && (DateTime.Now - File.GetLastWriteTime(cpuSample)).TotalSeconds <= 20;
-            sb.AppendLine("  CPU 温度来源 : " + (dts
-                ? "DTS（CPU 内部传感器，准确）"
-                : "ACPI 热区 —— 误差可能很大，仅供参考"));
+            sb.AppendLine(I18n.L("  CPU 温度来源 : ", "  CPU temp source : ") + (dts
+                ? I18n.L("DTS（CPU 内部传感器，准确）", "DTS (on-die CPU sensor, accurate)")
+                : I18n.L("ACPI 热区 —— 误差可能很大，仅供参考", "ACPI thermal zone - error can be large, indicative only")));
             if (!dts)
             {
                 bool pawn = CpuSensors.IsPawnIoPresent();
-                sb.AppendLine("  说明 : 未读到 DTS" + (pawn
-                    ? "（已装 PawnIO，但提权助手没在跑？）"
-                    : "（系统里没有 PawnIO 驱动）。想要准确温度：安装 PawnIO 后重启本程序，"
-                      + "下载地址 https://github.com/namazso/PawnIO/releases"));
+                sb.AppendLine(I18n.L("  说明 : 未读到 DTS", "  Note : DTS not read") + (pawn
+                    ? I18n.L("（已装 PawnIO，但提权助手没在跑？）", " (PawnIO is installed, but the elevated helper is not running?)")
+                    : I18n.L("（系统里没有 PawnIO 驱动）。想要准确温度：安装 PawnIO 后重启本程序，", " (no PawnIO driver on this system). For accurate temps: install PawnIO, restart this app,")
+                      + I18n.L("下载地址 https://github.com/namazso/PawnIO/releases", "download https://github.com/namazso/PawnIO/releases")));
             }
         }
         catch { }
         sb.AppendLine();
 
-        sb.AppendLine("  --- 图形设置（从游戏配置读取）---");
+        sb.AppendLine(I18n.L("  --- 图形设置（从游戏配置读取）---", "  --- Graphics settings (read from the game config) ---"));
         if (!string.IsNullOrEmpty(input.GraphicsSettings))
             sb.Append(input.GraphicsSettings);
         else
-            sb.AppendLine("  （没有找到游戏配置文件）");
+            sb.AppendLine(I18n.L("  （没有找到游戏配置文件）", "  (game config file not found)"));
         sb.AppendLine();
 
-        sb.AppendLine("  --- 图形特性（崩溃时已加载）---");
-        sb.AppendLine("  " + (string.IsNullOrEmpty(input.Features) ? "（未检测到 DLSS / 帧生成 / Reflex 模块）" : input.Features));
+        sb.AppendLine(I18n.L("  --- 图形特性（崩溃时已加载）---", "  --- Graphics features (loaded at the crash) ---"));
+        sb.AppendLine("  " + (string.IsNullOrEmpty(input.Features) ? I18n.L("（未检测到 DLSS / 帧生成 / Reflex 模块）", "(no DLSS / frame generation / Reflex modules detected)") : input.Features));
         sb.AppendLine();
 
-        sb.AppendLine("  --- 错误码解读 ---");
+        sb.AppendLine(I18n.L("  --- 错误码解读 ---", "  --- Error code explanations ---"));
         sb.Append(ErrorCodes.Explain(evidence));
         sb.AppendLine();
 
-        sb.AppendLine("  --- 建议 ---");
+        sb.AppendLine(I18n.L("  --- 建议 ---", "  --- Advice ---"));
         if (!input.IsCrash && input.Stats != null)
         {
             var extra = input.Stats.Advice();
-            if (extra.Count == 0) sb.AppendLine("  1. 本次没有发现异常，保持现在的设置即可");
+            if (extra.Count == 0) sb.AppendLine(I18n.L("  1. 本次没有发现异常，保持现在的设置即可", "  1. Nothing unusual this session - keep the current settings"));
             else { int n = 1; foreach (string a in extra) sb.AppendLine("  " + (n++) + ". " + a); }
             sb.AppendLine();
         }
@@ -355,24 +357,24 @@ public static class CrashReport
             int maxClock = input.Stats != null ? (int)input.Stats.ClockMax : 0;
             if (input.GpuFaults > 0 && maxClock >= 1900)
             {
-                sb.AppendLine(string.Format("  1. 本局最高核心频率 {0} MHz，期间出现 {1} 条显卡报错（SM 异常/TDR）", maxClock, input.GpuFaults));
-                sb.AppendLine("     → 先做这个：Afterburner 核心频率 -100 MHz（实际峰值降到约 1840）再跑一局");
-                sb.AppendLine("     → 还崩就把功耗限制从 150W 降到 130W（用频率换稳定）");
-                sb.AppendLine("  2. 显存已用 memtest_vulkan 跑过 42,140 轮 0 错误，暂不需要怀疑显存");
-                sb.AppendLine("  3. 温度不是原因：本局 GPU 最高 " + (input.Stats != null ? input.Stats.GpuTempMax.ToString("0") : "?") + "°C，离温度墙很远");
-                sb.AppendLine("  4. 若报告里出现 0x887A0006 / 0x887A0005，说明设备在此时挂死，和上面 1 是同一件事");
+                sb.AppendLine(string.Format(I18n.L("  1. 本局最高核心频率 {0} MHz，期间出现 {1} 条显卡报错（SM 异常/TDR）", "  1. Core clock peaked at {0} MHz this session with {1} GPU errors (SM / TDR)"), maxClock, input.GpuFaults));
+                sb.AppendLine(I18n.L("     → 先做这个：Afterburner 核心频率 -100 MHz（实际峰值降到约 1840）再跑一局", "     → do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game"));
+                sb.AppendLine(I18n.L("     → 还崩就把功耗限制从 150W 降到 130W（用频率换稳定）", "     → if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)"));
+                sb.AppendLine(I18n.L("  2. 显存已用 memtest_vulkan 跑过 42,140 轮 0 错误，暂不需要怀疑显存", "  2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now"));
+                sb.AppendLine(I18n.L("  3. 温度不是原因：本局 GPU 最高 ", "  3. Heat is not the cause: this session's GPU peaked at ") + (input.Stats != null ? input.Stats.GpuTempMax.ToString("0") : "?") + I18n.L("°C，离温度墙很远", "°C, far from the thermal limit"));
+                sb.AppendLine(I18n.L("  4. 若报告里出现 0x887A0006 / 0x887A0005，说明设备在此时挂死，和上面 1 是同一件事", "  4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1"));
             }
             else
             {
-                sb.AppendLine("  1. 先看显卡驱动版本，回滚或升级到官方 WHQL 版本");
-                sb.AppendLine("  2. 关掉超频（含显卡厂商标配的 OC 模式），再跑一局");
-                sb.AppendLine("  3. 检查散热：GPU 是否撞温度墙、机箱进风是否被堵");
-                sb.AppendLine("  4. 若报告里出现 0x887A0006 / 0x887A0005，多为驱动或显存不稳定");
+                sb.AppendLine(I18n.L("  1. 先看显卡驱动版本，回滚或升级到官方 WHQL 版本", "  1. Check the GPU driver version first - roll back or upgrade to the official WHQL build"));
+                sb.AppendLine(I18n.L("  2. 关掉超频（含显卡厂商标配的 OC 模式），再跑一局", "  2. Turn off overclocking (including the vendor OC profile) and play another game"));
+                sb.AppendLine(I18n.L("  3. 检查散热：GPU 是否撞温度墙、机箱进风是否被堵", "  3. Check cooling: is the GPU hitting the thermal limit, is the case intake blocked"));
+                sb.AppendLine(I18n.L("  4. 若报告里出现 0x887A0006 / 0x887A0005，多为驱动或显存不稳定", "  4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability"));
             }
         }
         else
         {
-            sb.AppendLine("  本次为正常退出，无需处理。");
+            sb.AppendLine(I18n.L("  本次为正常退出，无需处理。", "  Normal exit this time - nothing to do."));
         }
 
         try { File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true)); } catch { }
@@ -381,7 +383,7 @@ public static class CrashReport
 
     private static string Summary(List<string> rows)
     {
-        if (rows.Count == 0) return "  （无遥测数据）";
+        if (rows.Count == 0) return I18n.L("  （无遥测数据）", "  (no telemetry data)");
         double maxT = -1, minT = 999, maxP = -1, maxCpu = -1;
         foreach (string line in rows)
         {
@@ -397,7 +399,8 @@ public static class CrashReport
             if (double.TryParse(p[14], NumberStyles.Float, CultureInfo.InvariantCulture, out v) && v > maxCpu) maxCpu = v;
         }
         return string.Format(CultureInfo.InvariantCulture,
-            "  GPU 温度 {0:0.0} ~ {1:0.0} °C   最高功耗 {2:0} W   CPU 最高 {3:0.0} °C",
+            I18n.L("  GPU 温度 {0:0.0} ~ {1:0.0} °C   最高功耗 {2:0} W   CPU 最高 {3:0.0} °C",
+                   "  GPU temp {0:0.0} ~ {1:0.0} °C   max power {2:0} W   CPU max {3:0.0} °C"),
             minT, maxT, maxP, maxCpu);
     }
 

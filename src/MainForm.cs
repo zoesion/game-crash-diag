@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.47";
+    public const string AppVersion = "v7.48";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -366,28 +366,28 @@ public sealed class MainForm : Form
         _menu = new ContextMenuStrip();
         _miStart = _menu.Items.Add(I18n.T("MenuStart", "开始记录"));
         _miStart.Click += (s, e) => ToggleLogging();
-        var miMain = _menu.Items.Add("打开主窗口");
+        var miMain = _menu.Items.Add(I18n.L("打开主窗口", "Open main window"));
         miMain.Click += (s, e) => ShowFromTray();
         _menu.Items.Add(new ToolStripSeparator());
 
         // ── 数据与报告 ─────────────────────────────────────────────
-        var mData = new ToolStripMenuItem("数据与报告");
+        var mData = new ToolStripMenuItem(I18n.L("数据与报告", "Data / reports"));
         _menu.Items.Add(mData);
         var dLog = mData.DropDown.Items.Add(I18n.T("MenuLogs", "打开数据目录"));
         dLog.Click += (s, e) => OpenPath(_store.LogDir);
         var dLast = mData.DropDown.Items.Add(I18n.T("MenuLastReport", "打开最近一份报告"));
         dLast.Click += (s, e) => OpenLatestReport();
-        var dRep = mData.DropDown.Items.Add("打开报告目录（崩溃 / 对局）");
+        var dRep = mData.DropDown.Items.Add(I18n.L("打开报告目录（崩溃 / 对局）", "Open reports folder (crashes / matches)"));
         dRep.Click += (s, e) => OpenPath(Path.Combine(_root, "reports"));
         var dDiag = mData.DropDown.Items.Add(I18n.T("MenuDiag", "诊断报告"));
         dDiag.Click += (s, e) => ShowDiagnosis();
         var dGpu = mData.DropDown.Items.Add(I18n.T("MenuGpuFaults", "显卡报错统计（TDR / SM 异常）"));
         dGpu.Click += (s, e) =>
         {
-            var dlg2 = new TextDialog("显卡报错统计", PowerEvents.GpuFaultReport(24), false, null);
+            var dlg2 = new TextDialog(I18n.L("显卡报错统计", "GPU fault report"), PowerEvents.GpuFaultReport(24), false, null);
             dlg2.ShowDialog(this);
         };
-        var dTemp = mData.DropDown.Items.Add("温度档案（每天一行）");
+        var dTemp = mData.DropDown.Items.Add(I18n.L("温度档案（每天一行）", "Temperature archive (one row per day)"));
         dTemp.Click += (s, e) => OpenTempArchive();
         mData.DropDown.Items.Add(new ToolStripSeparator());
         var dClear = new ToolStripMenuItem(I18n.T("MenuClear", "清空数据"));
@@ -404,9 +404,9 @@ public sealed class MainForm : Form
         dClearAll.Click += (s, e) => ClearAllData();
 
         // ── 查看 ───────────────────────────────────────────────────
-        var mView = new ToolStripMenuItem("查看");
+        var mView = new ToolStripMenuItem(I18n.L("查看", "View"));
         _menu.Items.Add(mView);
-        var vWeb = mView.DropDown.Items.Add("监控页面（手机 / 浏览器）");
+        var vWeb = mView.DropDown.Items.Add(I18n.L("监控页面（手机 / 浏览器）", "Monitor page (phone / browser)"));
         var vWebCfg = mView.DropDown.Items.Add(I18n.L("监控页面设置…（端口 / 开关）", "Web page settings… (port / on-off)"));
         vWebCfg.Click += (s, e) => ShowWebPanelSettings();
         vWeb.Click += (s, e) => OpenWebPanel();
@@ -414,45 +414,45 @@ public sealed class MainForm : Form
         vApi.Click += (s, e) => ShowStatusApi();
 
         // ── 性能与游戏 ─────────────────────────────────────────────
-        var mPerf = new ToolStripMenuItem("性能与游戏");
+        var mPerf = new ToolStripMenuItem(I18n.L("性能与游戏", "Performance / games"));
         _menu.Items.Add(mPerf);
-        _miGpuControl = (ToolStripMenuItem)mPerf.DropDown.Items.Add("显卡控制…");
+        _miGpuControl = (ToolStripMenuItem)mPerf.DropDown.Items.Add(I18n.L("显卡控制…", "GPU control…"));
         _miGpuControl.Click += (s, e) => ShowGpuControlSettings();
         _miCpuPower = (ToolStripMenuItem)mPerf.DropDown.Items.Add(I18n.L("CPU 功耗限制…", "CPU power limit…"));
         _miCpuPower.Click += (s, e) => ShowCpuPowerSettings();
-        _miPowerProfile = (ToolStripMenuItem)mPerf.DropDown.Items.Add("电源 / CPU…");
+        _miPowerProfile = (ToolStripMenuItem)mPerf.DropDown.Items.Add(I18n.L("电源 / CPU…", "Power / CPU…"));
         _miPowerProfile.Click += (s, e) => ShowPowerProfileSettings();
-        _miGpuHogs = (ToolStripMenuItem)mPerf.DropDown.Items.Add("游戏时清理后台 GPU 占用…");
+        _miGpuHogs = (ToolStripMenuItem)mPerf.DropDown.Items.Add(I18n.L("游戏时清理后台 GPU 占用…", "Free GPU hogs while gaming…"));
         _miGpuHogs.Click += (s, e) => ShowGpuHogsSettings();
         RefreshCpuPowerMenu();
 
         // ── 屏幕与启动 ─────────────────────────────────────────────
-        var mScreen = new ToolStripMenuItem("屏幕与启动");
+        var mScreen = new ToolStripMenuItem(I18n.L("屏幕与启动", "Display / startup"));
         _menu.Items.Add(mScreen);
-        _miAwakeStatus = (ToolStripMenuItem)mScreen.DropDown.Items.Add("关屏：读取中");
+        _miAwakeStatus = (ToolStripMenuItem)mScreen.DropDown.Items.Add(I18n.L("关屏：读取中", "Screen off: reading…"));
         _miAwakeStatus.Enabled = false;
-        var miAwakeMin = new ToolStripMenuItem("关屏时间");
+        var miAwakeMin = new ToolStripMenuItem(I18n.L("关屏时间", "Screen-off time"));
         mScreen.DropDown.Items.Add(miAwakeMin);
         _miAwakeMin = miAwakeMin;
-        var miOff = miAwakeMin.DropDown.Items.Add("关闭（永不关屏）");
+        var miOff = miAwakeMin.DropDown.Items.Add(I18n.L("关闭（永不关屏）", "Off (never turn the screen off)"));
         miOff.Click += (s, e) => { DisplayGuard.Apply(false, DisplayGuard.Minutes, DisplayGuard.SilentFullscreenOff); RefreshAwakeMenu(); };
         miAwakeMin.DropDown.Items.Add(new ToolStripSeparator());
         int[] minuteChoices = new int[] { 1, 2, 3, 5, 10, 15, 20, 30, 45, 60 };
         foreach (int mm in minuteChoices)
         {
             int captured = mm;
-            var mi = miAwakeMin.DropDown.Items.Add(captured + " 分钟");
+            var mi = miAwakeMin.DropDown.Items.Add(captured + I18n.L(" 分钟", " min"));
             mi.Click += (s, e) => { DisplayGuard.Apply(true, captured, DisplayGuard.SilentFullscreenOff); RefreshAwakeMenu(); };
         }
         miAwakeMin.DropDown.Items.Add(new ToolStripSeparator());
-        var miAwakeCustom = miAwakeMin.DropDown.Items.Add("其他设置…（开关 / 秒数 / 静音全屏）");
+        var miAwakeCustom = miAwakeMin.DropDown.Items.Add(I18n.L("其他设置…（开关 / 秒数 / 静音全屏）", "Other settings… (on/off / seconds / silent fullscreen)"));
         miAwakeCustom.Click += (s, e) => ShowAwakeSettings();
         mScreen.DropDown.Items.Add(new ToolStripSeparator());
         _miAutoStart = (ToolStripMenuItem)mScreen.DropDown.Items.Add(I18n.T("MenuAuto", "开机自动启动"));
         _miAutoStart.Click += (s, e) => ToggleAutoStart(_miAutoStart);
 
         // ── 工具 ───────────────────────────────────────────────────
-        var mTools = new ToolStripMenuItem("工具");
+        var mTools = new ToolStripMenuItem(I18n.L("工具", "Tools"));
         _menu.Items.Add(mTools);
         var tDx = mTools.DropDown.Items.Add(I18n.T("MenuDx", "DirectX 检查"));
         tDx.Click += (s, e) => ShowDirectX();
@@ -461,7 +461,7 @@ public sealed class MainForm : Form
         var tCodes = mTools.DropDown.Items.Add(I18n.T("MenuCodes", "错误码对照表"));
         tCodes.Click += (s, e) =>
         {
-            var dlgCodes = new TextDialog("错误码对照表", ErrorCodes.Table(), false, null);
+            var dlgCodes = new TextDialog(I18n.L("错误码对照表", "Error code reference"), ErrorCodes.Table(), false, null);
             dlgCodes.ShowDialog(this);
         };
 
@@ -469,7 +469,7 @@ public sealed class MainForm : Form
         _menu.Items.Add(new ToolStripSeparator());
         var miLang = new ToolStripMenuItem(I18n.T("MenuLang", "语言 / Language"));
         _menu.Items.Add(miLang);
-        var miZh = miLang.DropDown.Items.Add("简体中文");
+        var miZh = miLang.DropDown.Items.Add(I18n.L("简体中文", "Simplified Chinese"));
         miZh.Click += (s, e) => SwitchLanguage("zh-CN");
         var miEn = miLang.DropDown.Items.Add("English");
         miEn.Click += (s, e) => SwitchLanguage("en-US");
@@ -655,7 +655,7 @@ public sealed class MainForm : Form
         _lastSampleAt = DateTime.Now;
         try { DisplayGuard.Tick(DateTime.Now); } catch { }
         var s = TakeSample();
-        if (s.GpuTemp <= 0 && s.CpuMhz <= 0) { _lblStatus.Text = "✕ 读取失败"; _lblStatus.ForeColor = CBad; return; }
+        if (s.GpuTemp <= 0 && s.CpuMhz <= 0) { _lblStatus.Text = I18n.L("✕ 读取失败", "✕ Read failed"); _lblStatus.ForeColor = CBad; return; }
 
         int keep = _maxPoints + 600;
         _tTime.Add(s.Time); _gTemp.Add(s.GpuTemp); _gPower.Add(s.GpuPower);
@@ -711,16 +711,17 @@ public sealed class MainForm : Form
         _valCpuUtil.ForeColor = s.CpuLoad >= 90 ? CBad : (s.CpuLoad >= 70 ? CWarn : CAccent);
 
         if (_ramGb <= 0) _ramGb = TotalRamGb();
-        _lblDetail.Text = string.Format("显存 {0:N0} / {1} MB     系统内存 {2}%  {3}G/{4}G      GPU降频 {5}      性能档 {6}",
+        _lblDetail.Text = string.Format(I18n.L("显存 {0:N0} / {1} MB     系统内存 {2}%  {3}G/{4}G      GPU降频 {5}      性能档 {6}",
+            "VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      Power mode {6}"),
             s.MemUsedMb, s.MemTotalMb > 0 ? s.MemTotalMb.ToString("N0") : "--", (int)s.RamPct,
             Math.Round(s.RamPct / 100.0 * _ramGb, 1), _ramGb,
             ThrottleText(s.Throttle), PStateText(s.PState));
         if (_cpuPower > 0)
-            _lblDetail.Text += string.Format("   ·   CPU 功耗 {0:0}W", _cpuPower);
+            _lblDetail.Text += string.Format(I18n.L("   ·   CPU 功耗 {0:0}W", "   ·   CPU power {0:0}W"), _cpuPower);
         if (!_tsRunning)
             // ThrottleStop 提示单独放在右侧标签里，避免挤掉主状态行
         if (_cpuTempSource == "ACPI")
-            _lblDetail.Text += I18n.T("TempAcpiHint", "   ·   温度源 ACPI");
+            _lblDetail.Text += I18n.T("TempAcpiHint", I18n.L("   ·   温度源 ACPI", "   ·   ACPI temp"));
 
         _lblStats.Text = string.Format("{0} {1:N0}{2}    {3} 0    {4} {5}",
             I18n.T("RowLogCount", "已记录"), _sessionCount, I18n.T("StatsThis", "（本次）"),
@@ -765,7 +766,8 @@ public sealed class MainForm : Form
                 if (_gpuFaultSeen < 0) _gpuFaultSeen = count;
                 else if (count > _gpuFaultSeen)
                 {
-                    _powerWarn = "显卡驱动报错 +" + (count - _gpuFaultSeen) + "（可能超频不稳/显存）";
+                    _powerWarn = I18n.L("显卡驱动报错 +" + (count - _gpuFaultSeen) + "（可能超频不稳/显存）",
+                                        "GPU driver errors +" + (count - _gpuFaultSeen) + " (unstable OC / VRAM)");
                     LogLine("gpu faults increased to " + count + " (was " + _gpuFaultSeen + ")");
                     _gpuFaultSeen = count;
                 }
@@ -859,9 +861,9 @@ public sealed class MainForm : Form
             string tip = string.Format("GPU {0}°C · CPU {1}°C{2}",
                 s.GpuTemp > 0 ? s.GpuTemp.ToString("0") : "--",
                 s.CpuTemp > 0 ? s.CpuTemp.ToString("0") : "--",
-                DisplayGuard.IsAwakeApplied ? " · 不关屏" : "");
+                DisplayGuard.IsAwakeApplied ? I18n.L(" · 不关屏", " · screen stays on") : "");
             if (!string.IsNullOrEmpty(_updateLatestTag) && _tray != null)
-            tip = tip + " · 有新版本 " + _updateLatestTag;
+            tip = tip + I18n.L(" · 有新版本 ", " · new version ") + _updateLatestTag;
         if (_tray.Text != tip)
             {
                 try { _tray.Text = tip; } catch { }
@@ -1021,13 +1023,14 @@ public sealed class MainForm : Form
 
             if (verdict.IsCrash)
             {
-                _lblHint.Text = string.Format("⚠ 判定为崩溃（{0}），报告: {1}  已切回系统监控",
+                _lblHint.Text = string.Format(I18n.L("⚠ 判定为崩溃（{0}），报告: {1}  已切回系统监控",
+                    "⚠ Crash detected ({0}), report: {1}  - switched back to system monitoring"),
                     verdict.Reason, Path.GetFileName(report));
                 _lblHint.ForeColor = CBad;
                 try
                 {
-                    var card = new CrashCard("游戏崩溃诊断器",
-                        string.Format("{0}  (依据: {1})", closed.Name, verdict.Reason), report, snap);
+                    var card = new CrashCard(I18n.L("游戏崩溃诊断器", "GameCrashDiag"),
+                        string.Format(I18n.L("{0}  (依据: {1})", "{0}  (reason: {1})"), closed.Name, verdict.Reason), report, snap);
                     card.Show();
                     LogLine("crash card shown: " + Path.GetFileName(report));
                 }
@@ -1039,16 +1042,17 @@ public sealed class MainForm : Form
                 try
                 {
                     var obs = _stats.Observations(exitTime - _gameStart);
-                    if (obs.Count > 0) tip = "  注意：" + obs[0];
+                    if (obs.Count > 0) tip = I18n.L("  注意：", "  Note: ") + obs[0];
                 }
                 catch { }
-                _lblHint.Text = "游戏正常退出，报告已生成: " + Path.GetFileName(report) + tip;
+                _lblHint.Text = I18n.L("游戏正常退出，报告已生成: ", "Game exited normally, report written: ") + Path.GetFileName(report) + tip;
                 _lblHint.ForeColor = CDim;
                 try
                 {
                     SaveLastSession(closed.Name, (exitTime - _gameStart).TotalMinutes,
                         _stats.CpuTempMax, _stats.GpuTempMax, _stats.VramMax, report);
-                    ShowReportBanner(string.Format("✓ 对局结束 · {0} · {1} 分钟 · 报告 {2}（点此打开）",
+                    ShowReportBanner(string.Format(I18n.L("✓ 对局结束 · {0} · {1} 分钟 · 报告 {2}（点此打开）",
+                        "✓ Session finished · {0} · {1} min · report {2} (click to open)"),
                         closed.Name, Math.Round((exitTime - _gameStart).TotalMinutes),
                         Path.GetFileName(report)), report);
                     LogLine("session banner shown: " + Path.GetFileName(report));
@@ -1091,7 +1095,7 @@ public sealed class MainForm : Form
             TailRows = new List<string>(_tail)
         };
         string report = CrashReport.Write(Path.Combine(Path.GetTempPath(), "gcd-test-reports"), input);
-        sb.AppendLine("判定: " + (verdict.IsCrash ? "崩溃" : "正常退出") + "  依据: " + verdict.Reason);
+        sb.AppendLine(I18n.L("判定: ", "Verdict: ") + (verdict.IsCrash ? I18n.L("崩溃", "crash") : I18n.L("正常退出", "normal exit")) + I18n.L("  依据: ", "  reason: ") + verdict.Reason);
         sb.AppendLine("报告: " + report);
         _markers.Add(new Marker { Time = DateTime.Now, Kind = verdict.IsCrash ? "crash" : "gap" });
         _store.SaveMarkers(_markers);
@@ -1309,9 +1313,9 @@ public sealed class MainForm : Form
             bool dead = false;
             try { dead = CrashReport.DetectUncleanShutdown(last); } catch { }
             if (dead) LogLine("unclean shutdown detected around " + last.ToString("HH:mm:ss"));
-            string note = dead ? "宕机"
-                : (mins >= 60 ? "隔 " + Math.Round(mins / 60.0, 1) + " 小时"
-                : (mins >= 2 ? "隔 " + (int)mins + " 分钟" : "续接"));
+            string note = dead ? I18n.L("宕机", "power loss")
+                : (mins >= 60 ? I18n.L("隔 " + Math.Round(mins / 60.0, 1) + " 小时", Math.Round(mins / 60.0, 1) + " h ago")
+                : (mins >= 2 ? I18n.L("隔 " + (int)mins + " 分钟", (int)mins + " min ago") : I18n.L("续接", "resumed")));
             _markers.Add(new Marker { Time = last, Kind = dead ? "down" : "gap", Note = note });
             LogLine("marker added: kind=" + (dead ? "down" : "gap") + " note=" + note + " gapMin=" + Math.Round(mins, 1));
             try { _store.SaveMarkers(_markers); } catch { }
@@ -1325,9 +1329,10 @@ public sealed class MainForm : Form
     private string BatteryLine()
     {
         if (_battVMin <= 0) return "";
-        string verdict = _battVMin < 14.4 ? "   ← 负载下电压偏低，电池可能已老化"
-                                          : "   ← 电压稳定";
-        return string.Format("  电池电压: {0:0.00} ~ {1:0.00} V（负载中），最大放电 {2:0} mW{3}",
+        string verdict = _battVMin < 14.4 ? I18n.L("   ← 负载下电压偏低，电池可能已老化", "   <- voltage sag under load, battery may be aging")
+                                          : I18n.L("   ← 电压稳定", "   <- voltage stable");
+        return string.Format(I18n.L("  电池电压: {0:0.00} ~ {1:0.00} V（负载中），最大放电 {2:0} mW{3}",
+            "  Battery voltage: {0:0.00} ~ {1:0.00} V (under load), peak discharge {2:0} mW{3}"),
             _battVMin, _battVMax, _battDischargeMax, verdict);
     }
     private double _battVMin, _battVMax, _battDischargeMax;
@@ -1346,7 +1351,7 @@ public sealed class MainForm : Form
             PowerEvents pe = PowerEvents.Collect(_gameStart.AddMinutes(-5));
             return pe.Summary();
         }
-        catch { return "  （读取电源事件失败）" + Environment.NewLine; }
+        catch { return I18n.L("  （读取电源事件失败）", "  (failed to read power events)") + Environment.NewLine; }
     }
 
     private static DateTime LastBootTime()
@@ -1379,12 +1384,12 @@ public sealed class MainForm : Form
             if (pe.HasProblem)
             {
                 var parts = new System.Collections.Generic.List<string>();
-                if (pe.EcTimeouts > 0) parts.Add("EC 超时 " + pe.EcTimeouts + " 次");
-                if (pe.CriticalBattery > 0) parts.Add("临界电量误报 " + pe.CriticalBattery + " 次");
-                if (pe.UnexpectedShutdown > 0) parts.Add("非正常关机 " + pe.UnexpectedShutdown + " 次");
-                if (pe.GpuFaults >= 50) parts.Add("显卡报错 " + pe.GpuFaults + " 次");
+                if (pe.EcTimeouts > 0) parts.Add(I18n.L("EC 超时 " + pe.EcTimeouts + " 次", "EC timeouts: " + pe.EcTimeouts));
+                if (pe.CriticalBattery > 0) parts.Add(I18n.L("临界电量误报 " + pe.CriticalBattery + " 次", "false low-battery: " + pe.CriticalBattery));
+                if (pe.UnexpectedShutdown > 0) parts.Add(I18n.L("非正常关机 " + pe.UnexpectedShutdown + " 次", "unexpected shutdowns: " + pe.UnexpectedShutdown));
+                if (pe.GpuFaults >= 50) parts.Add(I18n.L("显卡报错 " + pe.GpuFaults + " 次", "GPU errors: " + pe.GpuFaults));
                 _powerWarn = string.Join(" / ", parts.ToArray());
-                if (pe.EcTimeouts > 0 || pe.CriticalBattery > 0) _powerWarn += "（建议 EC 复位）";
+                if (pe.EcTimeouts > 0 || pe.CriticalBattery > 0) _powerWarn += I18n.L("（建议 EC 复位）", " (EC reset recommended)");
                 LogLine("power events warning: " + _powerWarn);
             }
         }
@@ -1403,7 +1408,7 @@ public sealed class MainForm : Form
                 if ((DateTime.Now - mk.Time).TotalMinutes > 60) continue;   // 只看最近一小时
                 if (!CrashReport.DetectUncleanShutdown(mk.Time)) continue;
                 mk.Kind = "down";
-                mk.Note = "宕机";
+                mk.Note = I18n.L("宕机", "power loss");
                 _markers[i] = mk;
                 changed = true;
                 LogLine("marker upgraded to down at " + mk.Time.ToString("HH:mm:ss"));
@@ -1415,12 +1420,13 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.47  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.48  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
-        _lblGpuName.Text = "GPU · 正在读取（隔离采样）";
+        _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
         // v7 起不再加载 LibreHardwareMonitor（它需要注册被微软列入漏洞名单的 WinRing0 驱动）
-        _lblCpuName.Text = string.Format("CPU · {0}   {1} 核 / {2} 线程",
+        _lblCpuName.Text = string.Format(I18n.L("CPU · {0}   {1} 核 / {2} 线程",
+            "CPU · {0}   {1} cores / {2} threads"),
             CpuName(), PhysicalCores(), Environment.ProcessorCount);
     }
 
@@ -1464,8 +1470,8 @@ public sealed class MainForm : Form
                 _tTime[from].ToString("HH:mm:ss"), _tTime[to - 1].ToString("HH:mm:ss"), n);
 
         double mnA = Min(a), mxA = Max(a), mnB = Min(b), mxB = Max(b);
-        string labA = string.Format("{0}   最高 {1:N0}  最低 {2:N0}", I18n.T("LegendGpuTemp", "GPU 温度 °C"), mxA, mnA);
-        string labB = string.Format("{0}   最高 {1:N0}  最低 {2:N0}", I18n.T("LegendPower", "功耗 W"), mxB, mnB);
+        string labA = string.Format(I18n.L("{0}   最高 {1:N0}  最低 {2:N0}", "{0}   max {1:N0}  min {2:N0}"), I18n.T("LegendGpuTemp", "GPU 温度 °C"), mxA, mnA);
+        string labB = string.Format(I18n.L("{0}   最高 {1:N0}  最低 {2:N0}", "{0}   max {1:N0}  min {2:N0}"), I18n.T("LegendPower", "功耗 W"), mxB, mnB);
 
         EnsureBitmaps();
         if (_bmpBack == null) return;
@@ -1491,8 +1497,8 @@ public sealed class MainForm : Form
             if (_shiftPts > 0)
                 cinfo = I18n.F("ChartPaused", "{0} ~ {1} · {2} 点（回看中）",
                     _cTime[from].ToString("HH:mm:ss"), _cTime[to - 1].ToString("HH:mm:ss"), cn);
-            string clabA = string.Format("{0}   最高 {1:N0}  最低 {2:N0}", I18n.T("LegendCpuTemp", "CPU 温度 °C"), Max(ca), Min(ca));
-            string clabB = string.Format("{0}   最高 {1:N0}  最低 {2:N0}", I18n.T("LegendFreq", "频率 MHz"), Max(cb), Min(cb));
+            string clabA = string.Format(I18n.L("{0}   最高 {1:N0}  最低 {2:N0}", "{0}   max {1:N0}  min {2:N0}"), I18n.T("LegendCpuTemp", "CPU 温度 °C"), Max(ca), Min(ca));
+            string clabB = string.Format(I18n.L("{0}   最高 {1:N0}  最低 {2:N0}", "{0}   max {1:N0}  min {2:N0}"), I18n.T("LegendFreq", "频率 MHz"), Max(cb), Min(cb));
             int chov = (_hoverCpu >= 0 && _hoverCpu < cn) ? _hoverCpu : -1;
             ChartRenderer.MinSpanA = 10.0;   // 温度至少 10°C
             ChartRenderer.MinSpanB = 300.0;  // 频率至少 300MHz
@@ -1654,14 +1660,14 @@ public sealed class MainForm : Form
             double t = abs < _gTemp.Count ? _gTemp[abs] : 0;
             double pw = abs < _gPower.Count ? _gPower[abs] : 0;
             string when = abs < _tTime.Count ? _tTime[abs].ToString("HH:mm:ss") : "";
-            txt = string.Format("温度 {0:0.0}°C   功耗 {1:0}W   {2}", t, pw, when);
+            txt = string.Format(I18n.L("温度 {0:0.0}°C   功耗 {1:0}W   {2}", "Temp {0:0.0}°C   Power {1:0}W   {2}"), t, pw, when);
         }
         else
         {
             double t = abs < _cTemp.Count ? _cTemp[abs] : 0;
             double f2 = abs < _cFreq.Count ? _cFreq[abs] : 0;
             string when = abs < _cTime.Count ? _cTime[abs].ToString("HH:mm:ss") : "";
-            txt = string.Format("温度 {0:0}°C   频率 {1:0}MHz   {2}", t, f2, when);
+            txt = string.Format(I18n.L("温度 {0:0}°C   频率 {1:0}MHz   {2}", "Temp {0:0}°C   Clock {1:0}MHz   {2}"), t, f2, when);
         }
         _tip.Text = txt;
         Size sz = TextRenderer.MeasureText(txt, _tip.Font);
@@ -1788,22 +1794,22 @@ public sealed class MainForm : Form
             if (File.Exists(doc)) { Process.Start("notepad.exe", "\"" + doc + "\""); return; }
         }
         catch { }
-        string body = "状态接口（供其他程序调用）\n\n" +
-                      "命令行：\n" +
+        string body = I18n.L("状态接口（供其他程序调用）\n\n", "Status API (for other programs to call)\n\n") +
+                      I18n.L("命令行：\n", "Command line:\n") +
                       "  " + Application.ExecutablePath + " -Status\n\n" +
-                      "输出（一行 JSON，schema 1）：\n" +
+                      I18n.L("输出（一行 JSON，schema 1）：\n", "Output (one JSON line, schema 1):\n") +
                       "  {\"schema\":1,\"api\":\"1.0\",\"gpu_temp_c\":38,\"gpu_power_w\":27,\n" +
                       "   \"gpu_faults_30m\":0,\"power_limit_w\":150,...}\n\n" +
-                      "常用开关：\n" +
-                      "  -Status         当前状态 JSON\n" +
-                      "  -TestGpuReport  24 小时显卡报错统计\n" +
-                      "  -TestPower      EC / 电池 / 关机事件统计\n\n" +
-                      "Python 示例：\n" +
+                      I18n.L("常用开关：\n", "Common switches:\n") +
+                      I18n.L("  -Status         当前状态 JSON\n", "  -Status         current status JSON\n") +
+                      I18n.L("  -TestGpuReport  24 小时显卡报错统计\n", "  -TestGpuReport  24 h GPU fault stats\n") +
+                      I18n.L("  -TestPower      EC / 电池 / 关机事件统计\n\n", "  -TestPower      EC / battery / shutdown event stats\n\n") +
+                      I18n.L("Python 示例：\n", "Python example:\n") +
                       "  import subprocess, json\n" +
                       "  out = subprocess.check_output([r\"" + Application.ExecutablePath + "\", \"-Status\"], text=True, encoding=\"utf-8\")\n" +
                       "  s = json.loads(out.strip())\n\n" +
-                      "完整字段说明见 docs\\Status-API.md";
-        var dlg = new TextDialog("状态接口说明", body, false, null);
+                      I18n.L("完整字段说明见 docs\\Status-API.md", "Full field reference: docs\\Status-API.md");
+        var dlg = new TextDialog(I18n.L("状态接口说明", "Status API"), body, false, null);
         dlg.ShowDialog(this);
     }
 
@@ -1819,20 +1825,30 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.47\n\n" +
-            "【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n" +
-            "游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n" +
-            "【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n" +
-            "在翻了几百个崩溃转储之后，发现绝大多数问题都集中在三个地方：散热、驱动、超频。\n\n" +
-            "【能做什么】\n" +
-            " · 实时监控 GPU / CPU 共 12 项指标，双曲线走势，鼠标悬停看具体数值\n" +
-            " · 自动识别全屏游戏，按游戏名分目录记录\n" +
-            " · 崩溃后自动判定并生成报告，带崩溃前 40 条遥测\n" +
-            " · 诊断报告：硬件 / 驱动 / 当前状态 / 本次统计 / 崩溃历史 / 建议\n\n" +
-            "【技术】\n" +
-            "C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n" +
-            "AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n" +
-            "版本: v7.47 (C#)\n数据目录: " + _root;
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.48\n\n" +
+            I18n.L("【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n",
+                   "[What it is]\nA lightweight local monitor and crash-forensics tool: while a game runs it records GPU and CPU temperature, power, clock and usage,\n") +
+            I18n.L("游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n",
+                   "and when the game crashes it writes a diagnosis report you can actually read.\n\n") +
+            I18n.L("【为什么会有它】\n最早是为了排查《战地 6》的 DXGI_ERROR_DEVICE_HUNG 闪退写的。\n",
+                   "[Why it exists]\nIt started out to chase DXGI_ERROR_DEVICE_HUNG crashes in Battlefield 6.\n") +
+            I18n.L("在翻了几百个崩溃转储之后，发现绝大多数问题都集中在三个地方：散热、驱动、超频。\n\n",
+                   "After going through hundreds of crash dumps, almost every case came down to three things: cooling, drivers, overclocking.\n\n") +
+            I18n.L("【能做什么】\n", "[What it does]\n") +
+            I18n.L(" · 实时监控 GPU / CPU 共 12 项指标，双曲线走势，鼠标悬停看具体数值\n",
+                   " · Live monitoring of 12 GPU / CPU metrics, two trend charts, hover for exact values\n") +
+            I18n.L(" · 自动识别全屏游戏，按游戏名分目录记录\n",
+                   " · Detects fullscreen games and records into per-game folders\n") +
+            I18n.L(" · 崩溃后自动判定并生成报告，带崩溃前 40 条遥测\n",
+                   " · After a crash: verdict plus a report with the last 40 telemetry rows\n") +
+            I18n.L(" · 诊断报告：硬件 / 驱动 / 当前状态 / 本次统计 / 崩溃历史 / 建议\n\n",
+                   " · Diagnosis report: hardware / driver / current state / session stats / crash history / advice\n\n") +
+            I18n.L("【技术】\n", "[Tech]\n") +
+            I18n.L("C# + WinForms，零安装依赖；GPU 走 NVML 直连（0.09ms/次），CPU 走性能计数器，\n",
+                   "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
+            I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
+                   "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
+            I18n.L("版本: v7.48 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -1840,7 +1856,7 @@ public sealed class MainForm : Form
     private void ShowDirectX()
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine("=== DirectX 检查 ===");
+        sb.AppendLine(I18n.L("=== DirectX 检查 ===", "=== DirectX check ==="));
         sb.AppendLine();
         try
         {
@@ -1848,23 +1864,23 @@ public sealed class MainForm : Form
                 @"SOFTWARE\Microsoft\DirectX"))
             {
                 object v = key != null ? key.GetValue("Version") : null;
-                sb.AppendLine("DirectX 版本: " + (v != null ? v.ToString() : "未检测到"));
+                sb.AppendLine(I18n.L("DirectX 版本: ", "DirectX version: ") + (v != null ? v.ToString() : I18n.L("未检测到", "not detected")));
             }
         }
-        catch { sb.AppendLine("DirectX 版本: 读取失败"); }
+        catch { sb.AppendLine(I18n.L("DirectX 版本: 读取失败", "DirectX version: read failed")); }
 
         sb.AppendLine();
-        sb.AppendLine("核心组件:");
+        sb.AppendLine(I18n.L("核心组件:", "Core components:"));
         string sys = Environment.GetFolderPath(Environment.SpecialFolder.System);
         foreach (string name in new[] { "d3d11.dll", "d3d12.dll", "dxgi.dll", "d3dcompiler_47.dll", "dxdiagn.dll", "d3dx9_43.dll" })
         {
             string p = Path.Combine(sys, name);
-            string where = File.Exists(p) ? "OK   " + p : "缺失";
+            string where = File.Exists(p) ? "OK   " + p : I18n.L("缺失", "missing");
             sb.AppendLine("  " + name.PadRight(20) + where);
         }
 
         sb.AppendLine();
-        sb.AppendLine("DirectX 运行时（DXSETUP）:");
+        sb.AppendLine(I18n.L("DirectX 运行时（DXSETUP）:", "DirectX runtime (DXSETUP):"));
         bool dxsetup = false;
         foreach (string dir in new[]
         {
@@ -1874,28 +1890,31 @@ public sealed class MainForm : Form
         {
             if (File.Exists(dir)) { dxsetup = true; break; }
         }
-        sb.AppendLine(dxsetup ? "  已安装或系统自带，通常无需修复" : "  未找到，可点下方按钮运行微软官方修复");
+        sb.AppendLine(dxsetup ? I18n.L("  已安装或系统自带，通常无需修复", "  installed or part of Windows, a repair is usually not needed")
+                              : I18n.L("  未找到，可点下方按钮运行微软官方修复", "  not found - the button below runs Microsoft's official repair"));
         sb.AppendLine();
-        sb.AppendLine("如果游戏报 0x887A0006 / 0x887A0005，多半是显卡驱动或显存问题，建议先更新/回滚驱动。");
+        sb.AppendLine(I18n.L("如果游戏报 0x887A0006 / 0x887A0005，多半是显卡驱动或显存问题，建议先更新/回滚驱动。",
+            "If a game reports 0x887A0006 / 0x887A0005 it is usually the GPU driver or VRAM - update or roll back the driver first."));
 
-        var dlg = new TextDialog("DirectX 检查 - 游戏崩溃诊断器", sb.ToString(), true, RunDxRepair);
+        var dlg = new TextDialog(I18n.L("DirectX 检查 - 游戏崩溃诊断器", "DirectX check - GameCrashDiag"), sb.ToString(), true, RunDxRepair);
         dlg.ShowDialog(this);
     }
 
     private void RunDxRepair()
     {
         var ans = MessageBox.Show(
-            "将用管理员权限运行系统文件检查：\n\nDISM /Online /Cleanup-Image /RestoreHealth\n\n这可能需要几分钟，确定继续？",
+            I18n.L("将用管理员权限运行系统文件检查：\n\nDISM /Online /Cleanup-Image /RestoreHealth\n\n这可能需要几分钟，确定继续？",
+                   "This runs a system file check as administrator:\n\nDISM /Online /Cleanup-Image /RestoreHealth\n\nIt can take a few minutes. Continue?"),
             Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (ans != DialogResult.Yes) return;
         try
         {
             var psi = new ProcessStartInfo("cmd.exe",
-                "/c echo 正在修复 DirectX 组件... & DISM /Online /Cleanup-Image /RestoreHealth & pause")
+                "/c echo " + I18n.L("正在修复 DirectX 组件...", "Repairing DirectX components...") + " & DISM /Online /Cleanup-Image /RestoreHealth & pause")
             { Verb = "runas", UseShellExecute = true };
             Process.Start(psi);
         }
-        catch (Exception ex) { MessageBox.Show("启动失败: " + ex.Message, Text); }
+        catch (Exception ex) { MessageBox.Show(I18n.L("启动失败: ", "Start failed: ") + ex.Message, Text); }
     }
 
     private string _updateLatestTag = null;
@@ -2002,7 +2021,7 @@ public sealed class MainForm : Form
 
     private void CheckUpdates()
     {
-        _lblHint.Text = "正在检查更新...";
+        _lblHint.Text = I18n.L("正在检查更新...", "Checking for updates...");
         _lblHint.ForeColor = CDim;
         var worker = new System.ComponentModel.BackgroundWorker();
         worker.DoWork += (s, e) => { e.Result = Updater.Check(AppVersion); };
@@ -2011,22 +2030,22 @@ public sealed class MainForm : Form
             var r = e.Result as Updater.Result;
             if (r == null || !r.Ok)
             {
-                _lblHint.Text = "检查更新失败：" + (r != null ? r.Error : "未知错误");
+                _lblHint.Text = I18n.L("检查更新失败：", "Update check failed: ") + (r != null ? r.Error : I18n.L("未知错误", "unknown error"));
                 _lblHint.ForeColor = CWarn;
-                MessageBox.Show("检查更新失败：\r\n\r\n" + (r != null ? r.Error : "未知错误") +
-                    "\r\n\r\n可以手动打开下载页：\r\n" + Updater.PageUrl, Text);
+                MessageBox.Show(I18n.L("检查更新失败：\r\n\r\n", "Update check failed: \r\n\r\n") + (r != null ? r.Error : I18n.L("未知错误", "unknown error")) +
+                    I18n.L("\r\n\r\n可以手动打开下载页：\r\n", "\r\n\r\nYou can open the download page manually:\r\n") + Updater.PageUrl, Text);
                 return;
             }
-            _lblHint.Text = "已检查更新：最新 " + r.LatestTag + "，当前 " + AppVersion;
+            _lblHint.Text = I18n.L("已检查更新：最新 ", "Update check done: latest ") + r.LatestTag + I18n.L("，当前 ", ", current ") + AppVersion;
             _lblHint.ForeColor = CDim;
             if (!r.IsNewer)
             {
-                MessageBox.Show("已经是最新版本。\r\n\r\n当前：" + AppVersion + "\r\n最新：" + r.LatestTag, Text,
+                MessageBox.Show(I18n.L("已经是最新版本。\r\n\r\n当前：", "Already up to date.\r\n\r\nCurrent: ") + AppVersion + I18n.L("\r\n最新：", "\r\nLatest: ") + r.LatestTag, Text,
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            string msg = "发现新版本 " + r.LatestTag + "\r\n\r\n当前：" + AppVersion +
-                         "\r\n最新：" + r.LatestTag + "\r\n发布：" + r.PublishedAt + "\r\n\r\n要打开下载页吗？";
+            string msg = I18n.L("发现新版本 ", "New version available: ") + r.LatestTag + I18n.L("\r\n\r\n当前：", "\r\n\r\nCurrent: ") + AppVersion +
+                         I18n.L("\r\n最新：", "\r\nLatest: ") + r.LatestTag + I18n.L("\r\n发布：", "\r\nPublished: ") + r.PublishedAt + I18n.L("\r\n\r\n要打开下载页吗？", "\r\n\r\nOpen the download page?");
             if (MessageBox.Show(msg, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
             {
                 try { Process.Start(r.HtmlUrl); } catch { }
@@ -2040,10 +2059,12 @@ public sealed class MainForm : Form
         string script = Path.Combine(_root, "uninstall6.ps1");
         if (!File.Exists(script))
         {
-            MessageBox.Show("找不到卸载脚本 uninstall6.ps1，请从安装目录手动删除。", Text);
+            MessageBox.Show(I18n.L("找不到卸载脚本 uninstall6.ps1，请从安装目录手动删除。",
+                "Uninstall script uninstall6.ps1 not found - delete the folder manually from the install directory."), Text);
             return;
         }
-        var ans = MessageBox.Show("确定要卸载本程序吗？日志和崩溃报告会保留。", Text,
+        var ans = MessageBox.Show(I18n.L("确定要卸载本程序吗？日志和崩溃报告会保留。",
+            "Uninstall this app? Logs and crash reports are kept."), Text,
             MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
         if (ans != DialogResult.Yes) return;
         try
@@ -2055,7 +2076,7 @@ public sealed class MainForm : Form
             _exitFlag = true;
             Close();
         }
-        catch (Exception ex) { MessageBox.Show("启动卸载程序失败: " + ex.Message, Text); }
+        catch (Exception ex) { MessageBox.Show(I18n.L("启动卸载程序失败: ", "Could not start the uninstaller: ") + ex.Message, Text); }
     }
 
     private void SwitchLanguage(string code)
@@ -2080,7 +2101,7 @@ public sealed class MainForm : Form
     // ── diagnosis dialog ────────────────────────────────────────
     private void ShowDiagnosis()
     {
-        var dlg = new TextDialog("诊断报告 - 游戏崩溃诊断器", BuildDiagnosisText(), false, null);
+        var dlg = new TextDialog(I18n.L("诊断报告 - 游戏崩溃诊断器", "Diagnosis - GameCrashDiag"), BuildDiagnosisText(), false, null);
         dlg.ShowDialog(this);
     }
 
@@ -2263,10 +2284,11 @@ public sealed class MainForm : Form
                 {
                     DateTime wt;
                     string when = DateTime.TryParse(lp[0], out wt) ? wt.ToString("MM-dd HH:mm") : lp[0];
-                    head.AppendLine("【上一次对局】");
-                    head.AppendLine(string.Format("  {0}  {1}  {2} 分钟   CPU 最高 {3}°C   GPU 最高 {4}°C   显存峰值 {5} MB",
+                    head.AppendLine(I18n.L("【上一次对局】", "[Last session]"));
+                    head.AppendLine(string.Format(I18n.L("  {0}  {1}  {2} 分钟   CPU 最高 {3}°C   GPU 最高 {4}°C   显存峰值 {5} MB",
+                        "  {0}  {1}  {2} min   CPU max {3}°C   GPU max {4}°C   VRAM peak {5} MB"),
                         when, lp[1], lp[2], lp[3], lp[4], lp[5]));
-                    head.AppendLine("  报告: " + lp[6]);
+                    head.AppendLine(I18n.L("  报告: ", "  Report: ") + lp[6]);
                     head.AppendLine();
                     LastSessionPath = lp[6];
                 }
@@ -2276,14 +2298,14 @@ public sealed class MainForm : Form
         _cpu.Prime();
         System.Threading.Thread.Sleep(350);
         var d = new Diagnosis.Input();
-        d.GpuName = Nvml.IsReady ? Nvml.DeviceName : "未检测到 NVIDIA 显卡";
+        d.GpuName = Nvml.IsReady ? Nvml.DeviceName : I18n.L("未检测到 NVIDIA 显卡", "No NVIDIA GPU detected");
         d.Driver = !string.IsNullOrEmpty(Nvml.DriverVersion) ? Nvml.DriverVersion : DriverVersion();
         d.CpuName = CpuName();
         d.Cores = PhysicalCores();
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.47 (C#)";
+        d.Version = "v7.48 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -2348,7 +2370,7 @@ public sealed class MainForm : Form
             {
                 if (key != null) on = key.GetValue(RunName) != null;
             }
-            _miAutoStart.Text = I18n.T("MenuAuto", "开机自动启动") + (on ? "    ✓ 已开启" : "    ✗ 已关闭");
+            _miAutoStart.Text = I18n.T("MenuAuto", "开机自动启动") + (on ? I18n.L("    ✓ 已开启", "    ✓ On") : I18n.L("    ✗ 已关闭", "    ✗ Off"));
         }
         catch { }
     }
@@ -2358,16 +2380,18 @@ public sealed class MainForm : Form
         try
         {
             if (_miAwakeStatus != null)
-                _miAwakeStatus.Text = "关屏：" + DisplayGuard.StatusText();
+                _miAwakeStatus.Text = I18n.L("关屏：", "Screen off: ") + DisplayGuard.StatusText();
             if (_miAwakeMin != null)
             {
-                string suffix = DisplayGuard.Enabled ? ("（当前 " + DisplayGuard.Minutes + " 分钟）") : "（已关闭）";
-                _miAwakeMin.Text = "关屏时间" + suffix;
+                string suffix = DisplayGuard.Enabled
+                    ? I18n.L("（当前 " + DisplayGuard.Minutes + " 分钟）", " (now " + DisplayGuard.Minutes + " min)")
+                    : I18n.L("（已关闭）", " (off)");
+                _miAwakeMin.Text = I18n.L("关屏时间", "Screen-off time") + suffix;
                 foreach (ToolStripItem it in _miAwakeMin.DropDownItems)
                 {
                     ToolStripMenuItem mi = it as ToolStripMenuItem;
                     if (mi == null) continue;
-                    if (mi.Text.StartsWith("关闭", StringComparison.Ordinal))
+                    if (mi.Text.StartsWith(I18n.L("关闭", "Off"), StringComparison.Ordinal))
                     {
                         mi.Checked = !DisplayGuard.Enabled;
                         continue;
@@ -2408,7 +2432,8 @@ public sealed class MainForm : Form
             if (string.IsNullOrEmpty(game)) return;
             if (!_gpuSkipNotified.Add(game)) return;
             string zh = GameCatalog.Display(game, true);
-            _tray.ShowBalloonTip(4000, zh + " 不在显卡锁频名单", "这局没有降频。需要的话在 显卡控制 设置里加入 " + game, ToolTipIcon.Info);
+            _tray.ShowBalloonTip(4000, zh + I18n.L(" 不在显卡锁频名单", " is not in the GPU clock-cap list"),
+                I18n.L("这局没有降频。需要的话在 显卡控制 设置里加入 ", "No clock cap this session. Add it in the GPU control settings if you want: ") + game, ToolTipIcon.Info);
         }
         catch { }
     }
@@ -2429,8 +2454,8 @@ public sealed class MainForm : Form
                     LogLine("cpu power saved: enabled=" + dlg.ResultEnabled + " pl=" + dlg.ResultPl1 + "/" + dlg.ResultPl2
                             + " idle=" + dlg.ResultIdle1 + "/" + dlg.ResultIdle2);
                     MessageBox.Show(dlg.ResultEnabled
-                        ? "已启用。\r\n游戏开始：PL " + dlg.ResultPl1 + "/" + dlg.ResultPl2 + "W\r\n退出游戏：恢复 " + dlg.ResultIdle1 + "/" + dlg.ResultIdle2 + "W"
-                        : "已关闭 CPU 功耗限制。", Text);
+                        ? I18n.L("已启用。\r\n游戏开始：PL ", "Enabled.\r\nOn game start: PL ") + dlg.ResultPl1 + "/" + dlg.ResultPl2 + I18n.L("W\r\n退出游戏：恢复 ", "W\r\nOn game exit: restore ") + dlg.ResultIdle1 + "/" + dlg.ResultIdle2 + "W"
+                        : I18n.L("已关闭 CPU 功耗限制。", "CPU power limit disabled."), Text);
                 }
             }
         }
@@ -2445,27 +2470,27 @@ public sealed class MainForm : Form
             string cpuSample = Path.Combine(_root, "data", "cpu-sample.txt");
             bool dts = File.Exists(cpuSample) && (DateTime.Now - File.GetLastWriteTime(cpuSample)).TotalSeconds <= 20;
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("当前状态");
-            sb.AppendLine("  CPU 温度来源 : " + (dts ? "DTS（CPU 内部传感器，准确）" : "ACPI 热区 —— 误差可能很大，仅供参考"));
-            sb.AppendLine("  PawnIO 驱动  : " + (pawn ? "已安装" : "未安装"));
+            sb.AppendLine(I18n.L("当前状态", "Current state"));
+            sb.AppendLine(I18n.L("  CPU 温度来源 : ", "  CPU temp source: ") + (dts ? I18n.L("DTS（CPU 内部传感器，准确）", "DTS (on-die CPU sensor, accurate)") : I18n.L("ACPI 热区 —— 误差可能很大，仅供参考", "ACPI thermal zone - can be far off, rough only")));
+            sb.AppendLine(I18n.L("  PawnIO 驱动  : ", "  PawnIO driver : ") + (pawn ? I18n.L("已安装", "installed") : I18n.L("未安装", "not installed")));
             sb.AppendLine();
-            sb.AppendLine("为什么会有差别");
-            sb.AppendLine("  · DTS 是 CPU 硅片内部的数字温度传感器，逐核读数，最准");
-            sb.AppendLine("  · ACPI 热区是主板/固件报给系统的平台值，粒度粗、常被封顶");
-            sb.AppendLine("    （本机曾长期报 96.1°C，实际硅片只有 50~60°C）");
+            sb.AppendLine(I18n.L("为什么会有差别", "Why they differ"));
+            sb.AppendLine(I18n.L("  · DTS 是 CPU 硅片内部的数字温度传感器，逐核读数，最准", "  · DTS is a digital sensor inside the CPU die; per-core, the most accurate"));
+            sb.AppendLine(I18n.L("  · ACPI 热区是主板/固件报给系统的平台值，粒度粗、常被封顶", "  · The ACPI thermal zone is a platform value from the board/firmware: coarse and often capped"));
+            sb.AppendLine(I18n.L("    （本机曾长期报 96.1°C，实际硅片只有 50~60°C）", "    (this machine reported 96.1°C for months while the die was only 50~60°C)"));
             sb.AppendLine();
-            sb.AppendLine("读 DTS 需要什么");
-            sb.AppendLine("  · 需要一个能读 CPU MSR 寄存器的内核驱动");
-            sb.AppendLine("  · 老方案 WinRing0 已被微软列入漏洞驱动名单，Defender 会拦");
-            sb.AppendLine("  · 现在用 PawnIO（开源 + 官方签名），由 LibreHardwareMonitor 0.9.5 调用");
+            sb.AppendLine(I18n.L("读 DTS 需要什么", "What reading DTS needs"));
+            sb.AppendLine(I18n.L("  · 需要一个能读 CPU MSR 寄存器的内核驱动", "  · A kernel driver that can read CPU MSR registers"));
+            sb.AppendLine(I18n.L("  · 老方案 WinRing0 已被微软列入漏洞驱动名单，Defender 会拦", "  · The old WinRing0 driver is on Microsoft's vulnerable-driver list, Defender blocks it"));
+            sb.AppendLine(I18n.L("  · 现在用 PawnIO（开源 + 官方签名），由 LibreHardwareMonitor 0.9.5 调用", "  · Now PawnIO (open source, officially signed), called by LibreHardwareMonitor 0.9.5"));
             sb.AppendLine();
-            sb.AppendLine("想要准确温度怎么办");
-            sb.AppendLine("  1. 安装 PawnIO： https://github.com/namazso/PawnIO/releases");
-            sb.AppendLine("  2. 装完重启本程序（提权助手会自动开始读 DTS）");
-            sb.AppendLine("  3. 网页/报告的 CPU 温度会变成 (DTS 准确)");
+            sb.AppendLine(I18n.L("想要准确温度怎么办", "How to get accurate temperatures"));
+            sb.AppendLine(I18n.L("  1. 安装 PawnIO： https://github.com/namazso/PawnIO/releases", "  1. Install PawnIO: https://github.com/namazso/PawnIO/releases"));
+            sb.AppendLine(I18n.L("  2. 装完重启本程序（提权助手会自动开始读 DTS）", "  2. Restart this app afterwards (the elevated helper starts reading DTS)"));
+            sb.AppendLine(I18n.L("  3. 网页/报告的 CPU 温度会变成 (DTS 准确)", "  3. Web page and reports will show (DTS accurate) for CPU temperature"));
             sb.AppendLine();
-            sb.AppendLine("注意：不装也能用，只是 CPU 温度按“仅供参考”处理。");
-            var dlg = new TextDialog("温度来源说明", sb.ToString(), false, null);
+            sb.AppendLine(I18n.L("注意：不装也能用，只是 CPU 温度按“仅供参考”处理。", "Note: it works without this; CPU temperature is just treated as rough."));
+            var dlg = new TextDialog(I18n.L("温度来源说明", "CPU temperature source"), sb.ToString(), false, null);
             dlg.ShowDialog(this);
         }
         catch (Exception ex) { LogLine("temp source help failed: " + ex.Message); }
@@ -2483,8 +2508,8 @@ public sealed class MainForm : Form
                     WebPanel.Apply(dlg.ResultEnabled, dlg.ResultPort);
                     LogLine("web panel saved: enabled=" + dlg.ResultEnabled + " port=" + dlg.ResultPort);
                     MessageBox.Show(dlg.ResultEnabled
-                        ? "已保存，访问地址：\r\n\r\n" + WebPanel.Url()
-                        : "已关闭监控页面。", Text);
+                        ? I18n.L("已保存，访问地址：\r\n\r\n", "Saved. Open: \r\n\r\n") + WebPanel.Url()
+                        : I18n.L("已关闭监控页面。", "Monitor page disabled."), Text);
                 }
             }
         }
@@ -2511,7 +2536,7 @@ public sealed class MainForm : Form
             string path = Path.Combine(_root, "data", "temp-daily.csv");
             TempArchive.Rebuild(false);
             if (File.Exists(path)) System.Diagnostics.Process.Start("notepad.exe", "\"" + path + "\"");
-            else MessageBox.Show("温度档案还没有生成，等监控运行一天后再看。", Text);
+            else MessageBox.Show(I18n.L("温度档案还没有生成，等监控运行一天后再看。", "The temperature archive is not ready yet - check again after a day of monitoring."), Text);
         }
         catch (Exception ex) { LogLine("temp archive open failed: " + ex.Message); }
     }
@@ -2622,22 +2647,22 @@ public sealed class MainForm : Form
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(path,
-                    "# 游戏 exe 名单：一行一个，玩这些游戏时不关屏\r\n" +
-                    "# 例：d2.exe 是指 D:\\...\\d2.exe（不用写路径，只写文件名）\r\n" +
+                    I18n.L("# 游戏 exe 名单：一行一个，玩这些游戏时不关屏\r\n", "# Game exe list: one per line - the screen stays on while these games run\r\n") +
+                    I18n.L("# 例：d2.exe 是指 D:\\...\\d2.exe（不用写路径，只写文件名）\r\n", "# Example: d2.exe means D:\\...\\d2.exe (no path needed, just the file name)\r\n") +
                     "d2.exe\r\nbf6.exe\r\n", new System.Text.UTF8Encoding(true));
             }
             Process.Start("notepad.exe", "\"" + path + "\"");
         }
         catch (Exception ex)
         {
-            MessageBox.Show("打开名单失败：" + ex.Message, Text);
+            MessageBox.Show(I18n.L("打开名单失败：", "Could not open the list: ") + ex.Message, Text);
         }
     }
     private void ToggleAutoStart(ToolStripItem item)
     {
         if (!string.IsNullOrEmpty(_tag))
         {
-            MessageBox.Show("测试副本不注册开机自启，避免顶掉正式版。", Text);
+            MessageBox.Show(I18n.L("测试副本不注册开机自启，避免顶掉正式版。", "The test copy does not register auto-start, so it cannot replace the release build."), Text);
             return;
         }
         try
@@ -2648,16 +2673,16 @@ public sealed class MainForm : Form
                 if (key.GetValue(RunName) != null)
                 {
                     key.DeleteValue(RunName, false);
-                    MessageBox.Show("已关闭开机自动启动。", Text);
+                    MessageBox.Show(I18n.L("已关闭开机自动启动。", "Auto-start disabled."), Text);
                 }
                 else
                 {
                     key.SetValue(RunName, "\"" + Application.ExecutablePath + "\" -Tray");
-                    MessageBox.Show("已开启开机自动启动（启动后进托盘）。", Text);
+                    MessageBox.Show(I18n.L("已开启开机自动启动（启动后进托盘）。", "Auto-start enabled (it starts in the tray)."), Text);
                 }
             }
         }
-        catch (Exception ex) { MessageBox.Show("修改失败: " + ex.Message, Text); }
+        catch (Exception ex) { MessageBox.Show(I18n.L("修改失败: ", "Change failed: ") + ex.Message, Text); }
     }
 
     private void PromoteTrayIcon()
@@ -2744,7 +2769,8 @@ public sealed class MainForm : Form
             if (!File.Exists(report)) return;
             DateTime tt;
             string clock = DateTime.TryParse(when, out tt) ? tt.ToString("MM-dd HH:mm") : when;
-            ShowReportBanner(string.Format("上一次对局 · {0} · {1} · {2} 分钟 · 报告 {3}（点此打开）",
+            ShowReportBanner(string.Format(I18n.L("上一次对局 · {0} · {1} · {2} 分钟 · 报告 {3}（点此打开）",
+                "Last session · {0} · {1} · {2} min · report {3} (click to open)"),
                 clock, game, p[2], Path.GetFileName(report)), report);
         }
         catch { }
@@ -2755,7 +2781,7 @@ public sealed class MainForm : Form
         {
             if (!string.IsNullOrEmpty(path) && File.Exists(path)) Process.Start("notepad.exe", "\"" + path + "\"");
         }
-        catch (Exception ex) { MessageBox.Show("打开失败: " + ex.Message, Text); }
+        catch (Exception ex) { MessageBox.Show(I18n.L("打开失败: ", "Open failed: ") + ex.Message, Text); }
     }
 
     private void ClearReportBanner()
@@ -2769,13 +2795,13 @@ public sealed class MainForm : Form
         try
         {
             string dir = Path.Combine(_root, "reports");
-            if (!Directory.Exists(dir)) { MessageBox.Show("还没有任何报告。", Text); return; }
+            if (!Directory.Exists(dir)) { MessageBox.Show(I18n.L("还没有任何报告。", "No reports yet."), Text); return; }
             var files = new DirectoryInfo(dir).GetFiles("*.txt");
-            if (files.Length == 0) { MessageBox.Show("还没有任何报告。", Text); return; }
+            if (files.Length == 0) { MessageBox.Show(I18n.L("还没有任何报告。", "No reports yet."), Text); return; }
             Array.Sort(files, delegate (FileInfo a, FileInfo b) { return b.LastWriteTime.CompareTo(a.LastWriteTime); });
             Process.Start("notepad.exe", "\"" + files[0].FullName + "\"");
         }
-        catch (Exception ex) { MessageBox.Show("打开失败: " + ex.Message, Text); }
+        catch (Exception ex) { MessageBox.Show(I18n.L("打开失败: ", "Open failed: ") + ex.Message, Text); }
     }
 
     /// <summary>Renders the tray hover popup with sample values (test hook).</summary>
@@ -2941,9 +2967,9 @@ public sealed class MainForm : Form
             if (_lblSrc == null) return;
             string text;
             Color color;
-            if (_sampleSource == "isolated") { text = "采样源 隔离进程"; color = CAccent; }
-            else if (_sampleSource == "fallback") { text = "采样源 主进程（兜底）"; color = CWarn; }
-            else { text = "采样源 恢复中…"; color = CWarn; }
+            if (_sampleSource == "isolated") { text = I18n.L("采样源 隔离进程", "Source: isolated process"); color = CAccent; }
+            else if (_sampleSource == "fallback") { text = I18n.L("采样源 主进程（兜底）", "Source: main process (fallback)"); color = CWarn; }
+            else { text = I18n.L("采样源 恢复中…", "Source: recovering…"); color = CWarn; }
 
             if (_lblSrc.Text != text)
             {

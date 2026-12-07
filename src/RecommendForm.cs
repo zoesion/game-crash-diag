@@ -101,8 +101,8 @@ public sealed class RecommendForm : Form
             foreach (Recommender.GameRec r in _recs)
             {
                 string sign = r.Ok ? (r.Pl1 + "/" + r.Pl2 + "W") : "—";
-                string text = r.Game + "   ·   " + r.Sessions + " 局 / " + r.Samples + " 点   →   " + sign;
-                if (!r.Ok && !string.IsNullOrEmpty(r.Reason)) text += "   （" + r.Reason + "）";
+                string text = r.Game + "   ·   " + r.Sessions + I18n.L(" 局 / ", " sessions / ") + r.Samples + I18n.L(" 点   →   ", " samples   →   ") + sign;
+                if (!r.Ok && !string.IsNullOrEmpty(r.Reason)) text += "   " + I18n.L("（", "(") + r.Reason + I18n.L("）", ")");
                 int idx = _list.Items.Add(text);
                 bool check = r.Ok;
                 if (scope != null && scope.Count > 0 && !scope.Contains(r.Game.ToLowerInvariant())) check = false;

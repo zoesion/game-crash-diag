@@ -36,9 +36,9 @@ public static class CpuPower
     {
         get
         {
-            if (_mode == "powercfg") return "powercfg（纯 Windows 降频）";
-            if (_mode == "throttlestop") return ThrottleStopAvailable ? "MSR（ThrottleStop）" : "MSR 不可用（缺 ThrottleStop）";
-            return ThrottleStopAvailable ? "MSR（ThrottleStop，推荐）" : "powercfg（未装 ThrottleStop）";
+            if (_mode == "powercfg") return I18n.L("powercfg（纯 Windows 降频）", "powercfg (pure Windows throttling)");
+            if (_mode == "throttlestop") return ThrottleStopAvailable ? I18n.L("MSR（ThrottleStop）", "MSR (ThrottleStop)") : I18n.L("MSR 不可用（缺 ThrottleStop）", "MSR unavailable (ThrottleStop missing)");
+            return ThrottleStopAvailable ? I18n.L("MSR（ThrottleStop，推荐）", "MSR (ThrottleStop, recommended)") : I18n.L("powercfg（未装 ThrottleStop）", "powercfg (ThrottleStop not installed)");
         }
     }
     public static int GameMaxPct { get { return _gameMaxPct; } }

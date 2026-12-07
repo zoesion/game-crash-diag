@@ -59,7 +59,7 @@ public static class ChartRenderer
 
             if (count < 2)
             {
-                g.DrawString("等待数据...", font, brushDim, 8f, h / 2f - 8f);
+                g.DrawString(I18n.L("等待数据...", "Waiting for data..."), font, brushDim, 8f, h / 2f - 8f);
                 LastPointCount = 0;
                 return;
             }

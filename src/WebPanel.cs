@@ -210,7 +210,7 @@ public static class WebPanel
     /// <summary>给外部网页用的嵌入式脚本：&lt;script src="http://ip:8765/widget.js"&gt;&lt;/script&gt;</summary>
     private static string WidgetJs()
     {
-        const string js = @"(function () {
+        string js = @"(function () {
   var script = document.currentScript;
   var target = (script && script.getAttribute('data-target')) || '#gcd-temps';
   var host = script ? new URL(script.src).origin : '';
@@ -222,12 +222,12 @@ public static class WebPanel
       el.innerHTML =
         '<span class=""gcd-item""><b>' + t(j.cpu_temp_c, '°C') + '</b> CPU</span>' +
         '<span class=""gcd-item""><b>' + t(j.gpu_temp_c, '°C') + '</b> GPU</span>' +
-        '<span class=""gcd-item""><b>' + t(j.gpu_power_w, 'W') + '</b> 显卡功耗</span>' +
-        '<span class=""gcd-item""><b>' + t(j.gpu_clock_mhz, 'MHz') + '</b> 频率</span>' +
-        (j.in_session ? '<span class=""gcd-item"">● 记录中 ' + (j.game || '') + ' ' + (j.session_minutes || 0) + ' 分钟</span>' : '');
+        '<span class=""gcd-item""><b>' + t(j.gpu_power_w, 'W') + '</b> " + I18n.L("显卡功耗", "GPU power") + @"</span>' +
+        '<span class=""gcd-item""><b>' + t(j.gpu_clock_mhz, 'MHz') + '</b> " + I18n.L("频率", "clock") + @"</span>' +
+        (j.in_session ? '<span class=""gcd-item"">" + I18n.L("● 记录中 ", "● recording ") + @"' + (j.game || '') + ' ' + (j.session_minutes || 0) + '" + I18n.L(" 分钟", " min") + @"</span>' : '');
     }).catch(function () {
       var el2 = document.querySelector(target);
-      if (el2) el2.textContent = 'GameCrashDiag 未连接';
+      if (el2) el2.textContent = 'GameCrashDiag " + I18n.L("未连接", "not connected") + @"';
     });
   }
   render();
@@ -238,7 +238,7 @@ public static class WebPanel
 
     private static string Html()
     {
-        const string page = @"<!doctype html>
+        string page = @"<!doctype html>
 <html lang=""zh-CN""><head><meta charset=""utf-8"">
 <meta name=""viewport"" content=""width=device-width,initial-scale=1"">
 <title>GameCrashDiag</title>
@@ -259,15 +259,15 @@ body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe 
 .err{color:#e85c5c}
 .foot{margin-top:14px;display:flex;justify-content:space-between;font-size:12px;color:#7c7c8e}
 </style></head><body><div class=""wrap"">
-<div class=""h""><div class=""t""><span class=""dot""></span>GameCrashDiag</div><div class=""small"" id=""src"">读取中</div></div>
-<div class=""row"" id=""sess"" style=""display:none""><div class=""k"" id=""sessk"">对局</div><div class=""v2"" id=""sessv"">--</div></div>
-<div class=""row""><div class=""k"">GPU 温度</div><div class=""v"" id=""gt"">--</div></div>
-<div class=""row""><div class=""k"">CPU 温度 <span id=""csrc"" style=""font-size:12px;color:#8b8b9c""></span></div><div class=""v"" id=""ct"">--</div></div>
-<div class=""row""><div class=""k"">GPU 功耗</div><div class=""v2"" id=""gp"">--</div></div>
-<div class=""row""><div class=""k"">GPU 频率</div><div class=""v2"" id=""gc"">--</div></div>
-<div class=""row""><div class=""k"">显存占用</div><div style=""flex:1;margin-left:18px""><div class=""v2"" id=""vr"">--</div><div class=""bar""><div class=""fill"" id=""vf""></div></div></div></div>
-<div class=""row""><div class=""k"">显卡报错（30 分钟）</div><div class=""v2"" id=""ge"">--</div></div>
-<div class=""foot""><span id=""upd"">--</span><span>只读页面 · 局域网</span></div>
+<div class=""h""><div class=""t""><span class=""dot""></span>GameCrashDiag</div><div class=""small"" id=""src"">" + I18n.L("读取中", "Loading") + @"</div></div>
+<div class=""row"" id=""sess"" style=""display:none""><div class=""k"" id=""sessk"">" + I18n.L("对局", "Session") + @"</div><div class=""v2"" id=""sessv"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("GPU 温度", "GPU temp") + @"</div><div class=""v"" id=""gt"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("CPU 温度 ", "CPU temp ") + @"<span id=""csrc"" style=""font-size:12px;color:#8b8b9c""></span></div><div class=""v"" id=""ct"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("GPU 功耗", "GPU power") + @"</div><div class=""v2"" id=""gp"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("GPU 频率", "GPU clock") + @"</div><div class=""v2"" id=""gc"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("显存占用", "VRAM used") + @"</div><div style=""flex:1;margin-left:18px""><div class=""v2"" id=""vr"">--</div><div class=""bar""><div class=""fill"" id=""vf""></div></div></div></div>
+<div class=""row""><div class=""k"">" + I18n.L("显卡报错（30 分钟）", "GPU errors (30 min)") + @"</div><div class=""v2"" id=""ge"">--</div></div>
+<div class=""foot""><span id=""upd"">--</span><span>" + I18n.L("只读页面 · 局域网", "Read-only · LAN") + @"</span></div>
 </div>
 <script>
 function pick(o,ks){for(var i=0;i<ks.length;i++){if(o[ks[i]]!==undefined&&o[ks[i]]!==null)return o[ks[i]];}return null;}
@@ -279,7 +279,7 @@ async function tick(){
   document.getElementById('gt').textContent = gt==null?'--':gt+'°C';
   document.getElementById('ct').textContent = ct==null?'--':ct+'°C';
   const csrc = document.getElementById('csrc');
-  if (csrc) { const s = j['cpu_temp_source']||''; csrc.textContent = s==='DTS' ? '(DTS 准确)' : (s==='ACPI' ? '(ACPI 近似 · 误差大 · 仅供参考)' : ''); csrc.style.color = (s==='ACPI') ? '#e8a03c' : '#8b8b9c'; }
+  if (csrc) { const s = j['cpu_temp_source']||''; csrc.textContent = s==='DTS' ? '" + I18n.L("(DTS 准确)", "(DTS accurate)") + @"' : (s==='ACPI' ? '" + I18n.L("(ACPI 近似 · 误差大 · 仅供参考)", "(ACPI estimate · wide error · reference only)") + @"' : ''); csrc.style.color = (s==='ACPI') ? '#e8a03c' : '#8b8b9c'; }
   document.getElementById('gp').textContent = (pick(j,['gpu_power_w'])??'--')+' W';
   document.getElementById('gc').textContent = (pick(j,['gpu_clock_mhz'])??'--')+' MHz';
   const used=pick(j,['vram_used_mb']), total=pick(j,['vram_total_mb'])||16384;
@@ -287,18 +287,18 @@ async function tick(){
    document.getElementById('vf').style.width=Math.min(100,used/total*100)+'%';}
   const ge=pick(j,['gpu_faults_30m']);
   const gel=document.getElementById('ge');
-  gel.textContent = ge==null?'--':ge+' 条';
+  gel.textContent = ge==null?'--':ge+'" + I18n.L(" 条", " errors") + @"';
   gel.className = 'v2' + (ge>0?' err':'');
   const inSess = j['in_session']===true;
   const sess = document.getElementById('sess');
   if (inSess) {
     sess.style.display='';
-    document.getElementById('sessk').textContent = j['recording'] ? '● 记录中' : '对局';
-    document.getElementById('sessv').textContent = (j['game']||'') + ' · ' + (j['session_minutes']||0) + ' 分钟';
+    document.getElementById('sessk').textContent = j['recording'] ? '" + I18n.L("● 记录中", "● recording") + @"' : '" + I18n.L("对局", "Session") + @"';
+    document.getElementById('sessv').textContent = (j['game']||'') + ' · ' + (j['session_minutes']||0) + '" + I18n.L(" 分钟", " min") + @"';
   } else { sess.style.display='none'; }
   document.getElementById('src').textContent = pick(j,['sample_source'])||'';
   document.getElementById('upd').textContent = new Date().toLocaleTimeString();
- }catch(e){document.getElementById('src').textContent='连接中断';}
+ }catch(e){document.getElementById('src').textContent='" + I18n.L("连接中断", "Disconnected") + @"';}
 }
 tick();setInterval(tick,2000);
 </script></body></html>";

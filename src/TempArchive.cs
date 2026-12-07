@@ -169,14 +169,14 @@ public static class TempArchive
     {
         try
         {
-            if (!File.Exists(ArchivePath)) return "温度档案还没有数据";
+            if (!File.Exists(ArchivePath)) return I18n.L("温度档案还没有数据", "No temperature archive data yet");
             string[] lines = File.ReadAllLines(ArchivePath, Encoding.UTF8);
-            if (lines.Length <= 1) return "温度档案还没有数据";
+            if (lines.Length <= 1) return I18n.L("温度档案还没有数据", "No temperature archive data yet");
             var sb = new StringBuilder();
             int from = Math.Max(1, lines.Length - days);
             for (int i = from; i < lines.Length; i++) sb.AppendLine(lines[i]);
             return sb.ToString();
         }
-        catch (Exception ex) { return "读取失败: " + ex.Message; }
+        catch (Exception ex) { return I18n.L("读取失败: ", "read failed: ") + ex.Message; }
     }
 }

@@ -148,6 +148,18 @@ internal static class Program
             else if (args[i] == "-Collect" && i + 1 < args.Length) int.TryParse(args[++i], out collectSeconds);
         }
 
+        // 任何分支（含测试截图）都先按 settings.ini 载入语言
+        try
+        {
+            string st0 = Path.Combine(Root, "data", "settings.ini");
+            string lc0 = "zh-CN";
+            if (File.Exists(st0))
+                foreach (string ln0 in File.ReadAllLines(st0))
+                    if (ln0.StartsWith("lang=")) lc0 = ln0.Substring(5).Trim();
+            I18n.Load(Path.Combine(Root, "lang"), lc0);
+        }
+        catch { }
+
         if (selfTest || collectSeconds > 0) return Headless(selfTest, collectSeconds);
         if (codeTest) return CodeTest();
         if (updateTest) return UpdateTest();
@@ -411,12 +423,12 @@ internal static class Program
         Say("查找测试: " + ErrorCodes.Find("code 0x887A0006").Count + " 条命中");
         var input = new CrashReport.ReportInput();
         input.IsCrash = !normalSession;
-        input.Reason = normalSession ? "正常退出" : "应用错误事件 1000";
+        input.Reason = normalSession ? I18n.L("正常退出", "normal exit") : I18n.L("应用错误事件 1000", "application error event 1000");
         input.GameName = "bf6";
         input.Category = "bf6";
         input.StartTime = DateTime.Now.AddMinutes(-12);
         input.ExitTime = DateTime.Now;
-        input.TelemetryFile = "(测试数据)";
+        input.TelemetryFile = I18n.L("(测试数据)", "(test data)");
         input.IdleGpuTemp = 30.2; input.IdleCpuTemp = 45.0;
         input.GameGpuAvg = 68.4; input.GameGpuMax = 74.0; input.GameCpuAvg = 82.0;
         input.EventText = "Faulting module dxgi.dll, exception code 0x887A0006";

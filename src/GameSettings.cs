@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -74,23 +74,23 @@ public static class GameSettings
         if (found.Count == 0) return "";
 
         var sb = new StringBuilder();
-        sb.AppendLine("  配置文件 : " + best);
-        sb.AppendLine("  修改时间 : " + bestAt.ToString("yyyy-MM-dd HH:mm:ss"));
+        sb.AppendLine(I18n.L("  配置文件 : ", "  Config file : ") + best);
+        sb.AppendLine(I18n.L("  修改时间 : ", "  Modified    : ") + bestAt.ToString("yyyy-MM-dd HH:mm:ss"));
         string w, h, hz;
         if (found.TryGetValue("分辨率宽", out w) && found.TryGetValue("分辨率高", out h))
         {
             hz = found.ContainsKey("刷新率") ? found["刷新率"] : "";
-            sb.AppendLine("  分辨率   : " + w + " x " + h + (hz.Length > 0 ? " @" + TrimZeros(hz) + "Hz" : ""));
+            sb.AppendLine(I18n.L("  分辨率   : ", "  Resolution  : ") + w + " x " + h + (hz.Length > 0 ? " @" + TrimZeros(hz) + "Hz" : ""));
         }
-        AppendIf(sb, found, "总体画质档", "总体画质", null);
-        AppendIf(sb, found, "渲染比例", "渲染比例", null);
-        AppendIf(sb, found, "NVIDIA 上采样", "NVIDIA 上采样", DescribeUpscale);
-        AppendIf(sb, found, "DLSS 模型", "DLSS 模型", null);
-        AppendIf(sb, found, "帧生成", "帧生成", DescribeSwitch);
-        AppendIf(sb, found, "NVIDIA 帧生成", "NVIDIA 帧生成", DescribeSwitch);
-        AppendIf(sb, found, "动态帧生成", "动态帧生成", DescribeSwitch);
-        AppendIf(sb, found, "光追 AO", "光追 AO", DescribeSwitch);
-        AppendIf(sb, found, "垂直同步", "垂直同步", DescribeSwitch);
+        AppendIf(sb, found, "总体画质档", I18n.L("总体画质", "Overall quality"), null);
+        AppendIf(sb, found, "渲染比例", I18n.L("渲染比例", "Render scale"), null);
+        AppendIf(sb, found, "NVIDIA 上采样", I18n.L("NVIDIA 上采样", "NVIDIA upscaling"), DescribeUpscale);
+        AppendIf(sb, found, "DLSS 模型", I18n.L("DLSS 模型", "DLSS model"), null);
+        AppendIf(sb, found, "帧生成", I18n.L("帧生成", "Frame generation"), DescribeSwitch);
+        AppendIf(sb, found, "NVIDIA 帧生成", I18n.L("NVIDIA 帧生成", "NVIDIA frame gen"), DescribeSwitch);
+        AppendIf(sb, found, "动态帧生成", I18n.L("动态帧生成", "Dynamic frame gen"), DescribeSwitch);
+        AppendIf(sb, found, "光追 AO", I18n.L("光追 AO", "RT AO"), DescribeSwitch);
+        AppendIf(sb, found, "垂直同步", I18n.L("垂直同步", "VSync"), DescribeSwitch);
         return sb.ToString();
     }
 
@@ -113,8 +113,8 @@ public static class GameSettings
     private static string DescribeSwitch(string v)
     {
         string s = (v ?? "").Trim();
-        if (s == "1") return "开 (1)";
-        if (s == "0") return "关 (0)";
+        if (s == "1") return I18n.L("开 (1)", "On (1)");
+        if (s == "0") return I18n.L("关 (0)", "Off (0)");
         return s;
     }
 
@@ -123,7 +123,7 @@ public static class GameSettings
         string s = (v ?? "").Trim();
         switch (s)
         {
-            case "0": return "关 / 原生 (0)";
+            case "0": return I18n.L("关 / 原生 (0)", "Off / native (0)");
             case "1": return "DLSS (1)";
             case "2": return "AMD FSR (2)";
             case "3": return "Intel XeSS (3)";

@@ -40,7 +40,7 @@ public sealed class AwakeSettingsForm : Form
         _s = Math.Max(1f, dpi / 96f);
 
         AutoScaleMode = AutoScaleMode.None;
-        Text = "关屏设置";
+        Text = I18n.L("关屏设置", "Screen Off Settings");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -55,7 +55,7 @@ public sealed class AwakeSettingsForm : Form
         int width = S(340);
 
         var lblTitle = new Label();
-        lblTitle.Text = "关屏时间";
+        lblTitle.Text = I18n.L("关屏时间", "Screen Off After");
         lblTitle.Font = new Font("Microsoft YaHei UI", 11f, FontStyle.Bold);
         lblTitle.ForeColor = CText;
         lblTitle.AutoSize = true;
@@ -63,7 +63,7 @@ public sealed class AwakeSettingsForm : Form
         Controls.Add(lblTitle);
 
         _chk = new CheckBox();
-        _chk.Text = "关屏开关（勾选 = 到时间关屏；不勾 = 一直不关屏）";
+        _chk.Text = I18n.L("关屏开关（勾选 = 到时间关屏；不勾 = 一直不关屏）", "Screen-off switch (ticked = off after the delay; unticked = never)");
         _chk.ForeColor = CText;
         _chk.AutoSize = true;
         _chk.Location = new Point(left, S(48));
@@ -72,7 +72,7 @@ public sealed class AwakeSettingsForm : Form
         Controls.Add(_chk);
 
         var lblMin = new Label();
-        lblMin.Text = "分钟：";
+        lblMin.Text = I18n.L("分钟：", "Minutes:");
         lblMin.ForeColor = CDim;
         lblMin.AutoSize = true;
         lblMin.Location = new Point(left, S(84));
@@ -84,13 +84,13 @@ public sealed class AwakeSettingsForm : Form
         _cmb.Width = S(96);
         _cmb.Location = new Point(left + S(58), S(80));
         // 1~60 分钟；"不关屏"由上面的开关负责，所以这里不出现 0
-        for (int i = 1; i <= 60; i++) _cmb.Items.Add(i + " 分钟");
+        for (int i = 1; i <= 60; i++) _cmb.Items.Add(i + I18n.L(" 分钟", " min"));
         _cmb.SelectedIndex = Math.Max(1, Math.Min(60, minutes)) - 1;
         _cmb.SelectedIndexChanged += (s, e) => UpdatePreview();
         Controls.Add(_cmb);
 
         var lblHint = new Label();
-        lblHint.Text = "玩游戏时（名单见 games.txt）会自动暂停关屏，退出游戏后恢复。";
+        lblHint.Text = I18n.L("玩游戏时（名单见 games.txt）会自动暂停关屏，退出游戏后恢复。", "While a game runs (list in games.txt) screen-off is paused, and resumes after the game exits.");
         lblHint.ForeColor = CDim;
         lblHint.AutoSize = true;
         lblHint.MaximumSize = new Size(width, 0);   // 自动换行，按实际内容撑高度
@@ -98,7 +98,7 @@ public sealed class AwakeSettingsForm : Form
         Controls.Add(lblHint);
 
         _chkSilent = new CheckBox();
-        _chkSilent.Text = "全屏但没有声音时也关屏（静音视频 / 无声监控）";
+        _chkSilent.Text = I18n.L("全屏但没有声音时也关屏（静音视频 / 无声监控）", "Also off for silent fullscreen (muted video / silent monitor)");
         _chkSilent.ForeColor = CText;
         _chkSilent.AutoSize = true;
         _chkSilent.Checked = silentFullscreenOff;
@@ -112,7 +112,7 @@ public sealed class AwakeSettingsForm : Form
         Controls.Add(_lblPreview);
 
         var btnOk = new Button();
-        btnOk.Text = "确定";
+        btnOk.Text = I18n.L("确定", "OK");
         btnOk.Size = new Size(S(82), S(30));
         btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(262));
         btnOk.FlatStyle = FlatStyle.System;
@@ -127,7 +127,7 @@ public sealed class AwakeSettingsForm : Form
         Controls.Add(btnOk);
 
         var btnCancel = new Button();
-        btnCancel.Text = "取消";
+        btnCancel.Text = I18n.L("取消", "Cancel");
         btnCancel.DialogResult = DialogResult.Cancel;
         btnCancel.Size = new Size(S(82), S(30));
         btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(262));
@@ -145,9 +145,9 @@ public sealed class AwakeSettingsForm : Form
         try
         {
             if (!_chk.Checked)
-                _lblPreview.Text = "→ 一直不关屏";
+                _lblPreview.Text = I18n.L("→ 一直不关屏", "→ Never turns the screen off");
             else
-                _lblPreview.Text = "→ " + (_cmb.SelectedIndex + 1) + " 分钟无操作后关屏";
+                _lblPreview.Text = "→ " + (_cmb.SelectedIndex + 1) + I18n.L(" 分钟无操作后关屏", " min idle, then screen off");
         }
         catch { }
     }

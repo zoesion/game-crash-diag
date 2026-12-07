@@ -32,7 +32,7 @@ public sealed class CrashCard : Form
         Controls.Add(lblIcon);
 
         var lblHead = new Label();
-        lblHead.Text = normalSession ? "对局结束，报告已生成" : "检测到游戏崩溃";
+        lblHead.Text = normalSession ? I18n.L("对局结束，报告已生成", "Session ended, report ready") : I18n.L("检测到游戏崩溃", "Game crash detected");
         lblHead.Font = new Font("Microsoft YaHei UI", 12f, FontStyle.Bold);
         lblHead.AutoSize = true;
         lblHead.Location = new Point(54, 18);
@@ -53,7 +53,7 @@ public sealed class CrashCard : Form
         Controls.Add(lblFile);
 
         var btnOpen = new Button();
-        btnOpen.Text = "打开报告";
+        btnOpen.Text = I18n.L("打开报告", "Open report");
         btnOpen.Bounds = new Rectangle(56, 150, 110, 34);
         btnOpen.FlatStyle = FlatStyle.Flat;
         btnOpen.FlatAppearance.BorderColor = Color.FromArgb(70, 70, 86);
@@ -80,7 +80,7 @@ public sealed class CrashCard : Form
         };
 
         var btnClose = new Button();
-        btnClose.Text = "关闭";
+        btnClose.Text = I18n.L("关闭", "Close");
         btnClose.Bounds = new Rectangle(294, 150, 110, 34);
         btnClose.FlatStyle = FlatStyle.Flat;
         btnClose.FlatAppearance.BorderColor = Color.FromArgb(70, 70, 86);

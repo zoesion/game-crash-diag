@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -71,15 +71,15 @@ public static class ErrorCodes
         var sb = new StringBuilder();
         if (hits.Count == 0)
         {
-            sb.AppendLine("  （报告里没有出现已知错误码）");
+            sb.AppendLine(I18n.L("  （报告里没有出现已知错误码）", "  (no known error codes in the report)"));
             return sb.ToString();
         }
         foreach (Entry e in hits)
         {
             sb.AppendLine("  " + e.Code + "  " + e.Name);
-            sb.AppendLine("    含义: " + e.Meaning);
-            sb.AppendLine("    常见原因: " + e.Cause);
-            sb.AppendLine("    建议: " + e.Advice);
+            sb.AppendLine(I18n.L("    含义: ", "    Meaning: ") + e.Meaning);
+            sb.AppendLine(I18n.L("    常见原因: ", "    Common causes: ") + e.Cause);
+            sb.AppendLine(I18n.L("    建议: ", "    Advice: ") + e.Advice);
             sb.AppendLine();
         }
         return sb.ToString();
@@ -89,15 +89,15 @@ public static class ErrorCodes
     public static string Table()
     {
         var sb = new StringBuilder();
-        sb.AppendLine("=== 错误码对照表（" + _map.Count + " 条）===");
+        sb.AppendLine(I18n.L("=== 错误码对照表（", "=== Error code table (") + _map.Count + I18n.L(" 条）===", " entries) ==="));
         sb.AppendLine();
         foreach (var kv in _map)
         {
             Entry e = kv.Value;
             sb.AppendLine(e.Code + "  " + e.Name);
             sb.AppendLine("  " + e.Meaning);
-            sb.AppendLine("  原因: " + e.Cause);
-            sb.AppendLine("  建议: " + e.Advice);
+            sb.AppendLine(I18n.L("  原因: ", "  Cause: ") + e.Cause);
+            sb.AppendLine(I18n.L("  建议: ", "  Advice: ") + e.Advice);
             sb.AppendLine();
         }
         return sb.ToString();

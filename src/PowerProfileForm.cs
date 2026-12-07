@@ -39,7 +39,7 @@ public sealed class PowerProfileForm : Form
         _s = Math.Max(1f, dpi / 96f);
 
         AutoScaleMode = AutoScaleMode.None;
-        Text = "电源与 CPU 状态";
+        Text = I18n.L("电源与 CPU 状态", "Power & CPU State");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -54,7 +54,7 @@ public sealed class PowerProfileForm : Form
         int width = S(400);
 
         var lblTitle = new Label();
-        lblTitle.Text = "电源与 CPU 状态";
+        lblTitle.Text = I18n.L("电源与 CPU 状态", "Power & CPU State");
         lblTitle.Font = new Font("Microsoft YaHei UI", 11f, FontStyle.Bold);
         lblTitle.ForeColor = CText;
         lblTitle.AutoSize = true;
@@ -62,7 +62,7 @@ public sealed class PowerProfileForm : Form
         Controls.Add(lblTitle);
 
         _chkEnable = new CheckBox();
-        _chkEnable.Text = "启用（游戏开始时应用，结束后恢复原值）";
+        _chkEnable.Text = I18n.L("启用（游戏开始时应用，结束后恢复原值）", "Enable (apply when a game starts, restore original values afterwards)");
         _chkEnable.ForeColor = CText;
         _chkEnable.AutoSize = true;
         _chkEnable.Checked = enabled;
@@ -70,7 +70,7 @@ public sealed class PowerProfileForm : Form
         Controls.Add(_chkEnable);
 
         var lblMin = new Label();
-        lblMin.Text = "游戏时处理器最小状态 %（拉高 = 频率更稳，默认 50）";
+        lblMin.Text = I18n.L("游戏时处理器最小状态 %（拉高 = 频率更稳，默认 50）", "Processor min state % while gaming (higher = steadier clocks, default 50)");
         lblMin.ForeColor = CDim;
         lblMin.AutoSize = true;
         lblMin.Location = new Point(left, S(82));
@@ -87,7 +87,7 @@ public sealed class PowerProfileForm : Form
         Controls.Add(_numMin);
 
         var lblMax = new Label();
-        lblMax.Text = "游戏时处理器最大状态 %（拉低 = 省电降温，默认 100）";
+        lblMax.Text = I18n.L("游戏时处理器最大状态 %（拉低 = 省电降温，默认 100）", "Processor max state % while gaming (lower = cooler and less power, default 100)");
         lblMax.ForeColor = CDim;
         lblMax.AutoSize = true;
         lblMax.Location = new Point(left, S(142));
@@ -104,7 +104,7 @@ public sealed class PowerProfileForm : Form
         Controls.Add(_numMax);
 
         var lblBoost = new Label();
-        lblBoost.Text = "睿频模式";
+        lblBoost.Text = I18n.L("睿频模式", "Boost mode");
         lblBoost.ForeColor = CDim;
         lblBoost.AutoSize = true;
         lblBoost.Location = new Point(left, S(202));
@@ -112,7 +112,7 @@ public sealed class PowerProfileForm : Form
 
         _cmbBoost = new ComboBox();
         _cmbBoost.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cmbBoost.Items.AddRange(new object[] { "关闭 (0)", "开启 (1)", "激进 (2)", "高效激进 (3)", "高效开启 (4)" });
+        _cmbBoost.Items.AddRange(new object[] { I18n.L("关闭 (0)", "Off (0)"), I18n.L("开启 (1)", "On (1)"), I18n.L("激进 (2)", "Aggressive (2)"), I18n.L("高效激进 (3)", "Efficient aggressive (3)"), I18n.L("高效开启 (4)", "Efficient on (4)") });
         if (boostSupported)
         {
             _cmbBoost.SelectedIndex = Clamp(boostMode, 0, 4);
@@ -120,10 +120,10 @@ public sealed class PowerProfileForm : Form
         else
         {
             _cmbBoost.Items.Clear();
-            _cmbBoost.Items.Add("此机型未暴露该设置");
+            _cmbBoost.Items.Add(I18n.L("此机型未暴露该设置", "This model does not expose this setting"));
             _cmbBoost.SelectedIndex = 0;
             _cmbBoost.Enabled = false;
-            lblBoost.Text = "睿频模式（此机型不支持，跳过）";
+            lblBoost.Text = I18n.L("睿频模式（此机型不支持，跳过）", "Boost mode (unsupported on this model, skipped)");
         }
         _cmbBoost.Location = new Point(left, S(224));
         _cmbBoost.Size = new Size(S(180), S(26));
@@ -132,7 +132,7 @@ public sealed class PowerProfileForm : Form
         Controls.Add(_cmbBoost);
 
         _chkScheme = new CheckBox();
-        _chkScheme.Text = "游戏时切换到专用电源方案（第一次会自动创建）";
+        _chkScheme.Text = I18n.L("游戏时切换到专用电源方案（第一次会自动创建）", "Switch to a dedicated power plan while gaming (created on first use)");
         _chkScheme.ForeColor = CText;
         _chkScheme.AutoSize = true;
         _chkScheme.Checked = switchScheme;
@@ -142,11 +142,12 @@ public sealed class PowerProfileForm : Form
         var lblHint = new Label();
         lblHint.ForeColor = CDim;
         lblHint.Bounds = new Rectangle(left, S(290), width, S(44));
-        lblHint.Text = "说明：只改 Windows 电源方案里的处理器设置（powercfg），不需要管理员，不碰固件。";
+        lblHint.Text = I18n.L("说明：只改 Windows 电源方案里的处理器设置（powercfg），不需要管理员，不碰固件。",
+                               "Notes: only changes processor settings in the Windows power plan (powercfg); no admin, no firmware.");
         Controls.Add(lblHint);
 
         var btnOk = new Button();
-        btnOk.Text = "确定";
+        btnOk.Text = I18n.L("确定", "OK");
         btnOk.Size = new Size(S(82), S(30));
         btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(344));
         btnOk.FlatStyle = FlatStyle.Flat;
@@ -156,7 +157,7 @@ public sealed class PowerProfileForm : Form
         Controls.Add(btnOk);
 
         var btnCancel = new Button();
-        btnCancel.Text = "取消";
+        btnCancel.Text = I18n.L("取消", "Cancel");
         btnCancel.Size = new Size(S(82), S(30));
         btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(344));
         btnCancel.FlatStyle = FlatStyle.Flat;

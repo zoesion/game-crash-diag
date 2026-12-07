@@ -278,7 +278,7 @@ public static class GameScanner
     /// <summary>v7 以前检测到过的游戏（data\games-seen.txt 与 logs 目录）。</summary>
     private static void ScanSeen(Dictionary<string, GameEntry> map)
     {
-        foreach (string k in GameCatalog.Seen()) Add(map, k, null, "已检测", "");
+        foreach (string k in GameCatalog.Seen()) Add(map, k, null, I18n.L("已检测", "detected"), "");
     }
 
     /// <summary>当前正在运行、且像游戏的进程。</summary>
@@ -291,7 +291,7 @@ public static class GameScanner
             {
                 string k = p.ProcessName.ToLowerInvariant();
                 if (Array.IndexOf(names, k) < 0) continue;
-                Add(map, k, null, "运行中", null);
+                Add(map, k, null, I18n.L("运行中", "running"), null);
             }
             catch { }
             finally { try { p.Dispose(); } catch { } }

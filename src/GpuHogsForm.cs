@@ -40,7 +40,7 @@ public sealed class GpuHogsForm : Form
         _s = Math.Max(1f, dpi / 96f);
 
         AutoScaleMode = AutoScaleMode.None;
-        Text = "游戏时清理后台 GPU 占用";
+        Text = I18n.L("游戏时清理后台 GPU 占用", "Clean Up Background GPU Usage While Gaming");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -55,7 +55,7 @@ public sealed class GpuHogsForm : Form
         int width = S(420);
 
         var lblTitle = new Label();
-        lblTitle.Text = "游戏时清理后台 GPU 占用";
+        lblTitle.Text = I18n.L("游戏时清理后台 GPU 占用", "Clean Up Background GPU Usage While Gaming");
         lblTitle.Font = new Font("Microsoft YaHei UI", 11f, FontStyle.Bold);
         lblTitle.ForeColor = CText;
         lblTitle.AutoSize = true;
@@ -63,7 +63,7 @@ public sealed class GpuHogsForm : Form
         Controls.Add(lblTitle);
 
         _chkEnable = new CheckBox();
-        _chkEnable.Text = "启用（检测到游戏时自动处理下面勾选的程序）";
+        _chkEnable.Text = I18n.L("启用（检测到游戏时自动处理下面勾选的程序）", "Enable (handle the ticked programs below when a game is detected)");
         _chkEnable.ForeColor = CText;
         _chkEnable.AutoSize = true;
         _chkEnable.Checked = enabled;
@@ -71,7 +71,7 @@ public sealed class GpuHogsForm : Form
         Controls.Add(_chkEnable);
 
         _rbSuspend = new RadioButton();
-        _rbSuspend.Text = "暂停（游戏结束后自动恢复，推荐）";
+        _rbSuspend.Text = I18n.L("暂停（游戏结束后自动恢复，推荐）", "Suspend (resumes after the game ends, recommended)");
         _rbSuspend.ForeColor = CText;
         _rbSuspend.AutoSize = true;
         _rbSuspend.Checked = !closeMode;
@@ -79,7 +79,7 @@ public sealed class GpuHogsForm : Form
         Controls.Add(_rbSuspend);
 
         _rbClose = new RadioButton();
-        _rbClose.Text = "关闭（直接结束进程，未保存的内容会丢）";
+        _rbClose.Text = I18n.L("关闭（直接结束进程，未保存的内容会丢）", "Close (kill the process; unsaved work is lost)");
         _rbClose.ForeColor = CText;
         _rbClose.AutoSize = true;
         _rbClose.Checked = closeMode;
@@ -87,7 +87,7 @@ public sealed class GpuHogsForm : Form
         Controls.Add(_rbClose);
 
         var lblList = new Label();
-        lblList.Text = "当前占用显存较多的程序（勾选 = 加入清理名单）";
+        lblList.Text = I18n.L("当前占用显存较多的程序（勾选 = 加入清理名单）", "Programs using the most VRAM right now (tick = add to the clean-up list)");
         lblList.ForeColor = CDim;
         lblList.AutoSize = true;
         lblList.Location = new Point(left, S(140));
@@ -103,7 +103,7 @@ public sealed class GpuHogsForm : Form
         Controls.Add(_list);
 
         _lblScan = new Label();
-        _lblScan.Text = "正在扫描…";
+        _lblScan.Text = I18n.L("正在扫描…", "Scanning...");
         _lblScan.ForeColor = CDim;
         _lblScan.AutoSize = true;
         _lblScan.Location = new Point(left, S(352));
@@ -111,7 +111,7 @@ public sealed class GpuHogsForm : Form
 
 
         var btnOk = new Button();
-        btnOk.Text = "确定";
+        btnOk.Text = I18n.L("确定", "OK");
         btnOk.Size = new Size(S(82), S(30));
         btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(444));
         btnOk.FlatStyle = FlatStyle.Flat;
@@ -121,7 +121,7 @@ public sealed class GpuHogsForm : Form
         Controls.Add(btnOk);
 
         var btnCancel = new Button();
-        btnCancel.Text = "取消";
+        btnCancel.Text = I18n.L("取消", "Cancel");
         btnCancel.Size = new Size(S(82), S(30));
         btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(444));
         btnCancel.FlatStyle = FlatStyle.Flat;
@@ -155,8 +155,8 @@ public sealed class GpuHogsForm : Form
             {
                 string low = p.Name;
                 bool isChecked = set.ContainsKey(low);
-                string text = string.Format("{0}   ({1} MB 显存{2})", p.Name, p.VramMb,
-                    p.GpuPct > 1 ? string.Format("，{0:0}% GPU", p.GpuPct) : "");
+                string text = string.Format(I18n.L("{0}   ({1} MB 显存{2})", "{0}   ({1} MB VRAM{2})"), p.Name, p.VramMb,
+                    p.GpuPct > 1 ? string.Format(I18n.L("，{0:0}% GPU", ", {0:0}% GPU"), p.GpuPct) : "");
                 _list.Items.Add(text, isChecked);
                 found++;
             }
@@ -171,14 +171,14 @@ public sealed class GpuHogsForm : Form
                 if (string.Equals(p.Name, n, StringComparison.OrdinalIgnoreCase)) { listed = true; break; }
             if (!listed)
             {
-                _list.Items.Add(n + "   （当前未运行）", true);
+                _list.Items.Add(n + "   " + I18n.L("（当前未运行）", "(not running now)"), true);
                 found++;
             }
         }
 
         _lblScan.Text = found > 0
-            ? string.Format("扫描完成：{0} 项。勾选后会处理同名进程。", found)
-            : "当前没有检测到占用显存的第三方程序。";
+            ? string.Format(I18n.L("扫描完成：{0} 项。勾选后会处理同名进程。", "Scan complete: {0} item(s). Ticked names will be handled."), found)
+            : I18n.L("当前没有检测到占用显存的第三方程序。", "No third-party programs using VRAM were detected.");
     }
 
     private void OnOk(object sender, EventArgs e)

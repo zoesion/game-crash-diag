@@ -19,24 +19,24 @@ public static class ShortcutResolver
         var r = new Result();
         try
         {
-            if (string.IsNullOrEmpty(path)) { r.Error = "路径为空"; return r; }
+            if (string.IsNullOrEmpty(path)) { r.Error = I18n.L("路径为空", "Empty path"); return r; }
             if (Directory.Exists(path))
             {
                 string exe = FindExeInDir(path);
-                if (exe == null) { r.Error = "这个文件夹里没找到可执行文件"; return r; }
-                r.Entry = GameScanner.FromExe(exe, "拖入");
+                if (exe == null) { r.Error = I18n.L("这个文件夹里没找到可执行文件", "No executable found in this folder"); return r; }
+                r.Entry = GameScanner.FromExe(exe, I18n.L("拖入", "dropped"));
                 r.Detail = exe;
-                if (r.Entry == null) r.Error = "无法识别该程序";
+                if (r.Entry == null) r.Error = I18n.L("无法识别该程序", "Could not recognise this program");
                 return r;
             }
-            if (!File.Exists(path)) { r.Error = "文件不存在"; return r; }
+            if (!File.Exists(path)) { r.Error = I18n.L("文件不存在", "File does not exist"); return r; }
 
             string ext = Path.GetExtension(path).ToLowerInvariant();
             if (ext == ".exe")
             {
-                r.Entry = GameScanner.FromExe(path, "拖入");
+                r.Entry = GameScanner.FromExe(path, I18n.L("拖入", "dropped"));
                 r.Detail = path;
-                if (r.Entry == null) r.Error = "无法识别该程序";
+                if (r.Entry == null) r.Error = I18n.L("无法识别该程序", "Could not recognise this program");
                 return r;
             }
             if (ext == ".lnk")
@@ -45,11 +45,11 @@ public static class ShortcutResolver
                 string args;
                 if (!ReadShortcut(path, out target, out args))
                 {
-                    r.Error = "读不出快捷方式的目标（可能被安全策略限制）";
+                    r.Error = I18n.L("读不出快捷方式的目标（可能被安全策略限制）", "Cannot read the shortcut target (may be blocked by security policy)");
                     return r;
                 }
                 r.Detail = target + (string.IsNullOrEmpty(args) ? "" : " " + args);
-                return FromLaunch(target, args, "快捷方式", r);
+                return FromLaunch(target, args, I18n.L("快捷方式", "shortcut"), r);
             }
             if (ext == ".url")
             {
@@ -57,7 +57,7 @@ public static class ShortcutResolver
                 r.Detail = url;
                 return FromUrl(url, r);
             }
-            r.Error = "不支持的类型：" + ext + "（可拖 .lnk / .exe / .url / 文件夹）";
+            r.Error = I18n.L("不支持的类型：", "Unsupported type: ") + ext + I18n.L("（可拖 .lnk / .exe / .url / 文件夹）", " (drop a .lnk / .exe / .url / folder)");
             return r;
         }
         catch (Exception ex)
@@ -79,7 +79,7 @@ public static class ShortcutResolver
             {
                 var e = GameScanner.FindBySteamAppId(m.Groups[1].Value);
                 if (e != null) { e.Source = source + " · Steam"; r.Entry = e; return r; }
-                r.Error = "识别到 Steam 游戏 ID " + m.Groups[1].Value + "，但没找到安装目录（可能没装在这台机器上）";
+                r.Error = I18n.L("识别到 Steam 游戏 ID ", "Found Steam game ID ") + m.Groups[1].Value + I18n.L("，但没找到安装目录（可能没装在这台机器上）", ", but its install folder is missing (not installed on this PC?)");
                 return r;
             }
             // EA / Ubisoft / Epic 等启动器：优先解析链接里的游戏，解析不了就退化成启动器本身
@@ -91,9 +91,9 @@ public static class ShortcutResolver
             if (!string.IsNullOrEmpty(target) && File.Exists(target))
             {
                 r.Entry = GameScanner.FromExe(target, source);
-                if (r.Entry != null) { r.Detail = "这是启动器：" + target; return r; }
+                if (r.Entry != null) { r.Detail = I18n.L("这是启动器：", "This is a launcher: ") + target; return r; }
             }
-            r.Error = "快捷方式指向的程序不存在：" + (target ?? "(空)");
+            r.Error = I18n.L("快捷方式指向的程序不存在：", "The program this shortcut points to does not exist: ") + (target ?? I18n.L("(空)", "(empty)"));
             return r;
         }
         catch (Exception ex) { r.Error = ex.Message; return r; }
@@ -110,20 +110,20 @@ public static class ShortcutResolver
     {
         try
         {
-            if (string.IsNullOrEmpty(url)) { r.Error = "空的 url 文件"; return r; }
+            if (string.IsNullOrEmpty(url)) { r.Error = I18n.L("空的 url 文件", "Empty .url file"); return r; }
             Match m = Regex.Match(url, "rungameid/(\\d+)");
             if (m.Success)
             {
                 var e = GameScanner.FindBySteamAppId(m.Groups[1].Value);
-                if (e != null) { e.Source = "Steam 链接"; r.Entry = e; return r; }
+                if (e != null) { e.Source = I18n.L("Steam 链接", "Steam link"); r.Entry = e; return r; }
             }
             m = Regex.Match(url, "steam://launch/(\\d+)");
             if (m.Success)
             {
                 var e = GameScanner.FindBySteamAppId(m.Groups[1].Value);
-                if (e != null) { e.Source = "Steam 链接"; r.Entry = e; return r; }
+                if (e != null) { e.Source = I18n.L("Steam 链接", "Steam link"); r.Entry = e; return r; }
             }
-            r.Error = "这个网址不是 Steam 游戏链接：" + url;
+            r.Error = I18n.L("这个网址不是 Steam 游戏链接：", "This URL is not a Steam game link: ") + url;
             return r;
         }
         catch (Exception ex) { r.Error = ex.Message; return r; }

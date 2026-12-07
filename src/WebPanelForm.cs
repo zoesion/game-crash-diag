@@ -90,7 +90,8 @@ public sealed class WebPanelForm : Form
         var lblHint = new Label();
         lblHint.ForeColor = CDim;
         lblHint.Bounds = new Rectangle(left, S(176), S(360), S(44));
-        lblHint.Text = "同一个 Wi-Fi 下的手机/平板可直接打开这个地址；\n端口被占用时换一个即可，需要放行防火墙（桌面有一键脚本）。";
+        lblHint.Text = I18n.L("同一个 Wi-Fi 下的手机/平板可直接打开这个地址；\n端口被占用时换一个即可，需要放行防火墙（桌面有一键脚本）。",
+                               "Phones/tablets on the same Wi-Fi can open this address directly;\nif the port is taken just pick another one - allow it through the firewall (one-click script on the desktop).");
         Controls.Add(lblHint);
 
         var btnOk = new Button();
@@ -132,8 +133,8 @@ public sealed class WebPanelForm : Form
                 { ip = a.ToString(); break; }
             }
             _lblUrl.Text = _chkEnable.Checked
-                ? "访问地址： http://" + ip + ":" + (int)_numPort.Value + "/"
-                : "（未启用，不会监听端口）";
+                ? I18n.L("访问地址： ", "Address: ") + "http://" + ip + ":" + (int)_numPort.Value + "/"
+                : I18n.L("（未启用，不会监听端口）", "(disabled, no port is listened on)");
         }
         catch { }
     }

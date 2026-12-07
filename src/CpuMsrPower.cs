@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.CompilerServices;
 
 // 通过 PawnIO 的 IntelMSR 模块直接读 CPU 封装能量计数器（MSR 0x611），

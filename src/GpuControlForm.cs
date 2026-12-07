@@ -57,7 +57,7 @@ public sealed class GpuControlForm : Form
         _s = Math.Max(1f, dpi / 96f);
 
         AutoScaleMode = AutoScaleMode.None;
-        Text = "显卡控制（实验）";
+        Text = I18n.L("显卡控制（实验）", "GPU Control (experimental)");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -72,7 +72,7 @@ public sealed class GpuControlForm : Form
         int width = S(420);
 
         var lblTitle = new Label();
-        lblTitle.Text = "显卡控制（实验功能）";
+        lblTitle.Text = I18n.L("显卡控制（实验功能）", "GPU Control (experimental)");
         lblTitle.Font = new Font("Microsoft YaHei UI", 11f, FontStyle.Bold);
         lblTitle.ForeColor = CText;
         lblTitle.AutoSize = true;
@@ -80,7 +80,7 @@ public sealed class GpuControlForm : Form
         Controls.Add(lblTitle);
 
         _chkEnable = new CheckBox();
-        _chkEnable.Text = "启用（游戏开始时限制，结束后恢复）";
+        _chkEnable.Text = I18n.L("启用（游戏开始时限制，结束后恢复）", "Enable (limit while a game runs, restore afterwards)");
         _chkEnable.ForeColor = CText;
         _chkEnable.AutoSize = true;
         _chkEnable.Checked = enabled;
@@ -88,14 +88,14 @@ public sealed class GpuControlForm : Form
         Controls.Add(_chkEnable);
 
         var lblMode = new Label();
-        lblMode.Text = "执行方式";
+        lblMode.Text = I18n.L("执行方式", "Execution method");
         lblMode.ForeColor = CDim;
         lblMode.AutoSize = true;
         lblMode.Location = new Point(left, S(80));
         Controls.Add(lblMode);
 
         _rbHelper = new RadioButton();
-        _rbHelper.Text = "提权助手 + nvidia-smi（原生，需要装一次助手）";
+        _rbHelper.Text = I18n.L("提权助手 + nvidia-smi（原生，需要装一次助手）", "Elevated helper + nvidia-smi (native, install helper once)");
         _rbHelper.ForeColor = CText;
         _rbHelper.AutoSize = true;
         _rbHelper.Checked = (ResultMode != "afterburner");
@@ -103,7 +103,7 @@ public sealed class GpuControlForm : Form
         Controls.Add(_rbHelper);
 
         _rbAb = new RadioButton();
-        _rbAb.Text = "Afterburner 档位（不需要助手）";
+        _rbAb.Text = I18n.L("Afterburner 档位（不需要助手）", "Afterburner profile (no helper needed)");
         _rbAb.ForeColor = CText;
         _rbAb.AutoSize = true;
         _rbAb.Checked = (ResultMode == "afterburner");
@@ -111,14 +111,14 @@ public sealed class GpuControlForm : Form
         Controls.Add(_rbAb);
 
         _lblHelper = new Label();
-        _lblHelper.Text = helperAlive ? "助手状态：在线" : "助手状态：未安装（点菜单里的安装脚本）";
+        _lblHelper.Text = helperAlive ? I18n.L("助手状态：在线", "Helper: online") : I18n.L("助手状态：未安装（点菜单里的安装脚本）", "Helper: not installed (run the install script from the menu)");
         _lblHelper.ForeColor = helperAlive ? CAccent : Color.FromArgb(230, 170, 90);
         _lblHelper.AutoSize = true;
         _lblHelper.Location = new Point(left + S(16), S(150));
         Controls.Add(_lblHelper);
 
         var lblClock = new Label();
-        lblClock.Text = "核心频率上限（MHz，0 = 不限）";
+        lblClock.Text = I18n.L("核心频率上限（MHz，0 = 不限）", "Core clock cap (MHz, 0 = unlimited)");
         lblClock.ForeColor = CDim;
         lblClock.AutoSize = true;
         lblClock.Location = new Point(left, S(182));
@@ -126,7 +126,7 @@ public sealed class GpuControlForm : Form
 
         var btnRec = new Button();
         btnRec.Text = I18n.L("推荐值", "Recommend");
-        btnRec.Size = new Size(S(80), S(26));
+        btnRec.Size = new Size(S(96), S(26));
         btnRec.Location = new Point(left + S(130), S(203));
         btnRec.FlatStyle = FlatStyle.Flat;
         btnRec.FlatAppearance.BorderColor = CDim;
@@ -144,7 +144,7 @@ public sealed class GpuControlForm : Form
         Controls.Add(_txtClock);
 
         var lblPower = new Label();
-        lblPower.Text = "功耗上限 W（0 = 不改，默认 150）";
+        lblPower.Text = I18n.L("功耗上限 W（0 = 不改，默认 150）", "Power limit W (0 = keep unchanged, default 150)");
         lblPower.ForeColor = CDim;
         lblPower.AutoSize = true;
         lblPower.Location = new Point(left, S(246));
@@ -160,7 +160,7 @@ public sealed class GpuControlForm : Form
         Controls.Add(_txtPower);
 
         var lblAb = new Label();
-        lblAb.Text = "Afterburner 档位（游戏用 / 空闲用）";
+        lblAb.Text = I18n.L("Afterburner 档位（游戏用 / 空闲用）", "Afterburner profiles (for game / for idle)");
         lblAb.ForeColor = CDim;
         lblAb.AutoSize = true;
         lblAb.Location = new Point(left, S(310));
@@ -192,14 +192,14 @@ public sealed class GpuControlForm : Form
         Controls.Add(_txtAbIdle);
 
         var lblSeen = new Label();
-        lblSeen.Text = "扫描本机已安装的游戏，勾选要降频的那些";
+        lblSeen.Text = I18n.L("扫描本机已安装的游戏，勾选要降频的那些", "Scan the games installed here and tick the ones to downclock");
         lblSeen.ForeColor = CDim;
         lblSeen.AutoSize = true;
         lblSeen.Location = new Point(left, S(362));
         Controls.Add(lblSeen);
 
         _btnPick = new Button();
-        _btnPick.Text = "选择游戏（扫描本机）...";
+        _btnPick.Text = I18n.L("选择游戏（扫描本机）...", "Select games (scan this PC)...");
         _btnPick.Location = new Point(left, S(384));
         _btnPick.Size = new Size(S(240), S(30));
         _btnPick.FlatStyle = FlatStyle.Flat;
@@ -208,7 +208,7 @@ public sealed class GpuControlForm : Form
         _btnPick.Click += OnPickGames;
         Controls.Add(_btnPick);
         var lblOnly = new Label();
-        lblOnly.Text = "只对这些游戏生效（逗号分隔；留空 = 所有游戏）";
+        lblOnly.Text = I18n.L("只对这些游戏生效（逗号分隔；留空 = 所有游戏）", "Only applies to these games (comma separated; empty = all games)");
         lblOnly.ForeColor = CDim;
         lblOnly.AutoSize = true;
         lblOnly.Location = new Point(left, S(444));
@@ -226,11 +226,12 @@ public sealed class GpuControlForm : Form
         _lblHint = new Label();
         _lblHint.ForeColor = CDim;
         _lblHint.Bounds = new Rectangle(left, S(502), width, S(52));
-        _lblHint.Text = "说明：\n· 这台笔记本 NVML 不支持改功耗，NVAPI 的功耗接口也不可用\n· nvidia-smi -lgc 可用（已实测生效），必须管理员 → 靠助手执行\n· -pl 改功耗在这台机型返回 not supported，功耗上限填了也会被忽略";
+        _lblHint.Text = I18n.L("说明：\n· 这台笔记本 NVML 不支持改功耗，NVAPI 的功耗接口也不可用\n· nvidia-smi -lgc 可用（已实测生效），必须管理员 → 靠助手执行\n· -pl 改功耗在这台机型返回 not supported，功耗上限填了也会被忽略",
+                               "Notes:\n· NVML on this laptop cannot set the power limit, and NVAPI's power interface is unavailable too\n· nvidia-smi -lgc works (verified); it needs admin → run it through the helper\n· -pl returns not supported on this model, so a power cap entered here is ignored");
         Controls.Add(_lblHint);
 
         var btnOk = new Button();
-        btnOk.Text = "确定";
+        btnOk.Text = I18n.L("确定", "OK");
         btnOk.Size = new Size(S(82), S(30));
         btnOk.Location = new Point(ClientSize.Width - S(20) - S(82) - S(10) - S(82), S(572));
         btnOk.FlatStyle = FlatStyle.Flat;
@@ -240,7 +241,7 @@ public sealed class GpuControlForm : Form
         Controls.Add(btnOk);
 
         var btnCancel = new Button();
-        btnCancel.Text = "取消";
+        btnCancel.Text = I18n.L("取消", "Cancel");
         btnCancel.Size = new Size(S(82), S(30));
         btnCancel.Location = new Point(ClientSize.Width - S(20) - S(82), S(572));
         btnCancel.FlatStyle = FlatStyle.Flat;
@@ -272,7 +273,7 @@ public sealed class GpuControlForm : Form
                 if (dlg.ShowDialog(this) == DialogResult.OK) _txtClock.Text = r.CapMhz.ToString();
             }
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "推荐值"); }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, I18n.L("推荐值", "Recommendation")); }
     }
 
     private void OnOk(object sender, EventArgs e)
@@ -309,7 +310,7 @@ public sealed class GpuControlForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "扫描游戏失败：" + ex.Message, "游戏选择");
+            MessageBox.Show(this, I18n.L("扫描游戏失败：", "Game scan failed: ") + ex.Message, I18n.L("游戏选择", "Game selection"));
         }
     }
 }
