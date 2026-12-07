@@ -683,3 +683,7 @@ technical moat, and free alternatives already exist (HWiNFO, Afterburner, Rigsig
 
 只提供最新稳定版：[Latest release](https://github.com/zoesion/game-crash-diag/releases/latest)。
 历史版本仅保留 tag，不再提供安装包（见 [docs/发布流程.md](docs/发布流程.md)）。
+
+## 案例 / Case study
+
+战地 6 DXGI_ERROR_DEVICE_HUNG 的完整诊断与缓解记录：[docs/诊断结论-BF6闪退.md](docs/诊断结论-BF6闪退.md)
