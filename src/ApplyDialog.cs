@@ -15,6 +15,14 @@ public sealed class ApplyDialog : Form
     private int S(float v) { return (int)Math.Round(v * _s); }
 
     public ApplyDialog(string title, string headline, string body, string applyText, string cancelText)
+        : this(title, headline, body, applyText, cancelText, false, DialogResult.Cancel)
+    {
+    }
+
+    /// <param name="singleButton">只有一个按钮（信息提示）</param>
+    /// <param name="cancelResult">取消按钮返回的 DialogResult（"否" 用 DialogResult.No）</param>
+    public ApplyDialog(string title, string headline, string body, string applyText, string cancelText,
+                       bool singleButton, DialogResult cancelResult)
     {
         float dpi = 96f;
         try { using (Graphics g = CreateGraphics()) dpi = g.DpiX; } catch { }
@@ -55,7 +63,7 @@ public sealed class ApplyDialog : Form
         var btnApply = new Button();
         btnApply.Text = applyText;
         btnApply.Size = new Size(S(88), S(30));
-        btnApply.Location = new Point(ClientSize.Width - S(18) - S(88) - S(10) - S(88), S(258));
+        btnApply.Location = new Point(ClientSize.Width - S(18) - S(88) - (singleButton ? 0 : S(10) + S(88)), S(258));
         btnApply.FlatStyle = FlatStyle.Flat;
         btnApply.FlatAppearance.BorderColor = CAccent;
         btnApply.ForeColor = CText;
@@ -69,11 +77,12 @@ public sealed class ApplyDialog : Form
         btnCancel.FlatStyle = FlatStyle.Flat;
         btnCancel.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 104);
         btnCancel.ForeColor = CText;
-        btnCancel.DialogResult = DialogResult.Cancel;
+        btnCancel.DialogResult = cancelResult;
+        btnCancel.Visible = !singleButton;
         Controls.Add(btnCancel);
 
         AcceptButton = btnApply;
-        CancelButton = btnCancel;
+        if (!singleButton) CancelButton = btnCancel;
         KeyPreview = true;
         KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) { DialogResult = DialogResult.Cancel; Close(); } };
     }

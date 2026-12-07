@@ -80,6 +80,7 @@ internal static class Program
     bool cpuPlShot = false;
     bool recShot = false;
     bool gpuRecShot = false;
+    bool updShot = false;
     bool donateShot = false;
     bool powerShot = false;
     bool menuShot = false;
@@ -92,6 +93,7 @@ internal static class Program
     string cpuPlShotPath = "";
     string recShotPath = "";
     string gpuRecShotPath = "";
+    string updShotPath = "";
     string donateShotPath = "";
     string powerShotPath = "";
     string menuShotPath = "";
@@ -131,6 +133,7 @@ internal static class Program
         else if (args[i] == "-TestCpuPlShot" && i + 1 < args.Length) { cpuPlShot = true; cpuPlShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestRecShot" && i + 1 < args.Length) { recShot = true; recShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestGpuRecShot" && i + 1 < args.Length) { gpuRecShot = true; gpuRecShotPath = args[i + 1]; i++; }
+        else if (args[i] == "-TestUpdateShot" && i + 1 < args.Length) { updShot = true; updShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestDonateShot" && i + 1 < args.Length) { donateShot = true; donateShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestPowerShot" && i + 1 < args.Length) { powerShot = true; powerShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestMenuShot" && i + 1 < args.Length) { menuShot = true; menuShotPath = args[i + 1]; i++; }
@@ -183,6 +186,7 @@ internal static class Program
   if (cpuPlShot) return CpuPlShot(cpuPlShotPath);
   if (recShot) return RecShot(recShotPath);
   if (gpuRecShot) return GpuRecShot(gpuRecShotPath);
+  if (updShot) return UpdShot(updShotPath);
   if (donateShot) return DonateShot(donateShotPath);
         if (powerShot) return PowerShot(powerShotPath);
         if (mainShot) return MainShot(mainShotPath);
@@ -699,6 +703,36 @@ internal static class Program
                 form.Close();
             };
             Application.Run(form);
+            return 0;
+        }
+        catch { return 1; }
+    }
+
+    private static int UpdShot(string path)
+    {
+        try
+        {
+            Application.EnableVisualStyles();
+            var dlg = new ApplyDialog("GameCrashDiag", "Local build is newer than the latest release",
+                "Current: v7.50\r\nReleased: v7.49\r\n\r\n(local preview build, not published to GitHub)",
+                "OK", "", true, DialogResult.Cancel);
+            dlg.Shown += delegate
+            {
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(600);
+                Application.DoEvents();
+                try
+                {
+                    using (var bmp = new System.Drawing.Bitmap(dlg.Width, dlg.Height))
+                    {
+                        dlg.DrawToBitmap(bmp, new System.Drawing.Rectangle(0, 0, dlg.Width, dlg.Height));
+                        bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                }
+                catch { }
+                dlg.Close();
+            };
+            Application.Run(dlg);
             return 0;
         }
         catch { return 1; }
