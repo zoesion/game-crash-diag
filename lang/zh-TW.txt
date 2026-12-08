@@ -155,3 +155,7 @@ VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      P
    ·   temp source ACPI	   ·   溫度源 ACPI
 Language will be applied after restart. Restart now?	語言將在重新啟動後生效，現在就重新啟動嗎？
 (this session)	（本次）
+Support the developer	支持開發者
+If this saved you a night of debugging, buy the author a coffee	如果它幫你省下了一個通宵，可以請作者喝杯咖啡
+Entirely optional - every feature stays free.	完全自願，不打賞也能用全部功能。
+WeChat QR	微信讚賞碼

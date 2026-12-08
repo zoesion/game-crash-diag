@@ -154,3 +154,8 @@ VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      P
    ·   temp source ACPI	   ·   ACPI 온도
 Language will be applied after restart. Restart now?	언어는 다시 시작한 후 적용됩니다. 지금 다시 시작할까요?
 (this session)	(이번)
+Support the developer	개발자 후원
+If this saved you a night of debugging, buy the author a coffee	디버깅하느라 밤을 새지 않았다면, 개발자에게 커피 한 잔
+Entirely optional - every feature stays free.	전적으로 선택 사항이며, 모든 기능은 무료입니다.
+WeChat QR	WeChat QR
+The Chinese text in the QR image is the payment note - scanning works the same	이미지의 중국어는 결제 안내입니다. 스캔은 그대로 동작합니다

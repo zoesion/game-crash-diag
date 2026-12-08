@@ -229,3 +229,8 @@ ThrottleStop not running	ThrottleStop выкл
    ·   temp source ACPI	   ·   ACPI
 Language will be applied after restart. Restart now?	Язык применится после перезапуска. Перезапустить сейчас?
 (this session)	(эта сессия)
+Support the developer	Поддержать разработчика
+If this saved you a night of debugging, buy the author a coffee	Если это сэкономило вам ночь отладки — угостите автора кофе
+Entirely optional - every feature stays free.	Полностью по желанию — все функции остаются бесплатными.
+WeChat QR	QR-код WeChat
+The Chinese text in the QR image is the payment note - scanning works the same	Китайский текст на картинке — пояснение к оплате; сканирование работает так же

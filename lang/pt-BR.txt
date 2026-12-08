@@ -155,3 +155,8 @@ VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      P
    ·   temp source ACPI	   ·   origem ACPI
 Language will be applied after restart. Restart now?	O idioma será aplicado após reiniciar. Reiniciar agora?
 (this session)	(esta sessão)
+Support the developer	Apoiar o desenvolvedor
+If this saved you a night of debugging, buy the author a coffee	Se isso te poupou uma noite de depuração, pague um café ao autor
+Entirely optional - every feature stays free.	Totalmente opcional — todos os recursos continuam grátis.
+WeChat QR	QR do WeChat
+The Chinese text in the QR image is the payment note - scanning works the same	O texto chinês na imagem é a nota de pagamento; escanear funciona igual

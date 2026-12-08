@@ -215,3 +215,8 @@ Last session · {0} · {1} · {2} min · report {3} (click to open)	Letzte Sitzu
    ·   temp source ACPI	   ·   ACPI-Quelle
 Language will be applied after restart. Restart now?	Die Sprache wird nach dem Neustart übernommen. Jetzt neu starten?
 (this session)	(diese Sitzung)
+Support the developer	Entwickler unterstützen
+If this saved you a night of debugging, buy the author a coffee	Wenn das dir eine Nacht Debugging erspart hat, spendier dem Autor einen Kaffee
+Entirely optional - every feature stays free.	Völlig freiwillig – alle Funktionen bleiben kostenlos.
+WeChat QR	WeChat-QR
+The Chinese text in the QR image is the payment note - scanning works the same	Der chinesische Text im Bild ist der Zahlungshinweis; Scannen funktioniert genauso

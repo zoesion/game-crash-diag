@@ -215,3 +215,8 @@ Last session · {0} · {1} · {2} min · report {3} (click to open)	Son oturum �
    ·   temp source ACPI	   ·   ACPI kaynağı
 (this session)	(bu oturum)
 Language will be applied after restart. Restart now?	Dil yeniden başlatmadan sonra uygulanacak. Şimdi yeniden başlatılsın mı?
+Support the developer	Geliştiriciyi destekle
+If this saved you a night of debugging, buy the author a coffee	Bu, bir gecelik hata ayıklamadan kurtardıysa yazara bir kahve ısmarlayın
+Entirely optional - every feature stays free.	Tamamen isteğe bağlı — tüm özellikler ücretsiz kalır.
+WeChat QR	WeChat QR
+The Chinese text in the QR image is the payment note - scanning works the same	Görseldeki Çince metin ödeme notudur; tarama aynı şekilde çalışır

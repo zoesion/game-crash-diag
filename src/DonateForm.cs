@@ -67,6 +67,21 @@ public sealed class DonateForm : Form
             AddQr(left + S(210), S(84), "Alipay", ali, S(180));
         }
 
+        // 二维码图片里的中文是收款说明，非中文界面补一句解释
+        if (!(I18n.Code ?? "zh-CN").StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+        {
+            var hint = new Label();
+            hint.Text = I18n.L("图片里的中文是收款说明，扫码效果一样",
+                                "The Chinese text in the QR image is the payment note - scanning works the same");
+            hint.Font = new Font("Segoe UI", 8.5f);
+            hint.ForeColor = CDim;
+            hint.AutoSize = false;
+            hint.TextAlign = ContentAlignment.MiddleCenter;
+            hint.Size = new Size(ClientSize.Width - S(40), S(28));
+            hint.Location = new Point(S(20), S(300));
+            Controls.Add(hint);
+        }
+
         var btnClose = new Button();
         btnClose.Text = I18n.L("关闭", "Close");
         btnClose.Size = new Size(S(82), S(30));
