@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.58";
+    public const string AppVersion = "v7.59";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -99,6 +99,7 @@ public sealed class MainForm : Form
     private int _powerCapCount;
     private int _lastClock;
     private int _lastUtil;
+    private double _lastGpuPowerW;
     private int _sessionCount;
     private double _ramGb;
     // 温度基线：不打游戏时累积，游戏内对比
@@ -120,6 +121,12 @@ public sealed class MainForm : Form
         if (_dpi < 1f) _dpi = 1f;
 
         _store = new Storage(root);
+        try
+        {
+            int cleaned = _store.CleanupLogs(30, 500L * 1024 * 1024);
+            if (cleaned > 0) LogLine("log cleanup: removed " + cleaned + " file(s)");
+        }
+        catch { }
         Text = I18n.T("AppTitle", "游戏崩溃诊断器") + (string.IsNullOrEmpty(tag) ? "" : "  [" + tag + "]");
         ClientSize = new Size(S(760), S(620));
         StartPosition = FormStartPosition.CenterScreen;
@@ -697,6 +704,7 @@ public sealed class MainForm : Form
 
         _lastClock = s.ClockSm;
         _lastUtil = s.UtilGpu;
+        _lastGpuPowerW = s.GpuPower;
         _valTemp.Text = Fmt(s.GpuTemp, "0.0");
         _valPower.Text = Fmt(s.GpuPower, "0");
         _valClock.Text = s.ClockSm.ToString("N0");
@@ -992,7 +1000,10 @@ public sealed class MainForm : Form
                 PowerSummary = SafePowerSummary(),
                 BatteryLine = BatteryLine(),
                 GpuFaults = SafeGpuFaults(),
-                ThermalLine = ThermalTrendLine()
+                ThermalLine = ThermalTrendLine(),
+                LoadState = CrashLoadState(),
+                LoadAdvice = CrashLoadAdvice(),
+                ConfigChangeNote = ConfigChangeNote(closed.Name, exitTime)
             };
             // 记录"用了什么设置、结果如何"，供以后算个性化推荐
             try
@@ -1005,7 +1016,7 @@ public sealed class MainForm : Form
                     "{0:yyyy-MM-dd HH:mm},{1},{2},{3},{4},{5:0.0},{6:0.0},{7:0.0},{8:0.0},{9},{10},{11:0.0}",
                     exitTime, closed.Name, GpuControl.ClockCapMhz, CpuPower.GamePl1, CpuPower.GamePl2,
                     _stats.CpuTempAvg, _stats.CpuTempMax, _stats.GpuTempAvg, _stats.GpuTempMax,
-                    verdict.IsCrash ? "?" : "0", verdict.IsCrash ? "1" : "0",
+                    SafeGpuFaults(), verdict.IsCrash ? "1" : "0",
                     (exitTime - _gameStart).TotalMinutes);
                 File.AppendAllText(prof, line + Environment.NewLine, new System.Text.UTF8Encoding(false));
             }
@@ -1348,6 +1359,43 @@ public sealed class MainForm : Form
     private string _powerWarn = "";
 
     /// <summary>热阻趋势：本局 (CPU 平均温度 − 26°C) / CPU 平均功耗，并与首次基线比较。</summary>
+    /// <summary>崩溃发生时的负载状态：菜单/加载、战斗中、过渡。</summary>
+    private string CrashLoadState()
+    {
+        if (_lastUtil <= 10 && _lastGpuPowerW <= 60) return I18n.L("菜单 / 加载 / 等待", "menu / loading");
+        if (_lastUtil >= 50) return I18n.L("战斗中", "in game");
+        return I18n.L("场景切换", "transition");
+    }
+
+    /// <summary>按崩溃时的负载状态给不同的排查方向。</summary>
+    private string CrashLoadAdvice()
+    {
+        if (_lastUtil <= 10 && _lastGpuPowerW <= 60)
+            return I18n.L("崩在菜单/加载阶段：更可能是驱动或着色器管线问题，不是过热或高频。建议清一次着色器缓存、避免在游戏内改画质，再观察是否复现。",
+                          "Crashed in a menu/loading phase: more likely a driver or shader-pipeline issue than heat or clocks. Clear the shader cache, avoid changing graphics settings in-game, and see if it recurs.");
+        if (_lastUtil >= 50)
+            return I18n.L("崩在战斗中：优先看温度/功耗是否贴着上限，以及峰值频率是否超过你设的上限。",
+                          "Crashed while playing: check whether temperature or power was sitting at its limit and whether the peak clock exceeded your cap.");
+        return I18n.L("崩在场景切换：先怀疑驱动与画质设置变更，其次才是散热。",
+                      "Crashed during a scene change: suspect the driver and recent graphics changes before cooling.");
+    }
+
+    /// <summary>崩溃前 10 分钟内是否改过游戏画质配置。</summary>
+    private string ConfigChangeNote(string gameName, DateTime exitTime)
+    {
+        try
+        {
+            DateTime at = GameSettings.ModifiedAt(gameName);
+            if (at == DateTime.MinValue) return "";
+            double mins = (exitTime - at).TotalMinutes;
+            if (mins < 0 || mins > 10) return "";
+            return I18n.L("崩溃前 ", "Graphics settings changed ") + Math.Round(mins, 1) +
+                   I18n.L(" 分钟改过画质设置 —— 改完建议退出游戏重开，别在对局内直接切。",
+                         " min before the crash. Restart the game after changing settings instead of applying them mid-session.");
+        }
+        catch { return ""; }
+    }
+
     private string ThermalTrendLine()
     {
         try
@@ -1476,7 +1524,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.58  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.59  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
@@ -1920,7 +1968,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.58\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.59\n\n" +
             I18n.L("【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n",
                    "[What it is]\nA lightweight local monitor and crash-forensics tool: while a game runs it records GPU and CPU temperature, power, clock and usage,\n") +
             I18n.L("游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n",
@@ -1943,7 +1991,7 @@ public sealed class MainForm : Form
                    "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
             I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
                    "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
-            I18n.L("版本: v7.58 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
+            I18n.L("版本: v7.59 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2407,7 +2455,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.58 (C#)";
+        d.Version = "v7.59 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

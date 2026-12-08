@@ -203,7 +203,18 @@ public static class WebPanel
 
     private static string ApiJson()
     {
-        try { return StatusLine.Build(); }
+        try
+        {
+            string json = StatusLine.Build();
+            try
+            {
+                string extra = WebInsights.Json(_root);
+                if (!string.IsNullOrEmpty(extra) && json.EndsWith("}"))
+                    json = json.Substring(0, json.Length - 1) + "," + extra + "}";
+            }
+            catch { }
+            return json;
+        }
         catch (Exception ex) { return "{\"error\":\"" + ex.Message.Replace("\"", "'") + "\"}"; }
     }
 
@@ -267,6 +278,9 @@ body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe 
 <div class=""row""><div class=""k"">" + I18n.L("GPU 频率", "GPU clock") + @"</div><div class=""v2"" id=""gc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("显存占用", "VRAM used") + @"</div><div style=""flex:1;margin-left:18px""><div class=""v2"" id=""vr"">--</div><div class=""bar""><div class=""fill"" id=""vf""></div></div></div></div>
 <div class=""row""><div class=""k"">" + I18n.L("显卡报错（30 分钟）", "GPU errors (30 min)") + @"</div><div class=""v2"" id=""ge"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("热阻（上一局）", "Thermal resistance (last session)") + @"</div><div class=""v2"" id=""tr"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("CPU 推荐", "CPU recommendation") + @"</div><div class=""v2"" id=""rc"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("最近崩溃（7 天）", "Recent crashes (7 days)") + @"</div><div class=""v2"" id=""cr"">--</div></div>
 <div class=""foot""><span id=""upd"">--</span><span>" + I18n.L("只读页面 · 局域网", "Read-only · LAN") + @"</span></div>
 </div>
 <script>
@@ -289,6 +303,13 @@ async function tick(){
   const gel=document.getElementById('ge');
   gel.textContent = ge==null?'--':ge+'" + I18n.L(" 条", " errors") + @"';
   gel.className = 'v2' + (ge>0?' err':'');
+  const tr=j['thermal_r_c_per_w'];
+  document.getElementById('tr').textContent = (tr==null||tr==0)?'--':tr+' °C/W';
+  const rp1=j['reco_pl1'], rp2=j['reco_pl2'];
+  const rc=document.getElementById('rc');
+  rc.textContent = (rp1>0)? (rp1+'/'+rp2+' W · '+(j['reco_game']||'')) : '" + I18n.L("数据不足", "not enough data") + @"';
+  const c7=j['crashes_7d']||0;
+  document.getElementById('cr').textContent = c7>0 ? (c7+'" + I18n.L(" 次 · 最近 ", " · last ") + @"'+(j['last_crash']||'')) : '" + I18n.L("7 天内 0 次", "none in 7 days") + @"';
   const inSess = j['in_session']===true;
   const sess = document.getElementById('sess');
   if (inSess) {

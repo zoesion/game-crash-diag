@@ -264,6 +264,7 @@ public sealed class GpuControlForm : Form
             var r = Recommender.GpuClockCap(AppDomain.CurrentDomain.BaseDirectory);
             string headline = I18n.L("推荐上限 ", "Recommended cap ") + r.CapMhz + " MHz";
             string body = I18n.L("依据：", "Based on: ") + "\r\n" + r.Reason + "\r\n\r\n" +
+                          (string.IsNullOrEmpty(r.Confidence) ? "" : I18n.L("样本：", "Sample: ") + r.Confidence + "\r\n\r\n") +
                           I18n.L("点「应用」把这组值填进输入框；点「取消」保持不变。",
                                  "Apply fills the field with this value; Cancel leaves it unchanged.");
             using (var dlg = new ApplyDialog(I18n.L("推荐值（显卡频率上限）", "Recommendation (GPU clock cap)"),

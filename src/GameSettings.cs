@@ -21,6 +21,37 @@ public static class GameSettings
         return "";
     }
 
+    /// <summary>返回该游戏画质配置文件的最后修改时间；读不到就返回 DateTime.MinValue。</summary>
+    public static DateTime ModifiedAt(string gameName)
+    {
+        try
+        {
+            string lower = (gameName ?? "").ToLowerInvariant();
+            if (!(lower.Contains("bf6") || lower.Contains("battlefield"))) return DateTime.MinValue;
+            string p = BattlefieldProfilePath();
+            return string.IsNullOrEmpty(p) ? DateTime.MinValue : File.GetLastWriteTime(p);
+        }
+        catch { return DateTime.MinValue; }
+    }
+
+    private static string BattlefieldProfilePath()
+    {
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Battlefield 6");
+        if (!Directory.Exists(root)) return "";
+        string best = "";
+        DateTime bestAt = DateTime.MinValue;
+        try
+        {
+            foreach (string f in Directory.GetFiles(root, "PROFSAVEbf6mp_profile", SearchOption.AllDirectories))
+            {
+                DateTime t = File.GetLastWriteTime(f);
+                if (t > bestAt) { bestAt = t; best = f; }
+            }
+        }
+        catch { }
+        return best;
+    }
+
     private static string ReadBattlefield()
     {
         var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Battlefield 6");

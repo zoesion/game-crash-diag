@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -20,6 +20,7 @@ public static class Recommender
     {
         public int CapMhz;
         public string Reason = "";
+        public string Confidence = "";   // 样本是否足够
         public bool Ok;
     }
 
@@ -52,14 +53,15 @@ public static class Recommender
             }
             if (caps.Count == 0) return null;
 
-            int best = 0, bestSessions = 0, bestMinutes = 0;
+            int best = 0, bestSessions = 0, bestMinutes = 0, bestCrash = 0;
             var notes = new System.Text.StringBuilder();
             foreach (var kv in caps)
             {
                 int cap = kv.Key, sessions = kv.Value[0], mins = kv.Value[1], crashes = kv.Value[2];
-                bool safe = crashes == 0 && mins >= 30;
+                // 崩溃率不超过一半才算"可用"：菜单/加载阶段的驱动重置不该否定一个档位
+                bool safe = mins >= 30 && crashes * 2 <= sessions;
                 notes.Append(cap + I18n.L("：", ": ") + sessions + I18n.L(" 局/", " sessions / ") + mins + I18n.L(" 分/", " min / ") + (crashes == 0 ? I18n.L("0 崩", "0 crashes") : crashes + I18n.L(" 崩", " crashes")) + I18n.L("；", "; "));
-                if (safe && cap > best) { best = cap; bestSessions = sessions; bestMinutes = mins; }
+                if (safe && cap > best) { best = cap; bestSessions = sessions; bestMinutes = mins; bestCrash = crashes; }
             }
             if (best == 0) return null;
 
@@ -67,9 +69,13 @@ public static class Recommender
             r.CapMhz = best;
             r.Ok = true;
             r.Reason = I18n.L("阶梯统计：", "Ladder stats: ") + notes.ToString().TrimEnd('；', ';', ' ') + I18n.L(" → 推荐 ", " -> recommended ") + best + " MHz" +
-                       I18n.L("（", " (") + bestSessions + I18n.L(" 局 ", " sessions ") + bestMinutes + I18n.L(" 分钟 0 崩）", " min, 0 crashes)");
+                       I18n.L("（", " (") + bestSessions + I18n.L(" 局 ", " sessions ") + bestMinutes + I18n.L(" 分钟", " min") + I18n.L("，崩溃 ", ", crashes ") + bestCrash + I18n.L(" 次）", ")");
             int next = best + 50;
             if (next <= 2000 && !caps.ContainsKey(next)) r.Reason += I18n.L("；下个可试档位 ", "; next ladder step to try ") + next + I18n.L("（暂无数据）", " (no data yet)");
+            r.Confidence = bestSessions >= 3 && bestMinutes >= 60
+                ? I18n.L("数据足够（", "enough data (") + bestSessions + I18n.L(" 局 / ", " sessions / ") + bestMinutes + I18n.L(" 分钟）", " min)")
+                : I18n.L("数据偏少（", "thin data (") + bestSessions + I18n.L(" 局 / ", " sessions / ") + bestMinutes +
+                  I18n.L(" 分钟，建议再打 ", " min, play ") + Math.Max(1, 3 - bestSessions) + I18n.L(" 局后再看）", " more session(s) before trusting it)");
             return r;
         }
         catch { return null; }
@@ -164,6 +170,7 @@ public static class Recommender
         public int Pl1;
         public int Pl2;
         public string Reason = "";
+        public string Confidence = "";   // 样本是否足够
         public bool Ok;
     }
 
@@ -252,6 +259,10 @@ public static class Recommender
                     "上一局 {0}/{1}W：平均 {2:0}°C、95 分位 {3:0}°C、超 90°C 占 {4:0}%（{5:0} 分钟）→ {6}",
                     "Last session {0}/{1}W: avg {2:0}°C, p95 {3:0}°C, {4:0}% above 90°C ({5:0} min) -> {6}"),
                     pl1, pl2, avg, p95, share90, minutes, verdict);
+                rec.Confidence = rows.Count >= 3 && minutes >= 60
+                    ? I18n.L("数据足够（", "enough data (") + rows.Count + I18n.L(" 局）", " sessions)")
+                    : I18n.L("数据偏少（", "thin data (") + rows.Count + I18n.L(" 局，建议再打 ", " session(s), play ") +
+                      Math.Max(1, 3 - rows.Count) + I18n.L(" 局后再看）", " more before trusting it)");
                 list.Add(rec);
             }
         }

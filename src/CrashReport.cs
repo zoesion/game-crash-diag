@@ -231,6 +231,9 @@ public static class CrashReport
         public int GpuFaults;
         public string GraphicsSettings = "";
         public string ThermalLine = "";      // 热阻趋势（可选）
+        public string LoadState = "";        // 崩溃时的负载状态
+        public string LoadAdvice = "";       // 按负载状态的建议
+        public string ConfigChangeNote = ""; // 崩溃前是否改过画质
     }
 
     public static string Write(string root, ReportInput input)
@@ -296,6 +299,14 @@ public static class CrashReport
             if (!string.IsNullOrEmpty(input.ThermalLine)) sb.AppendLine(input.ThermalLine);
             sb.AppendLine();
 
+            if (!string.IsNullOrEmpty(input.LoadState) && input.IsCrash)
+            {
+                sb.AppendLine(I18n.L("  崩溃时状态 : ", "  At crash : ") + input.LoadState);
+                if (!string.IsNullOrEmpty(input.LoadAdvice))
+                    sb.AppendLine("  · " + input.LoadAdvice);
+                sb.AppendLine();
+            }
+
             sb.AppendLine(I18n.L("  --- 注意事项 ---", "  --- Watch out for ---"));
             if (input.GpuFaults > 0)
                 sb.AppendLine(string.Format(I18n.L("  · 本局期间显卡驱动报错 {0} 条（TDR/SM 异常），建议降低功耗限制或排查驱动", "  · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver"), input.GpuFaults));
@@ -332,6 +343,13 @@ public static class CrashReport
         sb.AppendLine();
 
         sb.AppendLine(I18n.L("  --- 图形设置（从游戏配置读取）---", "  --- Graphics settings (read from the game config) ---"));
+        if (!string.IsNullOrEmpty(input.ConfigChangeNote))
+        {
+            sb.AppendLine(I18n.L("  --- 画质变更 ---", "  --- Graphics change ---"));
+            sb.AppendLine("  · " + input.ConfigChangeNote);
+            sb.AppendLine();
+        }
+
         if (!string.IsNullOrEmpty(input.GraphicsSettings))
             sb.Append(input.GraphicsSettings);
         else

@@ -68,6 +68,37 @@ public sealed class Storage
         return line;
     }
 
+    /// <summary>日志保留策略：删除超过 30 天的 CSV；总量超过 500 MB 时从最旧的开始删。</summary>
+    public int CleanupLogs(int keepDays, long maxBytes)
+    {
+        int removed = 0;
+        try
+        {
+            if (!Directory.Exists(LogDir)) return 0;
+            var files = new List<FileInfo>();
+            foreach (string d in Directory.GetDirectories(LogDir))
+                foreach (string f in Directory.GetFiles(d, "*.csv"))
+                {
+                    try { files.Add(new FileInfo(f)); } catch { }
+                }
+            DateTime cut = DateTime.Now.AddDays(-keepDays);
+            long total = 0;
+            foreach (FileInfo fi in files) total += fi.Length;
+            // 先按时间删
+            var sorted = new List<FileInfo>(files);
+            sorted.Sort(delegate (FileInfo a, FileInfo b) { return a.LastWriteTime.CompareTo(b.LastWriteTime); });
+            foreach (FileInfo fi in sorted)
+            {
+                if (fi.LastWriteTime < cut || total > maxBytes)
+                {
+                    try { long len = fi.Length; fi.Delete(); total -= len; removed++; } catch { }
+                }
+            }
+        }
+        catch { }
+        return removed;
+    }
+
     // ── history store (survives restarts) ───────────────────────
     private string HistoryFile { get { return Path.Combine(HistoryDir, "samples.csv"); } }
     private string MarkerFile { get { return Path.Combine(HistoryDir, "markers.csv"); } }
