@@ -34,7 +34,7 @@ public static class GameSettings
         catch { return DateTime.MinValue; }
     }
 
-    private static string BattlefieldProfilePath()
+    public static string BattlefieldProfilePath()
     {
         var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Battlefield 6");
         if (!Directory.Exists(root)) return "";

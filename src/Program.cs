@@ -83,6 +83,7 @@ internal static class Program
     bool updShot = false;
     bool langShot = false;
     bool thermalTest = false;
+    bool stabilityTest = false;
     bool donateShot = false;
     bool powerShot = false;
     bool menuShot = false;
@@ -139,6 +140,7 @@ internal static class Program
         else if (args[i] == "-TestGpuRecShot" && i + 1 < args.Length) { gpuRecShot = true; gpuRecShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestUpdateShot" && i + 1 < args.Length) { updShot = true; updShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestLangShot" && i + 1 < args.Length) { langShot = true; langShotPath = args[i + 1]; i++; }
+        else if (args[i] == "-TestStability") { stabilityTest = true; }
         else if (args[i] == "-TestThermalCheck") { thermalTest = true; if (i + 1 < args.Length && int.TryParse(args[i + 1], out thermalSeconds)) i++; }
         else if (args[i] == "-TestDonateShot" && i + 1 < args.Length) { donateShot = true; donateShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestPowerShot" && i + 1 < args.Length) { powerShot = true; powerShotPath = args[i + 1]; i++; }
@@ -195,6 +197,7 @@ internal static class Program
   if (updShot) return UpdShot(updShotPath);
   if (langShot) return LangShot(langShotPath);
   if (thermalTest) return ThermalTest(thermalSeconds);
+  if (stabilityTest) return StabilityTest();
   if (donateShot) return DonateShot(donateShotPath);
         if (powerShot) return PowerShot(powerShotPath);
         if (mainShot) return MainShot(mainShotPath);
@@ -714,6 +717,15 @@ internal static class Program
             return 0;
         }
         catch { return 1; }
+    }
+
+    private static int StabilityTest()
+    {
+        string commands;
+        Console.WriteLine(StabilityCheck.BuildReport(out commands));
+        Console.WriteLine("--- commands ---");
+        Console.WriteLine(commands);
+        return 0;
     }
 
     private static int ThermalTest(int seconds)
