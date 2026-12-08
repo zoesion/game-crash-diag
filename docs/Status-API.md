@@ -1,6 +1,6 @@
 ﻿# GameCrashDiag · 状态接口（-Status）
 
-[中文](Status-API.md) · [English](Status-API.en.md) · [Русский](Status-API.ru-RU.md) · [Español](Status-API.es-ES.md) · [Français](Status-API.fr-FR.md) · [Deutsch](Status-API.de-DE.md) · [繁體中文](Status-API.zh-TW.md) · [日本語](Status-API.ja-JP.md) · [한국어](Status-API.ko-KR.md) · [Português](Status-API.pt-BR.md)
+[中文](Status-API.md) · [English](Status-API.en.md) · [Русский](Status-API.ru-RU.md) · [Español](Status-API.es-ES.md) · [Français](Status-API.fr-FR.md) · [Deutsch](Status-API.de-DE.md) · [Türkçe](Status-API.tr-TR.md) · [繁體中文](Status-API.zh-TW.md) · [日本語](Status-API.ja-JP.md) · [한국어](Status-API.ko-KR.md) · [Português](Status-API.pt-BR.md)
 
 **版本：schema 1 / api 1.0**　调用方式：命令行，输出一行 JSON。
 

@@ -1,0 +1,217 @@
+# Turkish translation. Format: English<TAB>translation
+ThrottleStop not running	ThrottleStop çalışmıyor
+Open main window	Ana pencereyi aç
+Data / reports	Veriler / raporlar
+Open reports folder (crashes / matches)	Rapor klasörünü aç (çökmeler / maçlar)
+GPU fault report	GPU hata raporu
+Temperature archive (one row per day)	Sıcaklık arşivi (günde bir satır)
+View	Görünüm
+Monitor page (phone / browser)	İzleme sayfası (telefon / tarayıcı)
+Web page settings… (port / on-off)	Web sayfası ayarları… (port / aç-kapa)
+Performance / games	Performans / oyunlar
+GPU control…	GPU denetimi…
+CPU power limit…	CPU güç limiti…
+Power / CPU…	Güç / CPU…
+Free GPU hogs while gaming…	Oyun sırasında GPU'yu meşgul edenleri serbest bırak…
+Display / startup	Ekran / başlangıç
+Screen off: reading…	Ekran kapatma: okunuyor…
+Screen-off time	Ekran kapanma süresi
+Off (never turn the screen off)	Kapalı (ekranı asla kapatma)
+Other settings… (on/off / seconds / silent fullscreen)	Diğer ayarlar… (aç-kapa / saniye / sessiz tam ekran)
+Tools	Araçlar
+CPU temperature source	CPU sıcaklık kaynağı
+Cooling check (60 s load)	Soğutma testi (60 sn yük)
+Error codes	Hata kodları
+Error code reference	Hata kodu başvurusu
+Simplified Chinese	Basitleştirilmiş Çince
+Support the developer…	Geliştiriciyi destekle…
+Uninstall	Kaldır
+✕ Read failed	✕ Okuma başarısız
+   ·   CPU power {0:0}W	   ·   CPU gücü {0:0} W
+   ·   hotspot {0:0}°C	   ·   sıcak nokta {0:0}°C
+ (measured)	 (ölçüldü)
+ (calibrated)	 (kalibre edildi)
+ (estimated)	 (tahmini)
+   ·   system ≈ {0:0}W	   ·   sistem ≈ {0:0} W
++charge {0:0}W	+şarj {0:0} W
+   ·   ACPI temp	   ·   ACPI sıcaklığı
+ · screen stays on	 · ekran açık kalır
+ · new version 	 · yeni sürüm 
+⚠ Crash detected ({0}), report: {1}  - switched back to system monitoring	⚠ Çökme algılandı ({0}), rapor: {1}  - sistem izlemeye dönüldü
+Game exited normally, report written: 	Oyun normal kapandı, rapor yazıldı: 
+Verdict: 	Sonuç: 
+crash	çökme
+normal exit	normal çıkış
+power loss	güç kesintisi
+resumed	devam etti
+menu / loading	menü / yükleme
+in game	oyun içinde
+transition	sahne geçişi
+normal	normal
+slightly worse than baseline	referanstan biraz kötü
+clearly worse - check paste, fans or heat pipes	belirgin şekilde kötü: macun, fanlar veya ısı borularını kontrol edin
+  Thermal resistance : 	  Isıl direnç : 
+ (CPU avg 	 (CPU ort. 
+; baseline 	; referans 
+Cooling check running (60 s)... keep the app open	Soğutma testi sürüyor (60 sn)… uygulamayı kapatmayın
+Cooling check incomplete	Soğutma testi tamamlanmadı
+OK	Tamam
+Cancel	İptal
+Close	Kapat
+Apply	Uygula
+Yes	Evet
+No	Hayır
+Cooling: 	Soğutma: 
+Cooling matches the machine baseline - no repaste needed.	Soğutma, model referansıyla aynı — macun yenilemeye gerek yok.
+10-30% worse than baseline: clean the fans and check the fan curve.	Referanstan %10–30 kötü: fanları temizleyin ve fan eğrisini kontrol edin.
+More than 30% worse: check the paste, mounting pressure or heat pipes.	%30'dan fazla kötü: macunu, montaj baskısını veya ısı borularını kontrol edin.
+Status API	Durum API'si
+CPU power limit	CPU güç limiti
+Cap CPU power while gaming (PL1 / PL2)	Oyun sırasında CPU gücünü sınırla (PL1 / PL2)
+Enable (lower on game start, restore on exit)	Etkinleştir (oyun açılırken düşür, çıkışta geri yükle)
+In game (watts): PL1 sustained / PL2 burst	Oyun içinde (watt): PL1 sürekli / PL2 anlık
+Restore after exit (watts):	Çıkışta geri yükle (watt):
+Pick games (scan this PC)...	Oyunları seç (bu PC'yi tara)…
+Recommend (per game)	Öner (oyun başına)
+Only for these games (comma or pipe separated; empty = all games)	Yalnızca bu oyunlar için (virgül veya |; boş = tüm oyunlar)
+Backend: 	Arka uç: 
+Download ThrottleStop	ThrottleStop indir
+Nothing selected.	Hiçbir şey seçilmedi.
+Recommendation	Öneri
+Applied per-game values:	Uygulanan oyun bazlı değerler:
+They take effect at that game's next start.	O oyunun bir sonraki açılışında geçerli olur.
+Scan failed: 	Tarama başarısız: 
+Pick games	Oyun seç
+GPU Control (experimental)	GPU denetimi (deneysel)
+Core clock cap (MHz, 0 = unlimited)	Çekirdek hız sınırı (MHz, 0 = sınırsız)
+Power limit W (0 = keep unchanged, default 150)	Güç limiti W (0 = değiştirme, varsayılan 150)
+Execution method	Uygulama yöntemi
+Elevated helper + nvidia-smi (native, install helper once)	Yükseltilmiş yardımcı + nvidia-smi (yerel, bir kez kur)
+Afterburner profile (no helper needed)	Afterburner profili (yardımcı gerekmez)
+Helper: online	Yardımcı: çevrimiçi
+Scan the games installed here and tick the ones to downclock	Kurulu oyunları tara ve sınırlanacakları işaretle
+Select games (scan this PC)...	Oyunları seç (bu PC'yi tara)…
+Only applies to these games (comma separated; empty = all games)	Yalnızca bu oyunlara uygulanır (virgülle; boş = tümü)
+Session log	Oturum kaydı
+Game	Oyun
+Normal exit	Normal çıkış
+  Game start : 	  Oyun başlangıcı : 
+  Duration   : 	  Süre            : 
+  Samples    : 	  Örnekler        : 
+  Telemetry  : 	  Telemetri       : 
+  --- Last 40 telemetry rows ---	  --- Son 40 telemetri satırı ---
+  --- Data summary ---	  --- Veri özeti ---
+  --- Temperature baseline (idle vs in-game) ---	  --- Sıcaklık referansı (boşta ve oyunda) ---
+  --- Session stats ---	  --- Oturum istatistikleri ---
+  GPU faults : {0} (TDR / SM errors)	  GPU hataları : {0} (TDR / SM)
+  At crash : 	  Çökme anında : 
+  --- Watch out for ---	  --- Dikkat edilecekler ---
+  --- Power / EC events (this session) ---	  --- Güç / EC olayları (bu oturum) ---
+  --- Sampling notes ---	  --- Örnekleme notları ---
+  CPU temp source : 	  CPU sıcaklık kaynağı : 
+DTS (on-die CPU sensor, accurate)	DTS (CPU içi sensör, doğru)
+  --- Graphics settings (read from the game config) ---	  --- Grafik ayarları (oyun yapılandırmasından) ---
+  --- Graphics change ---	  --- Grafik değişikliği ---
+  --- Graphics features (loaded at the crash) ---	  --- Grafik modülleri (çökme anında) ---
+  --- Error code explanations ---	  --- Hata kodu açıklamaları ---
+  --- Advice ---	  --- Öneriler ---
+  Normal exit this time - nothing to do.	  Bu kez normal çıkış — yapılacak bir şey yok.
+  (no telemetry data)	  (telemetri verisi yok)
+No in-game data collected	Oyun içi veri toplanmadı
+No data collected this session (the game may have flashed by)	Bu oturumda veri toplanmadı (oyun anında kapanmış olabilir)
+  (no data)	  (veri yok)
+  Samples  : {0}	  Örnekler : {0}
+  GPU temp : avg {0:0.0}°C  max {1:0.0}°C	  GPU sıcaklığı : ort. {0:0.0}°C  maks. {1:0.0}°C
+  GPU power: avg {0:0}W  max {1:0}W	  GPU gücü : ort. {0:0} W  maks. {1:0} W
+  GPU clock: avg {0:0} MHz  range {1:0} ~ {2:0} MHz	  GPU hızı : ort. {0:0} MHz  aralık {1:0} ~ {2:0} MHz
+  GPU util : avg {0:0}%  max {1:0}%	  GPU kullanımı : ort. {0:0}%  maks. {1:0}%
+  VRAM peak: {0:N0} MB	  VRAM tepe : {0:N0} MB
+  CPU temp : avg {0:0.0}°C  max {1:0.0}°C  min {2:0.0}°C	  CPU sıcaklığı : ort. {0:0.0}°C  maks. {1:0.0}°C  min. {2:0.0}°C
+  CPU clock: avg {0:0} MHz  max {1:0} MHz	  CPU hızı : ort. {0:0} MHz  maks. {1:0} MHz
+  CPU util : avg {0:0}%  max {1:0}%  peak active cores {2}	  CPU kullanımı : ort. {0:0}%  maks. {1:0}%  en fazla etkin çekirdek {2}
+  System power: avg {0:0}W (CPU+GPU+rest, estimated)	  Sistem gücü : ort. {0:0} W (CPU+GPU+kalan, tahmini)
+  CPU hot  : above 90°C {0:0.0}% ({1}/{2})  above 95°C {3:0.0}% ({4}/{5})	  CPU sıcak : 90°C üzeri {0:0.0}% ({1}/{2})  95°C üzeri {3:0.0}% ({4}/{5})
+  Throttle : thermal {0}x  power {1}x	  Kısıtlama : ısıl {0}  güç {1}
+Ladder stats: 	Kademe istatistikleri: 
+ -> recommended 	 -> önerilen 
+ (no data yet)	 (henüz veri yok)
+enough data (	yeterli veri (
+thin data (	az veri (
+No reports yet - starting from the default 1700	Henüz rapor yok — varsayılan 1700 ile başlanıyor
+No clean sessions recorded yet - starting from the default 1700	Henüz temiz oturum yok — varsayılan 1700 ile başlanıyor
+No sessions recorded yet (play one game and it appears)	Henüz oturum yok (bir oyun oynayın)
+Could not parse the saved config	Kayıtlı yapılandırma okunamadı
+Sustained heat - step down one notch	Sürekli ısınma — bir kademe düşür
+Plenty of headroom - step up one notch	Bol pay var — bir kademe yükselt
+Temperature is fine - keep it	Sıcaklık iyi — aynen koru
+Calculation failed (	Hesaplama başarısız (
+Temperature	Sıcaklık
+Power	Güç
+Core clock	Çekirdek hızı
+GPU usage	GPU kullanımı
+CPU temp	CPU sıcaklığı
+CPU clock	CPU hızı
+CPU usage	CPU kullanımı
+Active cores	Etkin çekirdek
+GPU temp °C	GPU sıcaklığı °C
+Power W	Güç W
+CPU temp °C	CPU sıcaklığı °C
+Clock MHz	Hız MHz
+{0} min	{0} dk
+{0:N0} pts	{0:N0} nokta
+1 point / {0:g}s	{0:g} sn'de 1 nokta
+{0} ~ {1} · {2} pts (reviewing)	{0} ~ {1} · {2} nokta (geri bakılıyor)
+Waiting for data...	Veri bekleniyor…
+VRAM	VRAM
+System RAM	Sistem RAM
+Throttle	Kısıtlama
+Power mode	Güç modu
+Normal	Normal
+P0 full speed	P0 tam hız
+● Recording	● Kayıt
+● Recording game	● Oyun kaydı
+● Idle	● Boşta
+Samples	Örnekler
+Reports	Raporlar
+File	Dosya
+ (this session)	 (bu oturum)
+max	maks
+min	min
+No game detected - monitoring the system (logs\system\). Launch any fullscreen game to switch automatically.	Oyun algılanmadı — sistem izleniyor (logs\system\). Tam ekran bir oyun başlatınca otomatik geçer.
+Game detected: {0} - recording to logs\{1}\.	Oyun algılandı: {0} — logs\{1}\ klasörüne kaydediliyor.
+Reviewing: drag back to the right edge to follow live again (or wait 45 s)	Geri bakma: canlıya dönmek için sağ kenara sürükleyin (veya 45 sn bekleyin)
+Following live (drag the scrollbar to look back)	Canlı izleniyor (geri bakmak için çubuğu sürükleyin)
+Recording started manually.	Kayıt elle başlatıldı.
+Recording stopped.	Kayıt durduruldu.
+Start recording	Kaydı başlat
+Stop recording	Kaydı durdur
+Start with Windows	Windows ile başlat
+Check for updates	Güncellemeleri denetle
+Diagnosis report	Tanı raporu
+Open data folder	Veri klasörünü aç
+Open crash reports	Çökme raporlarını aç
+Open latest report	Son raporu aç
+Clear data	Verileri temizle
+About	Hakkında
+Exit	Çıkış
+Show main window	Ana pencereyi göster
+GPU fault report (TDR / SM errors)	GPU hata raporu (TDR / SM)
+Status API (-Status)	Durum API'si (-Status)
+DirectX check	DirectX denetimi
+Minimized to the tray - still recording in the background. Double-click the icon to reopen.	Sistem tepsisine küçültüldü — kayıt arka planda sürüyor. Simgeye çift tıklayın.
+About GameCrashDiag	GameCrashDiag hakkında
+Data dir	Veri klasörü
+VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      Power mode {6}	VRAM {0:N0} / {1} MB     RAM {2}%  {3}G/{4}G      GPU kısıtlama {5}      Mod {6}
+{0} cores / {1} threads	{0} çekirdek / {1} iş parçacığı
+CPU · {0}   {1} cores / {2} threads	CPU · {0}   {1} çekirdek / {2} iş parçacığı
+Source: isolated process	Kaynak: yalıtılmış süreç
+Source: main process (fallback)	Kaynak: ana süreç (yedek)
+Source: recovering…	Kaynak: kurtarılıyor…
+Last session · {0} · {1} · {2} min · report {3} (click to open)	Son oturum · {0} · {1} · {2} dk · rapor {3} (açmak için tıklayın)
+[Last session]	[Son oturum]
+{0} idle	{0} boşta
+{0} medium load	{0} orta yük
+{0} deep idle	{0} derin boşta
+   ·   temp source ACPI	   ·   ACPI kaynağı
+(this session)	(bu oturum)
+Language will be applied after restart. Restart now?	Dil yeniden başlatmadan sonra uygulanacak. Şimdi yeniden başlatılsın mı?
