@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/zoesion/game-crash-diag?label=release)](https://github.com/zoesion/game-crash-diag/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-2b7)](https://github.com/zoesion/game-crash-diag/releases/latest)
 [![License](https://img.shields.io/github/license/zoesion/game-crash-diag)](LICENSE)
-[![Language](https://img.shields.io/badge/UI-8%20languages-56d6b2)](docs/本地化备忘录.md)
+[![Language](https://img.shields.io/badge/UI-10%20languages-56d6b2)](docs/本地化备忘录.md)
 
 ## 它做三件事
 
@@ -566,6 +566,11 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 ## 更新日志
 
 只记录**功能层面的里程碑**。日常小修在 git 历史和对应 Release 说明里，不单独列。
+
+### v7.75（2026-12-09）十种界面语言
+- 新增 Français / Deutsch，界面语言达到 10 种
+- 修正：切换语言时的提示语改用"目标语言"（以前固定中/英）
+- 接口文档同步增加 `Status-API.fr-FR.md` / `Status-API.de-DE.md`
 
 ### v7.66（2026-12-08）八种界面语言
 - 新增 繁體中文 / 日本語 / 한국어 / Português (Brasil)，并补全 Русский / Español

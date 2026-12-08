@@ -1,0 +1,217 @@
+# de-DE translation. Format: English<TAB>translation
+ThrottleStop not running	ThrottleStop läuft nicht
+Open main window	Hauptfenster öffnen
+Data / reports	Daten / Berichte
+Open reports folder (crashes / matches)	Berichtsordner öffnen (Abstürze / Partien)
+GPU fault report	GPU-Fehlerbericht
+Temperature archive (one row per day)	Temperaturarchiv (eine Zeile pro Tag)
+View	Ansicht
+Monitor page (phone / browser)	Überwachungsseite (Handy / Browser)
+Web page settings… (port / on-off)	Webseiten-Einstellungen… (Port / Ein-Aus)
+Performance / games	Leistung / Spiele
+GPU control…	GPU-Steuerung…
+CPU power limit…	CPU-Leistungslimit…
+Power / CPU…	Energie / CPU…
+Free GPU hogs while gaming…	GPU-Fresser im Spiel freigeben…
+Display / startup	Bildschirm / Autostart
+Screen off: reading…	Bildschirm aus: wird gelesen…
+Screen-off time	Bildschirm-Aus-Zeit
+Off (never turn the screen off)	Aus (Bildschirm nie ausschalten)
+Other settings… (on/off / seconds / silent fullscreen)	Weitere Einstellungen… (ein/aus / Sekunden / stummer Vollbild)
+Tools	Werkzeuge
+CPU temperature source	Quelle der CPU-Temperatur
+Cooling check (60 s load)	Kühlungsprüfung (60 s Last)
+Error codes	Fehlercodes
+Error code reference	Fehlercode-Übersicht
+Simplified Chinese	Vereinfachtes Chinesisch
+Support the developer…	Entwickler unterstützen…
+Uninstall	Deinstallieren
+✕ Read failed	✕ Lesen fehlgeschlagen
+   ·   CPU power {0:0}W	   ·   CPU-Leistung {0:0} W
+   ·   hotspot {0:0}°C	   ·   Hotspot {0:0}°C
+ (measured)	 (gemessen)
+ (calibrated)	 (kalibriert)
+ (estimated)	 (geschätzt)
+   ·   system ≈ {0:0}W	   ·   System ≈ {0:0} W
++charge {0:0}W	+Laden {0:0} W
+   ·   ACPI temp	   ·   ACPI-Temperatur
+ · screen stays on	 · Bildschirm bleibt an
+ · new version 	 · neue Version 
+⚠ Crash detected ({0}), report: {1}  - switched back to system monitoring	⚠ Absturz erkannt ({0}), Bericht: {1}  - zurück zur Systemüberwachung
+Game exited normally, report written: 	Spiel normal beendet, Bericht geschrieben: 
+Verdict: 	Ergebnis: 
+crash	Absturz
+normal exit	normales Ende
+power loss	Stromausfall
+resumed	fortgesetzt
+menu / loading	Menü / Laden
+in game	im Spiel
+transition	Szenenwechsel
+normal	normal
+slightly worse than baseline	etwas schlechter als Referenz
+clearly worse - check paste, fans or heat pipes	deutlich schlechter: Wärmeleitpaste, Lüfter oder Heatpipes prüfen
+  Thermal resistance : 	  Wärmewiderstand : 
+ (CPU avg 	 (CPU Ø 
+; baseline 	; Referenz 
+Cooling check running (60 s)... keep the app open	Kühlungsprüfung läuft (60 s)… App bitte geöffnet lassen
+Cooling check incomplete	Kühlungsprüfung unvollständig
+OK	OK
+Cancel	Abbrechen
+Close	Schließen
+Apply	Übernehmen
+Yes	Ja
+No	Nein
+Cooling: 	Kühlung: 
+Cooling matches the machine baseline - no repaste needed.	Kühlung entspricht der Referenz – kein neues Wärmeleitpad nötig.
+10-30% worse than baseline: clean the fans and check the fan curve.	10–30 % schlechter: Lüfter reinigen und Lüfterkurve prüfen.
+More than 30% worse: check the paste, mounting pressure or heat pipes.	Über 30 % schlechter: Paste, Anpressdruck oder Heatpipes prüfen.
+Status API	Status-API
+CPU power limit	CPU-Leistungslimit
+Cap CPU power while gaming (PL1 / PL2)	CPU-Leistung im Spiel begrenzen (PL1 / PL2)
+Enable (lower on game start, restore on exit)	Aktivieren (beim Spielstart senken, beim Beenden zurücksetzen)
+In game (watts): PL1 sustained / PL2 burst	Im Spiel (Watt): PL1 dauerhaft / PL2 kurzzeitig
+Restore after exit (watts):	Nach Beenden zurücksetzen (Watt):
+Pick games (scan this PC)...	Spiele wählen (PC durchsuchen)…
+Recommend (per game)	Empfehlen (pro Spiel)
+Only for these games (comma or pipe separated; empty = all games)	Nur für diese Spiele (Komma oder |; leer = alle)
+Backend: 	Backend: 
+Download ThrottleStop	ThrottleStop herunterladen
+Nothing selected.	Nichts ausgewählt.
+Recommendation	Empfehlung
+Applied per-game values:	Angewendete Werte pro Spiel:
+They take effect at that game's next start.	Sie gelten beim nächsten Start des Spiels.
+Scan failed: 	Suche fehlgeschlagen: 
+Pick games	Spiele wählen
+GPU Control (experimental)	GPU-Steuerung (experimentell)
+Core clock cap (MHz, 0 = unlimited)	Taktrate-Obergrenze (MHz, 0 = unbegrenzt)
+Power limit W (0 = keep unchanged, default 150)	Leistungslimit W (0 = unverändert, 150 Standard)
+Execution method	Ausführungsart
+Elevated helper + nvidia-smi (native, install helper once)	Erhöhter Helfer + nvidia-smi (nativ, einmal installieren)
+Afterburner profile (no helper needed)	Afterburner-Profil (ohne Helfer)
+Helper: online	Helfer: online
+Scan the games installed here and tick the ones to downclock	Installierte Spiele suchen und die zu drosselnden anhaken
+Select games (scan this PC)...	Spiele auswählen (PC durchsuchen)…
+Only applies to these games (comma separated; empty = all games)	Gilt nur für diese Spiele (Komma-getrennt; leer = alle)
+Session log	Sitzungsprotokoll
+Game	Spiel
+Normal exit	Normales Ende
+  Game start : 	  Spielstart    : 
+  Duration   : 	  Dauer         : 
+  Samples    : 	  Messpunkte    : 
+  Telemetry  : 	  Telemetrie    : 
+  --- Last 40 telemetry rows ---	  --- Letzte 40 Telemetriezeilen ---
+  --- Data summary ---	  --- Datenübersicht ---
+  --- Temperature baseline (idle vs in-game) ---	  --- Temperatur-Referenz (Leerlauf vs Spiel) ---
+  --- Session stats ---	  --- Sitzungsstatistik ---
+  GPU faults : {0} (TDR / SM errors)	  GPU-Fehler : {0} (TDR / SM)
+  At crash : 	  Beim Absturz : 
+  --- Watch out for ---	  --- Worauf achten ---
+  --- Power / EC events (this session) ---	  --- Energie- / EC-Ereignisse (diese Sitzung) ---
+  --- Sampling notes ---	  --- Hinweise zur Messung ---
+  CPU temp source : 	  CPU-Temperaturquelle : 
+DTS (on-die CPU sensor, accurate)	DTS (Sensor im CPU, genau)
+  --- Graphics settings (read from the game config) ---	  --- Grafikeinstellungen (aus der Spielkonfiguration) ---
+  --- Graphics change ---	  --- Grafikänderung ---
+  --- Graphics features (loaded at the crash) ---	  --- Grafikmodule (beim Absturz geladen) ---
+  --- Error code explanations ---	  --- Erklärung der Fehlercodes ---
+  --- Advice ---	  --- Empfehlungen ---
+  Normal exit this time - nothing to do.	  Diesmal normales Ende – nichts zu tun.
+  (no telemetry data)	  (keine Telemetriedaten)
+No in-game data collected	Keine Daten im Spiel erfasst
+No data collected this session (the game may have flashed by)	Keine Daten erfasst (das Spiel wurde evtl. sofort beendet)
+  (no data)	  (keine Daten)
+  Samples  : {0}	  Messpunkte : {0}
+  GPU temp : avg {0:0.0}°C  max {1:0.0}°C	  GPU-Temp. : Ø {0:0.0}°C  max {1:0.0}°C
+  GPU power: avg {0:0}W  max {1:0}W	  GPU-Leistung : Ø {0:0} W  max {1:0} W
+  GPU clock: avg {0:0} MHz  range {1:0} ~ {2:0} MHz	  GPU-Takt : Ø {0:0} MHz  Bereich {1:0} ~ {2:0} MHz
+  GPU util : avg {0:0}%  max {1:0}%	  GPU-Last : Ø {0:0}%  max {1:0}%
+  VRAM peak: {0:N0} MB	  VRAM-Spitze : {0:N0} MB
+  CPU temp : avg {0:0.0}°C  max {1:0.0}°C  min {2:0.0}°C	  CPU-Temp. : Ø {0:0.0}°C  max {1:0.0}°C  min {2:0.0}°C
+  CPU clock: avg {0:0} MHz  max {1:0} MHz	  CPU-Takt : Ø {0:0} MHz  max {1:0} MHz
+  CPU util : avg {0:0}%  max {1:0}%  peak active cores {2}	  CPU-Last : Ø {0:0}%  max {1:0}%  max. aktive Kerne {2}
+  System power: avg {0:0}W (CPU+GPU+rest, estimated)	  Systemleistung : Ø {0:0} W (CPU+GPU+Rest, geschätzt)
+  CPU hot  : above 90°C {0:0.0}% ({1}/{2})  above 95°C {3:0.0}% ({4}/{5})	  CPU heiß : über 90°C {0:0.0}% ({1}/{2})  über 95°C {3:0.0}% ({4}/{5})
+  Throttle : thermal {0}x  power {1}x	  Drosselung : thermisch {0}x  Leistung {1}x
+Ladder stats: 	Stufenstatistik: 
+ -> recommended 	 -> empfohlen 
+ (no data yet)	 (noch keine Daten)
+enough data (	genug Daten (
+thin data (	wenige Daten (
+No reports yet - starting from the default 1700	Noch keine Berichte – Start bei 1700
+No clean sessions recorded yet - starting from the default 1700	Noch keine sauberen Sitzungen – Start bei 1700
+No sessions recorded yet (play one game and it appears)	Noch keine Sitzungen (ein Spiel starten)
+Could not parse the saved config	Gespeicherte Konfiguration nicht lesbar
+Sustained heat - step down one notch	Dauerhafte Hitze – eine Stufe tiefer
+Plenty of headroom - step up one notch	Viel Reserve – eine Stufe höher
+Temperature is fine - keep it	Temperatur in Ordnung – beibehalten
+Calculation failed (	Berechnung fehlgeschlagen (
+Temperature	Temperatur
+Power	Leistung
+Core clock	Kerntakt
+GPU usage	GPU-Last
+CPU temp	CPU-Temp.
+CPU clock	CPU-Takt
+CPU usage	CPU-Last
+Active cores	Aktive Kerne
+GPU temp °C	GPU-Temp. °C
+Power W	Leistung W
+CPU temp °C	CPU-Temp. °C
+Clock MHz	Takt MHz
+{0} min	{0} Min.
+{0:N0} pts	{0:N0} Punkte
+1 point / {0:g}s	1 Punkt / {0:g} s
+{0} ~ {1} · {2} pts (reviewing)	{0} ~ {1} · {2} Punkte (Rückblick)
+Waiting for data...	Warte auf Daten…
+VRAM	VRAM
+System RAM	System-RAM
+Throttle	Drosselung
+Power mode	Energiemodus
+Normal	Normal
+P0 full speed	P0 volle Leistung
+● Recording	● Aufzeichnung
+● Recording game	● Spielaufzeichnung
+● Idle	● Leerlauf
+Samples	Messpunkte
+Reports	Berichte
+File	Datei
+ (this session)	 (diese Sitzung)
+max	max
+min	min
+No game detected - monitoring the system (logs\system\). Launch any fullscreen game to switch automatically.	Kein Spiel erkannt – Systemüberwachung (logs\system\). Ein Vollbildspiel startet die Aufzeichnung automatisch.
+Game detected: {0} - recording to logs\{1}\.	Spiel erkannt: {0} – Aufzeichnung in logs\{1}\.
+Reviewing: drag back to the right edge to follow live again (or wait 45 s)	Rückblick: zum rechten Rand ziehen, um wieder live zu folgen (oder 45 s warten)
+Following live (drag the scrollbar to look back)	Live-Anzeige (Scrollbalken für Rückblick ziehen)
+Recording started manually.	Aufzeichnung manuell gestartet.
+Recording stopped.	Aufzeichnung gestoppt.
+Start recording	Aufzeichnung starten
+Stop recording	Aufzeichnung stoppen
+Start with Windows	Mit Windows starten
+Check for updates	Nach Updates suchen
+Diagnosis report	Diagnosebericht
+Open data folder	Datenordner öffnen
+Open crash reports	Absturzberichte öffnen
+Open latest report	Letzten Bericht öffnen
+Clear data	Daten löschen
+About	Über
+Exit	Beenden
+Show main window	Hauptfenster anzeigen
+GPU fault report (TDR / SM errors)	GPU-Fehlerbericht (TDR / SM)
+Status API (-Status)	Status-API (-Status)
+DirectX check	DirectX-Prüfung
+Minimized to the tray - still recording in the background. Double-click the icon to reopen.	Ins Infobereich minimiert – Aufzeichnung läuft weiter. Doppelklick auf das Symbol öffnet das Fenster.
+About GameCrashDiag	Über GameCrashDiag
+Data dir	Datenordner
+VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      Power mode {6}	VRAM {0:N0} / {1} MB     RAM {2}%  {3}G/{4}G      GPU-Drosselung {5}      Modus {6}
+{0} cores / {1} threads	{0} Kerne / {1} Threads
+CPU · {0}   {1} cores / {2} threads	CPU · {0}   {1} Kerne / {2} Threads
+Source: isolated process	Quelle: isolierter Prozess
+Source: main process (fallback)	Quelle: Hauptprozess (Ersatz)
+Source: recovering…	Quelle: Wiederherstellung…
+Last session · {0} · {1} · {2} min · report {3} (click to open)	Letzte Sitzung · {0} · {1} · {2} Min. · Bericht {3} (klicken)
+[Last session]	[Letzte Sitzung]
+{0} idle	{0} Leerlauf
+{0} medium load	{0} mittlere Last
+{0} deep idle	{0} tiefer Leerlauf
+   ·   temp source ACPI	   ·   ACPI-Quelle
+Language will be applied after restart. Restart now?	Die Sprache wird nach dem Neustart übernommen. Jetzt neu starten?
+(this session)	(diese Sitzung)

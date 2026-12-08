@@ -1,4 +1,4 @@
-﻿# Traducción al español. Formato: texto_inglés=traducción
+# Traducción al español. Formato: texto_inglés=traducción
 # La clave es la cadena inglesa exacta de I18n.L(zh, en). Si falta, se muestra el inglés.
 ThrottleStop not running	ThrottleStop no está en ejecución
 Open main window	Abrir ventana principal
@@ -228,3 +228,4 @@ Source: recovering…	Origen: recuperando
 ThrottleStop not running	ThrottleStop apagado
    ·   temp source ACPI	   ·   ACPI
 Language will be applied after restart. Restart now?	El idioma se aplicará tras reiniciar. ¿Reiniciar ahora?
+(this session)	(esta sesión)

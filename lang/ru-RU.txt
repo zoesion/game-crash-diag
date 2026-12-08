@@ -1,4 +1,4 @@
-﻿# Русский перевод. Формат: английский_текст=перевод
+# Русский перевод. Формат: английский_текст=перевод
 # Ключ — точная английская строка из I18n.L(zh, en). Нет строки → остаётся английский.
 ThrottleStop not running	ThrottleStop не запущен
 Open main window	Открыть главное окно
@@ -228,3 +228,4 @@ Source: recovering…	Источник: восстановление
 ThrottleStop not running	ThrottleStop выкл
    ·   temp source ACPI	   ·   ACPI
 Language will be applied after restart. Restart now?	Язык применится после перезапуска. Перезапустить сейчас?
+(this session)	(эта сессия)

@@ -1,6 +1,6 @@
 ﻿# GameCrashDiag · Status API (`-Status`)
 
-[中文](Status-API.md) · [English](Status-API.en.md) · [Русский](Status-API.ru-RU.md) · [Español](Status-API.es-ES.md) · [繁體中文](Status-API.zh-TW.md) · [日本語](Status-API.ja-JP.md) · [한국어](Status-API.ko-KR.md) · [Português](Status-API.pt-BR.md)
+[中文](Status-API.md) · [English](Status-API.en.md) · [Русский](Status-API.ru-RU.md) · [Español](Status-API.es-ES.md) · [Français](Status-API.fr-FR.md) · [Deutsch](Status-API.de-DE.md) · [繁體中文](Status-API.zh-TW.md) · [日本語](Status-API.ja-JP.md) · [한국어](Status-API.ko-KR.md) · [Português](Status-API.pt-BR.md)
 
 **schema 1 / api 1.0** — one command line, one JSON line on stdout.
 

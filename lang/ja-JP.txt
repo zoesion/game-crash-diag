@@ -153,3 +153,4 @@ VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      P
  (this session)	（今回）
    ·   temp source ACPI	   ·   ACPI 温度
 Language will be applied after restart. Restart now?	言語は再起動後に反映されます。今すぐ再起動しますか？
+(this session)	（今回）

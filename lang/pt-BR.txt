@@ -154,3 +154,4 @@ VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      P
  (this session)	 (esta sessão)
    ·   temp source ACPI	   ·   origem ACPI
 Language will be applied after restart. Restart now?	O idioma será aplicado após reiniciar. Reiniciar agora?
+(this session)	(esta sessão)
