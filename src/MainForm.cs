@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.76";
+    public const string AppVersion = "v7.77";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -489,28 +489,23 @@ public sealed class MainForm : Form
         _menu.Items.Add(new ToolStripSeparator());
         var miLang = new ToolStripMenuItem(I18n.T("MenuLang", "语言 / Language"));
         _menu.Items.Add(miLang);
-        var miZh = miLang.DropDown.Items.Add(I18n.L("简体中文", "Simplified Chinese"));
-        miZh.Click += (s, e) => SwitchLanguage("zh-CN");
-        var miTr = miLang.DropDown.Items.Add("Türkçe");
-        miTr.Click += (s, e) => SwitchLanguage("tr-TR");
-        var miFr = miLang.DropDown.Items.Add("Français");
-        miFr.Click += (s, e) => SwitchLanguage("fr-FR");
-        var miDe = miLang.DropDown.Items.Add("Deutsch");
-        miDe.Click += (s, e) => SwitchLanguage("de-DE");
-        var miTw = miLang.DropDown.Items.Add("繁體中文");
-        miTw.Click += (s, e) => SwitchLanguage("zh-TW");
-        var miJa = miLang.DropDown.Items.Add("日本語");
-        miJa.Click += (s, e) => SwitchLanguage("ja-JP");
-        var miKo = miLang.DropDown.Items.Add("한국어");
-        miKo.Click += (s, e) => SwitchLanguage("ko-KR");
-        var miPt = miLang.DropDown.Items.Add("Português (Brasil)");
-        miPt.Click += (s, e) => SwitchLanguage("pt-BR");
-        var miRu = miLang.DropDown.Items.Add("Русский");
-        miRu.Click += (s, e) => SwitchLanguage("ru-RU");
-        var miEs = miLang.DropDown.Items.Add("Español");
-        miEs.Click += (s, e) => SwitchLanguage("es-ES");
-        var miEn = miLang.DropDown.Items.Add("English");
-        miEn.Click += (s, e) => SwitchLanguage("en-US");
+        // 语言按 Steam 语言占比排序；当前语言置顶并打勾
+        string[] langCodes = { "en-US", "zh-CN", "ru-RU", "es-ES", "pt-BR", "de-DE", "ja-JP", "fr-FR", "tr-TR", "ko-KR", "zh-TW" };
+        string[] langNames = { "English", "简体中文", "Русский", "Español", "Português (Brasil)", "Deutsch",
+                               "日本語", "Français", "Türkçe", "한국어", "繁體中文" };
+        string curLang = I18n.Code ?? "zh-CN";
+        var langOrder = new System.Collections.Generic.List<int>();
+        for (int i = 0; i < langCodes.Length; i++) if (langCodes[i] == curLang) langOrder.Add(i);
+        for (int i = 0; i < langCodes.Length; i++) if (langCodes[i] != curLang) langOrder.Add(i);
+        for (int k = 0; k < langOrder.Count; k++)
+        {
+            int idx = langOrder[k];
+            string code = langCodes[idx];
+            string label = langNames[idx] + (code == curLang ? "   ✓" : "");
+            var item = miLang.DropDown.Items.Add(label);
+            item.Click += (s, e) => SwitchLanguage(code);
+            if (k == 0) miLang.DropDown.Items.Add(new ToolStripSeparator());
+        }
         _miUpdate = _menu.Items.Add(I18n.T("MenuUpdate", "检查更新"));
         var miUpdate = _miUpdate;
         miUpdate.Click += (s, e) => CheckUpdates();
@@ -1605,7 +1600,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.76  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.77  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
@@ -2131,7 +2126,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.76\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.77\n\n" +
             I18n.L("【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n",
                    "[What it is]\nA lightweight local monitor and crash-forensics tool: while a game runs it records GPU and CPU temperature, power, clock and usage,\n") +
             I18n.L("游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n",
@@ -2154,7 +2149,7 @@ public sealed class MainForm : Form
                    "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
             I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
                    "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
-            I18n.L("版本: v7.76 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
+            I18n.L("版本: v7.77 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2630,7 +2625,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.76 (C#)";
+        d.Version = "v7.77 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
