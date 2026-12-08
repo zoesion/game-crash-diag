@@ -162,6 +162,8 @@ public static class StatusLine
             sb.Append("\"sys_power_est\":true,");
             sb.Append("\"sys_power_source\":\"" + (cal > 0 ? "calibrated" : "estimate") + "\",");
             sb.Append("\"sys_power_charge_w\":" + Num(charge) + ",");
+            sb.Append("\"sys_power_cal_samples\":" + PowerCalibration.Samples + ",");
+            sb.Append("\"sys_power_cal_ready\":" + (PowerCalibration.Ready ? "true" : "false") + ",");
         }
         sb.Append("\"pawnio\":\"" + (CpuSensors.IsPawnIoPresent() ? "present" : "missing") + "\",");
         sb.Append("\"game\":\"" + Escape(curGame) + "\",");
