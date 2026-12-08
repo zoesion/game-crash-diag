@@ -260,6 +260,11 @@ public static class CpuPower
             System.Threading.Thread.Sleep(500);
 
             string text = File.ReadAllText(ThrottleStopIni, Encoding.UTF8);
+            // ThrottleStop 的 NoSetPL 位掩码会阻止它写 MSR（0xE 表示不写 PL1/PL2）。
+            // 只改 ini 里的 PowerLimit 值是不够的，必须把它清掉。
+            text = System.Text.RegularExpressions.Regex.Replace(text, "NoSetPL=0x[0-9A-Fa-f]+", "NoSetPL=0x0");
+            text = System.Text.RegularExpressions.Regex.Replace(text, "MSRLock=0x[0-9A-Fa-f]+", "MSRLock=0x0");
+            text = System.Text.RegularExpressions.Regex.Replace(text, "SyncMMIO=0x[0-9A-Fa-f]+", "SyncMMIO=0x1");
             text = SetIniValue(text, "PowerLimitEAX0", "0x" + EncodeMsrEax(pl1).ToString("X8"));
             text = SetIniValue(text, "PowerLimitEDX0", "0x" + EncodeMsrEdx(pl2).ToString("X8"));
             text = SetIniValue(text, "NoSetPL", "0xE");   // 让档位 1 应用 PL
