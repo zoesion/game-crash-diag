@@ -86,7 +86,9 @@ public static class GpuResetWatch
             }
             catch { }
 
-            Log(when + "|id=" + id + "|" + ac + "|screen " + screen + "|fg=" + fg +
+            string drv = "";
+            try { drv = StabilityCheck.DriverVersion(); } catch { }
+            Log(when + "|id=" + id + "|drv " + (drv.Length > 0 ? drv : "?") + "|" + ac + "|screen " + screen + "|fg=" + fg +
                 "|session=" + (game.Length > 0 ? game : "-") + "|" + temps);
         }
         catch { }

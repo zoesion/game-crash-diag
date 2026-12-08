@@ -125,7 +125,7 @@ public static class StabilityCheck
         catch { return fallback; }
     }
 
-    private static string DriverVersion()
+    public static string DriverVersion()
     {
         try
         {
