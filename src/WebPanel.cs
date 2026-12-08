@@ -273,12 +273,13 @@ body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe 
 <div class=""h""><div class=""t""><span class=""dot""></span>GameCrashDiag</div><div class=""small"" id=""src"">" + I18n.L("读取中", "Loading") + @"</div></div>
 <div class=""row"" id=""sess"" style=""display:none""><div class=""k"" id=""sessk"">" + I18n.L("对局", "Session") + @"</div><div class=""v2"" id=""sessv"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("GPU 温度", "GPU temp") + @"</div><div class=""v"" id=""gt"">--</div></div>
-<div class=""row""><div class=""k"">" + I18n.L("CPU 温度 ", "CPU temp ") + @"<span id=""csrc"" style=""font-size:12px;color:#8b8b9c""></span></div><div class=""v"" id=""ct"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("CPU 温度", "CPU temp") + @"<span id=""csrc"" style=""font-size:12px;color:#8b8b9c""></span></div><div class=""v"" id=""ct"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("GPU 功耗", "GPU power") + @"</div><div class=""v2"" id=""gp"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("CPU 功耗", "CPU power") + @"</div><div class=""v2"" id=""cp"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("GPU 频率", "GPU clock") + @"</div><div class=""v2"" id=""gc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("显存占用", "VRAM used") + @"</div><div style=""flex:1;margin-left:18px""><div class=""v2"" id=""vr"">--</div><div class=""bar""><div class=""fill"" id=""vf""></div></div></div></div>
 <div class=""row""><div class=""k"">" + I18n.L("显卡报错（30 分钟）", "GPU errors (30 min)") + @"</div><div class=""v2"" id=""ge"">--</div></div>
-<div class=""row""><div class=""k"">" + I18n.L("整机功耗（估算）", "System power (estimated)") + @"</div><div class=""v2"" id=""sp"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("整机功耗", "System power") + @"</div><div class=""v2"" id=""sp"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("热阻（上一局）", "Thermal resistance (last session)") + @"</div><div class=""v2"" id=""tr"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("CPU 推荐", "CPU recommendation") + @"</div><div class=""v2"" id=""rc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("最近崩溃（7 天）", "Recent crashes (7 days)") + @"</div><div class=""v2"" id=""cr"">--</div></div>
@@ -306,9 +307,12 @@ async function tick(){
   gel.className = 'v2' + (ge>0?' err':'');
   const sp=j['sys_power_w'];
   const tr=j['thermal_r_c_per_w'];
-    const ssrc=j['sys_power_source']||'';
+    const cpw=j['cpu_power_w'];
+  document.getElementById('cp').textContent = (cpw==null||cpw==0)?'--':Math.round(cpw)+' W';
+  const ssrc=j['sys_power_source']||'';
   const ssuf = ssrc==='measured' ? '" + I18n.L("实测", "measured") + @"' : (ssrc==='calibrated' ? '" + I18n.L("已校准", "calibrated") + @"' : '" + I18n.L("估算", "estimated") + @"');
-  document.getElementById('sp').textContent = (sp==null||sp==0)?'--':Math.round(sp)+' W · '+ssuf;
+  const chg=j['sys_power_charge_w']||0;
+  document.getElementById('sp').textContent = (sp==null||sp==0)?'--':Math.round(sp)+' W · '+ssuf+(chg>1?(' · +" + I18n.L("充电", "charge") + @" '+Math.round(chg)+' W'):'');
   document.getElementById('tr').textContent = (tr==null||tr==0)?'--':tr+' °C/W';
   const rp1=j['reco_pl1'], rp2=j['reco_pl2'];
   const rc=document.getElementById('rc');

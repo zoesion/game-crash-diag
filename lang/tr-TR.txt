@@ -231,3 +231,17 @@ Published: 	Yayın tarihi:
 Open the download page?	İndirme sayfası açılsın mı?
 Update check failed: 	Güncelleme denetimi başarısız: 
 You can open the download page manually:	İndirme sayfasını elle açabilirsiniz:
+GPU temp	GPU sıcaklığı
+GPU power	GPU gücü
+CPU power	CPU gücü
+GPU clock	GPU hızı
+VRAM used	Kullanılan VRAM
+GPU errors (30 min)	GPU hataları (30 dk)
+System power	Sistem gücü
+Thermal resistance (last session)	Isıl direnç (son oturum)
+CPU recommendation	CPU önerisi
+Recent crashes (7 days)	Çökmeler (7 gün)
+measured	ölçüldü
+calibrated	kalibre
+estimated	tahmini
+charge	şarj

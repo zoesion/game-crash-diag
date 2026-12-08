@@ -231,3 +231,17 @@ Published: 	Veröffentlicht:
 Open the download page?	Downloadseite öffnen?
 Update check failed: 	Update-Prüfung fehlgeschlagen: 
 You can open the download page manually:	Die Downloadseite können Sie manuell öffnen:
+GPU temp	GPU-Temp.
+GPU power	GPU-Leistung
+CPU power	CPU-Leistung
+GPU clock	GPU-Takt
+VRAM used	VRAM belegt
+GPU errors (30 min)	GPU-Fehler (30 Min.)
+System power	Systemleistung
+Thermal resistance (last session)	Wärmewiderstand (letzte Sitzung)
+CPU recommendation	CPU-Empfehlung
+Recent crashes (7 days)	Abstürze (7 Tage)
+measured	gemessen
+calibrated	kalibriert
+estimated	geschätzt
+charge	Laden

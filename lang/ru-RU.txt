@@ -245,3 +245,17 @@ Published: 	Опубликовано:
 Open the download page?	Открыть страницу загрузки?
 Update check failed: 	Не удалось проверить обновления: 
 You can open the download page manually:	Страницу загрузки можно открыть вручную:
+GPU temp	Темп. GPU
+GPU power	Питание GPU
+CPU power	Питание CPU
+GPU clock	Частота GPU
+VRAM used	Занято VRAM
+GPU errors (30 min)	Ошибки GPU (30 мин)
+System power	Питание системы
+Thermal resistance (last session)	Тепловое сопротивление (прошлая сессия)
+CPU recommendation	Рекомендация CPU
+Recent crashes (7 days)	Сбои (7 дней)
+measured	измерено
+calibrated	калибровано
+estimated	оценка
+charge	зарядка

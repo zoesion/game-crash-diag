@@ -170,3 +170,17 @@ Published: 	公開日：
 Open the download page?	ダウンロードページを開きますか？
 Update check failed: 	アップデート確認に失敗：
 You can open the download page manually:	ダウンロードページを手動で開けます：
+GPU temp	GPU 温度
+GPU power	GPU 消費電力
+CPU power	CPU 消費電力
+GPU clock	GPU クロック
+VRAM used	VRAM 使用量
+GPU errors (30 min)	GPU エラー（30 分）
+System power	システム電力
+Thermal resistance (last session)	熱抵抗（前回セッション）
+CPU recommendation	CPU 推奨値
+Recent crashes (7 days)	クラッシュ（7 日）
+measured	実測
+calibrated	校正済み
+estimated	推定
+charge	充電

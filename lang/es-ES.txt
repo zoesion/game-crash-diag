@@ -245,3 +245,17 @@ Published: 	Publicado:
 Open the download page?	¿Abrir la página de descarga?
 Update check failed: 	Error al buscar actualizaciones: 
 You can open the download page manually:	Puede abrir la página de descarga manualmente:
+GPU temp	Temp. GPU
+GPU power	Potencia GPU
+CPU power	Potencia CPU
+GPU clock	Frecuencia GPU
+VRAM used	VRAM usada
+GPU errors (30 min)	Errores GPU (30 min)
+System power	Potencia del sistema
+Thermal resistance (last session)	Resistencia térmica (última sesión)
+CPU recommendation	Recomendación CPU
+Recent crashes (7 days)	Fallos (7 días)
+measured	medido
+calibrated	calibrado
+estimated	estimado
+charge	carga

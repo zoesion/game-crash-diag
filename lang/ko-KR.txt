@@ -170,3 +170,17 @@ Published: 	게시일:
 Open the download page?	다운로드 페이지를 열까요?
 Update check failed: 	업데이트 확인 실패: 
 You can open the download page manually:	다운로드 페이지를 직접 열 수 있습니다:
+GPU temp	GPU 온도
+GPU power	GPU 전력
+CPU power	CPU 전력
+GPU clock	GPU 클럭
+VRAM used	VRAM 사용량
+GPU errors (30 min)	GPU 오류(30분)
+System power	시스템 전력
+Thermal resistance (last session)	열 저항(지난 세션)
+CPU recommendation	CPU 권장값
+Recent crashes (7 days)	충돌(7일)
+measured	실측
+calibrated	보정됨
+estimated	추정
+charge	충전

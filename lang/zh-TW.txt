@@ -170,3 +170,17 @@ Published: 	發佈日期：
 Open the download page?	要開啟下載頁面嗎？
 Update check failed: 	檢查更新失敗：
 You can open the download page manually:	可以手動開啟下載頁面：
+GPU temp	GPU 溫度
+GPU power	GPU 功耗
+CPU power	CPU 功耗
+GPU clock	GPU 頻率
+VRAM used	顯示記憶體用量
+GPU errors (30 min)	顯卡報錯（30 分鐘）
+System power	整機功耗
+Thermal resistance (last session)	熱阻（上一局）
+CPU recommendation	CPU 推薦
+Recent crashes (7 days)	最近崩潰（7 天）
+measured	實測
+calibrated	已校準
+estimated	估算
+charge	充電
