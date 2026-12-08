@@ -152,11 +152,14 @@ public static class StatusLine
             double cal = 0;
             try { if (PowerCalibration.Ready) cal = PowerCalibration.Overhead; } catch { }
             double rest = cal > 0 ? cal : overhead;
+            double charge = 0;
+            try { charge = PowerSense.ChargeW; } catch { }
             double sysPower = (cpuPowerW > 0 ? cpuPowerW : 0) + (gpuPower > 0 ? gpuPower : 0);
-            if (sysPower > 0) sysPower += rest;
+            if (sysPower > 0) sysPower += rest + charge;
             sb.Append("\"sys_power_w\":" + Num(sysPower) + ",");
             sb.Append("\"sys_power_est\":true,");
             sb.Append("\"sys_power_source\":\"" + (cal > 0 ? "calibrated" : "estimate") + "\",");
+            sb.Append("\"sys_power_charge_w\":" + Num(charge) + ",");
         }
         sb.Append("\"pawnio\":\"" + (CpuSensors.IsPawnIoPresent() ? "present" : "missing") + "\",");
         sb.Append("\"game\":\"" + Escape(curGame) + "\",");

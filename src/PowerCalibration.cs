@@ -13,7 +13,9 @@ public static class PowerSense
     private static DateTime _at = DateTime.MinValue;
     private static double _dischargeW;
     private static double _voltage;
+    private static double _chargeW;
     private static bool _ac;
+    private static bool _charging;
 
     public static bool OnAc { get { return _ac; } }
 
@@ -24,6 +26,25 @@ public static class PowerSense
         {
             Refresh();
             return _dischargeW;
+        }
+    }
+
+    /// <summary>电池充电功率（瓦）。不在充电时为 0。</summary>
+    public static double ChargeW
+    {
+        get
+        {
+            Refresh();
+            return _chargeW;
+        }
+    }
+
+    public static bool Charging
+    {
+        get
+        {
+            Refresh();
+            return _charging;
         }
     }
 
@@ -52,6 +73,15 @@ public static class PowerSense
                         _ac = online != null && Convert.ToBoolean(online);
                         object v = mo["Voltage"];
                         if (v != null) _voltage = Convert.ToDouble(v) / 1000.0;
+                        object chg = mo["Charging"];
+                        _charging = chg != null && Convert.ToBoolean(chg);
+                        object cr = mo["ChargeRate"];
+                        if (cr != null && _charging)
+                        {
+                            double cmw = Convert.ToDouble(cr);
+                            _chargeW = (cmw > 0 && cmw < 200000) ? cmw / 1000.0 : 0;
+                        }
+                        else _chargeW = 0;
                         object d = mo["DischargeRate"];
                         if (d != null && !_ac)
                         {
