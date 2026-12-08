@@ -98,6 +98,8 @@ A Windows 10/11 tool for people whose games die with `DXGI_ERROR_DEVICE_HUNG` (`
   temperatures on a phone while the game stays fullscreen.
 - **Crash forensics** — 0.5-second sampling, then a report with the last samples, system events, GPU fault counts,
   thermal resistance and concrete suggestions.
+- **System power** — CPU and GPU are measured; the rest is auto-calibrated from battery discharge, and the figure is
+  labelled measured / calibrated / estimated (plus charge watts) so it is never mistaken for a wall-meter reading.
 
 ![English main window](docs/main.en.png)
 
@@ -163,6 +165,29 @@ JSON 接口：            http://<电脑IP>:8765/api
 
 ---
 
+## 整机功耗：会自动校准
+
+笔记本没有"电源输入功率"传感器，所以整机功耗是拼出来的，但**尽量用实测**：
+
+```
+整机 ≈ CPU 封装（MSR 实测）+ GPU（NVML 实测）+ 其它（自动校准）+ 充电（WMI 实测）
+```
+
+**"其它"怎么来**：用电池时，程序把 `电池放电功率 − CPU − GPU` 当作屏幕/内存/硬盘/风扇的开销，取最近 20 个样本的中位数，写进 `data\power-cal.ini`。全程自动，不需要点任何按钮 —— 你只要正常拔电用过一次。
+
+| 状态 | 什么时候出现 | 含义 |
+|---|---|---|
+| **实测** | 电池模式且读数合理 | 直接读放电功率 |
+| **已校准** | 插电，且已学过 | CPU + GPU + 学到的开销 + 充电 |
+| **估算** | 还没在电池下用过 | 开销按默认 20W |
+
+- 界面显示如 `整机 ≈ 93W（已校准）+充电 14W`，网页与 `/api` 同步给出 `sys_power_source`
+- 校准进度可见：`（实测 · 校准中 3/5）`，接口带 `sys_power_cal_samples`
+- **台式机**没有电池，永远停在"估算"；可在 `data\power.ini` 写 `overhead_w=30` 手动指定
+- 和插座功率计对比时记住：我们测的是直流侧，墙上读数会高 9~14%（适配器损耗）
+
+---
+
 ## 特性
 
 | 能力 | 说明 |
@@ -181,7 +206,7 @@ JSON 接口：            http://<电脑IP>:8765/api
 | **网页监控** | 局域网 8765 端口，手机浏览器看实时曲线（只读） |
 | **热阻趋势** | 每局报告附带 `°C/W`，保养前后可对比散热是否退化 |
 | **散热体检** | 工具菜单一键跑 60 秒负载，测出热阻并给"正常 / 偏弱 / 明显变差" |
-| **整机功耗** | 界面与网页显示"整机 ≈ xxW"（CPU 封装 + GPU + 其它），报告里给出整局平均 |
+| **整机功耗** | 显示"整机 ≈ xxW"：CPU 与 GPU 为实测，其余用电池放电自动校准；分「实测 / 已校准 / 估算」三态，充电时另计 |
 | **低占用** | 窗口最小化到托盘时停止重绘（实测约 2% 单核） |
 | **A 卡 / 核显支持** | 内置 LibreHardwareMonitor，AMD、Intel 也能读温度功耗频率 |
 | **进阶脚本** | 取证包收集、minidump 解析、功耗墙调节、系统修复 |
@@ -566,6 +591,24 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 ## 更新日志
 
 只记录**功能层面的里程碑**。日常小修在 git 历史和对应 Release 说明里，不单独列。
+
+### v7.82（2026-12-09）整机功耗自动校准真正生效
+- 修复：校准只在游戏内采集 → 移出，桌面也采
+- 修复：EC 偶发离谱放电值 → 要求放电 > CPU+GPU+3W
+- 中位数替代滑动平均，限幅 8~40W，负载 <12W 丢弃
+- 界面显示校准进度 `（实测 · 校准中 3/5）`，接口加 `sys_power_cal_samples` / `sys_power_cal_ready`
+
+### v7.81（2026-12-09）网页版补齐
+- 新增 CPU 功耗行、充电功率、整机功耗标签去掉"（估算）"
+- 行标签与"实测/已校准/估算"共 11 种语言
+
+### v7.79（2026-12-09）更新弹窗本地化 + 赞赏排版
+- 检查更新的结果/失败/新版本提示全部本地化
+- 赞赏弹窗说明文字不再被二维码遮住（非中文加高 46px）
+
+### v7.78（2026-12-09）赞赏弹窗 9 语言
+### v7.77（2026-12-09）语言菜单排序
+- 当前语言置顶打勾，其余按 Steam 占比
 
 ### v7.76（2026-12-09）土耳其语 + 语言冻结
 - 新增 Türkçe（第 11 种），并冻结语言数量
