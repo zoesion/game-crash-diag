@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.78";
+    public const string AppVersion = "v7.79";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -1600,7 +1600,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.78  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.79  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
@@ -2126,7 +2126,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.78\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.79\n\n" +
             I18n.L("【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n",
                    "[What it is]\nA lightweight local monitor and crash-forensics tool: while a game runs it records GPU and CPU temperature, power, clock and usage,\n") +
             I18n.L("游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n",
@@ -2149,7 +2149,7 @@ public sealed class MainForm : Form
                    "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
             I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
                    "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
-            I18n.L("版本: v7.78 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
+            I18n.L("版本: v7.79 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2333,8 +2333,8 @@ public sealed class MainForm : Form
             {
                 _lblHint.Text = I18n.L("检查更新失败：", "Update check failed: ") + (r != null ? r.Error : I18n.L("未知错误", "unknown error"));
                 _lblHint.ForeColor = CWarn;
-                UiBox.Show(I18n.L("检查更新失败：\r\n\r\n", "Update check failed: \r\n\r\n") + (r != null ? r.Error : I18n.L("未知错误", "unknown error")) +
-                    I18n.L("\r\n\r\n可以手动打开下载页：\r\n", "\r\n\r\nYou can open the download page manually:\r\n") + Updater.PageUrl, Text);
+                UiBox.Show(I18n.L("检查更新失败：", "Update check failed: ") + "\r\n\r\n" + (r != null ? r.Error : I18n.L("未知错误", "unknown error")) + "\r\n\r\n" +
+                    I18n.L("可以手动打开下载页：", "You can open the download page manually:") + "\r\n" + Updater.PageUrl, Text);
                 return;
             }
             _lblHint.Text = I18n.L("已检查更新：最新 ", "Update check done: latest ") + r.LatestTag + I18n.L("，当前 ", ", current ") + AppVersion;
@@ -2345,15 +2345,18 @@ public sealed class MainForm : Form
                 string head = cmp == 0
                     ? I18n.L("已经是最新版本", "Already up to date")
                     : I18n.L("本地版本比发布版新", "Local build is newer than the latest release");
-                string body = I18n.L("当前版本：", "Current: ") + AppVersion +
-                              I18n.L("\r\n发布版本：", "\r\nReleased: ") + r.LatestTag +
-                              (cmp < 0 ? I18n.L("\r\n\r\n（本地预览版，未发布到 GitHub）", "\r\n\r\n(local preview build, not published to GitHub)") : "");
+                string body = I18n.L("当前版本：", "Current version: ") + AppVersion + "\r\n" +
+                              I18n.L("发布版本：", "Released version: ") + r.LatestTag +
+                              (cmp < 0 ? "\r\n\r\n" + I18n.L("（本地预览版，未发布到 GitHub）", "(local preview build, not published to GitHub)") : "");
                 using (var dlg = new ApplyDialog(Text, head, body, I18n.L("确定", "OK"), "", true, DialogResult.Cancel))
                     dlg.ShowDialog(this);
                 return;
             }
-            string msg = I18n.L("发现新版本 ", "New version available: ") + r.LatestTag + I18n.L("\r\n\r\n当前：", "\r\n\r\nCurrent: ") + AppVersion +
-                         I18n.L("\r\n最新：", "\r\nLatest: ") + r.LatestTag + I18n.L("\r\n发布：", "\r\nPublished: ") + r.PublishedAt + I18n.L("\r\n\r\n要打开下载页吗？", "\r\n\r\nOpen the download page?");
+            string msg = I18n.L("发现新版本：", "New version available: ") + r.LatestTag + "\r\n\r\n" +
+                         I18n.L("当前版本：", "Current version: ") + AppVersion + "\r\n" +
+                         I18n.L("最新版本：", "Latest version: ") + r.LatestTag + "\r\n" +
+                         I18n.L("发布日期：", "Published: ") + r.PublishedAt + "\r\n\r\n" +
+                         I18n.L("要打开下载页吗？", "Open the download page?");
             if (UiBox.Show(msg, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
             {
                 try { Process.Start(r.HtmlUrl); } catch { }
@@ -2625,7 +2628,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.78 (C#)";
+        d.Version = "v7.79 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

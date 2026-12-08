@@ -159,3 +159,14 @@ If this saved you a night of debugging, buy the author a coffee	デバッグの�
 Entirely optional - every feature stays free.	完全に任意です。全機能は無料のままです。
 WeChat QR	WeChat QR
 The Chinese text in the QR image is the payment note - scanning works the same	画像内の中国語は支払いの説明です。読み取りは同じように使えます
+Already up to date	すでに最新版です
+Local build is newer than the latest release	ローカルビルドは最新リリースより新しい
+Current version: 	現在のバージョン：
+Released version: 	リリース版：
+(local preview build, not published to GitHub)	（ローカルのプレビュービルド、GitHub 未公開）
+New version available: 	新しいバージョンがあります：
+Latest version: 	最新バージョン：
+Published: 	公開日：
+Open the download page?	ダウンロードページを開きますか？
+Update check failed: 	アップデート確認に失敗：
+You can open the download page manually:	ダウンロードページを手動で開けます：

@@ -159,3 +159,14 @@ If this saved you a night of debugging, buy the author a coffee	디버깅하느�
 Entirely optional - every feature stays free.	전적으로 선택 사항이며, 모든 기능은 무료입니다.
 WeChat QR	WeChat QR
 The Chinese text in the QR image is the payment note - scanning works the same	이미지의 중국어는 결제 안내입니다. 스캔은 그대로 동작합니다
+Already up to date	이미 최신 버전입니다
+Local build is newer than the latest release	로컬 빌드가 최신 릴리스보다 새롭습니다
+Current version: 	현재 버전: 
+Released version: 	릴리스 버전: 
+(local preview build, not published to GitHub)	(로컬 미리보기 빌드, GitHub에 게시되지 않음)
+New version available: 	새 버전이 있습니다: 
+Latest version: 	최신 버전: 
+Published: 	게시일: 
+Open the download page?	다운로드 페이지를 열까요?
+Update check failed: 	업데이트 확인 실패: 
+You can open the download page manually:	다운로드 페이지를 직접 열 수 있습니다:

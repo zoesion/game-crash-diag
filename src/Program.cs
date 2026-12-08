@@ -781,9 +781,13 @@ internal static class Program
         try
         {
             Application.EnableVisualStyles();
-            var dlg = new ApplyDialog("GameCrashDiag", "Local build is newer than the latest release",
-                "Current: v7.50\r\nReleased: v7.49\r\n\r\n(local preview build, not published to GitHub)",
-                "OK", "", true, DialogResult.Cancel);
+            // 用真实语言资源渲染，截图才能反映用户看到的界面
+            var dlg = new ApplyDialog(I18n.T("AppTitle", "GameCrashDiag"),
+                I18n.L("本地版本比发布版新", "Local build is newer than the latest release"),
+                I18n.L("当前版本：", "Current version: ") + "v7.50\r\n" +
+                I18n.L("发布版本：", "Released version: ") + "v7.49\r\n\r\n" +
+                I18n.L("（本地预览版，未发布到 GitHub）", "(local preview build, not published to GitHub)"),
+                I18n.L("确定", "OK"), "", true, DialogResult.Cancel);
             dlg.Shown += delegate
             {
                 Application.DoEvents();

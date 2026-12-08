@@ -220,3 +220,14 @@ If this saved you a night of debugging, buy the author a coffee	Bu, bir gecelik 
 Entirely optional - every feature stays free.	Tamamen isteğe bağlı — tüm özellikler ücretsiz kalır.
 WeChat QR	WeChat QR
 The Chinese text in the QR image is the payment note - scanning works the same	Görseldeki Çince metin ödeme notudur; tarama aynı şekilde çalışır
+Already up to date	Zaten güncel
+Local build is newer than the latest release	Yerel derleme son sürümden daha yeni
+Current version: 	Geçerli sürüm: 
+Released version: 	Yayınlanan sürüm: 
+(local preview build, not published to GitHub)	(yerel önizleme derlemesi, GitHub'da yayınlanmadı)
+New version available: 	Yeni sürüm mevcut: 
+Latest version: 	En son sürüm: 
+Published: 	Yayın tarihi: 
+Open the download page?	İndirme sayfası açılsın mı?
+Update check failed: 	Güncelleme denetimi başarısız: 
+You can open the download page manually:	İndirme sayfasını elle açabilirsiniz:

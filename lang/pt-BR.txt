@@ -160,3 +160,14 @@ If this saved you a night of debugging, buy the author a coffee	Se isso te poupo
 Entirely optional - every feature stays free.	Totalmente opcional — todos os recursos continuam grátis.
 WeChat QR	QR do WeChat
 The Chinese text in the QR image is the payment note - scanning works the same	O texto chinês na imagem é a nota de pagamento; escanear funciona igual
+Already up to date	Já está atualizado
+Local build is newer than the latest release	A compilação local é mais nova que a última versão
+Current version: 	Versão atual: 
+Released version: 	Versão publicada: 
+(local preview build, not published to GitHub)	(compilação local de prévia, não publicada no GitHub)
+New version available: 	Nova versão disponível: 
+Latest version: 	Última versão: 
+Published: 	Publicado: 
+Open the download page?	Abrir a página de download?
+Update check failed: 	Falha ao verificar atualizações: 
+You can open the download page manually:	Você pode abrir a página de download manualmente:

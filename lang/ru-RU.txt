@@ -234,3 +234,14 @@ If this saved you a night of debugging, buy the author a coffee	Если это 
 Entirely optional - every feature stays free.	Полностью по желанию — все функции остаются бесплатными.
 WeChat QR	QR-код WeChat
 The Chinese text in the QR image is the payment note - scanning works the same	Китайский текст на картинке — пояснение к оплате; сканирование работает так же
+Already up to date	Уже последняя версия
+Local build is newer than the latest release	Локальная сборка новее последнего релиза
+Current version: 	Текущая версия: 
+Released version: 	Версия релиза: 
+(local preview build, not published to GitHub)	(локальная предварительная сборка, не опубликована на GitHub)
+New version available: 	Доступна новая версия: 
+Latest version: 	Последняя версия: 
+Published: 	Опубликовано: 
+Open the download page?	Открыть страницу загрузки?
+Update check failed: 	Не удалось проверить обновления: 
+You can open the download page manually:	Страницу загрузки можно открыть вручную:

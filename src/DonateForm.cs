@@ -27,7 +27,8 @@ public sealed class DonateForm : Form
         MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
         BackColor = CBg; ForeColor = CText;
         Font = new Font("Microsoft YaHei UI", 9.5f);
-        ClientSize = new Size(S(420), S(392));
+        bool needHint = !(I18n.Code ?? "zh-CN").StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+        ClientSize = new Size(S(420), S(392) + (needHint ? S(46) : 0));
 
         int left = S(18);
 
@@ -68,24 +69,23 @@ public sealed class DonateForm : Form
         }
 
         // 二维码图片里的中文是收款说明，非中文界面补一句解释
-        if (!(I18n.Code ?? "zh-CN").StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+        if (needHint)
         {
             var hint = new Label();
             hint.Text = I18n.L("图片里的中文是收款说明，扫码效果一样",
                                 "The Chinese text in the QR image is the payment note - scanning works the same");
-            hint.Font = new Font("Segoe UI", 8.5f);
+            hint.Font = new Font("Microsoft YaHei UI", 8.5f);
             hint.ForeColor = CDim;
             hint.AutoSize = false;
             hint.TextAlign = ContentAlignment.MiddleCenter;
-            hint.Size = new Size(ClientSize.Width - S(40), S(28));
-            hint.Location = new Point(S(20), S(300));
+            hint.Bounds = new Rectangle(S(18), S(328), S(384), S(38));
             Controls.Add(hint);
         }
 
         var btnClose = new Button();
         btnClose.Text = I18n.L("关闭", "Close");
         btnClose.Size = new Size(S(82), S(30));
-        btnClose.Location = new Point(ClientSize.Width - S(18) - S(82), S(344));
+        btnClose.Location = new Point(ClientSize.Width - S(18) - S(82), S(344) + (needHint ? S(46) : 0));
         btnClose.FlatStyle = FlatStyle.Flat;
         btnClose.FlatAppearance.BorderColor = CAccent;
         btnClose.ForeColor = CText;

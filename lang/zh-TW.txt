@@ -159,3 +159,14 @@ Support the developer	支持開發者
 If this saved you a night of debugging, buy the author a coffee	如果它幫你省下了一個通宵，可以請作者喝杯咖啡
 Entirely optional - every feature stays free.	完全自願，不打賞也能用全部功能。
 WeChat QR	微信讚賞碼
+Already up to date	已經是最新版本
+Local build is newer than the latest release	本機版本比發佈版新
+Current version: 	目前版本：
+Released version: 	發佈版本：
+(local preview build, not published to GitHub)	（本機預覽版，未發佈到 GitHub）
+New version available: 	發現新版本：
+Latest version: 	最新版本：
+Published: 	發佈日期：
+Open the download page?	要開啟下載頁面嗎？
+Update check failed: 	檢查更新失敗：
+You can open the download page manually:	可以手動開啟下載頁面：
