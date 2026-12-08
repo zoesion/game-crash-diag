@@ -1,0 +1,155 @@
+# pt-BR translation. Format: English<TAB>translation
+ThrottleStop not running	ThrottleStop não está rodando
+Open main window	Abrir janela principal
+Data / reports	Dados / relatórios
+Open reports folder (crashes / matches)	Abrir pasta de relatórios (falhas / partidas)
+Temperature archive (one row per day)	Arquivo de temperaturas (uma linha por dia)
+View	Ver
+Monitor page (phone / browser)	Página de monitoramento (celular / navegador)
+Web page settings… (port / on-off)	Configurações da página web… (porta / ligar)
+Performance / games	Desempenho / jogos
+GPU control…	Controle da GPU…
+CPU power limit…	Limite de potência da CPU…
+Power / CPU…	Energia / CPU…
+Free GPU hogs while gaming…	Liberar a GPU durante o jogo…
+Display / startup	Tela / inicialização
+Screen off: reading…	Desligar tela: lendo…
+Screen-off time	Tempo para desligar a tela
+Off (never turn the screen off)	Desligado (nunca apagar a tela)
+Other settings… (on/off / seconds / silent fullscreen)	Outros ajustes… (ligar/desligar / segundos / tela cheia silenciosa)
+Tools	Ferramentas
+CPU temperature source	Origem da temperatura da CPU
+Cooling check (60 s load)	Teste de refrigeração (carga 60 s)
+Error codes	Códigos de erro
+Error code reference	Referência de códigos de erro
+Simplified Chinese	Chinês simplificado
+Support the developer…	Apoiar o desenvolvedor…
+Uninstall	Desinstalar
+   ·   CPU power {0:0}W	   ·   potência CPU {0:0}W
+   ·   hotspot {0:0}°C	   ·   ponto quente {0:0}°C
+ (measured)	 (medido)
+ (calibrated)	 (calibrado)
+ (estimated)	 (estimado)
+   ·   system ≈ {0:0}W	   ·   sistema ≈ {0:0}W
++charge {0:0}W	+carga {0:0}W
+   ·   ACPI temp	   ·   temp. ACPI
+ · screen stays on	 · tela permanece ligada
+ · new version 	 · nova versão 
+Verdict: 	Veredito: 
+crash	falha
+normal exit	saída normal
+power loss	corte de energia
+resumed	retomado
+menu / loading	menu / carregando
+in game	no jogo
+transition	troca de cena
+normal	normal
+Cooling check running (60 s)... keep the app open	Teste de refrigeração em curso (60 s)... mantenha o app aberto
+Cooling check incomplete	Teste de refrigeração incompleto
+OK	OK
+Cancel	Cancelar
+Cooling: 	Refrigeração: 
+Cooling matches the machine baseline - no repaste needed.	A refrigeração está de acordo com a referência — não precisa trocar a pasta.
+10-30% worse than baseline: clean the fans and check the fan curve.	10-30% pior que a referência: limpe os ventiladores e revise a curva.
+More than 30% worse: check the paste, mounting pressure or heat pipes.	Mais de 30% pior: revise a pasta, a pressão de montagem ou os heat pipes.
+Status API	API de status
+Close	Fechar
+Apply	Aplicar
+Yes	Sim
+No	Não
+CPU power limit	Limite de potência da CPU
+Cap CPU power while gaming (PL1 / PL2)	Limitar a potência da CPU no jogo (PL1 / PL2)
+Enable (lower on game start, restore on exit)	Ativar (reduz ao iniciar o jogo, restaura ao sair)
+In game (watts): PL1 sustained / PL2 burst	No jogo (watts): PL1 contínuo / PL2 pico
+Restore after exit (watts):	Restaurar após sair (watts):
+Pick games (scan this PC)...	Escolher jogos (escanear o PC)...
+Recommend (per game)	Recomendar (por jogo)
+Backend: 	Motor: 
+Download ThrottleStop	Baixar o ThrottleStop
+Recommendation	Recomendação
+Pick games	Escolher jogos
+GPU Control (experimental)	Controle da GPU (experimental)
+Core clock cap (MHz, 0 = unlimited)	Limite de frequência (MHz, 0 = sem limite)
+Power limit W (0 = keep unchanged, default 150)	Limite de potência W (0 = não alterar, 150 padrão)
+Execution method	Método de execução
+Helper: online	Assistente: online
+Select games (scan this PC)...	Selecionar jogos (escanear o PC)...
+Session log	Registro de sessões
+Game	Jogo
+Normal exit	Saída normal
+  Game start : 	  Início do jogo : 
+  Duration   : 	  Duração         : 
+  Samples    : 	  Amostras        : 
+  Telemetry  : 	  Telemetria      : 
+  --- Session stats ---	  --- Estatísticas da sessão ---
+  --- Watch out for ---	  --- Atenção ---
+  --- Advice ---	  --- Recomendações ---
+Temperature	Temperatura
+Power	Potência
+Core clock	Frequência do núcleo
+GPU usage	Uso da GPU
+CPU temp	Temp. da CPU
+CPU clock	Frequência da CPU
+CPU usage	Uso da CPU
+Active cores	Núcleos ativos
+GPU temp °C	Temp. GPU °C
+Power W	Potência W
+CPU temp °C	Temp. CPU °C
+Clock MHz	Frequência MHz
+{0} min	{0} min
+{0:N0} pts	{0:N0} pts
+1 point / {0:g}s	1 ponto / {0:g}s
+{0} ~ {1} · {2} pts (reviewing)	{0} ~ {1} · {2} pts (revisando)
+Waiting for data...	Aguardando dados...
+VRAM	VRAM
+System RAM	RAM do sistema
+Throttle	Limitação
+Power mode	Modo de energia
+Normal	Normal
+P0 full speed	P0 em velocidade máxima
+● Recording	● Gravando
+● Recording game	● Gravando jogo
+● Idle	● Ocioso
+Samples	Amostras
+Reports	Relatórios
+File	Arquivo
+ (this session)	 (esta sessão)
+max	máx
+min	mín
+No game detected - monitoring the system (logs\system\). Launch any fullscreen game to switch automatically.	Nenhum jogo detectado — monitorando o sistema (logs\system\). Abra qualquer jogo em tela cheia para alternar.
+Game detected: {0} - recording to logs\{1}\.	Jogo detectado: {0} — gravando em logs\{1}\.
+Recording started manually.	Gravação iniciada manualmente.
+Recording stopped.	Gravação interrompida.
+Start recording	Iniciar gravação
+Stop recording	Parar gravação
+Start with Windows	Iniciar com o Windows
+Check for updates	Verificar atualizações
+Diagnosis report	Relatório de diagnóstico
+Open data folder	Abrir pasta de dados
+Open crash reports	Abrir relatórios de falhas
+Open latest report	Abrir o último relatório
+Clear data	Limpar dados
+About	Sobre
+Exit	Sair
+Show main window	Mostrar janela principal
+GPU fault report (TDR / SM errors)	Relatório de erros da GPU (TDR / SM)
+Status API (-Status)	API de status (-Status)
+DirectX check	Verificação do DirectX
+Minimized to the tray - still recording in the background. Double-click the icon to reopen.	Minimizado para a bandeja — continua gravando. Clique duas vezes no ícone para abrir.
+About GameCrashDiag	Sobre o GameCrashDiag
+Data dir	Pasta de dados
+VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      Power mode {6}	VRAM {0:N0} / {1} MB     RAM {2}%  {3}G/{4}G      Limitação GPU {5}      Modo {6}
+{0} cores / {1} threads	{0} núcleos / {1} threads
+Source: isolated process	Origem: processo isolado
+Source: main process (fallback)	Origem: processo principal (reserva)
+Source: recovering…	Origem: recuperando…
+Last session · {0} · {1} · {2} min · report {3} (click to open)	Última sessão · {0} · {1} · {2} min · relatório {3} (clique)
+[Last session]	[Última sessão]
+{0} idle	{0} ocioso
+{0} medium load	{0} carga média
+{0} deep idle	{0} ocioso profundo
+CPU · {0}   {1} cores / {2} threads	CPU · {0}   {1} núcleos / {2} threads
+VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      Power mode {6}	VRAM {0:N0} / {1} MB     RAM {2}%  {3}G/{4}G      Limitação GPU {5}      Modo {6}
+{0}   max {1:N0}  min {2:N0}	{0}   máx {1:N0}  mín {2:N0}
+ (this session)	 (esta sessão)
+   ·   temp source ACPI	   ·   origem ACPI

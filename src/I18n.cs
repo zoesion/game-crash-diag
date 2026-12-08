@@ -19,7 +19,8 @@ public static class I18n
     private static readonly Dictionary<string, string> _tr = new Dictionary<string, string>(StringComparer.Ordinal);
     public static string Code = "zh-CN";
 
-    private static bool IsZh { get { return Code == null || Code.StartsWith("zh", StringComparison.OrdinalIgnoreCase); } }
+    private static bool IsZh { get { return Code == null || Code.Equals("zh-CN", StringComparison.OrdinalIgnoreCase); } }
+    private static bool IsTw { get { return Code != null && Code.StartsWith("zh-TW", StringComparison.OrdinalIgnoreCase); } }
     private static bool IsEn { get { return Code != null && Code.StartsWith("en", StringComparison.OrdinalIgnoreCase); } }
     private static bool IsThird { get { return !IsZh && !IsEn; } }
 
@@ -31,10 +32,10 @@ public static class I18n
         _tr.Clear();
 
         LoadIni(Path.Combine(langDir, "en-US.ini"), _enMap);
-        if (IsZh) LoadIni(Path.Combine(langDir, "zh-CN.ini"), _map);
+        if (IsZh || IsTw) LoadIni(Path.Combine(langDir, "zh-CN.ini"), _map);
         else if (!IsEn) LoadIni(Path.Combine(langDir, code + ".ini"), _map);
 
-        if (!IsThird) return;
+        if (!IsThird && !IsTw) return;
         try
         {
             string trPath = Path.Combine(langDir, code + ".txt");
@@ -83,15 +84,23 @@ public static class I18n
         if (IsEn) return en;
         string v;
         if (en != null && _tr.TryGetValue(en, out v) && v.Length > 0) return v;
-        return en;   // 未翻译的条目回退英文
+        return IsTw ? zh : en;   // 繁体缺条目回退简体，其它语言回退英文
     }
 
     /// <summary>键值查表：中文用 zh-CN.ini；英文用 en-US.ini；其它语言先取英文再查翻译表。</summary>
     public static string T(string key, string fallback)
     {
         string v;
-        if (IsZh)
+        if (IsZh || IsTw)
+        {
+            string enKey;
+            if (IsTw && _enMap.TryGetValue(key, out enKey))
+            {
+                string tv;
+                if (_tr.TryGetValue(enKey, out tv) && tv.Length > 0) return tv;
+            }
             return _map.TryGetValue(key, out v) ? v : fallback;
+        }
         if (!_enMap.TryGetValue(key, out v)) return fallback;
         if (IsThird)
         {

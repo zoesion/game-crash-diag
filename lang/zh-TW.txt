@@ -1,0 +1,155 @@
+# zh-TW translation. Format: English<TAB>translation
+ThrottleStop not running	ThrottleStop 未執行
+Open main window	打開主視窗
+Data / reports	資料與報告
+Open reports folder (crashes / matches)	打開報告目錄（崩潰 / 對局）
+Temperature archive (one row per day)	溫度檔案（每天一行）
+View	檢視
+Monitor page (phone / browser)	監控頁面（手機 / 瀏覽器）
+Web page settings… (port / on-off)	監控頁面設定…（連接埠 / 開關）
+Performance / games	效能與遊戲
+GPU control…	顯示卡控制…
+CPU power limit…	CPU 功耗限制…
+Power / CPU…	電源 / CPU…
+Free GPU hogs while gaming…	遊戲時清理後台 GPU 佔用…
+Display / startup	螢幕與啟動
+Screen off: reading…	關屏：讀取中…
+Screen-off time	關屏時間
+Off (never turn the screen off)	關閉（永不關屏）
+Other settings… (on/off / seconds / silent fullscreen)	其他設定…（開關 / 秒數 / 靜音全螢幕）
+Tools	工具
+CPU temperature source	溫度來源說明（CPU 溫度準不準）
+Cooling check (60 s load)	散熱檢查（60 秒負載）
+Error codes	錯誤碼對照表
+Error code reference	錯誤碼對照表
+Simplified Chinese	簡體中文
+Support the developer…	支持開發者…
+Uninstall	卸載本程式
+   ·   CPU power {0:0}W	   ·   CPU 功耗 {0:0}W
+   ·   hotspot {0:0}°C	   ·   熱點 {0:0}°C
+ (measured)	（實測）
+ (calibrated)	（已校準）
+ (estimated)	（估算）
+   ·   system ≈ {0:0}W	   ·   整機 ≈ {0:0}W
++charge {0:0}W	+充電 {0:0}W
+   ·   ACPI temp	   ·   溫度源 ACPI
+ · screen stays on	 · 螢幕保持開啟
+ · new version 	 · 有新版本 
+Verdict: 	判定：
+crash	崩潰
+normal exit	正常退出
+power loss	斷電
+resumed	接續
+menu / loading	選單 / 載入
+in game	戰鬥中
+transition	切換場景
+normal	正常
+Cooling check running (60 s)... keep the app open	散熱檢查中（60 秒）… 請勿關閉程式
+Cooling check incomplete	散熱檢查未完成
+OK	確定
+Cancel	取消
+Cooling: 	散熱：
+Cooling matches the machine baseline - no repaste needed.	散熱與機型基準一致，不需要重塗散熱膏。
+10-30% worse than baseline: clean the fans and check the fan curve.	比基準差 10~30%：建議清理灰塵、檢查風扇曲線。
+More than 30% worse: check the paste, mounting pressure or heat pipes.	比基準差 30% 以上：建議檢查散熱膏、散熱器壓力或熱導管。
+Status API	狀態介面
+Close	關閉
+Apply	套用
+Yes	是
+No	否
+CPU power limit	CPU 功耗限制
+Cap CPU power while gaming (PL1 / PL2)	遊戲時限制 CPU 功耗（PL1 / PL2）
+Enable (lower on game start, restore on exit)	啟用（遊戲開始降低功耗，退出後恢復）
+In game (watts): PL1 sustained / PL2 burst	遊戲時（瓦特）：PL1 持續 / PL2 短時
+Restore after exit (watts):	退出遊戲後恢復成（瓦特）：
+Pick games (scan this PC)...	選擇遊戲（掃描本機）…
+Recommend (per game)	推薦值（依遊戲統計）
+Backend: 	目前後端：
+Download ThrottleStop	下載 ThrottleStop
+Recommendation	推薦值
+Pick games	選擇遊戲
+GPU Control (experimental)	顯示卡控制（實驗功能）
+Core clock cap (MHz, 0 = unlimited)	核心頻率上限（MHz，0 = 不限）
+Power limit W (0 = keep unchanged, default 150)	功耗上限 W（0 = 不改，預設 150）
+Execution method	執行方式
+Helper: online	助手狀態：在線
+Select games (scan this PC)...	選擇遊戲（掃描本機）…
+Session log	對局記錄
+Game	遊戲
+Normal exit	正常退出
+  Game start : 	  遊戲開始 : 
+  Duration   : 	  執行時間 : 
+  Samples    : 	  記錄條數 : 
+  Telemetry  : 	  遙測檔案 : 
+  --- Session stats ---	  --- 對局統計 ---
+  --- Watch out for ---	  --- 注意事項 ---
+  --- Advice ---	  --- 建議 ---
+Temperature	溫度
+Power	功耗
+Core clock	核心頻率
+GPU usage	GPU 使用率
+CPU temp	CPU 溫度
+CPU clock	CPU 頻率
+CPU usage	CPU 使用率
+Active cores	活躍核心
+GPU temp °C	GPU 溫度 °C
+Power W	功耗 W
+CPU temp °C	CPU 溫度 °C
+Clock MHz	頻率 MHz
+{0} min	{0} 分鐘
+{0:N0} pts	{0:N0} 點
+1 point / {0:g}s	每 {0:g} 秒 1 點
+{0} ~ {1} · {2} pts (reviewing)	{0} ~ {1} · {2} 點（回看中）
+Waiting for data...	等待資料…
+VRAM	顯示記憶體
+System RAM	系統記憶體
+Throttle	降頻
+Power mode	效能檔
+Normal	正常
+P0 full speed	P0 滿速
+● Recording	● 記錄中
+● Recording game	● 記錄遊戲中
+● Idle	● 待機
+Samples	已記錄
+Reports	報告
+File	檔案
+ (this session)	（本次）
+max	最高
+min	最低
+No game detected - monitoring the system (logs\system\). Launch any fullscreen game to switch automatically.	未偵測到遊戲，正在做系統監控（logs\system\）。啟動任意全螢幕遊戲會自動切換記錄。
+Game detected: {0} - recording to logs\{1}\.	偵測到遊戲：{0} — 記錄到 logs\{1}\。
+Recording started manually.	已手動開始記錄。
+Recording stopped.	記錄已停止。
+Start recording	開始記錄
+Stop recording	停止記錄
+Start with Windows	開機自動啟動
+Check for updates	檢查更新
+Diagnosis report	診斷報告
+Open data folder	開啟資料目錄
+Open crash reports	開啟報告目錄（崩潰 / 對局）
+Open latest report	開啟最近一份報告
+Clear data	清空資料
+About	關於
+Exit	結束
+Show main window	顯示主視窗
+GPU fault report (TDR / SM errors)	顯示卡報錯統計（TDR / SM 異常）
+Status API (-Status)	狀態介面說明（-Status）
+DirectX check	DirectX 檢查
+Minimized to the tray - still recording in the background. Double-click the icon to reopen.	已縮到系統匣，仍在背景記錄。雙擊圖示可重新開啟。
+About GameCrashDiag	關於 GameCrashDiag
+Data dir	資料目錄
+VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      Power mode {6}	顯示記憶體 {0:N0} / {1} MB     系統記憶體 {2}%  {3}G/{4}G      顯示卡降頻 {5}      效能檔 {6}
+{0} cores / {1} threads	{0} 核心 / {1} 執行緒
+Source: isolated process	取樣來源 隔離程序
+Source: main process (fallback)	取樣來源 主程序（備援）
+Source: recovering…	取樣來源 恢復中…
+Last session · {0} · {1} · {2} min · report {3} (click to open)	上一次對局 · {0} · {1} · {2} 分鐘 · 報告 {3}（點此開啟）
+[Last session]	【上一次對局】
+{0} idle	{0} 待機
+{0} medium load	{0} 中負載
+{0} deep idle	{0} 深度待機
+CPU · {0}   {1} cores / {2} threads	CPU · {0}   {1} 核心 / {2} 執行緒
+VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      Power mode {6}	顯示記憶體 {0:N0} / {1} MB     系統記憶體 {2}%  {3}G/{4}G      顯示卡降頻 {5}      效能檔 {6}
+{0}   max {1:N0}  min {2:N0}	{0}   最高 {1:N0}  最低 {2:N0}
+ (this session)	（本次）
+   ·   temp source ACPI	   ·   溫度源 ACPI

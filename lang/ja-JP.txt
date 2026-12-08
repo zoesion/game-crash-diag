@@ -1,0 +1,154 @@
+# ja-JP translation. Format: English<TAB>translation
+ThrottleStop not running	ThrottleStop 未起動
+Open main window	メイン画面を開く
+Data / reports	データ / レポート
+Open reports folder (crashes / matches)	レポートフォルダーを開く（クラッシュ / 対戦）
+Temperature archive (one row per day)	温度アーカイブ（1 日 1 行）
+View	表示
+Monitor page (phone / browser)	監視ページ（スマホ / ブラウザー）
+Web page settings… (port / on-off)	監視ページ設定…（ポート / オンオフ）
+Performance / games	性能 / ゲーム
+GPU control…	GPU 制御…
+CPU power limit…	CPU 電力制限…
+Power / CPU…	電源 / CPU…
+Free GPU hogs while gaming…	ゲーム中に GPU 占有を解放…
+Display / startup	画面 / 起動
+Screen off: reading…	画面オフ：読み取り中…
+Screen-off time	画面オフ時間
+Off (never turn the screen off)	オフ（画面を消さない）
+Other settings… (on/off / seconds / silent fullscreen)	その他の設定…（オンオフ / 秒数 / 無音全画面）
+Tools	ツール
+CPU temperature source	CPU 温度の取得元
+Cooling check (60 s load)	冷却チェック（60 秒負荷）
+Error codes	エラーコード表
+Error code reference	エラーコード表
+Simplified Chinese	簡体字中国語
+Support the developer…	開発者を支援…
+Uninstall	アンインストール
+   ·   CPU power {0:0}W	   ·   CPU 電力 {0:0}W
+   ·   hotspot {0:0}°C	   ·   ホットスポット {0:0}°C
+ (measured)	（実測）
+ (calibrated)	（校正済み）
+ (estimated)	（推定）
+   ·   system ≈ {0:0}W	   ·   システム ≈ {0:0}W
++charge {0:0}W	+充電 {0:0}W
+   ·   ACPI temp	   ·   ACPI 温度
+ · screen stays on	 · 画面は点灯したまま
+ · new version 	 · 新しいバージョン 
+Verdict: 	判定：
+crash	クラッシュ
+normal exit	正常終了
+power loss	電源断
+resumed	再開
+menu / loading	メニュー / 読み込み
+in game	ゲーム中
+transition	シーン切替
+normal	正常
+Cooling check running (60 s)... keep the app open	冷却チェック中（60 秒）… アプリを閉じないでください
+Cooling check incomplete	冷却チェック未完了
+OK	OK
+Cancel	キャンセル
+Cooling: 	冷却：
+Cooling matches the machine baseline - no repaste needed.	冷却は機種の基準どおりです。グリスの塗り直しは不要です。
+10-30% worse than baseline: clean the fans and check the fan curve.	基準より 10〜30% 悪化：ファンの清掃とファン曲線を確認してください。
+More than 30% worse: check the paste, mounting pressure or heat pipes.	基準より 30% 以上悪化：グリス、取り付け圧、ヒートパイプを確認してください。
+Status API	ステータス API
+Close	閉じる
+Apply	適用
+Yes	はい
+No	いいえ
+CPU power limit	CPU 電力制限
+Cap CPU power while gaming (PL1 / PL2)	ゲーム中に CPU 電力を制限（PL1 / PL2）
+Enable (lower on game start, restore on exit)	有効（ゲーム開始で下げ、終了で戻す）
+In game (watts): PL1 sustained / PL2 burst	ゲーム中（W）：PL1 持続 / PL2 短時間
+Restore after exit (watts):	終了後に戻す値（W）：
+Pick games (scan this PC)...	ゲームを選択（この PC をスキャン）…
+Recommend (per game)	推奨値（ゲーム別）
+Backend: 	バックエンド：
+Download ThrottleStop	ThrottleStop をダウンロード
+Recommendation	推奨値
+Pick games	ゲームを選択
+GPU Control (experimental)	GPU 制御（実験的）
+Core clock cap (MHz, 0 = unlimited)	コアクロック上限（MHz、0 = 無制限）
+Power limit W (0 = keep unchanged, default 150)	電力上限 W（0 = 変更しない、既定 150）
+Execution method	実行方法
+Helper: online	ヘルパー：オンライン
+Select games (scan this PC)...	ゲームを選択（この PC をスキャン）…
+Session log	セッション記録
+Game	ゲーム
+Normal exit	正常終了
+  Game start : 	  ゲーム開始 : 
+  Duration   : 	  実行時間   : 
+  Samples    : 	  記録数     : 
+  Telemetry  : 	  テレメトリ : 
+  --- Session stats ---	  --- セッション統計 ---
+  --- Watch out for ---	  --- 注意点 ---
+  --- Advice ---	  --- 推奨 ---
+Temperature	温度
+Power	消費電力
+Core clock	コアクロック
+GPU usage	GPU 使用率
+CPU temp	CPU 温度
+CPU clock	CPU クロック
+CPU usage	CPU 使用率
+Active cores	アクティブコア
+GPU temp °C	GPU 温度 °C
+Power W	電力 W
+CPU temp °C	CPU 温度 °C
+Clock MHz	クロック MHz
+{0} min	{0} 分
+{0:N0} pts	{0:N0} 点
+1 point / {0:g}s	{0:g} 秒に 1 点
+{0} ~ {1} · {2} pts (reviewing)	{0} ~ {1} · {2} 点（履歴表示中）
+Waiting for data...	データ待ち…
+VRAM	VRAM
+System RAM	メモリ
+Throttle	スロットリング
+Power mode	電源モード
+Normal	正常
+P0 full speed	P0 最高速
+● Recording	● 記録中
+● Recording game	● ゲーム記録中
+● Idle	● 待機
+Samples	記録数
+Reports	レポート
+File	ファイル
+ (this session)	（今回）
+max	最大
+min	最小
+No game detected - monitoring the system (logs\system\). Launch any fullscreen game to switch automatically.	ゲーム未検出 — システム監視中（logs\system\）。全画面ゲームを起動すると自動で切り替わります。
+Game detected: {0} - recording to logs\{1}\.	ゲームを検出：{0} — logs\{1}\ に記録中。
+Recording started manually.	手動で記録を開始しました。
+Recording stopped.	記録を停止しました。
+Start recording	記録を開始
+Stop recording	記録を停止
+Start with Windows	Windows 起動時に開始
+Check for updates	更新を確認
+Diagnosis report	診断レポート
+Open data folder	データフォルダーを開く
+Open crash reports	レポート（クラッシュ / 対戦）を開く
+Open latest report	最新レポートを開く
+Clear data	データを消去
+About	このアプリについて
+Exit	終了
+Show main window	メイン画面を表示
+GPU fault report (TDR / SM errors)	GPU エラー集計（TDR / SM）
+Status API (-Status)	ステータス API（-Status）
+DirectX check	DirectX チェック
+Minimized to the tray - still recording in the background. Double-click the icon to reopen.	タスクトレイに格納しました。バックグラウンドで記録を継続します。アイコンをダブルクリックで再表示。
+About GameCrashDiag	GameCrashDiag について
+Data dir	データフォルダー
+{0} cores / {1} threads	{0} コア / {1} スレッド
+Source: isolated process	取得元：分離プロセス
+Source: main process (fallback)	取得元：メインプロセス（予備）
+Source: recovering…	取得元：復旧中…
+Last session · {0} · {1} · {2} min · report {3} (click to open)	前回のセッション · {0} · {1} · {2} 分 · レポート {3}（クリックで開く）
+[Last session]	【前回のセッション】
+{0} idle	{0} 待機
+{0} medium load	{0} 中負荷
+{0} deep idle	{0} 深い待機
+CPU · {0}   {1} cores / {2} threads	CPU · {0}   {1} コア / {2} スレッド
+VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      Power mode {6}	VRAM {0:N0} / {1} MB     メモリ {2}%  {3}G/{4}G      GPU スロットル {5}      電源モード {6}
+{0}   max {1:N0}  min {2:N0}	{0}   最大 {1:N0}  最小 {2:N0}
+ (this session)	（今回）
+   ·   temp source ACPI	   ·   ACPI 温度

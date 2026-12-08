@@ -1,0 +1,154 @@
+# ko-KR translation. Format: English<TAB>translation
+ThrottleStop not running	ThrottleStop 미실행
+Open main window	메인 창 열기
+Data / reports	데이터 / 보고서
+Open reports folder (crashes / matches)	보고서 폴더 열기(충돌 / 경기)
+Temperature archive (one row per day)	온도 아카이브(하루 한 줄)
+View	보기
+Monitor page (phone / browser)	모니터 페이지(휴대폰 / 브라우저)
+Web page settings… (port / on-off)	모니터 페이지 설정…(포트 / 켜기)
+Performance / games	성능 / 게임
+GPU control…	GPU 제어…
+CPU power limit…	CPU 전력 제한…
+Power / CPU…	전원 / CPU…
+Free GPU hogs while gaming…	게임 중 GPU 점유 정리…
+Display / startup	화면 / 시작
+Screen off: reading…	화면 끄기: 읽는 중…
+Screen-off time	화면 끄기 시간
+Off (never turn the screen off)	끄기(화면을 끄지 않음)
+Other settings… (on/off / seconds / silent fullscreen)	기타 설정…(켜기/끄기 / 초 / 무음 전체 화면)
+Tools	도구
+CPU temperature source	CPU 온도 출처
+Cooling check (60 s load)	냉각 점검(60초 부하)
+Error codes	오류 코드 표
+Error code reference	오류 코드 표
+Simplified Chinese	중국어 간체
+Support the developer…	개발자 후원…
+Uninstall	프로그램 제거
+   ·   CPU power {0:0}W	   ·   CPU 전력 {0:0}W
+   ·   hotspot {0:0}°C	   ·   핫스폿 {0:0}°C
+ (measured)	(실측)
+ (calibrated)	(보정됨)
+ (estimated)	(추정)
+   ·   system ≈ {0:0}W	   ·   시스템 ≈ {0:0}W
++charge {0:0}W	+충전 {0:0}W
+   ·   ACPI temp	   ·   ACPI 온도
+ · screen stays on	 · 화면 유지
+ · new version 	 · 새 버전 
+Verdict: 	판정: 
+crash	충돌
+normal exit	정상 종료
+power loss	전원 차단
+resumed	이어서
+menu / loading	메뉴 / 로딩
+in game	전투 중
+transition	장면 전환
+normal	정상
+Cooling check running (60 s)... keep the app open	냉각 점검 중(60초)… 앱을 닫지 마세요
+Cooling check incomplete	냉각 점검 미완료
+OK	확인
+Cancel	취소
+Cooling: 	냉각:
+Cooling matches the machine baseline - no repaste needed.	냉각이 기종 기준과 같습니다. 서멀 재도포가 필요 없습니다.
+10-30% worse than baseline: clean the fans and check the fan curve.	기준보다 10~30% 나쁨: 팬 청소와 팬 곡선을 확인하세요.
+More than 30% worse: check the paste, mounting pressure or heat pipes.	기준보다 30% 이상 나쁨: 서멀, 장착 압력, 히트파이프를 확인하세요.
+Status API	상태 API
+Close	닫기
+Apply	적용
+Yes	예
+No	아니요
+CPU power limit	CPU 전력 제한
+Cap CPU power while gaming (PL1 / PL2)	게임 중 CPU 전력 제한(PL1 / PL2)
+Enable (lower on game start, restore on exit)	사용(게임 시작 시 낮추고 종료 시 복원)
+In game (watts): PL1 sustained / PL2 burst	게임 중(W): PL1 지속 / PL2 순간
+Restore after exit (watts):	종료 후 복원(W):
+Pick games (scan this PC)...	게임 선택(이 PC 스캔)…
+Recommend (per game)	권장값(게임별)
+Backend: 	백엔드: 
+Download ThrottleStop	ThrottleStop 다운로드
+Recommendation	권장값
+Pick games	게임 선택
+GPU Control (experimental)	GPU 제어(실험적)
+Core clock cap (MHz, 0 = unlimited)	코어 클럭 상한(MHz, 0 = 무제한)
+Power limit W (0 = keep unchanged, default 150)	전력 상한 W(0 = 변경 안 함, 기본 150)
+Execution method	실행 방식
+Helper: online	도우미: 온라인
+Select games (scan this PC)...	게임 선택(이 PC 스캔)…
+Session log	세션 기록
+Game	게임
+Normal exit	정상 종료
+  Game start : 	  게임 시작 : 
+  Duration   : 	  실행 시간 : 
+  Samples    : 	  기록 수   : 
+  Telemetry  : 	  텔레메트리 : 
+  --- Session stats ---	  --- 세션 통계 ---
+  --- Watch out for ---	  --- 주의 사항 ---
+  --- Advice ---	  --- 권장 사항 ---
+Temperature	온도
+Power	전력
+Core clock	코어 클럭
+GPU usage	GPU 사용률
+CPU temp	CPU 온도
+CPU clock	CPU 클럭
+CPU usage	CPU 사용률
+Active cores	활성 코어
+GPU temp °C	GPU 온도 °C
+Power W	전력 W
+CPU temp °C	CPU 온도 °C
+Clock MHz	클럭 MHz
+{0} min	{0}분
+{0:N0} pts	{0:N0} 포인트
+1 point / {0:g}s	{0:g}초당 1포인트
+{0} ~ {1} · {2} pts (reviewing)	{0} ~ {1} · {2} 포인트(되돌아보기)
+Waiting for data...	데이터 대기 중…
+VRAM	VRAM
+System RAM	시스템 메모리
+Throttle	스로틀링
+Power mode	전원 모드
+Normal	정상
+P0 full speed	P0 최고 속도
+● Recording	● 기록 중
+● Recording game	● 게임 기록 중
+● Idle	● 대기
+Samples	기록 수
+Reports	보고서
+File	파일
+ (this session)	(이번)
+max	최대
+min	최소
+No game detected - monitoring the system (logs\system\). Launch any fullscreen game to switch automatically.	게임이 감지되지 않아 시스템을 모니터링합니다(logs\system\). 전체 화면 게임을 실행하면 자동으로 전환됩니다.
+Game detected: {0} - recording to logs\{1}\.	게임 감지: {0} — logs\{1}\에 기록 중.
+Recording started manually.	수동으로 기록을 시작했습니다.
+Recording stopped.	기록을 중지했습니다.
+Start recording	기록 시작
+Stop recording	기록 중지
+Start with Windows	Windows 시작 시 실행
+Check for updates	업데이트 확인
+Diagnosis report	진단 보고서
+Open data folder	데이터 폴더 열기
+Open crash reports	보고서 폴더 열기(충돌 / 경기)
+Open latest report	최근 보고서 열기
+Clear data	데이터 지우기
+About	정보
+Exit	종료
+Show main window	메인 창 표시
+GPU fault report (TDR / SM errors)	GPU 오류 집계(TDR / SM)
+Status API (-Status)	상태 API(-Status)
+DirectX check	DirectX 점검
+Minimized to the tray - still recording in the background. Double-click the icon to reopen.	트레이로 최소화했습니다. 백그라운드에서 계속 기록합니다. 아이콘을 두 번 클릭하면 다시 열립니다.
+About GameCrashDiag	GameCrashDiag 정보
+Data dir	데이터 폴더
+{0} cores / {1} threads	{0} 코어 / {1} 스레드
+Source: isolated process	수집원: 격리 프로세스
+Source: main process (fallback)	수집원: 메인 프로세스(예비)
+Source: recovering…	수집원: 복구 중…
+Last session · {0} · {1} · {2} min · report {3} (click to open)	지난 세션 · {0} · {1} · {2}분 · 보고서 {3}(클릭해서 열기)
+[Last session]	[지난 세션]
+{0} idle	{0} 대기
+{0} medium load	{0} 중간 부하
+{0} deep idle	{0} 깊은 대기
+CPU · {0}   {1} cores / {2} threads	CPU · {0}   {1} 코어 / {2} 스레드
+VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      Power mode {6}	VRAM {0:N0} / {1} MB     메모리 {2}%  {3}G/{4}G      GPU 스로틀 {5}      전원 모드 {6}
+{0}   max {1:N0}  min {2:N0}	{0}   최대 {1:N0}  최소 {2:N0}
+ (this session)	(이번)
+   ·   temp source ACPI	   ·   ACPI 온도
