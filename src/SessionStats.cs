@@ -12,6 +12,7 @@ public sealed class SessionStats
     public double GpuTempSum, GpuTempMax = double.MinValue, CpuTempSum, CpuTempMax = double.MinValue, CpuTempMin = double.MaxValue;
     public double PowerSum, PowerMax;
     public double CpuPowerSum;              // 用于估算热阻
+    public double SysPowerSum;              // 整机功耗估算（CPU+GPU+其它）
     public double ClockSum, ClockMin = double.MaxValue, ClockMax;
     public double UtilSum, UtilMax;
     public double VramMax;
@@ -23,7 +24,7 @@ public sealed class SessionStats
     public void Reset()
     {
         Samples = 0;
-        GpuTempSum = CpuTempSum = PowerSum = ClockSum = UtilSum = CpuUtilSum = CpuFreqSum = CpuPowerSum = 0;
+        GpuTempSum = CpuTempSum = PowerSum = ClockSum = UtilSum = CpuUtilSum = CpuFreqSum = CpuPowerSum = SysPowerSum = 0;
         GpuTempMax = CpuTempMax = PowerMax = ClockMax = UtilMax = VramMax = CpuUtilMax = CpuFreqMax = 0;
         CpuTempMin = double.MaxValue; ClockMin = double.MaxValue; CpuFreqMin = double.MaxValue;
         TempWallSamples = PowerWallSamples = HotCpuSamples = HotCpu90Samples = HotGpuSamples = VramTightSamples = 0;
@@ -31,7 +32,7 @@ public sealed class SessionStats
     }
 
     public void Add(double gpuTemp, double power, double clock, double util, double vramMb,
-                    double cpuTemp, double cpuUtil, double cpuFreq, int activeCores, ulong throttle, double cpuPower)
+                    double cpuTemp, double cpuUtil, double cpuFreq, int activeCores, ulong throttle, double cpuPower, double sysPower)
     {
         Samples++;
         if (gpuTemp > 0)
@@ -66,6 +67,7 @@ public sealed class SessionStats
             if (cpuFreq < CpuFreqMin) CpuFreqMin = cpuFreq;
         }
         if (cpuPower > 0) CpuPowerSum += cpuPower;
+        if (sysPower > 0) SysPowerSum += sysPower;
         if (activeCores > ActiveCoresMax) ActiveCoresMax = activeCores;
         // 0x20 SwThermal / 0x40 HwThermal 才是温度墙；0x4 是 SwPowerCap
         if ((throttle & 0x40UL) != 0 || (throttle & 0x20UL) != 0) TempWallSamples++;
@@ -76,6 +78,7 @@ public sealed class SessionStats
     public double CpuTempAvg { get { return Samples > 0 ? CpuTempSum / Samples : 0; } }
     public double PowerAvg { get { return Samples > 0 ? PowerSum / Samples : 0; } }
     public double CpuPowerAvg { get { return Samples > 0 ? CpuPowerSum / Samples : 0; } }
+    public double SysPowerAvg { get { return Samples > 0 ? SysPowerSum / Samples : 0; } }
 
     /// <summary>热阻估算 (平均温度 − 室温) / 平均功耗，室温按 26°C。</summary>
     public double ThermalResistance { get { return CpuPowerAvg > 15 ? (CpuTempAvg - 26.0) / CpuPowerAvg : 0; } }
@@ -165,6 +168,8 @@ public sealed class SessionStats
         sb.AppendLine(string.Format(I18n.L("  CPU 温度 : 平均 {0:0.0}°C  最高 {1:0.0}°C  最低 {2:0.0}°C", "  CPU temp : avg {0:0.0}°C  max {1:0.0}°C  min {2:0.0}°C"), CpuTempAvg, CpuTempMax, CpuTempMin == double.MaxValue ? 0 : CpuTempMin));
         sb.AppendLine(string.Format(I18n.L("  CPU 频率 : 平均 {0:0} MHz  最高 {1:0} MHz", "  CPU clock: avg {0:0} MHz  max {1:0} MHz"), CpuFreqAvg, CpuFreqMax));
         sb.AppendLine(string.Format(I18n.L("  CPU 占用 : 平均 {0:0}%  最高 {1:0}%  活跃核心最多 {2}", "  CPU util : avg {0:0}%  max {1:0}%  peak active cores {2}"), CpuUtilAvg, CpuUtilMax, ActiveCoresMax));
+        if (SysPowerAvg > 0)
+            sb.AppendLine(string.Format(I18n.L("  整机功耗 : 平均 {0:0}W（CPU+GPU+其它，估算）", "  System power: avg {0:0}W (CPU+GPU+rest, estimated)"), SysPowerAvg));
         if (Samples > 0)
         {
             double pct90 = HotCpu90Samples * 100.0 / Samples;

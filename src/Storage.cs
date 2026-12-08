@@ -20,6 +20,7 @@ public struct Sample
     public ulong Throttle;
     public double CpuTemp;
     public double CpuPower;
+    public double SysPower;
     public int CpuMhz;
     public int CpuLoad;
     public int ActiveCores;

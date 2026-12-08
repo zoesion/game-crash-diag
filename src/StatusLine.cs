@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Text;
 
@@ -97,16 +97,51 @@ public static class StatusLine
         catch { }
         // CPU 温度来源：cpu-sample 新鲜 → DTS；否则 ACPI（精度差，可能被封顶）
         string cpuTempSource = "ACPI";
+        double cpuPowerW = 0;
         try
         {
             string cpuSample = System.IO.Path.Combine(
                 System.IO.Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath), "data", "cpu-sample.txt");
             if (System.IO.File.Exists(cpuSample) &&
                 (DateTime.Now - System.IO.File.GetLastWriteTime(cpuSample)).TotalSeconds <= 20)
+            {
                 cpuTempSource = "DTS";
+                try
+                {
+                    string[] f = System.IO.File.ReadAllText(cpuSample).Trim().Split('|');
+                    double pw;
+                    if (f.Length >= 4 && double.TryParse(f[3], System.Globalization.NumberStyles.Float,
+                            System.Globalization.CultureInfo.InvariantCulture, out pw)) cpuPowerW = pw;
+                }
+                catch { }
+            }
         }
         catch { }
         sb.Append("\"cpu_temp_source\":\"" + cpuTempSource + "\",");
+        // 整机功耗 = CPU 封装 + GPU + 其它（屏幕/内存/硬盘/风扇，默认 20W，可在 data\power.ini 改）
+        double overhead = 20;
+        try
+        {
+            string ini = System.IO.Path.Combine(
+                System.IO.Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath), "data", "power.ini");
+            if (System.IO.File.Exists(ini))
+                foreach (string line in System.IO.File.ReadAllLines(ini))
+                {
+                    int eq = line.IndexOf('=');
+                    if (eq <= 0) continue;
+                    if (line.Substring(0, eq).Trim().ToLowerInvariant() == "overhead_w")
+                    {
+                        double v;
+                        if (double.TryParse(line.Substring(eq + 1).Trim(), System.Globalization.NumberStyles.Float,
+                                System.Globalization.CultureInfo.InvariantCulture, out v) && v > 0 && v < 100) overhead = v;
+                    }
+                }
+        }
+        catch { }
+        double sysPower = (cpuPowerW > 0 ? cpuPowerW : 0) + (gpuPower > 0 ? gpuPower : 0);
+        if (sysPower > 0) sysPower += overhead;
+        sb.Append("\"sys_power_w\":" + Num(sysPower) + ",");
+        sb.Append("\"sys_power_est\":true,");
         sb.Append("\"pawnio\":\"" + (CpuSensors.IsPawnIoPresent() ? "present" : "missing") + "\",");
         sb.Append("\"game\":\"" + Escape(curGame) + "\",");
         sb.Append("\"session_minutes\":" + curMinutes + ",");

@@ -278,6 +278,7 @@ body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe 
 <div class=""row""><div class=""k"">" + I18n.L("GPU 频率", "GPU clock") + @"</div><div class=""v2"" id=""gc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("显存占用", "VRAM used") + @"</div><div style=""flex:1;margin-left:18px""><div class=""v2"" id=""vr"">--</div><div class=""bar""><div class=""fill"" id=""vf""></div></div></div></div>
 <div class=""row""><div class=""k"">" + I18n.L("显卡报错（30 分钟）", "GPU errors (30 min)") + @"</div><div class=""v2"" id=""ge"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("整机功耗（估算）", "System power (estimated)") + @"</div><div class=""v2"" id=""sp"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("热阻（上一局）", "Thermal resistance (last session)") + @"</div><div class=""v2"" id=""tr"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("CPU 推荐", "CPU recommendation") + @"</div><div class=""v2"" id=""rc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("最近崩溃（7 天）", "Recent crashes (7 days)") + @"</div><div class=""v2"" id=""cr"">--</div></div>
@@ -303,7 +304,9 @@ async function tick(){
   const gel=document.getElementById('ge');
   gel.textContent = ge==null?'--':ge+'" + I18n.L(" 条", " errors") + @"';
   gel.className = 'v2' + (ge>0?' err':'');
+  const sp=j['sys_power_w'];
   const tr=j['thermal_r_c_per_w'];
+  document.getElementById('sp').textContent = (sp==null||sp==0)?'--':Math.round(sp)+' W';
   document.getElementById('tr').textContent = (tr==null||tr==0)?'--':tr+' °C/W';
   const rp1=j['reco_pl1'], rp2=j['reco_pl2'];
   const rc=document.getElementById('rc');
