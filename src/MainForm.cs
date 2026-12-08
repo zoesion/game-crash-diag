@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.59";
+    public const string AppVersion = "v7.60";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -80,6 +80,8 @@ public sealed class MainForm : Form
     private ContextMenuStrip _trayMenu;
     private ContextMenuStrip _menu;
     private Bitmap _bmpFront, _bmpBack, _bmpCpuFront, _bmpCpuBack;
+    private DateTime _lastDrawAt = DateTime.MinValue;
+    private int _lastDrawTotal = -1;
     private int _hoverGpu = -1, _hoverCpu = -1;
     private int _lastHoverGpu = -1, _lastHoverCpu = -1;
     private DateTime _lastHoverDraw = DateTime.MinValue;
@@ -465,6 +467,8 @@ public sealed class MainForm : Form
         tDx.Click += (s, e) => ShowDirectX();
         var tTemp = mTools.DropDown.Items.Add(I18n.L("温度来源说明（CPU 温度准不准）", "CPU temperature source"));
         tTemp.Click += (s, e) => ShowTempSourceHelp();
+        var tThermal = mTools.DropDown.Items.Add(I18n.L("散热体检（60 秒负载）", "Cooling check (60 s load)"));
+        tThermal.Click += (s, e) => RunThermalCheck();
         var tCodes = mTools.DropDown.Items.Add(I18n.L("错误码对照表", "Error codes"));
         tCodes.Click += (s, e) =>
         {
@@ -623,7 +627,7 @@ public sealed class MainForm : Form
         p.BackColor = CCard;
         p.SizeMode = PictureBoxSizeMode.Normal;
         p.MouseMove += (s, e) => OnChartHover(p, e, isGpu);
-        p.MouseLeave += (s, e) => { _hoverGpu = -1; _hoverCpu = -1; if (_tip != null) _tip.Visible = false; Draw(); };
+        p.MouseLeave += (s, e) => { _hoverGpu = -1; _hoverCpu = -1; if (_tip != null) _tip.Visible = false; _lastDrawTotal = -1; Draw(); };
         Controls.Add(p);
         return p;
     }
@@ -1524,7 +1528,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.59  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.60  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
@@ -1548,6 +1552,11 @@ public sealed class MainForm : Form
     // ── drawing ─────────────────────────────────────────────────
     private void Draw()
     {
+        // 窗口隐藏（最小化到托盘）时不重绘，省 CPU；重新显示时 _lastDrawTotal 会失效触发一次完整重绘
+        if (!Visible || WindowState == FormWindowState.Minimized) { _lastDrawTotal = -1; return; }
+        if (_tTime.Count == _lastDrawTotal && (DateTime.Now - _lastDrawAt).TotalMilliseconds < 400) return;
+        _lastDrawAt = DateTime.Now;
+        _lastDrawTotal = _tTime.Count;
         int total = _tTime.Count;
         if (total < 1) return;
         int span = _spanPts;
@@ -1926,6 +1935,47 @@ public sealed class MainForm : Form
         Draw();
     }
 
+    private bool _thermalRunning;
+
+    /// <summary>散热体检：后台压 60 秒 CPU，测热阻并与基线比较。</summary>
+    private void RunThermalCheck()
+    {
+        if (_thermalRunning) return;
+        _thermalRunning = true;
+        string oldHint = _lblHint.Text;
+        _lblHint.Text = I18n.L("散热体检中（60 秒）… 请勿关闭程序", "Cooling check running (60 s)... keep the app open");
+        _lblHint.ForeColor = CWarn;
+        string root = _root;
+        System.Threading.Tasks.Task.Factory.StartNew(delegate
+        {
+            ThermalCheck.Result res = ThermalCheck.Run(root, 60);
+            try
+            {
+                BeginInvoke((Action)delegate
+                {
+                    _thermalRunning = false;
+                    _lblHint.Text = oldHint;
+                    _lblHint.ForeColor = CDim;
+                    if (!res.Ok)
+                    {
+                        using (var d = new ApplyDialog(Text, I18n.L("体检未完成", "Cooling check incomplete"), res.Detail,
+                                                       I18n.L("确定", "OK"), "", true, DialogResult.Cancel))
+                            d.ShowDialog(this);
+                        return;
+                    }
+                    string head = I18n.L("散热", "Cooling: ") + res.Verdict + "（" + res.Resistance.ToString("0.00") + " °C/W）";
+                    string body = res.Detail + "\r\n\r\n" +
+                        (res.Verdict == "正常" ? I18n.L("散热与该机型基线一致，不需要重新涂硅脂。", "Cooling matches the machine baseline - no repaste needed.") :
+                         res.Verdict == "偏弱" ? I18n.L("比基线差 10~30%：建议清理灰尘、检查风扇曲线。", "10-30% worse than baseline: clean the fans and check the fan curve.") :
+                                                  I18n.L("比基线差 30% 以上：建议检查硅脂、散热器压力或铜管。", "More than 30% worse: check the paste, mounting pressure or heat pipes."));
+                    using (var d = new ApplyDialog(Text, head, body, I18n.L("确定", "OK"), "", true, DialogResult.Cancel))
+                        d.ShowDialog(this);
+                });
+            }
+            catch { }
+        });
+    }
+
     private void ShowStatusApi()
     {
         try
@@ -1968,7 +2018,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.59\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.60\n\n" +
             I18n.L("【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n",
                    "[What it is]\nA lightweight local monitor and crash-forensics tool: while a game runs it records GPU and CPU temperature, power, clock and usage,\n") +
             I18n.L("游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n",
@@ -1991,7 +2041,7 @@ public sealed class MainForm : Form
                    "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
             I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
                    "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
-            I18n.L("版本: v7.59 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
+            I18n.L("版本: v7.60 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2455,7 +2505,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.59 (C#)";
+        d.Version = "v7.60 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

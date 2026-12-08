@@ -82,6 +82,7 @@ internal static class Program
     bool gpuRecShot = false;
     bool updShot = false;
     bool langShot = false;
+    bool thermalTest = false;
     bool donateShot = false;
     bool powerShot = false;
     bool menuShot = false;
@@ -96,6 +97,7 @@ internal static class Program
     string gpuRecShotPath = "";
     string updShotPath = "";
     string langShotPath = "";
+    int thermalSeconds = 60;
     string donateShotPath = "";
     string powerShotPath = "";
     string menuShotPath = "";
@@ -137,6 +139,7 @@ internal static class Program
         else if (args[i] == "-TestGpuRecShot" && i + 1 < args.Length) { gpuRecShot = true; gpuRecShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestUpdateShot" && i + 1 < args.Length) { updShot = true; updShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestLangShot" && i + 1 < args.Length) { langShot = true; langShotPath = args[i + 1]; i++; }
+        else if (args[i] == "-TestThermalCheck") { thermalTest = true; if (i + 1 < args.Length && int.TryParse(args[i + 1], out thermalSeconds)) i++; }
         else if (args[i] == "-TestDonateShot" && i + 1 < args.Length) { donateShot = true; donateShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestPowerShot" && i + 1 < args.Length) { powerShot = true; powerShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestMenuShot" && i + 1 < args.Length) { menuShot = true; menuShotPath = args[i + 1]; i++; }
@@ -191,6 +194,7 @@ internal static class Program
   if (gpuRecShot) return GpuRecShot(gpuRecShotPath);
   if (updShot) return UpdShot(updShotPath);
   if (langShot) return LangShot(langShotPath);
+  if (thermalTest) return ThermalTest(thermalSeconds);
   if (donateShot) return DonateShot(donateShotPath);
         if (powerShot) return PowerShot(powerShotPath);
         if (mainShot) return MainShot(mainShotPath);
@@ -710,6 +714,22 @@ internal static class Program
             return 0;
         }
         catch { return 1; }
+    }
+
+    private static int ThermalTest(int seconds)
+    {
+        try
+        {
+            Console.WriteLine("thermal check: " + seconds + " s");
+            var r = ThermalCheck.Run(Root, seconds);
+            Console.WriteLine("ok=" + r.Ok);
+            Console.WriteLine("R=" + r.Resistance.ToString("0.00"));
+            Console.WriteLine("avgT=" + r.AvgTemp.ToString("0.0") + " avgP=" + r.AvgPower.ToString("0.0"));
+            Console.WriteLine("verdict=" + r.Verdict);
+            Console.WriteLine("detail=" + r.Detail);
+            return r.Ok ? 0 : 2;
+        }
+        catch (Exception ex) { Console.WriteLine(ex.Message); return 1; }
     }
 
     private static int LangShot(string path)
