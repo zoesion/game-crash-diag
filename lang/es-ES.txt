@@ -227,3 +227,4 @@ Source: main process (fallback)	Origen: principal
 Source: recovering…	Origen: recuperando
 ThrottleStop not running	ThrottleStop apagado
    ·   temp source ACPI	   ·   ACPI
+Language will be applied after restart. Restart now?	El idioma se aplicará tras reiniciar. ¿Reiniciar ahora?

@@ -227,3 +227,4 @@ Source: main process (fallback)	Источник: основной
 Source: recovering…	Источник: восстановление
 ThrottleStop not running	ThrottleStop выкл
    ·   temp source ACPI	   ·   ACPI
+Language will be applied after restart. Restart now?	Язык применится после перезапуска. Перезапустить сейчас?
