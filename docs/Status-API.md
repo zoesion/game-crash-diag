@@ -38,7 +38,8 @@ D:\Program Files\GameCrashDiag6\GameCrashDiag6.exe -Status
 | `power_limit_w` | number | W | GPU 功耗上限（默认 150） |
 | `cpu_temp_c` | number | °C | CPU 温度（ACPI 热区） |
 | `sys_power_w` | number | W | 整机功耗估算（CPU 封装 + GPU + 其它，见 `data\power.ini` 的 `overhead_w`，默认 20） |
-| `sys_power_est` | bool | — | 整机功耗是否为估算值（当前恒为 true） |
+| `sys_power_est` | bool | — | 整机功耗是否为估算值 |
+| `sys_power_source` | string | — | `measured`（电池放电实测）/ `calibrated`（已自动校准）/ `estimate`（默认开销估算） |
 | `cpu_mhz` | int | MHz | CPU 当前频率 |
 | `cpu_util_pct` | number | % | CPU 占用 |
 | `ram_used_pct` | number | % | 内存占用 |

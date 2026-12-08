@@ -306,7 +306,9 @@ async function tick(){
   gel.className = 'v2' + (ge>0?' err':'');
   const sp=j['sys_power_w'];
   const tr=j['thermal_r_c_per_w'];
-  document.getElementById('sp').textContent = (sp==null||sp==0)?'--':Math.round(sp)+' W';
+    const ssrc=j['sys_power_source']||'';
+  const ssuf = ssrc==='measured' ? '" + I18n.L("实测", "measured") + @"' : (ssrc==='calibrated' ? '" + I18n.L("已校准", "calibrated") + @"' : '" + I18n.L("估算", "estimated") + @"');
+  document.getElementById('sp').textContent = (sp==null||sp==0)?'--':Math.round(sp)+' W · '+ssuf;
   document.getElementById('tr').textContent = (tr==null||tr==0)?'--':tr+' °C/W';
   const rp1=j['reco_pl1'], rp2=j['reco_pl2'];
   const rc=document.getElementById('rc');

@@ -38,7 +38,8 @@ Parsers should ignore unknown fields instead of failing on them.
 | `power_limit_w` | number | W | GPU power limit (150 by default) |
 | `cpu_temp_c` | number | °C | CPU temperature (ACPI thermal zone, or DTS when available) |
 | `sys_power_w` | number | W | Estimated whole-system power (CPU package + GPU + the rest; set `overhead_w` in `data\power.ini`, default 20) |
-| `sys_power_est` | bool | — | Whether that value is an estimate (currently always true) |
+| `sys_power_est` | bool | — | Whether that value is an estimate |
+| `sys_power_source` | string | — | `measured` (battery discharge), `calibrated` (auto-learned overhead) or `estimate` (default 20 W) |
 | `cpu_mhz` | int | MHz | Current CPU clock |
 | `cpu_util_pct` | number | % | CPU utilisation |
 | `ram_used_pct` | number | % | Memory utilisation |

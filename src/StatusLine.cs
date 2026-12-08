@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Text;
 
@@ -138,10 +138,26 @@ public static class StatusLine
                 }
         }
         catch { }
-        double sysPower = (cpuPowerW > 0 ? cpuPowerW : 0) + (gpuPower > 0 ? gpuPower : 0);
-        if (sysPower > 0) sysPower += overhead;
-        sb.Append("\"sys_power_w\":" + Num(sysPower) + ",");
-        sb.Append("\"sys_power_est\":true,");
+        // 有电池放电实测就用实测；否则用自动校准的 overhead；再否则用默认值
+        double discharge = 0;
+        try { discharge = PowerSense.DischargeW; } catch { }
+        if (discharge > 0)
+        {
+            sb.Append("\"sys_power_w\":" + Num(discharge) + ",");
+            sb.Append("\"sys_power_est\":false,");
+            sb.Append("\"sys_power_source\":\"measured\",");
+        }
+        else
+        {
+            double cal = 0;
+            try { if (PowerCalibration.Ready) cal = PowerCalibration.Overhead; } catch { }
+            double rest = cal > 0 ? cal : overhead;
+            double sysPower = (cpuPowerW > 0 ? cpuPowerW : 0) + (gpuPower > 0 ? gpuPower : 0);
+            if (sysPower > 0) sysPower += rest;
+            sb.Append("\"sys_power_w\":" + Num(sysPower) + ",");
+            sb.Append("\"sys_power_est\":true,");
+            sb.Append("\"sys_power_source\":\"" + (cal > 0 ? "calibrated" : "estimate") + "\",");
+        }
         sb.Append("\"pawnio\":\"" + (CpuSensors.IsPawnIoPresent() ? "present" : "missing") + "\",");
         sb.Append("\"game\":\"" + Escape(curGame) + "\",");
         sb.Append("\"session_minutes\":" + curMinutes + ",");
