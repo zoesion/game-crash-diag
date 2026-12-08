@@ -43,7 +43,7 @@ D:\Program Files\GameCrashDiag6\GameCrashDiag6.exe -Status
 | `cpu_mhz` | int | MHz | CPU 当前频率 |
 | `cpu_util_pct` | number | % | CPU 占用 |
 | `ram_used_pct` | number | % | 内存占用 |
-| `gpu_faults_30m` | int | 条 | 最近 30 分钟显卡驱动报错数（含 TDR） |
+| `gpu_faults_30m` | int | 条 | 最近 30 分钟显卡驱动重置次数（同一次重置的连发事件按 10 秒聚合） |
 | `ec_timeouts_30m` | int | 次 | 最近 30 分钟 EC 通信超时 |
 | `critical_battery_30m` | int | 次 | 最近 30 分钟临界电量误报 |
 | `unclean_shutdown_30m` | int | 次 | 最近 30 分钟非正常关机事件 |

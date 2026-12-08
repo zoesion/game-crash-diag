@@ -43,7 +43,7 @@ Parsers should ignore unknown fields instead of failing on them.
 | `cpu_mhz` | int | MHz | Current CPU clock |
 | `cpu_util_pct` | number | % | CPU utilisation |
 | `ram_used_pct` | number | % | Memory utilisation |
-| `gpu_faults_30m` | int | events | GPU driver errors in the last 30 min (TDR included) |
+| `gpu_faults_30m` | int | events | GPU driver resets in the last 30 min (events of one reset are merged within 10 s) |
 | `ec_timeouts_30m` | int | events | Embedded-controller timeouts in the last 30 min |
 | `critical_battery_30m` | int | events | Spurious critical-battery events in the last 30 min |
 | `unclean_shutdown_30m` | int | events | Unexpected shutdowns in the last 30 min |

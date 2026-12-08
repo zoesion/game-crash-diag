@@ -302,7 +302,7 @@ async function tick(){
    document.getElementById('vf').style.width=Math.min(100,used/total*100)+'%';}
   const ge=pick(j,['gpu_faults_30m']);
   const gel=document.getElementById('ge');
-  gel.textContent = ge==null?'--':ge+'" + I18n.L(" 条", " errors") + @"';
+  gel.textContent = ge==null?'--':ge+'" + I18n.L(" 次", " resets") + @"';
   gel.className = 'v2' + (ge>0?' err':'');
   const sp=j['sys_power_w'];
   const tr=j['thermal_r_c_per_w'];

@@ -28,6 +28,7 @@ public sealed class PowerEvents
     public static PowerEvents Collect(DateTime since)
     {
         var r = new PowerEvents();
+            DateTime lastGpuBurst = DateTime.MinValue;   // 同一次驱动重置会在几秒内连发多条事件，按 10 秒聚合
         try
         {
             string from = since.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
@@ -69,7 +70,7 @@ public sealed class PowerEvents
                         {
                             if (id == 13 || id == 153 || id == 14 || id == 106)
                             {
-                                r.GpuFaults++;
+                                if ((when - lastGpuBurst).TotalSeconds > 10) { r.GpuFaults++; lastGpuBurst = when; }
                                 if (when > r.LastGpuFault)
                                 {
                                     r.LastGpuFault = when;
