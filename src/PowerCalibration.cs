@@ -113,7 +113,7 @@ public static class PowerCalibration
     public static double Overhead { get { return _overhead; } }
     public static int Samples { get { return _samples; } }
     public static DateTime Updated { get { return _updated; } }
-    public static bool Ready { get { return _overhead > 0 && _samples >= 3; } }
+    public static bool Ready { get { return _overhead > 0 && _samples >= 5; } }
 
     private static string IniPath { get { return Path.Combine(_root, "data", "power-cal.ini"); } }
 
@@ -167,11 +167,12 @@ public static class PowerCalibration
     {
         try
         {
-            if (dischargeW <= 0 || cpuW <= 0 || gpuW <= 0) return;
-            double load = cpuW + gpuW;
-            if (load < 15) return;                       // 空载时 CPU/GPU 读数噪声大
+            if (dischargeW <= 0 || cpuW <= 2) return;
+            // 核显/独显休眠时 gpuW 可能为 0，这时只用 CPU 反推也能成立
+            double load = cpuW + (gpuW > 0 ? gpuW : 0);
+            if (dischargeW < 8) return;                  // 放电太小，比例误差大
             double rest = dischargeW - load;
-            if (rest < 0 || rest > 80) return;           // 不合理就丢弃
+            if (rest < 5 || rest > 80) return;           // 不合理就丢弃
 
             lock (_lock)
             {
