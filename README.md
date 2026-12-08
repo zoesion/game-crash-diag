@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/zoesion/game-crash-diag?label=release)](https://github.com/zoesion/game-crash-diag/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-2b7)](https://github.com/zoesion/game-crash-diag/releases/latest)
 [![License](https://img.shields.io/github/license/zoesion/game-crash-diag)](LICENSE)
-[![Language](https://img.shields.io/badge/UI-中文%20%7C%20English-56d6b2)](docs/本地化备忘录.md)
+[![Language](https://img.shields.io/badge/UI-中文%20%7C%20English%20%7C%20Русский%20%7C%20Español-56d6b2)](docs/本地化备忘录.md)
 
 ## 它做三件事
 

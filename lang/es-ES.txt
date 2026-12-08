@@ -1,0 +1,229 @@
+﻿# Traducción al español. Formato: texto_inglés=traducción
+# La clave es la cadena inglesa exacta de I18n.L(zh, en). Si falta, se muestra el inglés.
+ThrottleStop not running	ThrottleStop no está en ejecución
+Open main window	Abrir ventana principal
+Data / reports	Datos / informes
+Open reports folder (crashes / matches)	Abrir carpeta de informes (fallos / partidas)
+GPU fault report	Informe de errores de GPU
+Temperature archive (one row per day)	Archivo de temperaturas (una fila por día)
+View	Ver
+Monitor page (phone / browser)	Página de monitorización (móvil / navegador)
+Web page settings… (port / on-off)	Ajustes de la página web… (puerto / encendido)
+Performance / games	Rendimiento / juegos
+GPU control…	Control de GPU…
+CPU power limit…	Límite de potencia de CPU…
+Power / CPU…	Energía / CPU…
+Free GPU hogs while gaming…	Liberar GPU durante el juego…
+Display / startup	Pantalla / inicio
+Screen off: reading…	Apagado de pantalla: leyendo…
+Screen-off time	Tiempo de apagado de pantalla
+Off (never turn the screen off)	Apagado (no apagar nunca la pantalla)
+Other settings… (on/off / seconds / silent fullscreen)	Otros ajustes… (on/off / segundos / pantalla completa silenciosa)
+Tools	Herramientas
+CPU temperature source	Origen de la temperatura de CPU
+Cooling check (60 s load)	Comprobación de refrigeración (carga 60 s)
+Error codes	Códigos de error
+Error code reference	Referencia de códigos de error
+Simplified Chinese	Chino simplificado
+Support the developer…	Apoyar al desarrollador…
+Uninstall	Desinstalar
+✕ Read failed	✕ Error de lectura
+   ·   CPU power {0:0}W	   ·   potencia CPU {0:0} W
+   ·   hotspot {0:0}°C	   ·   punto caliente {0:0}°C
+ (measured)	 (medido)
+ (calibrated)	 (calibrado)
+ (estimated)	 (estimado)
+   ·   system ≈ {0:0}W	   ·   sistema ≈ {0:0} W
++charge {0:0}W	+carga {0:0} W
+   ·   ACPI temp	   ·   temperatura ACPI
+ · screen stays on	 · la pantalla no se apaga
+ · new version 	 · nueva versión 
+⚠ Crash detected ({0}), report: {1}  - switched back to system monitoring	⚠ Fallo detectado ({0}), informe: {1}  - vuelta a la monitorización del sistema
+Game exited normally, report written: 	Juego cerrado normalmente, informe escrito: 
+Verdict: 	Veredicto: 
+crash	fallo
+normal exit	salida normal
+power loss	corte de energía
+resumed	reanudado
+menu / loading	menú / carga
+in game	en partida
+transition	cambio de escena
+normal	normal
+slightly worse than baseline	algo peor que la referencia
+clearly worse - check paste, fans or heat pipes	claramente peor: revise pasta térmica, ventiladores o heat pipes
+  Thermal resistance : 	  Resistencia térmica : 
+ (CPU avg 	 (media CPU 
+; baseline 	; referencia 
+Cooling check running (60 s)... keep the app open	Comprobación de refrigeración en curso (60 s)... no cierre la aplicación
+Cooling check incomplete	Comprobación de refrigeración incompleta
+OK	Aceptar
+Cancel	Cancelar
+Cooling: 	Refrigeración: 
+Cooling matches the machine baseline - no repaste needed.	La refrigeración coincide con la referencia del equipo: no hace falta cambiar la pasta.
+10-30% worse than baseline: clean the fans and check the fan curve.	10-30% peor que la referencia: limpie los ventiladores y revise la curva.
+More than 30% worse: check the paste, mounting pressure or heat pipes.	Más de 30% peor: revise la pasta, la presión de montaje o los heat pipes.
+Status API	API de estado
+Close	Cerrar
+Apply	Aplicar
+Yes	Sí
+No	No
+CPU power limit	Límite de potencia de CPU
+Cap CPU power while gaming (PL1 / PL2)	Limitar la potencia de CPU en juego (PL1 / PL2)
+Enable (lower on game start, restore on exit)	Activar (bajar al iniciar el juego, restaurar al salir)
+In game (watts): PL1 sustained / PL2 burst	En juego (vatios): PL1 sostenido / PL2 pico
+Restore after exit (watts):	Restaurar tras salir (vatios):
+Pick games (scan this PC)...	Elegir juegos (escanear este PC)...
+Recommend (per game)	Recomendar (por juego)
+Only for these games (comma or pipe separated; empty = all games)	Solo para estos juegos (coma o barra; vacío = todos)
+Backend: 	Motor: 
+Download ThrottleStop	Descargar ThrottleStop
+Nothing selected.	Nada seleccionado.
+Recommendation	Recomendación
+Applied per-game values:	Valores aplicados por juego:
+They take effect at that game's next start.	Se aplican al próximo inicio de ese juego.
+Scan failed: 	Error al escanear: 
+Pick games	Elegir juegos
+GPU Control (experimental)	Control de GPU (experimental)
+Core clock cap (MHz, 0 = unlimited)	Límite de frecuencia (MHz, 0 = sin límite)
+Power limit W (0 = keep unchanged, default 150)	Límite de potencia W (0 = sin cambios, 150 por defecto)
+Execution method	Método de ejecución
+Elevated helper + nvidia-smi (native, install helper once)	Asistente elevado + nvidia-smi (nativo, instalar una vez)
+Afterburner profile (no helper needed)	Perfil de Afterburner (sin asistente)
+Helper: online	Asistente: en línea
+Scan the games installed here and tick the ones to downclock	Escanear los juegos instalados y marcar los que se limitan
+Select games (scan this PC)...	Seleccionar juegos (escanear este PC)...
+Only applies to these games (comma separated; empty = all games)	Solo se aplica a estos juegos (separados por comas; vacío = todos)
+=== DirectX check ===	Comprobación de DirectX
+Session log	Registro de sesiones
+Game	Juego
+Normal exit	Salida normal
+  Game start : 	  Inicio del juego : 
+  Duration   : 	  Duración        : 
+  Samples    : 	  Muestras        : 
+  Telemetry  : 	  Telemetría      : 
+  --- Last 40 telemetry rows ---	  --- Últimas 40 filas de telemetría ---
+  --- Data summary ---	  --- Resumen de datos ---
+  --- Temperature baseline (idle vs in-game) ---	  --- Temperatura de referencia (reposo vs juego) ---
+  --- Session stats ---	  --- Estadísticas de la sesión ---
+  GPU faults : {0} (TDR / SM errors)	  Errores de GPU : {0} (TDR / SM)
+  At crash : 	  En el fallo : 
+  --- Watch out for ---	  --- A tener en cuenta ---
+  --- Power / EC events (this session) ---	  --- Eventos de energía / EC (esta sesión) ---
+  --- Sampling notes ---	  --- Notas de muestreo ---
+  CPU temp source : 	  Origen de temperatura CPU : 
+DTS (on-die CPU sensor, accurate)	DTS (sensor interno del CPU, preciso)
+ACPI thermal zone - error can be large, indicative only	Zona térmica ACPI: error grande, solo orientativo
+  Note : DTS not read	  Nota : DTS no leído
+  --- Graphics settings (read from the game config) ---	  --- Ajustes gráficos (del archivo del juego) ---
+  --- Graphics change ---	  --- Cambio de gráficos ---
+  --- Graphics features (loaded at the crash) ---	  --- Módulos gráficos (en el fallo) ---
+  --- Error code explanations ---	  --- Explicación de códigos de error ---
+  --- Advice ---	  --- Consejos ---
+  Normal exit this time - nothing to do.	  Salida normal esta vez: no hay nada que hacer.
+  (no telemetry data)	  (sin datos de telemetría)
+No in-game data collected	No se recogieron datos en juego
+No data collected this session (the game may have flashed by)	No se recogieron datos (el juego pudo cerrarse al instante)
+  Samples  : {0}	  Muestras : {0}
+  GPU temp : avg {0:0.0}°C  max {1:0.0}°C	  Temp. GPU: med. {0:0.0}°C  máx. {1:0.0}°C
+  GPU power: avg {0:0}W  max {1:0}W	  Potencia GPU: med. {0:0} W  máx. {1:0} W
+  GPU clock: avg {0:0} MHz  range {1:0} ~ {2:0} MHz	  Frecuencia GPU: med. {0:0} MHz  rango {1:0} ~ {2:0} MHz
+  GPU util : avg {0:0}%  max {1:0}%	  Uso GPU: med. {0:0}%  máx. {1:0}%
+  VRAM peak: {0:N0} MB	  Pico VRAM: {0:N0} MB
+  CPU temp : avg {0:0.0}°C  max {1:0.0}°C  min {2:0.0}°C	  Temp. CPU: med. {0:0.0}°C  máx. {1:0.0}°C  mín. {2:0.0}°C
+  CPU clock: avg {0:0} MHz  max {1:0} MHz	  Frecuencia CPU: med. {0:0} MHz  máx. {1:0} MHz
+  CPU util : avg {0:0}%  max {1:0}%  peak active cores {2}	  Uso CPU: med. {0:0}%  máx. {1:0}%  pico de núcleos activos {2}
+  System power: avg {0:0}W (CPU+GPU+rest, estimated)	  Potencia del sistema: med. {0:0} W (CPU+GPU+resto, estimado)
+  CPU hot  : above 90°C {0:0.0}% ({1}/{2})  above 95°C {3:0.0}% ({4}/{5})	  CPU caliente: +90°C {0:0.0}% ({1}/{2})  +95°C {3:0.0}% ({4}/{5})
+  Throttle : thermal {0}x  power {1}x	  Limitación: térmica {0}  potencia {1}
+Ladder stats: 	Estadísticas por escalones: 
+ -> recommended 	 -> recomendado 
+ (no data yet)	 (sin datos aún)
+enough data (	datos suficientes (
+thin data (	pocos datos (
+No reports yet - starting from the default 1700	Aún no hay informes: se parte de 1700 por defecto
+No clean sessions recorded yet - starting from the default 1700	Aún no hay sesiones limpias: se parte de 1700 por defecto
+No sessions recorded yet (play one game and it appears)	Aún no hay sesiones (juega una partida y aparecerá)
+Could not parse the saved config	No se pudo leer la configuración guardada
+Sustained heat - step down one notch	Calor sostenido: bajar un escalón
+Plenty of headroom - step up one notch	Hay margen: subir un escalón
+Temperature is fine - keep it	La temperatura está bien: mantener
+Calculation failed (	Cálculo fallido (
+Temperature	Temperatura
+Power	Potencia
+Core clock	Frecuencia del núcleo
+GPU usage	Uso de GPU
+CPU temp	Temp. CPU
+CPU clock	Frecuencia CPU
+CPU usage	Uso de CPU
+Active cores	Núcleos activos
+GPU temp °C	Temp. GPU °C
+Power W	Potencia W
+CPU temp °C	Temp. CPU °C
+Clock MHz	Frecuencia MHz
+{0} min	{0} min
+{0:N0} pts	{0:N0} pts
+1 point / {0:g}s	1 punto / {0:g} s
+{0} ~ {1} · {2} pts (reviewing)	{0} ~ {1} · {2} pts (revisando)
+Waiting for data...	Esperando datos...
+VRAM	VRAM
+System RAM	RAM del sistema
+Throttle	Limitación
+Power mode	Modo de energía
+Normal	Normal
+P0 full speed	P0 a plena velocidad
+● Recording	● Grabando
+● Recording game	● Grabando juego
+● Idle	● Reposo
+Samples	Muestras
+Reports	Informes
+File	Archivo
+ (this session)	 (esta sesión)
+max	máx
+min	mín
+No game detected - monitoring the system (logs\system\). Launch any fullscreen game to switch automatically.	No se detecta juego: monitorizando el sistema (logs\system\). Inicia cualquier juego a pantalla completa para cambiar.
+Game detected: {0} - recording to logs\{1}\.	Juego detectado: {0} — grabando en logs\{1}\.
+Reviewing: drag back to the right edge to follow live again (or wait 45 s)	Revisando: arrastra al borde derecho para volver al directo (o espera 45 s)
+Following live (drag the scrollbar to look back)	Siguiendo en directo (arrastra la barra para ver atrás)
+Recording started manually.	Grabación iniciada manualmente.
+Recording stopped.	Grabación detenida.
+Start recording	Iniciar grabación
+Stop recording	Detener grabación
+Start with Windows	Iniciar con Windows
+Check for updates	Buscar actualizaciones
+Diagnosis report	Informe de diagnóstico
+Open data folder	Abrir carpeta de datos
+Open crash reports	Abrir informes de fallos
+Open latest report	Abrir el último informe
+Clear data	Borrar datos
+About	Acerca de
+Exit	Salir
+Show main window	Mostrar ventana principal
+GPU fault report (TDR / SM errors)	Informe de errores de GPU (TDR / SM)
+Status API (-Status)	API de estado (-Status)
+DirectX check	Comprobación de DirectX
+Minimized to the tray - still recording in the background. Double-click the icon to reopen.	Minimizado a la bandeja — sigue grabando. Doble clic en el icono para abrir.
+About GameCrashDiag	Acerca de GameCrashDiag
+Data dir	Carpeta de datos
+VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      Power mode {6}	VRAM {0:N0} / {1} MB     RAM {2}%  {3}G/{4}G      Limitación GPU {5}      Modo {6}
+{0} cores / {1} threads	{0} núcleos / {1} hilos
+Source: isolated process	Origen: proceso aislado
+Source: main process (fallback)	Origen: proceso principal (respaldo)
+Source: recovering…	Origen: recuperando…
+Last session · {0} · {1} · {2} min · report {3} (click to open)	Última sesión · {0} · {1} · {2} min · informe {3} (clic para abrir)
+[Last session]	[Última sesión]
+P0 full speed	P0 a plena velocidad
+{0} idle	{0} reposo
+{0} medium load	{0} carga media
+{0} deep idle	{0} reposo profundo
+Minimized to the tray - still recording in the background. Double-click the icon to reopen.	Minimizado a la bandeja — sigue grabando. Doble clic en el icono para abrir.
+ (this session)	 (esta sesión)
+   ·   temp source ACPI	   ·   origen ACPI
+ThrottleStop not running	ThrottleStop apagado
+Origen: proceso aislado	Origen: aislado
+Origen: proceso principal (respaldo)	Origen: principal
+CPU · {0}   {1} cores / {2} threads	CPU · {0}   {1} núcleos / {2} hilos
+Source: isolated process	Origen: aislado
+Source: main process (fallback)	Origen: principal
+Source: recovering…	Origen: recuperando
+ThrottleStop not running	ThrottleStop apagado
+   ·   temp source ACPI	   ·   ACPI

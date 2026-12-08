@@ -1,0 +1,229 @@
+﻿# Русский перевод. Формат: английский_текст=перевод
+# Ключ — точная английская строка из I18n.L(zh, en). Нет строки → остаётся английский.
+ThrottleStop not running	ThrottleStop не запущен
+Open main window	Открыть главное окно
+Data / reports	Данные / отчёты
+Open reports folder (crashes / matches)	Открыть папку отчётов (сбои / матчи)
+GPU fault report	Отчёт об ошибках GPU
+Temperature archive (one row per day)	Архив температур (строка в день)
+View	Вид
+Monitor page (phone / browser)	Страница монитора (телефон / браузер)
+Web page settings… (port / on-off)	Настройки веб-страницы… (порт / вкл-выкл)
+Performance / games	Производительность / игры
+GPU control…	Управление GPU…
+CPU power limit…	Лимит мощности CPU…
+Power / CPU…	Питание / CPU…
+Free GPU hogs while gaming…	Освобождать GPU при игре…
+Display / startup	Экран / автозапуск
+Screen off: reading…	Отключение экрана: чтение…
+Screen-off time	Время отключения экрана
+Off (never turn the screen off)	Выкл (не отключать экран)
+Other settings… (on/off / seconds / silent fullscreen)	Другие настройки… (вкл-выкл / секунды / тихий полный экран)
+Tools	Инструменты
+CPU temperature source	Источник температуры CPU
+Cooling check (60 s load)	Проверка охлаждения (нагрузка 60 с)
+Error codes	Коды ошибок
+Error code reference	Справочник кодов ошибок
+Simplified Chinese	Упрощённый китайский
+Support the developer…	Поддержать разработчика…
+Uninstall	Удалить программу
+✕ Read failed	✕ Ошибка чтения
+   ·   CPU power {0:0}W	   ·   мощность CPU {0:0} Вт
+   ·   hotspot {0:0}°C	   ·   горячая точка {0:0}°C
+ (measured)	 (измерено)
+ (calibrated)	 (откалибровано)
+ (estimated)	 (оценка)
+   ·   system ≈ {0:0}W	   ·   система ≈ {0:0} Вт
++charge {0:0}W	+зарядка {0:0} Вт
+   ·   ACPI temp	   ·   температура ACPI
+ · screen stays on	 · экран не гаснет
+ · new version 	 · новая версия 
+⚠ Crash detected ({0}), report: {1}  - switched back to system monitoring	⚠ Обнаружен сбой ({0}), отчёт: {1}  - возврат к наблюдению за системой
+Game exited normally, report written: 	Игра завершилась нормально, отчёт записан: 
+Verdict: 	Вердикт: 
+crash	сбой
+normal exit	нормальный выход
+power loss	потеря питания
+resumed	продолжено
+menu / loading	меню / загрузка
+in game	в игре
+transition	смена сцены
+normal	норма
+slightly worse than baseline	немного хуже базовой линии
+clearly worse - check paste, fans or heat pipes	заметно хуже — проверьте термопасту, вентиляторы и тепловые трубки
+  Thermal resistance : 	  Тепловое сопротивление : 
+ (CPU avg 	 (в среднем CPU 
+; baseline 	; базовая линия 
+Cooling check running (60 s)... keep the app open	Идёт проверка охлаждения (60 с)... не закрывайте программу
+Cooling check incomplete	Проверка охлаждения не завершена
+OK	ОК
+Cancel	Отмена
+Cooling: 	Охлаждение: 
+Cooling matches the machine baseline - no repaste needed.	Охлаждение соответствует базовой линии — замена термопасты не нужна.
+10-30% worse than baseline: clean the fans and check the fan curve.	Хуже базовой линии на 10–30%: почистите вентиляторы и проверьте кривую оборотов.
+More than 30% worse: check the paste, mounting pressure or heat pipes.	Хуже более чем на 30%: проверьте термопасту, прижим и тепловые трубки.
+Status API	API состояния
+Close	Закрыть
+Apply	Применить
+Yes	Да
+No	Нет
+CPU power limit	Лимит мощности CPU
+Cap CPU power while gaming (PL1 / PL2)	Ограничить мощность CPU в игре (PL1 / PL2)
+Enable (lower on game start, restore on exit)	Включить (снижать при старте игры, восстанавливать при выходе)
+In game (watts): PL1 sustained / PL2 burst	В игре (Вт): PL1 длительно / PL2 кратко
+Restore after exit (watts):	Восстанавливать после выхода (Вт):
+Pick games (scan this PC)...	Выбрать игры (сканировать ПК)...
+Recommend (per game)	Рекомендовать (по игре)
+Only for these games (comma or pipe separated; empty = all games)	Только для этих игр (через запятую или |; пусто = все игры)
+Backend: 	Бэкенд: 
+Download ThrottleStop	Скачать ThrottleStop
+Nothing selected.	Ничего не выбрано.
+Recommendation	Рекомендация
+Applied per-game values:	Применены значения для игр:
+They take effect at that game's next start.	Они вступят в силу при следующем запуске игры.
+Scan failed: 	Ошибка сканирования: 
+Pick games	Выбор игр
+GPU Control (experimental)	Управление GPU (экспериментально)
+Core clock cap (MHz, 0 = unlimited)	Лимит частоты ядра (МГц, 0 = без лимита)
+Power limit W (0 = keep unchanged, default 150)	Лимит мощности Вт (0 = не менять, по умолчанию 150)
+Execution method	Способ выполнения
+Elevated helper + nvidia-smi (native, install helper once)	Повышенный помощник + nvidia-smi (нативно, установить один раз)
+Afterburner profile (no helper needed)	Профиль Afterburner (помощник не нужен)
+Helper: online	Помощник: в сети
+Scan the games installed here and tick the ones to downclock	Просканировать установленные игры и отметить те, что нужно ограничивать
+Select games (scan this PC)...	Выбрать игры (сканировать ПК)...
+Only applies to these games (comma separated; empty = all games)	Только для этих игр (через запятую; пусто = все игры)
+### DirectX check === Проверка DirectX ===
+Session log	Журнал сессий
+Game	Игра
+Normal exit	Нормальный выход
+  Game start : 	  Начало игры : 
+  Duration   : 	  Длительность: 
+  Samples    : 	  Выборок     : 
+  Telemetry  : 	  Телеметрия  : 
+  --- Last 40 telemetry rows ---	  --- Последние 40 строк телеметрии ---
+  --- Data summary ---	  --- Сводка данных ---
+  --- Temperature baseline (idle vs in-game) ---	  --- Базовая температура (простой и игра) ---
+  --- Session stats ---	  --- Статистика сессии ---
+  GPU faults : {0} (TDR / SM errors)	  Ошибки GPU : {0} (TDR / SM)
+  At crash : 	  В момент сбоя : 
+  --- Watch out for ---	  --- На что обратить внимание ---
+  --- Power / EC events (this session) ---	  --- События питания / EC (эта сессия) ---
+  --- Sampling notes ---	  --- Примечания по сэмплированию ---
+  CPU temp source : 	  Источник температуры CPU : 
+DTS (on-die CPU sensor, accurate)	DTS (датчик внутри CPU, точно)
+ACPI thermal zone - error can be large, indicative only	Зона ACPI — большая погрешность, только ориентир
+  Note : DTS not read	  Примечание : DTS не прочитан
+  --- Graphics settings (read from the game config) ---	  --- Настройки графики (из конфига игры) ---
+  --- Graphics change ---	  --- Изменение графики ---
+  --- Graphics features (loaded at the crash) ---	  --- Графические модули (на момент сбоя) ---
+  --- Error code explanations ---	  --- Расшифровка кодов ошибок ---
+  --- Advice ---	  --- Рекомендации ---
+  Normal exit this time - nothing to do.	  Нормальный выход — делать ничего не нужно.
+  (no telemetry data)	  (нет данных телеметрии)
+No in-game data collected	Данные в игре не собраны
+No data collected this session (the game may have flashed by)	Данные за сессию не собраны (игра могла мгновенно закрыться)
+  Samples  : {0}	  Выборок  : {0}
+  GPU temp : avg {0:0.0}°C  max {1:0.0}°C	  Темп. GPU: сред. {0:0.0}°C  макс. {1:0.0}°C
+  GPU power: avg {0:0}W  max {1:0}W	  Мощн. GPU: сред. {0:0} Вт  макс. {1:0} Вт
+  GPU clock: avg {0:0} MHz  range {1:0} ~ {2:0} MHz	  Частота GPU: сред. {0:0} МГц  диапазон {1:0} ~ {2:0} МГц
+  GPU util : avg {0:0}%  max {1:0}%	  Загрузка GPU: сред. {0:0}%  макс. {1:0}%
+  VRAM peak: {0:N0} MB	  Пик VRAM: {0:N0} МБ
+  CPU temp : avg {0:0.0}°C  max {1:0.0}°C  min {2:0.0}°C	  Темп. CPU: сред. {0:0.0}°C  макс. {1:0.0}°C  мин. {2:0.0}°C
+  CPU clock: avg {0:0} MHz  max {1:0} MHz	  Частота CPU: сред. {0:0} МГц  макс. {1:0} МГц
+  CPU util : avg {0:0}%  max {1:0}%  peak active cores {2}	  Загрузка CPU: сред. {0:0}%  макс. {1:0}%  пик активных ядер {2}
+  System power: avg {0:0}W (CPU+GPU+rest, estimated)	  Мощность системы: сред. {0:0} Вт (CPU+GPU+остальное, оценка)
+  CPU hot  : above 90°C {0:0.0}% ({1}/{2})  above 95°C {3:0.0}% ({4}/{5})	  Нагрев CPU: выше 90°C {0:0.0}% ({1}/{2})  выше 95°C {3:0.0}% ({4}/{5})
+  Throttle : thermal {0}x  power {1}x	  Троттлинг: температурурный {0}  по мощности {1}
+Ladder stats: 	Статистика ступеней: 
+ -> recommended 	 -> рекомендуется 
+ (no data yet)	 (данных пока нет)
+enough data (	достаточно данных (
+thin data (	мало данных (
+No reports yet - starting from the default 1700	Отчётов ещё нет — начинаем с 1700 по умолчанию
+No clean sessions recorded yet - starting from the default 1700	Чистых сессий ещё нет — начинаем с 1700 по умолчанию
+No sessions recorded yet (play one game and it appears)	Сессий ещё нет (сыграйте одну игру)
+Could not parse the saved config	Не удалось разобрать сохранённый конфиг
+Sustained heat - step down one notch	Устойчивый нагрев — снизить на одну ступень
+Plenty of headroom - step up one notch	Есть запас — поднять на одну ступень
+Temperature is fine - keep it	Температура в норме — оставить
+Calculation failed (	Ошибка расчёта (
+Temperature	Температура
+Power	Мощность
+Core clock	Частота ядра
+GPU usage	Загрузка GPU
+CPU temp	Темп. CPU
+CPU clock	Частота CPU
+CPU usage	Загрузка CPU
+Active cores	Активные ядра
+GPU temp °C	Темп. GPU °C
+Power W	Мощность Вт
+CPU temp °C	Темп. CPU °C
+Clock MHz	Частота МГц
+{0} min	{0} мин
+{0:N0} pts	{0:N0} точек
+1 point / {0:g}s	1 точка / {0:g} с
+{0} ~ {1} · {2} pts (reviewing)	{0} ~ {1} · {2} точек (просмотр)
+Waiting for data...	Ожидание данных...
+VRAM	Видеопамять
+System RAM	ОЗУ системы
+Throttle	Троттлинг
+Power mode	Режим питания
+Normal	Норма
+P0 full speed	P0 полная скорость
+● Recording	● Запись
+● Recording game	● Запись игры
+● Idle	● Простой
+Samples	Выборки
+Reports	Отчёты
+File	Файл
+ (this session)	 (эта сессия)
+max	макс
+min	мин
+No game detected - monitoring the system (logs\system\). Launch any fullscreen game to switch automatically.	Игра не найдена — наблюдение за системой (logs\system\). Запустите любую игру в полный экран для автопереключения.
+Game detected: {0} - recording to logs\{1}\.	Игра найдена: {0} — запись в logs\{1}\.
+Reviewing: drag back to the right edge to follow live again (or wait 45 s)	Просмотр: перетащите к правому краю, чтобы снова следить в реальном времени (или подождите 45 с)
+Following live (drag the scrollbar to look back)	Слежение в реальном времени (перетащите полосу для просмотра назад)
+Recording started manually.	Запись запущена вручную.
+Recording stopped.	Запись остановлена.
+Start recording	Начать запись
+Stop recording	Остановить запись
+Start with Windows	Запускать с Windows
+Check for updates	Проверить обновления
+Diagnosis report	Диагностический отчёт
+Open data folder	Открыть папку данных
+Open crash reports	Открыть отчёты о сбоях
+Open latest report	Открыть последний отчёт
+Clear data	Очистить данные
+About	О программе
+Exit	Выход
+Show main window	Показать главное окно
+GPU fault report (TDR / SM errors)	Отчёт об ошибках GPU (TDR / SM)
+Status API (-Status)	API состояния (-Status)
+DirectX check	Проверка DirectX
+Minimized to the tray - still recording in the background. Double-click the icon to reopen.	Свёрнуто в трей — запись продолжается. Дважды щёлкните значок, чтобы открыть.
+About GameCrashDiag	О GameCrashDiag
+Data dir	Папка данных
+VRAM {0:N0} / {1} MB     System RAM {2}%  {3}G/{4}G      GPU throttle {5}      Power mode {6}	VRAM {0:N0} / {1} МБ     ОЗУ {2}%  {3}G/{4}G      Троттлинг GPU {5}      Режим {6}
+{0} cores / {1} threads	{0} ядер / {1} потоков
+Source: isolated process	Источник: изолированный процесс
+Source: main process (fallback)	Источник: основной процесс (резерв)
+Source: recovering…	Источник: восстановление…
+Last session · {0} · {1} · {2} min · report {3} (click to open)	Прошлая сессия · {0} · {1} · {2} мин · отчёт {3} (нажмите)
+[Last session]	[Прошлая сессия]
+P0 full speed	P0 полная скорость
+{0} idle	{0} простой
+{0} medium load	{0} средняя нагрузка
+{0} deep idle	{0} глубокий простой
+Minimized to the tray - still recording in the background. Double-click the icon to reopen.	Свёрнуто в трей — запись продолжается. Дважды щёлкните значок, чтобы открыть.
+ (this session)	 (эта сессия)
+   ·   temp source ACPI	   ·   источник ACPI
+ThrottleStop не запущен	ThrottleStop выкл
+Источник: изолированный процесс	Источник: изолированный
+Источник: основной процесс (резерв)	Источник: основной
+CPU · {0}   {1} cores / {2} threads	CPU · {0}   {1} ядер / {2} потоков
+Source: isolated process	Источник: изолированный
+Source: main process (fallback)	Источник: основной
+Source: recovering…	Источник: восстановление
+ThrottleStop not running	ThrottleStop выкл
+   ·   temp source ACPI	   ·   ACPI
