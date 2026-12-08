@@ -143,7 +143,7 @@ public static class StatusLine
         // 有电池放电实测就用实测；否则用自动校准的 overhead；再否则用默认值
         double discharge = 0;
         try { discharge = PowerSense.DischargeW; } catch { }
-        if (discharge > 0)
+        if (discharge > 0 && discharge > (cpuPowerW + (gpuPower > 0 ? gpuPower : 0)) + 3)
         {
             sb.Append("\"sys_power_w\":" + Num(discharge) + ",");
             sb.Append("\"sys_power_est\":false,");

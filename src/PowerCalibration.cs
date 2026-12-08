@@ -109,6 +109,7 @@ public static class PowerCalibration
     private static double _overhead = -1;
     private static int _samples;
     private static DateTime _updated = DateTime.MinValue;
+    private static readonly System.Collections.Generic.List<double> _recent = new System.Collections.Generic.List<double>();
 
     public static double Overhead { get { return _overhead; } }
     public static int Samples { get { return _samples; } }
@@ -171,14 +172,20 @@ public static class PowerCalibration
             // 核显/独显休眠时 gpuW 可能为 0，这时只用 CPU 反推也能成立
             double load = cpuW + (gpuW > 0 ? gpuW : 0);
             if (dischargeW < 8) return;                  // 放电太小，比例误差大
+            if (cpuW + (gpuW > 0 ? gpuW : 0) < 12) return;   // 太轻的负载下反推噪声大
             double rest = dischargeW - load;
             if (rest < 5 || rest > 80) return;           // 不合理就丢弃
 
             lock (_lock)
             {
-                // 指数滑动平均：新样本权重 0.3，越跑越贴近当前状态
-                if (_overhead <= 0) _overhead = rest;
-                else _overhead = _overhead * 0.7 + rest * 0.3;
+                // 取最近 20 个样本的中位数：比滑动平均更抗偶发异常读数
+                _recent.Add(rest);
+                if (_recent.Count > 20) _recent.RemoveAt(0);
+                var sorted = new System.Collections.Generic.List<double>(_recent);
+                sorted.Sort();
+                _overhead = sorted[sorted.Count / 2];
+                if (_overhead < 8) _overhead = 8;
+                if (_overhead > 40) _overhead = 40;
                 _samples++;
                 _updated = DateTime.Now;
                 if (_samples % 20 == 0) Save();          // 不每次都写盘
