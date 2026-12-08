@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.72";
+    public const string AppVersion = "v7.73";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -724,7 +724,14 @@ public sealed class MainForm : Form
             if (s.GpuTemp > 0) { _gameGpuSum += s.GpuTemp; if (s.GpuTemp > _gameGpuMax) _gameGpuMax = s.GpuTemp; _gameCount++; }
             if (s.CpuTemp > 0) _gameCpuSum += s.CpuTemp;
             if (_cpuPower > 0 && s.GpuPower > 0)
-                s.SysPower = _cpuPower + s.GpuPower + SysPowerOverheadW();
+            {
+                double dis = PowerSense.DischargeW;
+                if (dis > 0) PowerCalibration.Observe(_cpuPower, s.GpuPower, dis);
+                double chg = PowerSense.ChargeW;
+                s.SysPower = (dis > 0) ? dis : (_cpuPower + s.GpuPower + SysPowerOverheadW() + chg);
+                _sysMeasured = dis > 0;
+                _sysChargeW = (dis > 0) ? 0 : chg;
+            }
             _stats.Add(s.GpuTemp, s.GpuPower, s.ClockSm, s.UtilGpu, s.MemUsedMb,
                        s.CpuTemp, s.CpuLoad, s.CpuMhz, s.ActiveCores, s.Throttle, s.CpuPower, s.SysPower);
         }
@@ -758,7 +765,7 @@ public sealed class MainForm : Form
         // 整机功耗估算：CPU 封装 + GPU + 其它（屏幕/内存/硬盘/风扇）
         if (_cpuPower > 0 && s.GpuPower > 0)
         {
-            double sysW = _cpuPower + s.GpuPower + SysPowerOverheadW();
+            double sysW = s.SysPower > 0 ? s.SysPower : (_cpuPower + s.GpuPower + SysPowerOverheadW());
             string sysTag = _sysMeasured
                 ? I18n.L("（实测）", " (measured)")
                 : (PowerCalibration.Ready ? I18n.L("（已校准）", " (calibrated)") : I18n.L("（估算）", " (estimated)"));
@@ -1592,7 +1599,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.72  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.73  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
@@ -2118,7 +2125,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.72\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.73\n\n" +
             I18n.L("【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n",
                    "[What it is]\nA lightweight local monitor and crash-forensics tool: while a game runs it records GPU and CPU temperature, power, clock and usage,\n") +
             I18n.L("游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n",
@@ -2141,7 +2148,7 @@ public sealed class MainForm : Form
                    "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
             I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
                    "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
-            I18n.L("版本: v7.72 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
+            I18n.L("版本: v7.73 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2605,7 +2612,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.72 (C#)";
+        d.Version = "v7.73 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

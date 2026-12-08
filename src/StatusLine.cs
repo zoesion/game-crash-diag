@@ -118,6 +118,8 @@ public static class StatusLine
         }
         catch { }
         sb.Append("\"cpu_temp_source\":\"" + cpuTempSource + "\",");
+        sb.Append("\"cpu_power_w\":" + Num(cpuPowerW) + ",");
+        sb.Append("\"cpu_power_w\":" + Num(cpuPowerW) + ",");
         // 整机功耗 = CPU 封装 + GPU + 其它（屏幕/内存/硬盘/风扇，默认 20W，可在 data\power.ini 改）
         double overhead = 20;
         try

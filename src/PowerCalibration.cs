@@ -63,7 +63,7 @@ public static class PowerSense
         _at = DateTime.Now;
         try
         {
-            using (var searcher = new ManagementObjectSearcher("root\\wmi", "SELECT DischargeRate, Voltage, PowerOnline FROM BatteryStatus"))
+            using (var searcher = new ManagementObjectSearcher("root\\wmi", "SELECT DischargeRate, ChargeRate, Voltage, PowerOnline, Charging FROM BatteryStatus"))
             {
                 foreach (ManagementObject mo in searcher.Get())
                 {
