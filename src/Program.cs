@@ -84,6 +84,7 @@ internal static class Program
     bool langShot = false;
     bool thermalTest = false;
     bool stabilityTest = false;
+    bool shaderTest = false;
     bool donateShot = false;
     bool powerShot = false;
     bool menuShot = false;
@@ -141,6 +142,7 @@ internal static class Program
         else if (args[i] == "-TestUpdateShot" && i + 1 < args.Length) { updShot = true; updShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestLangShot" && i + 1 < args.Length) { langShot = true; langShotPath = args[i + 1]; i++; }
         else if (args[i] == "-TestStability") { stabilityTest = true; }
+        else if (args[i] == "-TestShaderCache") { shaderTest = true; }
         else if (args[i] == "-TestThermalCheck") { thermalTest = true; if (i + 1 < args.Length && int.TryParse(args[i + 1], out thermalSeconds)) i++; }
         else if (args[i] == "-TestDonateShot" && i + 1 < args.Length) { donateShot = true; donateShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestPowerShot" && i + 1 < args.Length) { powerShot = true; powerShotPath = args[i + 1]; i++; }
@@ -198,6 +200,7 @@ internal static class Program
   if (langShot) return LangShot(langShotPath);
   if (thermalTest) return ThermalTest(thermalSeconds);
   if (stabilityTest) return StabilityTest();
+  if (shaderTest) { Console.WriteLine(ShaderCache.Describe()); return 0; }
   if (donateShot) return DonateShot(donateShotPath);
         if (powerShot) return PowerShot(powerShotPath);
         if (mainShot) return MainShot(mainShotPath);

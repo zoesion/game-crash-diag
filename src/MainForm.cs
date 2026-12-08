@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.71";
+    public const string AppVersion = "v7.72";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -474,6 +474,8 @@ public sealed class MainForm : Form
         tTemp.Click += (s, e) => ShowTempSourceHelp();
         var tThermal = mTools.DropDown.Items.Add(I18n.L("散热体检（60 秒负载）", "Cooling check (60 s load)"));
         tThermal.Click += (s, e) => RunThermalCheck();
+        var tShader = mTools.DropDown.Items.Add(I18n.L("清理着色器缓存…", "Clear shader cache..."));
+        tShader.Click += (s, e) => ShowShaderCache();
         var tStab = mTools.DropDown.Items.Add(I18n.L("稳定性检查（防显卡重置）", "Stability check (driver resets)"));
         tStab.Click += (s, e) => ShowStabilityCheck();
         var tCodes = mTools.DropDown.Items.Add(I18n.L("错误码对照表", "Error codes"));
@@ -1590,7 +1592,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.71  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = "v7.72  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
@@ -1997,6 +1999,20 @@ public sealed class MainForm : Form
         Draw();
     }
 
+    private void ShowShaderCache()
+    {
+        string body = ShaderCache.Describe();
+        if (UiBox.Show(this, body + Environment.NewLine + I18n.L("清空后请重启游戏；改过画质一定要这样做一次。", "Restart the game afterwards; always do this once after changing graphics settings."),
+                       I18n.L("清理着色器缓存", "Clear shader cache"), MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK)
+            return;
+
+        int failed;
+        long freed = ShaderCache.Clear(out failed);
+        UiBox.Show(this, string.Format(I18n.L("已释放 {0:0.0} MB{1}。请重启游戏。", "Freed {0:0.0} MB{1}. Restart the game now."),
+                                       freed / 1048576.0, failed > 0 ? string.Format(I18n.L("，{0} 个文件被占用未删", ", {0} files were in use"), failed) : ""),
+                   I18n.L("清理完成", "Done"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
     private void ShowStabilityCheck()
     {
         string commands;
@@ -2102,7 +2118,7 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string body =
-            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.71\n\n" +
+            I18n.T("AppTitle", "游戏崩溃诊断器") + "   GameCrashDiag  v7.72\n\n" +
             I18n.L("【它是什么】\n一个轻量的本地监控与崩溃取证工具：游戏运行时自动记录显卡和 CPU 的温度、功耗、频率、占用，\n",
                    "[What it is]\nA lightweight local monitor and crash-forensics tool: while a game runs it records GPU and CPU temperature, power, clock and usage,\n") +
             I18n.L("游戏闪退后自动生成一份能直接看懂的诊断报告。\n\n",
@@ -2125,7 +2141,7 @@ public sealed class MainForm : Form
                    "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
             I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
                    "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
-            I18n.L("版本: v7.71 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
+            I18n.L("版本: v7.72 (C#)\n数据目录: ", "Version: v7.47 (C#)\nData dir: ") + _root;
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2589,7 +2605,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.71 (C#)";
+        d.Version = "v7.72 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
