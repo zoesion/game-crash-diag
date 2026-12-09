@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.86.0";
+    public const string AppVersion = "v7.87.0";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -395,6 +395,8 @@ public sealed class MainForm : Form
         dRep.Click += (s, e) => OpenPath(Path.Combine(_root, "reports"));
         var dDiag = mData.DropDown.Items.Add(I18n.T("MenuDiag", "诊断报告"));
         dDiag.Click += (s, e) => ShowDiagnosis();
+        var dDump = mData.DropDown.Items.Add(I18n.L("解析崩溃转储（.mdmp）…", "Parse crash dump (.mdmp)..."));
+        dDump.Click += (s, e) => ParseDumpInteractive();
         var dGpu = mData.DropDown.Items.Add(I18n.T("MenuGpuFaults", "显卡报错统计（TDR / SM 异常）"));
         dGpu.Click += (s, e) =>
         {
@@ -1058,7 +1060,8 @@ public sealed class MainForm : Form
                 ThermalLine = ThermalTrendLine(),
                 LoadState = CrashLoadState(),
                 LoadAdvice = CrashLoadAdvice(),
-                ConfigChangeNote = ConfigChangeNote(closed.Name, exitTime)
+                ConfigChangeNote = ConfigChangeNote(closed.Name, exitTime),
+                DumpPath = FindRecentDump(exitTime)
             };
             // 记录"用了什么设置、结果如何"，供以后算个性化推荐
             try
@@ -2430,6 +2433,48 @@ public sealed class MainForm : Form
     }
 
     // ── diagnosis dialog ────────────────────────────────────────
+    /// <summary>找到崩溃时间附近（±5 分钟）最新的 .mdmp。</summary>
+    private static string FindRecentDump(DateTime around)
+    {
+        var dirs = new List<string>();
+        try { dirs.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Battlefield 6", "CrashDumps")); } catch { }
+        try { dirs.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrashDumps")); } catch { }
+        string best = "";
+        TimeSpan bestDelta = TimeSpan.MaxValue;
+        foreach (string d in dirs)
+        {
+            try
+            {
+                if (!Directory.Exists(d)) continue;
+                foreach (string f in Directory.GetFiles(d, "*.mdmp"))
+                {
+                    TimeSpan delta = (File.GetLastWriteTime(f) - around).Duration();
+                    if (delta <= TimeSpan.FromMinutes(5) && delta < bestDelta) { best = f; bestDelta = delta; }
+                }
+            }
+            catch { }
+        }
+        return best;
+    }
+
+    private void ParseDumpInteractive()
+    {
+        using (var dlg = new OpenFileDialog())
+        {
+            dlg.Title = I18n.L("选择崩溃转储", "Choose a crash dump");
+            dlg.Filter = "Crash dump (*.mdmp)|*.mdmp|All files (*.*)|*.*";
+            try
+            {
+                string guess = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Battlefield 6", "CrashDumps");
+                if (Directory.Exists(guess)) dlg.InitialDirectory = guess;
+            }
+            catch { }
+            if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            var text = new TextDialog(I18n.L("崩溃转储解析", "Crash dump analysis"), DumpParser.Describe(DumpParser.Parse(dlg.FileName)), false, null);
+            text.ShowDialog(this);
+        }
+    }
+
     private void ShowDiagnosis()
     {
         var dlg = new TextDialog(I18n.L("诊断报告 - 游戏崩溃诊断器", "Diagnosis - GameCrashDiag"), BuildDiagnosisText(), false, null);
@@ -2636,7 +2681,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.86.0 (C#)";
+        d.Version = "v7.87.0 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

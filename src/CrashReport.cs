@@ -234,6 +234,7 @@ public static class CrashReport
         public string LoadState = "";        // 崩溃时的负载状态
         public string LoadAdvice = "";       // 按负载状态的建议
         public string ConfigChangeNote = ""; // 崩溃前是否改过画质
+        public string DumpPath = "";         // 崩溃转储（可选）
     }
 
     public static string Write(string root, ReportInput input)
@@ -307,6 +308,16 @@ public static class CrashReport
                 sb.AppendLine(I18n.L("  崩溃时状态 : ", "  At crash : ") + input.LoadState);
                 if (!string.IsNullOrEmpty(input.LoadAdvice))
                     sb.AppendLine("  · " + input.LoadAdvice);
+                sb.AppendLine();
+            }
+
+            // 崩溃转储：直接给出异常代码和出错模块
+            if (input.IsCrash && !string.IsNullOrEmpty(input.DumpPath) && System.IO.File.Exists(input.DumpPath))
+            {
+                sb.AppendLine(I18n.L("  --- 崩溃转储解析 ---", "  --- Crash dump analysis ---"));
+                string parsed = DumpParser.Describe(DumpParser.Parse(input.DumpPath));
+                foreach (string ln in parsed.Replace("\r", "").Split('\n'))
+                    sb.AppendLine("  " + ln);
                 sb.AppendLine();
             }
 
