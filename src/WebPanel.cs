@@ -259,13 +259,18 @@ public static class WebPanel
 <title>GameCrashDiag</title>
 <style>
 :root{color-scheme:dark}
-body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe UI','Microsoft YaHei UI',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}
-.wrap{width:min(92vw,520px);padding:18px}
+body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe UI','Microsoft YaHei UI',sans-serif;min-height:100vh}
+*{box-sizing:border-box}
+.wrap{width:100%;max-width:520px;margin:0 auto;padding:18px}
 .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
 .t{font-size:20px;font-weight:700;letter-spacing:.5px}
 .dot{width:9px;height:9px;border-radius:50%;background:#56d6b2;display:inline-block;margin-right:6px;box-shadow:0 0 8px #56d6b2}
 .small{font-size:12px;color:#8b8b9c}
-.row{display:flex;justify-content:space-between;padding:14px 16px;background:#1e1e26;border-radius:12px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;background:#1e1e26;border-radius:12px;margin-bottom:10px}
+.k{min-width:0}
+.v,.v2{white-space:nowrap}
+canvas{display:block;width:100%!important;max-width:100%}
+@media (max-width:520px){.row{flex-direction:column;align-items:flex-start;gap:4px}.v,.v2{white-space:normal;font-size:20px}.k{font-size:13px}}
 .k{color:#9a9aad;font-size:14px}
 .v{font-size:22px;font-weight:600}
 .v2{font-size:15px;font-weight:500;color:#cfcfdc}
@@ -287,7 +292,7 @@ body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe 
 <div class=""row""><div class=""k"">" + I18n.L("热阻（上一局）", "Thermal resistance (last session)") + @"</div><div class=""v2"" id=""tr"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("CPU 推荐", "CPU recommendation") + @"</div><div class=""v2"" id=""rc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("最近崩溃（7 天）", "Recent crashes (7 days)") + @"</div><div class=""v2"" id=""cr"">--</div></div>
-<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:6px"">" + I18n.L("最近 2 分钟", "Last 2 minutes") + @"  ·  <span style=""color:#56d6b2"">● " + I18n.L("GPU 温度", "GPU temp") + @"</span>   <span style=""color:#9a82dc"">● " + I18n.L("CPU 温度", "CPU temp") + @"</span></div>
+<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:6px"">" + I18n.L("最近 2 分钟 · 每 2 秒刷新", "Last 2 min · refresh 2 s") + @"  ·  <span style=""color:#56d6b2"">● " + I18n.L("GPU 温度", "GPU temp") + @"</span>   <span style=""color:#9a82dc"">● " + I18n.L("CPU 温度", "CPU temp") + @"</span></div>
 <canvas id=""hc"" height=""110"" style=""width:100%;height:110px""></canvas></div>
 <div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:4px"">" + I18n.L("最近 5 次崩溃", "Last 5 crashes") + @"</div><div id=""cl"" style=""font-size:13px;color:#c8c8d4"">--</div></div>
 <div class=""foot""><span id=""upd"">--</span><span>" + I18n.L("只读页面 · 局域网", "Read-only · LAN") + @"</span></div>
@@ -356,6 +361,9 @@ function drawHistory(h){
     ctx.beginPath();
     for(let i=0;i<h.length;i++){ const v=h[i][idx]; const px=x(i),py=y(v); if(i===0)ctx.moveTo(px,py); else ctx.lineTo(px,py); }
     ctx.strokeStyle=color; ctx.lineWidth=1.6; ctx.stroke();
+  }
+  for(const [idx,color] of [[1,'#56d6b2'],[2,'#9a82dc']]){
+    const i=h.length-1; ctx.beginPath(); ctx.arc(x(i),y(h[i][idx]),3.2,0,Math.PI*2); ctx.fillStyle=color; ctx.fill();
   }
   ctx.fillStyle='#8b8b9c'; ctx.font='11px sans-serif';
   ctx.fillText(max+'°',4,12); ctx.fillText(min+'°',4,hh-4);

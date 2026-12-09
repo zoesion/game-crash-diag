@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -16,7 +16,7 @@ public static class WebHistory
             if (csv.Length == 0) return "[]";
             var lines = new List<string>();
             var all = File.ReadAllLines(csv, Encoding.UTF8);
-            int from = Math.Max(1, all.Length - 120);      // 跳过表头
+            int from = Math.Max(1, all.Length - 240);      // 跳过表头
             for (int i = from; i < all.Length; i++) lines.Add(all[i]);
 
             var sb = new StringBuilder();
