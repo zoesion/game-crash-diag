@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.87.0";
+    public const string AppVersion = "v7.88.0";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -127,6 +127,7 @@ public sealed class MainForm : Form
 
         _store = new Storage(root);
         PowerCalibration.Init(root);
+        Mitigation.Init(root);
         GpuResetWatch.Start(root);
         try
         {
@@ -478,6 +479,10 @@ public sealed class MainForm : Form
         tThermal.Click += (s, e) => RunThermalCheck();
         var tShader = mTools.DropDown.Items.Add(I18n.L("清理着色器缓存…", "Clear shader cache..."));
         tShader.Click += (s, e) => ShowShaderCache();
+        var tMitDown = mTools.DropDown.Items.Add(I18n.L("缓解措施：降一档（自动限频限功耗）", "Mitigation: step down one level"));
+        tMitDown.Click += (s, e) => StepMitigation(1);
+        var tMitReset = mTools.DropDown.Items.Add(I18n.L("缓解措施：恢复默认档", "Mitigation: reset to base level"));
+        tMitReset.Click += (s, e) => StepMitigation(-99);
         var tStab = mTools.DropDown.Items.Add(I18n.L("稳定性检查（防显卡重置）", "Stability check (driver resets)"));
         tStab.Click += (s, e) => ShowStabilityCheck();
         var tCodes = mTools.DropDown.Items.Add(I18n.L("错误码对照表", "Error codes"));
@@ -1103,6 +1108,7 @@ public sealed class MainForm : Form
                         string.Format(I18n.L("{0}  (依据: {1})", "{0}  (reason: {1})"), closed.Name, verdict.Reason), report, snap);
                     card.Show();
                     LogLine("crash card shown: " + Path.GetFileName(report));
+                    OfferMitigation(exitTime);
                 }
                 catch { }
             }
@@ -2475,6 +2481,50 @@ public sealed class MainForm : Form
         }
     }
 
+    private void StepMitigation(int delta)
+    {
+        if (delta == -99)
+        {
+            if (!Mitigation.Apply(0, I18n.L("手动恢复默认档", "manual reset"))) return;
+            UiBox.Show(this, I18n.L("已恢复默认档。下次进游戏生效。", "Base level restored; it applies on the next game start."),
+                       I18n.L("缓解措施", "Mitigation"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        int next = Math.Min(Mitigation.Levels.Length - 1, Mitigation.Current + delta);
+        if (next == Mitigation.Current)
+        {
+            UiBox.Show(this, I18n.L("已经是最低档。", "Already at the lowest level."),
+                       I18n.L("缓解措施", "Mitigation"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        Mitigation.Apply(next, I18n.L("手动降档", "manual step down"));
+        UiBox.Show(this, I18n.L("已降档，下次进游戏生效：", "Stepped down; applies on the next game start:") + Environment.NewLine + Environment.NewLine +
+                   Mitigation.Describe(), I18n.L("缓解措施", "Mitigation"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    /// <summary>崩溃后自动建议降一档；用户同意才写配置。</summary>
+    private void OfferMitigation(DateTime crashTime)
+    {
+        try
+        {
+            int next = Mitigation.SuggestNext(crashTime);
+            if (next < 0) return;
+            var lv = Mitigation.Levels[next];
+            string head = I18n.L("检测到显卡驱动挂死，建议降一档", "A GPU driver hang was detected - step down one level");
+            string body = I18n.L("当前：", "Current: ") + Mitigation.Describe() + "\r\n" +
+                          I18n.L("建议：", "Suggested: ") + lv.Name + "  " + lv.Desc + "\r\n\r\n" +
+                          I18n.L("这些改动会在下一局生效；如果连续两局不再崩溃，就保留这一档。", "It takes effect on the next game; keep this level if the next two sessions stay clean.");
+            using (var dlg = new ApplyDialog(Text, head, body,
+                                             I18n.L("应用降档", "Apply"), I18n.L("稍后", "Later"), false, DialogResult.Cancel))
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            }
+            Mitigation.Apply(next, I18n.L("崩溃后自动建议", "suggested after a crash"));
+            LogLine("mitigation: stepped down to L" + next + " after crash");
+        }
+        catch { }
+    }
+
     private void ShowDiagnosis()
     {
         var dlg = new TextDialog(I18n.L("诊断报告 - 游戏崩溃诊断器", "Diagnosis - GameCrashDiag"), BuildDiagnosisText(), false, null);
@@ -2681,7 +2731,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.87.0 (C#)";
+        d.Version = "v7.88.0 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

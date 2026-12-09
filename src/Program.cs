@@ -87,6 +87,8 @@ internal static class Program
     bool shaderTest = false;
     bool dumpTest = false;
     string dumpPath = "";
+    bool mitTest = false;
+    int mitLevel = 0;
     bool donateShot = false;
     bool powerShot = false;
     bool menuShot = false;
@@ -146,6 +148,7 @@ internal static class Program
         else if (args[i] == "-TestStability") { stabilityTest = true; }
         else if (args[i] == "-TestShaderCache") { shaderTest = true; }
         else if (args[i] == "-TestDump" && i + 1 < args.Length) { dumpTest = true; dumpPath = args[i + 1]; i++; }
+        else if (args[i] == "-TestMitigation" && i + 1 < args.Length) { mitTest = true; mitLevel = int.Parse(args[i + 1]); i++; }
         else if (args[i] == "-TestThermalCheck") { thermalTest = true; if (i + 1 < args.Length && int.TryParse(args[i + 1], out thermalSeconds)) i++; }
         else if (args[i] == "-TestDonateShot" && i + 1 < args.Length) { donateShot = true; donateShotPath = args[i + 1]; i++; }
             else if (args[i] == "-TestPowerShot" && i + 1 < args.Length) { powerShot = true; powerShotPath = args[i + 1]; i++; }
@@ -205,6 +208,7 @@ internal static class Program
   if (stabilityTest) return StabilityTest();
   if (shaderTest) { Console.WriteLine(ShaderCache.Describe()); return 0; }
   if (dumpTest) { Console.WriteLine(DumpParser.Describe(DumpParser.Parse(dumpPath))); return 0; }
+  if (mitTest) { Mitigation.Init(Root); bool ok = Mitigation.Apply(mitLevel, "test"); Console.WriteLine("applied=" + ok); Console.WriteLine(Mitigation.Describe()); return ok ? 0 : 2; }
   if (donateShot) return DonateShot(donateShotPath);
         if (powerShot) return PowerShot(powerShotPath);
         if (mainShot) return MainShot(mainShotPath);

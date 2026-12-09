@@ -321,6 +321,14 @@ public static class CrashReport
                 sb.AppendLine();
             }
 
+            if (input.IsCrash)
+            {
+                sb.AppendLine(I18n.L("  --- 缓解措施 ---", "  --- Mitigation ---"));
+                sb.AppendLine("  " + Mitigation.Describe());
+                sb.AppendLine(I18n.L("  · 崩溃后程序会建议再降一档；连续两局不崩就保留该档", "  · After a crash the app offers the next step down; keep it if two sessions stay clean"));
+                sb.AppendLine();
+            }
+
             sb.AppendLine(I18n.L("  --- 注意事项 ---", "  --- Watch out for ---"));
             if (input.GpuFaults > 0)
                 sb.AppendLine(string.Format(I18n.L("  · 本局期间显卡驱动报错 {0} 条（TDR/SM 异常），建议降低功耗限制或排查驱动", "  · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver"), input.GpuFaults));
