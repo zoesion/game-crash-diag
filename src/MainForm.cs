@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.88.0";
+    public const string AppVersion = "v7.88.1";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -128,6 +128,8 @@ public sealed class MainForm : Form
         _store = new Storage(root);
         PowerCalibration.Init(root);
         Mitigation.Init(root);
+        DataSchema.Ensure(root);
+        if (!string.IsNullOrEmpty(DataSchema.Warning)) LogLine("schema: " + DataSchema.Warning);
         GpuResetWatch.Start(root);
         try
         {
@@ -1108,6 +1110,7 @@ public sealed class MainForm : Form
                         string.Format(I18n.L("{0}  (依据: {1})", "{0}  (reason: {1})"), closed.Name, verdict.Reason), report, snap);
                     card.Show();
                     LogLine("crash card shown: " + Path.GetFileName(report));
+                    Mitigation.RecordCrash(exitTime);
                     OfferMitigation(exitTime);
                 }
                 catch { }
@@ -1121,6 +1124,9 @@ public sealed class MainForm : Form
                     if (obs.Count > 0) tip = I18n.L("  注意：", "  Note: ") + obs[0];
                 }
                 catch { }
+                Mitigation.RecordClean();
+                if (Mitigation.Current > 0 && Mitigation.CleanSessions >= 2)
+                    tip += I18n.L("  本档已连续两局无崩溃", "  two clean sessions at this level");
                 _lblHint.Text = I18n.L("游戏正常退出，报告已生成: ", "Game exited normally, report written: ") + Path.GetFileName(report) + tip;
                 _lblHint.ForeColor = CDim;
                 try
@@ -2731,7 +2737,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.88.0 (C#)";
+        d.Version = "v7.88.1 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

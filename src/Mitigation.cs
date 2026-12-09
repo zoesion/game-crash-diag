@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -36,6 +36,8 @@ public static class Mitigation
     private static int _level = -1;
     private static DateTime _applied = DateTime.MinValue;
     private static string _reason = "";
+    private static int _clean;            // 当前档位下连续无崩溃的局数
+    private static DateTime _lastCrash = DateTime.MinValue;
 
     public static int Current { get { if (_level < 0) Load(); return _level; } }
     public static DateTime AppliedAt { get { if (_level < 0) Load(); return _applied; } }
@@ -67,6 +69,8 @@ public static class Mitigation
                 string k = line.Substring(0, eq).Trim();
                 string v = line.Substring(eq + 1).Trim();
                 if (k == "level") int.TryParse(v, out _level);
+                else if (k == "clean") int.TryParse(v, out _clean);
+                else if (k == "last_crash") DateTime.TryParse(v, out _lastCrash);
                 else if (k == "applied") DateTime.TryParse(v, out _applied);
                 else if (k == "reason") _reason = v;
             }
@@ -110,6 +114,7 @@ public static class Mitigation
 
             _level = level;
             _applied = DateTime.Now;
+            _clean = 0;
             _reason = reason ?? "";
             Save();
             Log("applied L" + level + " " + lv.Desc + " (" + _reason + ")");
@@ -132,10 +137,33 @@ public static class Mitigation
             sb.AppendLine("level=" + _level);
             sb.AppendLine("applied=" + _applied.ToString("yyyy-MM-dd HH:mm:ss"));
             sb.AppendLine("reason=" + _reason);
+            sb.AppendLine("clean=" + _clean);
+            sb.AppendLine("last_crash=" + (_lastCrash == DateTime.MinValue ? "" : _lastCrash.ToString("yyyy-MM-dd HH:mm:ss")));
             File.WriteAllText(IniPath, sb.ToString(), new UTF8Encoding(false));
         }
         catch { }
     }
+
+    /// <summary>一局正常退出：计数用于判断降档是否有效。</summary>
+    public static void RecordClean()
+    {
+        Load();
+        _clean++;
+        Save();
+        Log("clean session at L" + _level + " (" + _clean + ")");
+    }
+
+    /// <summary>崩溃：清零连续计数，记录时间供 SuggestNext 判断。</summary>
+    public static void RecordCrash(DateTime when)
+    {
+        Load();
+        _clean = 0;
+        _lastCrash = when;
+        Save();
+        Log("crash at L" + _level + " (" + when.ToString("HH:mm:ss") + ")");
+    }
+
+    public static int CleanSessions { get { Load(); return _clean; } }
 
     /// <summary>新崩溃发生在当前档位之后时，建议降一档。</summary>
     public static int SuggestNext(DateTime lastCrash)
@@ -206,6 +234,11 @@ public static class Mitigation
     public static string Describe()
     {
         Level lv = CurrentSpec;
-        return string.Format(I18n.L("当前档位 {0}：{1}", "Current level {0}: {1}"), lv.Name, lv.Desc);
+        string extra = "";
+        if (_level > 0)
+            extra = _clean > 0
+                ? string.Format(I18n.L("；本档已连续 {0} 局无崩溃", "; {0} clean sessions at this level"), _clean)
+                : I18n.L("；本档还没有干净的局", "; no clean session yet at this level");
+        return string.Format(I18n.L("当前档位 {0}：{1}{2}", "Current level {0}: {1}{2}"), lv.Name, lv.Desc, extra);
     }
 }
