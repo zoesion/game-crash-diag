@@ -168,6 +168,11 @@ JSON 接口：            http://<电脑IP>:8765/api
 - 页面每 0.5 秒刷新一次，显示 CPU/GPU 温度、功耗、频率、占用、显卡报错数、本局时长
 - 只读，不接受任何写操作；不需要登录，建议只在家庭局域网内开启
 
+![手机端实时页面](docs/web.png)
+
+*手机浏览器打开 `http://<电脑IP>:8765/`：温度、功耗、整机功率、最近 20 秒曲线（每 0.5 秒刷新）和最近 5 次崩溃。*
+*Phone view: temperatures, power, the last 20 s trend (refreshed every 0.5 s) and the five most recent crashes.*
+
 ---
 
 ## 整机功耗：会自动校准

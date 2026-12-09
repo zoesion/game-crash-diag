@@ -376,7 +376,14 @@ function renderCrashes(list){
   if(!list||!list.length){ el.textContent='" + I18n.L("7 天内没有崩溃", "no crashes in 7 days") + @"'; return; }
   el.innerHTML=list.map(c=>'<div style=""padding:3px 0;border-bottom:1px solid #2a2a33""><span style=""color:#e85c5c"">✕</span> '+c.t+'  <span style=""color:#8b8b9c"">'+c.f+'</span></div>').join('');
 }
-tick();setInterval(tick,500);
+const once = location.search.indexOf('shot=1') >= 0;
+let hTimer = null;
+function schedule(ms){ if(hTimer) clearInterval(hTimer); hTimer = setInterval(tick, ms); }
+tick();
+if(!once){
+  schedule(document.hidden ? 5000 : 500);
+  document.addEventListener('visibilitychange', function(){ schedule(document.hidden ? 5000 : 500); });
+}
 </script></body></html>";
         return page;
     }
