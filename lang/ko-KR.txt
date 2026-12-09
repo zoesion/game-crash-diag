@@ -277,3 +277,34 @@ VSync	VSync
 On (1)	켜짐 (1)
 Off (0)	꺼짐 (0)
 Off / native (0)	꺼짐 / 네이티브 (0)
+No data collected this session (the game may have flashed by)	이 세션에서는 데이터를 수집하지 못했습니다 (게임이 순간적으로 종료됐을 수 있음)
+CPU above 95°C for {0:0}% of the time (peak {1:0}°C) - sustained heat causes throttling	CPU가 {0:0}% 시간 동안 95°C 이상 (최고 {1:0}°C) — 지속적인 고열은 스로틀링을 유발합니다
+CPU above 90°C for {0:0}% of the time (peak {1:0}°C) - high, but not yet throttling	CPU가 {0:0}% 시간 동안 90°C 이상 (최고 {1:0}°C) — 높지만 아직 스로틀링 전
+CPU peaked at {0:0}°C - near the normal limit for this model, keep an eye on cooling	CPU 최고 {0:0}°C — 이 모델의 일반 상한 근처, 냉각을 주의하세요
+GPU hit the thermal wall for {0:0}% of the time ({1} / {2} samples) - expect frame drops	GPU가 {0:0}% 시간 동안 온도 한계에 도달 ({1} / {2} 샘플) — 프레임 저하가 예상됩니다
+GPU above 85°C for {0:0}% of the time (peak {1:0}°C)	GPU가 {0:0}% 시간 동안 85°C 이상 (최고 {1:0}°C)
+GPU power-capped for {0:0}% of the time ({1:0}°C, so cooling is fine - it is the power limit)	GPU가 {0:0}% 시간 동안 전력 제한 상태 ({1:0}°C — 냉각은 정상, 전력 상한 문제)
+GPU power-capped for {0:0}% of the time	GPU가 {0:0}% 시간 동안 전력 제한 상태
+VRAM peaked at {0:N0} MB - very close to the 16 GB limit; max textures can overflow it	VRAM 최대 {0:N0} MB — 16 GB 한계에 매우 근접, 최대 텍스처는 넘칠 수 있습니다
+VRAM above 15 GB for {0:0}% of the time (peak {1:N0} MB)	VRAM이 {0:0}% 시간 동안 15 GB 이상 (최대 {1:N0} MB)
+Temperatures and VRAM are within safe range - no throttling or VRAM overflow observed	온도와 VRAM이 안전 범위 — 스로틀링이나 VRAM 넘침 없음
+Very short session ({0:0} min) - statistics are of limited value	매우 짧은 세션 ({0:0}분) — 통계의 가치가 제한적입니다
+CPU runs hot: raise the chassis or add a cooling pad, set the power mode to Balanced, consider a -100mV ThrottleStop undervolt	CPU 과열: 본체를 띄우거나 쿨링 패드를 쓰고, 전원 모드를 균형으로, ThrottleStop -100mV 언더볼트 고려
+GPU often hits the thermal wall: clean the fans, or lower the power limit 5-10% in MSI Afterburner for steadier clocks	GPU가 자주 온도 한계에 도달: 팬을 청소하거나 MSI Afterburner에서 전력 상한을 5~10% 낮추세요
+GPU is mainly power-limited (temps are fine): for more frames raise the GPU power limit in MSI Center or enable Dynamic Boost	GPU는 주로 전력 제한 (온도 양호): FPS를 위해 MSI Center에서 상한을 올리거나 Dynamic Boost를 켜세요
+VRAM near the limit: drop texture quality one step and disable high-res textures to avoid stutter or crashes from VRAM overflow	VRAM이 한계 근처: 텍스처 품질을 한 단계 낮추고 고해상도 텍스처를 끄세요
+  1. Nothing unusual this session - keep the current settings	  1. 이번 세션에는 이상이 없습니다 — 현재 설정을 유지하세요
+  1. Core clock peaked at {0} MHz this session with {1} GPU errors (SM / TDR)	  1. 코어 클럭이 {0} MHz까지 올랐고 GPU 오류 {1}건 (SM / TDR)
+     → do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game	     → 먼저 이것: Afterburner 코어 오프셋 -100 MHz (실제 최대 ~1840) 후 한 판 더
+     → if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)	     → 계속 충돌하면 전력 상한을 150W에서 130W로 (속도 대신 안정성)
+  2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now	  2. memtest_vulkan이 42,140회 오류 없이 통과 — VRAM은 당분간 의심 대상 아님
+  3. Heat is not the cause: this session's GPU peaked at {0:0}°C, far from the thermal limit	  3. 열이 원인이 아닙니다: 이번 세션 GPU 최고 {0:0}°C, 온도 한계와 거리가 멉니다
+  4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1	  4. 보고서에 0x887A0006 / 0x887A0005가 있으면 그 순간 장치가 멈춘 것 — 1번과 같은 문제
+  1. Check the GPU driver version first - roll back or upgrade to the official WHQL build	  1. 먼저 GPU 드라이버 버전을 확인 — 롤백하거나 공식 WHQL로 업데이트
+  2. Turn off overclocking (including the vendor OC profile) and play another game	  2. 오버클럭(제조사 OC 프로필 포함)을 끄고 한 판 더
+  3. Check cooling: is the GPU hitting the thermal limit, is the case intake blocked	  3. 냉각 점검: GPU가 온도 한계에 닿는지, 흡기가 막혔는지
+  4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	  4. 0x887A0006 / 0x887A0005가 나오면 대개 드라이버 또는 VRAM 불안정
+  Normal exit this time - nothing to do.	  이번에는 정상 종료 — 조치가 필요 없습니다.
+  GPU faults : {0} (TDR / SM errors)	  GPU 오류 : {0} (TDR / SM)
+  · After a crash the app offers the next step down; keep it if two sessions stay clean	  · 충돌 후 앱이 한 단계 낮추기를 제안합니다. 두 세션이 깨끗하면 유지하세요
+  · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	  · 이번 세션 GPU 드라이버 오류 {0}건 (TDR/SM) — 전력 상한을 낮추거나 드라이버 확인

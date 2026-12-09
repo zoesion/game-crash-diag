@@ -339,3 +339,31 @@ VSync	VSync
 On (1)	Açık (1)
 Off (0)	Kapalı (0)
 Off / native (0)	Kapalı / yerel (0)
+CPU above 95°C for {0:0}% of the time (peak {1:0}°C) - sustained heat causes throttling	CPU zamanın %{0:0}'inde 95°C üzerindeydi (tepe {1:0}°C) — sürekli ısı kısıtlamaya yol açar
+CPU above 90°C for {0:0}% of the time (peak {1:0}°C) - high, but not yet throttling	CPU zamanın %{0:0}'inde 90°C üzerindeydi (tepe {1:0}°C) — yüksek ama henüz kısıtlama yok
+CPU peaked at {0:0}°C - near the normal limit for this model, keep an eye on cooling	CPU {0:0}°C'ye çıktı — modelin normal sınırına yakın, soğutmayı izleyin
+GPU hit the thermal wall for {0:0}% of the time ({1} / {2} samples) - expect frame drops	GPU zamanın %{0:0}'inde ısıl sınıra takıldı ({1} / {2} örnek) — FPS düşüşü bekleyin
+GPU above 85°C for {0:0}% of the time (peak {1:0}°C)	GPU zamanın %{0:0}'inde 85°C üzerindeydi (tepe {1:0}°C)
+GPU power-capped for {0:0}% of the time ({1:0}°C, so cooling is fine - it is the power limit)	GPU zamanın %{0:0}'inde güç sınırında çalıştı ({1:0}°C — soğutma iyi, sınır güç)
+GPU power-capped for {0:0}% of the time	GPU zamanın %{0:0}'inde güç sınırında çalıştı
+VRAM peaked at {0:N0} MB - very close to the 16 GB limit; max textures can overflow it	VRAM tepesi {0:N0} MB — 16 GB sınırına çok yakın; en yüksek dokular taşırabilir
+VRAM above 15 GB for {0:0}% of the time (peak {1:N0} MB)	VRAM zamanın %{0:0}'inde 15 GB üzerindeydi (tepe {1:N0} MB)
+Temperatures and VRAM are within safe range - no throttling or VRAM overflow observed	Sıcaklıklar ve VRAM güvenli aralıkta — kısıtlama veya VRAM taşması görülmedi
+Very short session ({0:0} min) - statistics are of limited value	Çok kısa oturum ({0:0} dk) — istatistikler sınırlı değer taşır
+CPU runs hot: raise the chassis or add a cooling pad, set the power mode to Balanced, consider a -100mV ThrottleStop undervolt	CPU ısınıyor: kasayı yükseltin veya soğutucu kullanın, güç modunu Dengeli yapın, ThrottleStop'ta -100 mV undervolt deneyin
+GPU often hits the thermal wall: clean the fans, or lower the power limit 5-10% in MSI Afterburner for steadier clocks	GPU sık sık ısıl sınıra takılıyor: fanları temizleyin veya MSI Afterburner'da güç limitini %5-10 düşürün
+GPU is mainly power-limited (temps are fine): for more frames raise the GPU power limit in MSI Center or enable Dynamic Boost	GPU ağırlıklı olarak güç sınırında (sıcaklıklar iyi): daha fazla FPS için MSI Center'da limiti yükseltin veya Dynamic Boost açın
+VRAM near the limit: drop texture quality one step and disable high-res textures to avoid stutter or crashes from VRAM overflow	VRAM sınıra yakın: doku kalitesini bir kademe düşürün ve yüksek çözünürlüklü dokuları kapatın
+  1. Nothing unusual this session - keep the current settings	  1. Bu oturumda olağandışı bir şey yok — mevcut ayarları koruyun
+  1. Core clock peaked at {0} MHz this session with {1} GPU errors (SM / TDR)	  1. Çekirdek hızı {0} MHz'e çıktı ve {1} GPU hatası oluştu (SM / TDR)
+     → do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game	     → önce şunu yapın: Afterburner çekirdek ofseti -100 MHz (gerçek tepe ~1840) ve bir oyun daha
+     → if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)	     → hâlâ çöküyorsa güç limitini 150W'tan 130W'a düşürün (hız yerine kararlılık)
+  2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now	  2. memtest_vulkan 42.140 turu hatasız geçti — VRAM şimdilik şüpheli değil
+  3. Heat is not the cause: this session's GPU peaked at {0:0}°C, far from the thermal limit	  3. Isı neden değil: GPU en fazla {0:0}°C'ye çıktı, ısıl sınırdan uzak
+  4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1	  4. Rapor 0x887A0006 / 0x887A0005 içeriyorsa cihaz o anda dondu — 1. maddeyle aynı sorun
+  1. Check the GPU driver version first - roll back or upgrade to the official WHQL build	  1. Önce GPU sürücü sürümünü kontrol edin — geri alın veya resmi WHQL sürüme geçin
+  2. Turn off overclocking (including the vendor OC profile) and play another game	  2. Hız aşırtmayı kapatın (üretici OC profili dahil) ve bir oyun daha oynayın
+  3. Check cooling: is the GPU hitting the thermal limit, is the case intake blocked	  3. Soğutmayı kontrol edin: GPU ısıl sınıra takılıyor mu, hava girişi kapalı mı?
+  4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	  4. Rapor 0x887A0006 / 0x887A0005 içeriyorsa genelde sürücü veya kararsız VRAM'dir
+  · After a crash the app offers the next step down; keep it if two sessions stay clean	  · Çökmeden sonra uygulama bir kademe düşürmeyi önerir; iki oturum temizse koruyun
+  · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	  · Bu oturumda {0} GPU sürücü hatası (TDR/SM) — güç limitini düşürün veya sürücüyü kontrol edin

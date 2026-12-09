@@ -353,3 +353,31 @@ VSync	VSync
 On (1)	Activado (1)
 Off (0)	Desactivado (0)
 Off / native (0)	Desactivado / nativo (0)
+CPU above 95°C for {0:0}% of the time (peak {1:0}°C) - sustained heat causes throttling	CPU por encima de 95°C el {0:0}% del tiempo (máx {1:0}°C): el calor sostenido provoca limitación
+CPU above 90°C for {0:0}% of the time (peak {1:0}°C) - high, but not yet throttling	CPU por encima de 90°C el {0:0}% del tiempo (máx {1:0}°C): alto, pero aún sin limitación
+CPU peaked at {0:0}°C - near the normal limit for this model, keep an eye on cooling	CPU llegó a {0:0}°C: cerca del límite normal del modelo, vigile la refrigeración
+GPU hit the thermal wall for {0:0}% of the time ({1} / {2} samples) - expect frame drops	GPU tocó el límite térmico el {0:0}% del tiempo ({1} / {2} muestras): espere caídas de FPS
+GPU above 85°C for {0:0}% of the time (peak {1:0}°C)	GPU por encima de 85°C el {0:0}% del tiempo (máx {1:0}°C)
+GPU power-capped for {0:0}% of the time ({1:0}°C, so cooling is fine - it is the power limit)	GPU limitada por potencia el {0:0}% del tiempo ({1:0}°C: la refrigeración está bien, es el límite de potencia)
+GPU power-capped for {0:0}% of the time	GPU limitada por potencia el {0:0}% del tiempo
+VRAM peaked at {0:N0} MB - very close to the 16 GB limit; max textures can overflow it	Pico de VRAM {0:N0} MB: muy cerca del límite de 16 GB; las texturas máximas pueden desbordarla
+VRAM above 15 GB for {0:0}% of the time (peak {1:N0} MB)	VRAM por encima de 15 GB el {0:0}% del tiempo (pico {1:N0} MB)
+Temperatures and VRAM are within safe range - no throttling or VRAM overflow observed	Temperaturas y VRAM en rango seguro: sin limitación ni desbordamiento de VRAM
+Very short session ({0:0} min) - statistics are of limited value	Sesión muy corta ({0:0} min): las estadísticas valen poco
+CPU runs hot: raise the chassis or add a cooling pad, set the power mode to Balanced, consider a -100mV ThrottleStop undervolt	CPU caliente: eleve el equipo o use una base refrigeradora, ponga el modo de energía en Equilibrado y pruebe un undervolt de -100 mV en ThrottleStop
+GPU often hits the thermal wall: clean the fans, or lower the power limit 5-10% in MSI Afterburner for steadier clocks	La GPU suele tocar el límite térmico: limpie los ventiladores o baje la potencia un 5-10% en MSI Afterburner
+GPU is mainly power-limited (temps are fine): for more frames raise the GPU power limit in MSI Center or enable Dynamic Boost	La GPU está limitada por potencia (temperaturas bien): para más FPS suba el límite en MSI Center o active Dynamic Boost
+VRAM near the limit: drop texture quality one step and disable high-res textures to avoid stutter or crashes from VRAM overflow	VRAM cerca del límite: baje la calidad de texturas un paso y desactive texturas de alta resolución para evitar tirones
+  1. Nothing unusual this session - keep the current settings	  1. Nada anómalo en esta sesión: mantenga los ajustes actuales
+  1. Core clock peaked at {0} MHz this session with {1} GPU errors (SM / TDR)	  1. La frecuencia del núcleo llegó a {0} MHz con {1} errores de GPU (SM / TDR)
+     → do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game	     → hágalo primero: offset del núcleo en Afterburner a -100 MHz (el pico real baja a ~1840) y juegue otra partida
+     → if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)	     → si sigue fallando, baje el límite de potencia de 150W a 130W (frecuencia a cambio de estabilidad)
+  2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now	  2. memtest_vulkan hizo 42.140 pasadas sin errores: por ahora no sospechamos de la VRAM
+  3. Heat is not the cause: this session's GPU peaked at {0:0}°C, far from the thermal limit	  3. El calor no es la causa: la GPU llegó como máximo a {0:0}°C, lejos del límite térmico
+  4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1	  4. Si aparece 0x887A0006 / 0x887A0005, el dispositivo se colgó en ese momento: es el mismo problema del punto 1
+  1. Check the GPU driver version first - roll back or upgrade to the official WHQL build	  1. Revise primero la versión del controlador: vuelva a una anterior o instale el WHQL oficial
+  2. Turn off overclocking (including the vendor OC profile) and play another game	  2. Desactive el overclock (incluido el perfil OC del fabricante) y juegue otra partida
+  3. Check cooling: is the GPU hitting the thermal limit, is the case intake blocked	  3. Revise la refrigeración: ¿toca el límite térmico? ¿está bloqueada la entrada de aire?
+  4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	  4. Si aparece 0x887A0006 / 0x887A0005, suele ser controlador o VRAM inestable
+  · After a crash the app offers the next step down; keep it if two sessions stay clean	  · Tras un fallo la app propone bajar un escalón; si dos sesiones van limpias, déjelo
+  · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	  · {0} errores de controlador en la sesión (TDR/SM): baje la potencia o revise el controlador

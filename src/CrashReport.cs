@@ -403,7 +403,7 @@ public static class CrashReport
                 sb.AppendLine(I18n.L("     → 先做这个：Afterburner 核心频率 -100 MHz（实际峰值降到约 1840）再跑一局", "     → do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game"));
                 sb.AppendLine(I18n.L("     → 还崩就把功耗限制从 150W 降到 130W（用频率换稳定）", "     → if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)"));
                 sb.AppendLine(I18n.L("  2. 显存已用 memtest_vulkan 跑过 42,140 轮 0 错误，暂不需要怀疑显存", "  2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now"));
-                sb.AppendLine(I18n.L("  3. 温度不是原因：本局 GPU 最高 ", "  3. Heat is not the cause: this session's GPU peaked at ") + (input.Stats != null ? input.Stats.GpuTempMax.ToString("0") : "?") + I18n.L("°C，离温度墙很远", "°C, far from the thermal limit"));
+                sb.AppendLine(string.Format(I18n.L("  3. 温度不是原因：本局 GPU 最高 {0:0}°C，离温度墙很远", "  3. Heat is not the cause: this session's GPU peaked at {0:0}°C, far from the thermal limit"), input.Stats != null ? input.Stats.GpuTempMax : 0.0));
                 sb.AppendLine(I18n.L("  4. 若报告里出现 0x887A0006 / 0x887A0005，说明设备在此时挂死，和上面 1 是同一件事", "  4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1"));
             }
             else

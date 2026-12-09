@@ -124,7 +124,7 @@ public sealed class SessionStats
             list.Add(I18n.L("温度和显存都在安全范围，没有观察到降频或爆显存", "Temperatures and VRAM are within safe range - no throttling or VRAM overflow observed"));
 
         if (duration.TotalMinutes < 3)
-            list.Add(I18n.L("本局时间很短（", "Very short session (") + Math.Round(duration.TotalMinutes) + I18n.L(" 分钟），统计意义有限", " min) - statistics are of limited value"));
+            list.Add(string.Format(I18n.L("本局时间很短（{0:0} 分钟），统计意义有限", "Very short session ({0:0} min) - statistics are of limited value"), Math.Round(duration.TotalMinutes)));
 
         return list;
     }

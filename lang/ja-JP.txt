@@ -277,3 +277,34 @@ VSync	VSync
 On (1)	オン (1)
 Off (0)	オフ (0)
 Off / native (0)	オフ / ネイティブ (0)
+No data collected this session (the game may have flashed by)	このセッションではデータを取得できませんでした（ゲームが一瞬で終了した可能性）
+CPU above 95°C for {0:0}% of the time (peak {1:0}°C) - sustained heat causes throttling	CPU は {0:0}% の時間で 95°C 超（最高 {1:0}°C）— 長時間の高温はスロットリングを招きます
+CPU above 90°C for {0:0}% of the time (peak {1:0}°C) - high, but not yet throttling	CPU は {0:0}% の時間で 90°C 超（最高 {1:0}°C）— 高いがまだスロットリング前
+CPU peaked at {0:0}°C - near the normal limit for this model, keep an eye on cooling	CPU は最高 {0:0}°C — この機種の通常上限付近、冷却に注意
+GPU hit the thermal wall for {0:0}% of the time ({1} / {2} samples) - expect frame drops	GPU は {0:0}% の時間で温度上限に達し（{1} / {2} サンプル）、フレーム低下が想定されます
+GPU above 85°C for {0:0}% of the time (peak {1:0}°C)	GPU は {0:0}% の時間で 85°C 超（最高 {1:0}°C）
+GPU power-capped for {0:0}% of the time ({1:0}°C, so cooling is fine - it is the power limit)	GPU は {0:0}% の時間で電力上限に張り付き（{1:0}°C — 冷却は良好、電力上限が原因）
+GPU power-capped for {0:0}% of the time	GPU は {0:0}% の時間で電力上限に張り付き
+VRAM peaked at {0:N0} MB - very close to the 16 GB limit; max textures can overflow it	VRAM ピーク {0:N0} MB — 16 GB 上限に非常に近く、最大テクスチャで溢れる可能性
+VRAM above 15 GB for {0:0}% of the time (peak {1:N0} MB)	VRAM は {0:0}% の時間で 15 GB 超（ピーク {1:N0} MB）
+Temperatures and VRAM are within safe range - no throttling or VRAM overflow observed	温度と VRAM は安全範囲 — スロットリングも VRAM 溢れも見られません
+Very short session ({0:0} min) - statistics are of limited value	非常に短いセッション（{0:0} 分）— 統計の価値は限定的です
+CPU runs hot: raise the chassis or add a cooling pad, set the power mode to Balanced, consider a -100mV ThrottleStop undervolt	CPU が高温: 筐体を浮かせるか冷却パッドを使い、電源モードをバランスに、ThrottleStop で -100mV の undervolt を検討
+GPU often hits the thermal wall: clean the fans, or lower the power limit 5-10% in MSI Afterburner for steadier clocks	GPU が温度上限に達しがち: ファンを清掃するか、MSI Afterburner で電力上限を 5〜10% 下げる
+GPU is mainly power-limited (temps are fine): for more frames raise the GPU power limit in MSI Center or enable Dynamic Boost	GPU は主に電力上限（温度は良好）: FPS を上げるなら MSI Center で上限を上げるか Dynamic Boost を有効化
+VRAM near the limit: drop texture quality one step and disable high-res textures to avoid stutter or crashes from VRAM overflow	VRAM が上限付近: テクスチャ品質を 1 段下げ、高解像度テクスチャを無効化
+  1. Nothing unusual this session - keep the current settings	  1. このセッションに異常はありません — 現在の設定を維持してください
+  1. Core clock peaked at {0} MHz this session with {1} GPU errors (SM / TDR)	  1. コアクロックが {0} MHz に達し、GPU エラーが {1} 件（SM / TDR）
+     → do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game	     → まずこれ: Afterburner のコアオフセットを -100 MHz（実ピーク約 1840）にして、もう 1 試合
+     → if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)	     → それでも落ちるなら電力上限を 150W から 130W へ（速度より安定）
+  2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now	  2. memtest_vulkan は 42,140 回エラーなし — VRAM は今のところ疑わしくありません
+  3. Heat is not the cause: this session's GPU peaked at {0:0}°C, far from the thermal limit	  3. 熱が原因ではありません: このセッションの GPU 最高は {0:0}°C で温度上限から遠い
+  4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1	  4. レポートに 0x887A0006 / 0x887A0005 があれば、その瞬間にデバイスがハング — 1 と同じ問題
+  1. Check the GPU driver version first - roll back or upgrade to the official WHQL build	  1. まず GPU ドライバーのバージョンを確認 — ロールバックか公式 WHQL へ
+  2. Turn off overclocking (including the vendor OC profile) and play another game	  2. オーバークロック（ベンダーの OC プロファイル含む）を切り、もう 1 試合
+  3. Check cooling: is the GPU hitting the thermal limit, is the case intake blocked	  3. 冷却を確認: GPU が温度上限に達していないか、吸気が塞がれていないか
+  4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	  4. 0x887A0006 / 0x887A0005 が出るなら、多くはドライバーか VRAM の不安定さ
+  Normal exit this time - nothing to do.	  今回は正常終了 — 対応は不要です。
+  GPU faults : {0} (TDR / SM errors)	  GPU エラー : {0}（TDR / SM）
+  · After a crash the app offers the next step down; keep it if two sessions stay clean	  · クラッシュ後は 1 段下げる提案が出ます。2 セッションきれいなら維持してください
+  · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	  · このセッションで GPU ドライバーエラー {0} 件（TDR/SM）— 電力上限を下げるかドライバーを確認

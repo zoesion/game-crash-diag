@@ -353,3 +353,31 @@ VSync	VSync
 On (1)	Вкл (1)
 Off (0)	Выкл (0)
 Off / native (0)	Выкл / нативно (0)
+CPU above 95°C for {0:0}% of the time (peak {1:0}°C) - sustained heat causes throttling	CPU был выше 95°C {0:0}% времени (пик {1:0}°C) — длительный нагрев вызывает троттлинг
+CPU above 90°C for {0:0}% of the time (peak {1:0}°C) - high, but not yet throttling	CPU был выше 90°C {0:0}% времени (пик {1:0}°C) — высоко, но до троттлинга не дошло
+CPU peaked at {0:0}°C - near the normal limit for this model, keep an eye on cooling	CPU достигал {0:0}°C — около нормального предела для этой модели, следите за охлаждением
+GPU hit the thermal wall for {0:0}% of the time ({1} / {2} samples) - expect frame drops	GPU упирался в температурурный предел {0:0}% времени ({1} / {2} выборок) — ожидайте просадки кадров
+GPU above 85°C for {0:0}% of the time (peak {1:0}°C)	GPU был выше 85°C {0:0}% времени (пик {1:0}°C)
+GPU power-capped for {0:0}% of the time ({1:0}°C, so cooling is fine - it is the power limit)	GPU ограничивался по мощности {0:0}% времени ({1:0}°C — охлаждение в порядке, дело в лимите мощности)
+GPU power-capped for {0:0}% of the time	GPU ограничивался по мощности {0:0}% времени
+VRAM peaked at {0:N0} MB - very close to the 16 GB limit; max textures can overflow it	Пик VRAM {0:N0} MB — очень близко к 16 GB; максимальные текстуры могут её переполнить
+VRAM above 15 GB for {0:0}% of the time (peak {1:N0} MB)	VRAM был выше 15 GB {0:0}% времени (пик {1:N0} MB)
+Temperatures and VRAM are within safe range - no throttling or VRAM overflow observed	Температуры и VRAM в безопасных пределах — троттлинга и переполнения VRAM не было
+Very short session ({0:0} min) - statistics are of limited value	Очень короткая сессия ({0:0} мин) — статистика мало что покажет
+CPU runs hot: raise the chassis or add a cooling pad, set the power mode to Balanced, consider a -100mV ThrottleStop undervolt	CPU греется: приподнимите корпус или добавьте подставку, поставьте режим «Сбалансированный», попробуйте undervolt −100 мВ в ThrottleStop
+GPU often hits the thermal wall: clean the fans, or lower the power limit 5-10% in MSI Afterburner for steadier clocks	GPU часто упирается в температурурный предел: почистите вентиляторы или снизьте лимит мощности на 5–10% в MSI Afterburner
+GPU is mainly power-limited (temps are fine): for more frames raise the GPU power limit in MSI Center or enable Dynamic Boost	GPU ограничен в основном мощностью (температуры в норме): для большего FPS поднимите лимит в MSI Center или включите Dynamic Boost
+VRAM near the limit: drop texture quality one step and disable high-res textures to avoid stutter or crashes from VRAM overflow	VRAM почти у предела: снизьте качество текстур на шаг и отключите текстуры высокого разрешения — иначе возможны рывки и вылеты
+  1. Nothing unusual this session - keep the current settings	  1. В этой сессии отклонений нет — оставьте текущие настройки
+  1. Core clock peaked at {0} MHz this session with {1} GPU errors (SM / TDR)	  1. Пик частоты ядра {0} MHz при {1} ошибках GPU (SM / TDR)
+     → do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game	     → сначала сделайте это: смещение ядра в Afterburner −100 MHz (реальный пик около 1840) и ещё одна игра
+     → if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)	     → если всё равно падает, снизьте лимит мощности с 150 до 130 Вт (частота в обмен на стабильность)
+  2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now	  2. memtest_vulkan прошёл 42 140 проходов без ошибок — VRAM пока не подозреваем
+  3. Heat is not the cause: this session's GPU peaked at {0:0}°C, far from the thermal limit	  3. Нагрев ни при чём: GPU в этой сессии максимум {0:0}°C, до предела далеко
+  4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1	  4. Если в отчёте есть 0x887A0006 / 0x887A0005 — устройство зависло в этот момент, это та же проблема, что в п.1
+  1. Check the GPU driver version first - roll back or upgrade to the official WHQL build	  1. Сначала проверьте версию драйвера GPU — откатитесь или обновитесь до официального WHQL
+  2. Turn off overclocking (including the vendor OC profile) and play another game	  2. Отключите разгон (включая заводской OC-профиль) и сыграйте ещё раз
+  3. Check cooling: is the GPU hitting the thermal limit, is the case intake blocked	  3. Проверьте охлаждение: не упирается ли GPU в температурурный предел, не перекрыт ли забор воздуха
+  4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	  4. Если в отчёте есть 0x887A0006 / 0x887A0005 — обычно это драйвер или нестабильная VRAM
+  · After a crash the app offers the next step down; keep it if two sessions stay clean	  · После сбоя программа предлагает шаг вниз; если две сессии чистые — оставьте его
+  · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	  · {0} ошибок драйвера GPU за сессию (TDR/SM) — снизьте лимит мощности или проверьте драйвер

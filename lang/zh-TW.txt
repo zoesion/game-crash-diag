@@ -277,3 +277,34 @@ VSync	垂直同步
 On (1)	開啟 (1)
 Off (0)	關閉 (0)
 Off / native (0)	關閉 / 原生 (0)
+No data collected this session (the game may have flashed by)	本次工作階段沒有取到資料（遊戲可能一閃而過）
+CPU above 95°C for {0:0}% of the time (peak {1:0}°C) - sustained heat causes throttling	CPU 有 {0:0}% 的時間在 95°C 以上（最高 {1:0}°C）— 長時間高溫會觸發降頻
+CPU above 90°C for {0:0}% of the time (peak {1:0}°C) - high, but not yet throttling	CPU 有 {0:0}% 的時間在 90°C 以上（最高 {1:0}°C）— 偏高，但還沒到降頻區
+CPU peaked at {0:0}°C - near the normal limit for this model, keep an eye on cooling	CPU 最高到過 {0:0}°C — 接近此機型的正常上限，請注意散熱
+GPU hit the thermal wall for {0:0}% of the time ({1} / {2} samples) - expect frame drops	GPU 有 {0:0}% 的時間撞到溫度牆而降頻（{1} / {2} 次取樣），可能出現掉幀
+GPU above 85°C for {0:0}% of the time (peak {1:0}°C)	GPU 有 {0:0}% 的時間在 85°C 以上（最高 {1:0}°C）
+GPU power-capped for {0:0}% of the time ({1:0}°C, so cooling is fine - it is the power limit)	GPU 有 {0:0}% 的時間受功耗牆限制（{1:0}°C，散熱沒問題，是功耗上限）
+GPU power-capped for {0:0}% of the time	GPU 有 {0:0}% 的時間受功耗牆限制
+VRAM peaked at {0:N0} MB - very close to the 16 GB limit; max textures can overflow it	顯示記憶體峰值 {0:N0} MB — 非常接近 16 GB 上限，貼圖設最高容易爆記憶體
+VRAM above 15 GB for {0:0}% of the time (peak {1:N0} MB)	顯示記憶體有 {0:0}% 的時間在 15 GB 以上（峰值 {1:N0} MB）
+Temperatures and VRAM are within safe range - no throttling or VRAM overflow observed	溫度與顯示記憶體都在安全範圍，沒有觀察到降頻或爆記憶體
+Very short session ({0:0} min) - statistics are of limited value	本局時間很短（{0:0} 分鐘），統計意義有限
+CPU runs hot: raise the chassis or add a cooling pad, set the power mode to Balanced, consider a -100mV ThrottleStop undervolt	CPU 偏熱：抬高機身或加散熱墊、電源模式設為平衡、可考慮 ThrottleStop 降壓 -100mV
+GPU often hits the thermal wall: clean the fans, or lower the power limit 5-10% in MSI Afterburner for steadier clocks	GPU 經常撞溫度牆：清潔風扇，或在 MSI Afterburner 把功耗上限降 5~10%
+GPU is mainly power-limited (temps are fine): for more frames raise the GPU power limit in MSI Center or enable Dynamic Boost	GPU 主要受功耗限制（溫度正常）：想提高幀數可在 MSI Center 調高上限或開啟 Dynamic Boost
+VRAM near the limit: drop texture quality one step and disable high-res textures to avoid stutter or crashes from VRAM overflow	顯示記憶體接近上限：貼圖品質降一級並關閉高解析度貼圖，避免卡頓或崩潰
+  1. Nothing unusual this session - keep the current settings	  1. 本次沒有發現異常，保持現在的設定即可
+  1. Core clock peaked at {0} MHz this session with {1} GPU errors (SM / TDR)	  1. 本局最高核心頻率 {0} MHz，期間出現 {1} 條顯卡報錯（SM / TDR）
+     → do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game	     → 先做這個：Afterburner 核心頻率 -100 MHz（實際峰值約 1840）再跑一局
+     → if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)	     → 還崩就把功耗限制從 150W 降到 130W（用頻率換穩定）
+  2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now	  2. 記憶體已用 memtest_vulkan 跑過 42,140 輪 0 錯誤，暫不需要懷疑記憶體
+  3. Heat is not the cause: this session's GPU peaked at {0:0}°C, far from the thermal limit	  3. 溫度不是原因：本局 GPU 最高 {0:0}°C，離溫度牆很遠
+  4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1	  4. 若報告出現 0x887A0006 / 0x887A0005，表示裝置在此時掛死，和上面第 1 點是同一件事
+  1. Check the GPU driver version first - roll back or upgrade to the official WHQL build	  1. 先看顯卡驅動版本，回滾或升級到官方 WHQL 版本
+  2. Turn off overclocking (including the vendor OC profile) and play another game	  2. 關掉超頻（含顯卡廠商預設 OC 模式），再跑一局
+  3. Check cooling: is the GPU hitting the thermal limit, is the case intake blocked	  3. 檢查散熱：GPU 是否撞溫度牆、機殼進風是否被堵
+  4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	  4. 若報告出現 0x887A0006 / 0x887A0005，多為驅動或記憶體不穩定
+  Normal exit this time - nothing to do.	  本次為正常退出，無需處理。
+  GPU faults : {0} (TDR / SM errors)	  顯卡報錯 : {0}（TDR / SM）
+  · After a crash the app offers the next step down; keep it if two sessions stay clean	  · 崩潰後程式會建議再降一檔；連續兩局不崩就保留該檔
+  · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	  · 本局期間顯卡驅動報錯 {0} 條（TDR/SM）— 建議降低功耗限制或排查驅動
