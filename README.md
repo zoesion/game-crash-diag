@@ -98,6 +98,11 @@ A Windows 10/11 tool for people whose games die with `DXGI_ERROR_DEVICE_HUNG` (`
   temperatures on a phone while the game stays fullscreen.
 - **Crash forensics** — 0.5-second sampling, then a report with the last samples, system events, GPU fault counts,
   thermal resistance and concrete suggestions.
+- **Crash dump analysis** — reads `.mdmp`, names the exception and the module that raised it (no stack walking: no symbols).
+- **Mitigation ladder** — after a driver hang the app offers the next step down (GPU clock/power, CPU PL) and applies it
+  only when you accept.
+- **Open source (MIT)** — the client is MIT; a future cloud service would stay closed (open core). The name and logo are
+  reserved.
 - **System power** — CPU and GPU are measured; the rest is auto-calibrated from battery discharge, and the figure is
   labelled measured / calibrated / estimated (plus charge watts) so it is never mistaken for a wall-meter reading.
 
@@ -717,6 +722,22 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 ## 接口 / Status API
 
 只读状态接口（-Status）的字段与约定：[中文](docs/Status-API.md) · [English](docs/Status-API.en.md)
+## 许可 / License
+
+**开源核心 + 闭源服务（Open Core）**
+
+- **客户端代码：MIT** —— 可自由使用、修改、分发，包括商用；只要求保留版权声明（[LICENSE](LICENSE)）
+- **将来的云端分析服务：闭源** —— 如果以后加上服务器侧的推荐/LLM 分析，那部分源码不公开，客户端仍保持开源
+- **第三方组件** —— LibreHardwareMonitor（MPL-2.0），许可见 `thirdparty/lhm/LICENSE.txt`
+
+**商标**：`GameCrashDiag` 名称与图标归作者所有。MIT 只覆盖源代码，不允许用本项目名称/图标发布修改版。
+
+### 为什么开源
+
+这个程序会读 MSR 寄存器、改注册表、装提权助手、结束进程 —— 这些都是"高权限操作"。**开源是唯一能让用户自己确认"它没干别的"的方式**，比任何承诺都可信。
+
+另外：闭源在 C# 桌面程序上保护不了什么（反编译十分钟），却会挡住愿意信任你的用户。所以选择 MIT，把精力放在解决问题而不是防人。
+
 ## 关键词 / Keywords
 
 **中文**：游戏崩溃诊断、DXGI_ERROR_DEVICE_HUNG、0x887A0006、0x887A0005、显卡驱动 TDR、nvlddmkm、游戏闪退、
