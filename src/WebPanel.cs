@@ -292,7 +292,7 @@ canvas{display:block;width:100%!important;max-width:100%}
 <div class=""row""><div class=""k"">" + I18n.L("热阻（上一局）", "Thermal resistance (last session)") + @"</div><div class=""v2"" id=""tr"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("CPU 推荐", "CPU recommendation") + @"</div><div class=""v2"" id=""rc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("最近崩溃（7 天）", "Recent crashes (7 days)") + @"</div><div class=""v2"" id=""cr"">--</div></div>
-<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:6px"">" + I18n.L("最近 2 分钟 · 每 2 秒刷新", "Last 2 min · refresh 2 s") + @"  ·  <span style=""color:#56d6b2"">● " + I18n.L("GPU 温度", "GPU temp") + @"</span>   <span style=""color:#9a82dc"">● " + I18n.L("CPU 温度", "CPU temp") + @"</span></div>
+<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:6px"">" + I18n.L("最近 20 秒 · 每 0.5 秒刷新", "Last 20 s · refresh 0.5 s") + @"  ·  <span style=""color:#56d6b2"">● " + I18n.L("GPU 温度", "GPU temp") + @"</span>   <span style=""color:#9a82dc"">● " + I18n.L("CPU 温度", "CPU temp") + @"</span></div>
 <canvas id=""hc"" height=""110"" style=""width:100%;height:110px""></canvas></div>
 <div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:4px"">" + I18n.L("最近 5 次崩溃", "Last 5 crashes") + @"</div><div id=""cl"" style=""font-size:13px;color:#c8c8d4"">--</div></div>
 <div class=""foot""><span id=""upd"">--</span><span>" + I18n.L("只读页面 · 局域网", "Read-only · LAN") + @"</span></div>
@@ -365,7 +365,10 @@ function drawHistory(h){
   for(const [idx,color] of [[1,'#56d6b2'],[2,'#9a82dc']]){
     const i=h.length-1; ctx.beginPath(); ctx.arc(x(i),y(h[i][idx]),3.2,0,Math.PI*2); ctx.fillStyle=color; ctx.fill();
   }
-  ctx.fillStyle='#8b8b9c'; ctx.font='11px sans-serif';
+  ctx.font='11px sans-serif';
+  ctx.fillStyle='#56d6b2'; ctx.fillText(Math.round(h[h.length-1][1])+'°', w-30, y(h[h.length-1][1])-6);
+  ctx.fillStyle='#9a82dc'; ctx.fillText(Math.round(h[h.length-1][2])+'°', w-30, y(h[h.length-1][2])-6);
+  ctx.fillStyle='#8b8b9c';
   ctx.fillText(max+'°',4,12); ctx.fillText(min+'°',4,hh-4);
 }
 function renderCrashes(list){
@@ -373,7 +376,7 @@ function renderCrashes(list){
   if(!list||!list.length){ el.textContent='" + I18n.L("7 天内没有崩溃", "no crashes in 7 days") + @"'; return; }
   el.innerHTML=list.map(c=>'<div style=""padding:3px 0;border-bottom:1px solid #2a2a33""><span style=""color:#e85c5c"">✕</span> '+c.t+'  <span style=""color:#8b8b9c"">'+c.f+'</span></div>').join('');
 }
-tick();setInterval(tick,2000);
+tick();setInterval(tick,500);
 </script></body></html>";
         return page;
     }
