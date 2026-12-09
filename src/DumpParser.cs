@@ -6,6 +6,14 @@ using System.Text;
 
 // 解析 Windows 用户态 minidump（.mdmp），取出：异常代码、异常地址、所属模块+偏移。
 // 不做栈回溯（没有符号表做了也是错的），但"哪个模块崩的、崩在什么异常"已经足够定位。
+public sealed class ModuleInfo
+{
+    public ulong Base;
+    public uint Size;
+    public string Name = "";
+    public string Version = "";
+}
+
 public static class DumpParser
 {
     public sealed class Result
@@ -20,10 +28,11 @@ public static class DumpParser
         public string Module = "";
         public ulong ModuleOffset;
         public string ModulePath = "";
+        public string ModuleVersion = "";
         public List<string> ModuleList = new List<string>();
         public DateTime DumpTime = DateTime.MinValue;
         public long SizeBytes;
-        internal List<KeyValuePair<ulong, KeyValuePair<uint, string>>> _modules;
+        internal List<ModuleInfo> _modules;
     }
 
     private const uint ExceptionStream = 6;
@@ -146,6 +155,8 @@ public static class DumpParser
 
         if (r.ModulePath.Length > 0)
             sb.AppendLine(I18n.L("模块路径 : ", "Module path: ") + r.ModulePath);
+        if (r.ModuleVersion.Length > 0)
+            sb.AppendLine(I18n.L("模块版本 : ", "Module ver.: ") + r.ModuleVersion);
 
         if (r.Error.Length > 0)
         {
@@ -203,7 +214,7 @@ public static class DumpParser
         long save = fs.Position;
         fs.Seek(rva, SeekOrigin.Begin);
         uint count = br.ReadUInt32();
-        var list = new List<KeyValuePair<ulong, KeyValuePair<uint, string>>>();
+        var list = new List<ModuleInfo>();
         for (uint i = 0; i < count && i < 2000; i++)
         {
             long here = fs.Position;
@@ -213,14 +224,20 @@ public static class DumpParser
             br.ReadUInt32();                 // checksum
             br.ReadUInt32();                 // timestamp
             uint nameRva = br.ReadUInt32();
+            // VersionInfo 在模块记录偏移 24，dwFileVersionMS/LS 在 32/36
+            uint ms = 0, ls = 0;
+            try { fs.Seek(here + 32, SeekOrigin.Begin); ms = br.ReadUInt32(); ls = br.ReadUInt32(); } catch { }
             fs.Seek(here + 108, SeekOrigin.Begin);
             string name = ReadString(fs, br, nameRva);
-            list.Add(new KeyValuePair<ulong, KeyValuePair<uint, string>>(baseAddr, new KeyValuePair<uint, string>(size, name)));
+            string ver = ms == 0 && ls == 0 ? "" :
+                string.Format("{0}.{1}.{2}.{3}", (ms >> 16) & 0xFFFF, ms & 0xFFFF, (ls >> 16) & 0xFFFF, ls & 0xFFFF);
+            var info = new ModuleInfo { Base = baseAddr, Size = size, Name = name, Version = ver };
+            list.Add(info);
             if (list.Count == 1) r.ProcessName = Path.GetFileNameWithoutExtension(name);
         }
         fs.Seek(save, SeekOrigin.Begin);
         r._modules = list;
-        foreach (var m in list) r.ModuleList.Add(Path.GetFileName(m.Value.Value));
+        foreach (var m in list) r.ModuleList.Add(Path.GetFileName(m.Name));
     }
 
     private static string ReadString(FileStream fs, BinaryReader br, uint rva)
@@ -238,16 +255,15 @@ public static class DumpParser
     private static void Locate(ulong addr, Result r)
     {
         if (r._modules == null) return;
-        foreach (var m in r._modules)
+        foreach (ModuleInfo m in r._modules)
         {
-            ulong start = m.Key;
-            uint size = m.Value.Key;
-            if (size == 0) continue;
-            if (addr >= start && addr < start + size)
+            if (m.Size == 0) continue;
+            if (addr >= m.Base && addr < m.Base + m.Size)
             {
-                r.Module = Path.GetFileName(m.Value.Value);
-                r.ModulePath = m.Value.Value;
-                r.ModuleOffset = addr - start;
+                r.Module = Path.GetFileName(m.Name);
+                r.ModulePath = m.Name;
+                r.ModuleVersion = m.Version;
+                r.ModuleOffset = addr - m.Base;
                 return;
             }
         }
