@@ -287,7 +287,7 @@ body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe 
 <div class=""row""><div class=""k"">" + I18n.L("热阻（上一局）", "Thermal resistance (last session)") + @"</div><div class=""v2"" id=""tr"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("CPU 推荐", "CPU recommendation") + @"</div><div class=""v2"" id=""rc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("最近崩溃（7 天）", "Recent crashes (7 days)") + @"</div><div class=""v2"" id=""cr"">--</div></div>
-<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:6px"">" + I18n.L("最近 2 分钟", "Last 2 minutes") + @"  ·  " + I18n.L("GPU 温度", "GPU temp") + @" / " + I18n.L("CPU 温度", "CPU temp") + @"</div>
+<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:6px"">" + I18n.L("最近 2 分钟", "Last 2 minutes") + @"  ·  <span style=""color:#56d6b2"">● " + I18n.L("GPU 温度", "GPU temp") + @"</span>   <span style=""color:#9a82dc"">● " + I18n.L("CPU 温度", "CPU temp") + @"</span></div>
 <canvas id=""hc"" height=""110"" style=""width:100%;height:110px""></canvas></div>
 <div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:4px"">" + I18n.L("最近 5 次崩溃", "Last 5 crashes") + @"</div><div id=""cl"" style=""font-size:13px;color:#c8c8d4"">--</div></div>
 <div class=""foot""><span id=""upd"">--</span><span>" + I18n.L("只读页面 · 局域网", "Read-only · LAN") + @"</span></div>
