@@ -1,0 +1,27 @@
+0x887A0006|DXGI_ERROR_DEVICE_HUNG|Die GPU reagiert nicht mehr auf Renderbefehle|Instabiler Übertaktung, Treiberfehler, Fehler der Recheneinheit|Übertaktung entfernen; Treiber aktualisieren/zurückrollen; Leistungslimit senken; HAGS aus
+0x887A0005|DXGI_ERROR_DEVICE_REMOVED|GPU-Gerät wurde entfernt oder zurückgesetzt (meist nach einem Hänger)|Treiberabsturz, GPU-Aussetzer, zu wenig Strom|nvlddmkm-Ereignisse prüfen; Strom und Temperaturen prüfen; Treiber mit DDU sauber neu installieren
+0x887A0007|DXGI_ERROR_DEVICE_RESET|GPU-Gerät wurde zurückgesetzt|TDR-Zeitüberschreitung oder Treiberfehler|TdrDelay erhöhen; Stabilität testen; Treiber aktualisieren
+0x887A0020|DXGI_ERROR_DRIVER_INTERNAL_ERROR|Interner Treiberfehler|Treiberfehler oder OS-Inkompatibilität|Auf den vom Spiel empfohlenen Treiber aktualisieren; Windows-Updates prüfen
+0x887A0004|DXGI_ERROR_UNSUPPORTED|Angeforderte DXGI-Funktion wird nicht unterstützt|Treiber zu alt oder GPU ohne diese Funktion|Treiber aktualisieren; DirectX-12-Unterstützung prüfen
+0x887A0001|DXGI_ERROR_INVALID_CALL|Ungültiger DXGI-Aufruf von Spiel oder Treiber|Spielfehler, Mod-Konflikt, Treiberfehler|Spieldateien prüfen; Mods entfernen
+0xC0000005|ACCESS_VIOLATION|Zugriff auf ungültigen Speicher (häufigster Absturz)|Spielfehler, instabiler RAM, Treiber außerhalb der Grenzen, injizierte DLL|Overlays und Mods deaktivieren; Speichertest; Spieldateien prüfen
+0xC0000409|STACK_BUFFER_OVERRUN|Stapelüberlauf oder Sicherheitsprüfung fehlgeschlagen|Anti-Cheat-Konflikt, injizierte DLL, defekte Systemkomponente|Injectoren entfernen; Spieldateien prüfen
+0xC0000374|HEAP_CORRUPTION|Heap-Speicher beschädigt|Defekter RAM, Fremd-DLL, Treiber außerhalb der Grenzen|Speichertest; sauberer Start zur Eingrenzung
+0x8007000E|E_OUTOFMEMORY|Zu wenig VRAM oder RAM|Texturen zu hoch, VRAM-Leck, Hintergrundprogramme|Texturqualität senken; Hintergrundprogramme schließen; Auslagerungsdatei vergrößern
+0xC000001D|ILLEGAL_INSTRUCTION|Ungültige CPU-Anweisung ausgeführt|Instabile CPU (Übertaktung/Undervolting), beschädigte Datei|BIOS-Standard laden; CPU-Übertaktung entfernen
+0x00000116|VIDEO_TDR_FAILURE|GPU-Treiber hat das Zeitlimit überschritten; System setzte die GPU zurück|Übertaktung, Treiberfehler, Strom/Temperatur, Hardware|Übertaktung entfernen; Leistungslimit senken; Treiber aktualisieren; Kühlung prüfen
+0x00000117|VIDEO_TDR_TIMEOUT_DETECTED|GPU-Treiber antwortete nicht rechtzeitig|Wie oben|Wie oben
+0x0000003B|SYSTEM_SERVICE_EXCEPTION|Ausnahme in einem Systemdienst|Treiberkonflikt oder Speicherproblem|Sauberer Start; Treiber aktualisieren
+0x0000001A|MEMORY_MANAGEMENT|Fehler der Speicherverwaltung|Defekter RAM oder instabile Übertaktung|Speichertest; Standardtaktraten wiederherstellen
+0x00000124|WHEA_UNCORRECTABLE_ERROR|Nicht korrigierbarer Hardwarefehler|CPU/RAM/Mainboard oder instabile Übertaktung|Standardwerte laden; Kühlung und Strom prüfen; ggf. RMA
+0x0000009F|DRIVER_POWER_STATE_FAILURE|Treiber konnte den Energiezustand nicht wechseln|Treiberfehler, Konflikt Ruhezustand/Aufwachen|Treiber aktualisieren; Schnellstart deaktivieren
+0x00000101|CLOCK_WATCHDOG_TIMEOUT|Ein CPU-Kern reagiert nicht mehr|Instabile Übertaktung/Undervolting, zu wenig Kühlung|Standardwerte laden; Kühlung verbessern
+0x0000007E|SYSTEM_THREAD_EXCEPTION_NOT_HANDLED|Unbehandelte Ausnahme in einem Systemthread|Treiberfehler oder Speicherproblem|Treiber aktualisieren; Speichertest
+nvlddmkm-13|NVIDIA driver: global graphics processor exception|NVIDIA-Treiber: globale Ausnahme der Grafikverarbeitung|GPU-Recheneinheiten meldeten Fehler|Übertaktung entfernen; Takt/Leistungslimit senken; Kühlung verbessern
+nvlddmkm-14|NVIDIA driver: memory access fault|NVIDIA-Treiber: Speicherzugriffsfehler|VRAM-Lese-/Schreibfehler|VRAM-Übertaktung entfernen; Leistung senken; Kühlung prüfen
+nvlddmkm-153|NVIDIA driver: engine reset|NVIDIA-Treiber: Engine-Reset|Interne Treiber-Engine wurde zurückgesetzt|Treiber aktualisieren; auf Wiederholung achten
+nvlddmkm-4101|NVIDIA driver stopped responding and recovered|NVIDIA-Treiber reagierte nicht und erholte sich|Kurzer GPU-Hänger, Treiber hat sich erholt (TDR)|Übertaktung entfernen; TdrDelay erhöhen; Treiber aktualisieren
+livekernel-141|LiveKernelEvent 141: GPU hardware error|LiveKernelEvent 141: GPU-Hardwarefehler|System protokollierte einen Hardwarefehler der GPU|Leistungslimit senken; Übertaktung entfernen; Netzteil prüfen
+livekernel-117|LiveKernelEvent 117: display driver timeout|LiveKernelEvent 117: Zeitüberschreitung des Anzeigetreibers|Gleiche TDR-Familie|Wie oben
+livekernel-1a1|LiveKernelEvent 1a1: memory management fault|LiveKernelEvent 1a1: Fehler der Speicherverwaltung|Speichersubsystem meldete einen Fehler|Speichertest; Standardtaktraten wiederherstellen
+event-41|Kernel-Power 41: system shut down unexpectedly|Kernel-Power 41: System wurde unerwartet heruntergefahren|Plötzlicher Stromausfall, Hänger oder Neustart nach Bugcheck|Stromversorgung prüfen; Auto-Neustart deaktivieren, um den Dump zu sichern

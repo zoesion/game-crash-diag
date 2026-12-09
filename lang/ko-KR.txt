@@ -184,3 +184,17 @@ measured	실측
 calibrated	보정됨
 estimated	추정
 charge	충전
+Meaning: 	의미: 
+Common causes: 	흔한 원인: 
+Advice: 	권장 조치: 
+  Cause: 	  원인: 
+  Advice: 	  권장 조치: 
+Copy report	보고서 복사
+Copied	복사됨
+Fix DirectX	DirectX 복구
+    Meaning: 	    의미: 
+    Common causes: 	    흔한 원인: 
+    Advice: 	    권장 조치: 
+=== Error code table (	=== 오류 코드 표 (
+ entries) ===	 항목) ===
+  (no known error codes in the report)	  (보고서에 알려진 코드 없음)

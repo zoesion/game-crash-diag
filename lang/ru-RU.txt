@@ -259,3 +259,17 @@ measured	измерено
 calibrated	калибровано
 estimated	оценка
 charge	зарядка
+Meaning: 	Значение: 
+Common causes: 	Частые причины: 
+Advice: 	Рекомендация: 
+  Cause: 	  Причина: 
+  Advice: 	  Рекомендация: 
+Copy report	Копировать отчёт
+Copied	Скопировано
+Fix DirectX	Исправить DirectX
+    Meaning: 	    Значение: 
+    Common causes: 	    Частые причины: 
+    Advice: 	    Рекомендация: 
+=== Error code table (	=== Таблица кодов ошибок (
+ entries) ===	 записей) ===
+  (no known error codes in the report)	  (в отчёте нет известных кодов ошибок)

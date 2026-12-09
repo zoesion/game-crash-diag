@@ -1,0 +1,27 @@
+0x887A0006|DXGI_ERROR_DEVICE_HUNG|GPU が描画命令への応答を停止しました|不安定なオーバークロック、ドライバの不具合、演算ユニットの異常|OC を解除、ドライバを更新/ロールバック、電力上限を下げる、HAGS を無効化
+0x887A0005|DXGI_ERROR_DEVICE_REMOVED|GPU デバイスが取り外しまたはリセットされました（通常はハング後）|ドライバのクラッシュ、GPU の脱落、電力不足|nvlddmkm のイベントを確認、電力と温度を確認、DDU でクリーン再インストール
+0x887A0007|DXGI_ERROR_DEVICE_RESET|GPU デバイスがリセットされました|TDR タイムアウトまたはドライバの不具合|TdrDelay を延ばす、安定性を確認、ドライバを更新
+0x887A0020|DXGI_ERROR_DRIVER_INTERNAL_ERROR|ドライバの内部エラー|ドライバの不具合または OS との不一致|ゲーム推奨のドライバに更新、Windows Update を確認
+0x887A0004|DXGI_ERROR_UNSUPPORTED|要求された DXGI 機能が未対応です|ドライバが古い、または GPU が非対応|ドライバを更新、DirectX 12 対応を確認
+0x887A0001|DXGI_ERROR_INVALID_CALL|ゲームまたはドライバからの不正な DXGI 呼び出し|ゲームの不具合、MOD の競合、ドライバの不具合|ゲームファイルを検証、MOD を削除
+0xC0000005|ACCESS_VIOLATION|不正なメモリにアクセスしました（最も多いクラッシュ）|ゲームの不具合、RAM 不安定、ドライバの範囲外アクセス、注入 DLL|オーバーレイと MOD を無効化、メモリテスト、ゲームファイルを検証
+0xC0000409|STACK_BUFFER_OVERRUN|スタックオーバーフローまたはセキュリティチェック失敗|アンチチートとの競合、注入 DLL、システムコンポーネントの破損|インジェクタを削除、ゲームファイルを検証
+0xC0000374|HEAP_CORRUPTION|ヒープメモリが破損しました|RAM の不良、サードパーティ DLL、ドライバの範囲外アクセス|メモリテスト、クリーン起動で切り分け
+0x8007000E|E_OUTOFMEMORY|VRAM または RAM が不足しました|テクスチャ設定が高すぎる、VRAM リーク、常駐アプリ|テクスチャ品質を下げる、常駐アプリを閉じる、ページファイルを増やす
+0xC000001D|ILLEGAL_INSTRUCTION|不正な CPU 命令を実行しました|CPU が不安定（OC/undervolt）、バイナリ破損|BIOS を既定値に、CPU の OC を解除
+0x00000116|VIDEO_TDR_FAILURE|GPU ドライバがタイムアウトし、システムが GPU をリセット|OC、ドライバの不具合、電力/温度、ハードウェア|OC を解除、電力上限を下げる、ドライバを更新、冷却を確認
+0x00000117|VIDEO_TDR_TIMEOUT_DETECTED|GPU ドライバが制限時間内に応答しませんでした|上記と同じ|上記と同じ
+0x0000003B|SYSTEM_SERVICE_EXCEPTION|システムサービスで例外が発生|ドライバの競合またはメモリの問題|クリーン起動、ドライバを更新
+0x0000001A|MEMORY_MANAGEMENT|メモリ管理の失敗|RAM の不良または不安定な OC|メモリテスト、既定のクロックに戻す
+0x00000124|WHEA_UNCORRECTABLE_ERROR|修正不可能なハードウェアエラー|CPU/RAM/マザーボード、または不安定な OC|既定値に戻す、冷却と電源を確認、再発時は修理
+0x0000009F|DRIVER_POWER_STATE_FAILURE|ドライバが電源状態を遷移できませんでした|ドライバの不具合、スリープ/復帰の競合|ドライバを更新、高速スタートアップを無効化
+0x00000101|CLOCK_WATCHDOG_TIMEOUT|CPU コアが応答を停止しました|OC/undervolt が不安定、冷却不足|既定値に戻す、冷却を改善
+0x0000007E|SYSTEM_THREAD_EXCEPTION_NOT_HANDLED|システムスレッドで未処理の例外|ドライバの不具合またはメモリの問題|ドライバを更新、メモリテスト
+nvlddmkm-13|NVIDIA driver: global graphics processor exception|NVIDIA ドライバ: グラフィックスプロセッサのグローバル例外|GPU の演算ユニットがエラーを報告|OC を解除、クロック/電力上限を下げる、冷却を改善
+nvlddmkm-14|NVIDIA driver: memory access fault|NVIDIA ドライバ: メモリアクセス違反|VRAM の読み書きエラー|VRAM の OC を解除、電力を下げる、冷却を確認
+nvlddmkm-153|NVIDIA driver: engine reset|NVIDIA ドライバ: エンジンのリセット|ドライバ内部のエンジンがリセットされました|ドライバを更新、再発を監視
+nvlddmkm-4101|NVIDIA driver stopped responding and recovered|NVIDIA ドライバが応答を停止し復旧しました|短時間の GPU ハング、ドライバが復旧（TDR）|OC を解除、TdrDelay を延ばす、ドライバを更新
+livekernel-141|LiveKernelEvent 141: GPU hardware error|LiveKernelEvent 141: GPU のハードウェアエラー|システムが GPU のハードウェア障害を記録|電力上限を下げる、OC を解除、AC アダプタを確認
+livekernel-117|LiveKernelEvent 117: display driver timeout|LiveKernelEvent 117: ディスプレイドライバのタイムアウト|同じ TDR 系|上記と同じ
+livekernel-1a1|LiveKernelEvent 1a1: memory management fault|LiveKernelEvent 1a1: メモリ管理の障害|メモリサブシステムがエラーを報告|メモリテスト、既定のクロックに戻す
+event-41|Kernel-Power 41: system shut down unexpectedly|Kernel-Power 41: システムが予期せず電源断|突然の電力喪失、ハング、バグチェック後の再起動|電源を確認、ダンプを残すため自動再起動を無効化

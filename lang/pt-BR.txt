@@ -185,3 +185,17 @@ measured	medido
 calibrated	calibrado
 estimated	estimado
 charge	carga
+Meaning: 	Significado: 
+Common causes: 	Causas comuns: 
+Advice: 	Recomendação: 
+  Cause: 	  Causa: 
+  Advice: 	  Recomendação: 
+Copy report	Copiar relatório
+Copied	Copiado
+Fix DirectX	Reparar DirectX
+    Meaning: 	    Significado: 
+    Common causes: 	    Causas comuns: 
+    Advice: 	    Recomendação: 
+=== Error code table (	=== Tabela de códigos de erro (
+ entries) ===	 entradas) ===
+  (no known error codes in the report)	  (nenhum código conhecido no relatório)

@@ -22,7 +22,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.85";
+    public const string AppVersion = "v7.86.0";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -1608,7 +1608,7 @@ public sealed class MainForm : Form
 
     private void LoadRules()
     {
-        _lblVer.Text = "v7.85  " + I18n.T("DataDir", "数据目录") + ": " + _root;
+        _lblVer.Text = AppVersion + "  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
         _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
         _nvmlReady = false;
@@ -2636,7 +2636,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.85 (C#)";
+        d.Version = "v7.86.0 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

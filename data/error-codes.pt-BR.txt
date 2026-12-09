@@ -1,0 +1,27 @@
+0x887A0006|DXGI_ERROR_DEVICE_HUNG|A GPU parou de responder aos comandos de renderização|Overclock instável, bug do driver, falha da unidade de cálculo|Remover overclock; atualizar/reverter driver; baixar limite de potência; desativar HAGS
+0x887A0005|DXGI_ERROR_DEVICE_REMOVED|O dispositivo GPU foi removido ou reiniciado (geralmente após travamento)|Crash do driver, perda da GPU, energia insuficiente|Ver eventos nvlddmkm; checar energia e temperaturas; reinstalar driver com DDU
+0x887A0007|DXGI_ERROR_DEVICE_RESET|O dispositivo GPU foi reiniciado|Timeout de TDR ou falha do driver|Aumentar TdrDelay; testar estabilidade; atualizar driver
+0x887A0020|DXGI_ERROR_DRIVER_INTERNAL_ERROR|Erro interno do driver|Bug do driver ou incompatibilidade com o sistema|Atualizar para o driver recomendado pelo jogo; verificar Windows Update
+0x887A0004|DXGI_ERROR_UNSUPPORTED|O recurso DXGI solicitado não é suportado|Driver antigo ou GPU sem o recurso|Atualizar driver; verificar suporte a DirectX 12
+0x887A0001|DXGI_ERROR_INVALID_CALL|Chamada DXGI inválida do jogo ou do driver|Bug do jogo, conflito de mods, falha do driver|Verificar arquivos do jogo; remover mods
+0xC0000005|ACCESS_VIOLATION|Acesso a memória inválida (crash mais comum)|Bug do jogo, RAM instável, driver fora dos limites, DLL injetada|Desativar overlays e mods; testar memória; verificar arquivos do jogo
+0xC0000409|STACK_BUFFER_OVERRUN|Estouro de pilha ou falha na verificação de segurança|Conflito com anti-cheat, DLL injetada, componente do sistema corrompido|Remover injetores; verificar arquivos do jogo
+0xC0000374|HEAP_CORRUPTION|Heap de memória corrompido|RAM defeituosa, DLL de terceiros, driver fora dos limites|Testar memória; inicialização limpa para isolar
+0x8007000E|E_OUTOFMEMORY|Sem VRAM ou RAM suficiente|Texturas muito altas, vazamento de VRAM, apps em segundo plano|Baixar qualidade das texturas; fechar apps; aumentar arquivo de paginação
+0xC000001D|ILLEGAL_INSTRUCTION|Instrução de CPU inválida executada|CPU instável (overclock/undervolt), binário corrompido|Carregar padrões da BIOS; remover overclock da CPU
+0x00000116|VIDEO_TDR_FAILURE|O driver GPU estourou o tempo; o sistema reiniciou a GPU|Overclock, bug do driver, energia/temperatura, hardware|Remover overclock; baixar limite; atualizar driver; verificar refrigeração
+0x00000117|VIDEO_TDR_TIMEOUT_DETECTED|O driver GPU não respondeu no tempo|Igual acima|Igual acima
+0x0000003B|SYSTEM_SERVICE_EXCEPTION|Exceção em um serviço do sistema|Conflito de drivers ou problema de memória|Inicialização limpa; atualizar drivers
+0x0000001A|MEMORY_MANAGEMENT|Falha no gerenciamento de memória|RAM defeituosa ou overclock instável|Testar memória; restaurar frequências padrão
+0x00000124|WHEA_UNCORRECTABLE_ERROR|Erro de hardware não corrigível|CPU/RAM/placa ou overclock instável|Restaurar padrões; verificar refrigeração e energia; RMA se persistir
+0x0000009F|DRIVER_POWER_STATE_FAILURE|O driver não conseguiu mudar o estado de energia|Bug do driver, conflito suspender/retomar|Atualizar drivers; desativar inicialização rápida
+0x00000101|CLOCK_WATCHDOG_TIMEOUT|Um núcleo da CPU parou de responder|Overclock/undervolt instável, refrigeração insuficiente|Restaurar padrões; melhorar refrigeração
+0x0000007E|SYSTEM_THREAD_EXCEPTION_NOT_HANDLED|Exceção não tratada em um thread do sistema|Bug do driver ou problema de memória|Atualizar drivers; testar memória
+nvlddmkm-13|NVIDIA driver: global graphics processor exception|Driver NVIDIA: exceção global do processador gráfico|Unidades de cálculo da GPU reportaram erros|Remover overclock; baixar frequência/limite; melhorar refrigeração
+nvlddmkm-14|NVIDIA driver: memory access fault|Driver NVIDIA: falha de acesso à memória|Erro de leitura/escrita da VRAM|Remover overclock da VRAM; baixar potência; verificar refrigeração
+nvlddmkm-153|NVIDIA driver: engine reset|Driver NVIDIA: reset do motor|O motor interno do driver foi reiniciado|Atualizar driver; observar recorrência
+nvlddmkm-4101|NVIDIA driver stopped responding and recovered|Driver NVIDIA parou de responder e se recuperou|Travamento curto da GPU, driver se recuperou (TDR)|Remover overclock; aumentar TdrDelay; atualizar driver
+livekernel-141|LiveKernelEvent 141: GPU hardware error|LiveKernelEvent 141: erro de hardware da GPU|O sistema registrou falha de hardware da GPU|Baixar limite de potência; remover overclock; verificar o adaptador de energia
+livekernel-117|LiveKernelEvent 117: display driver timeout|LiveKernelEvent 117: timeout do driver de vídeo|Mesma família TDR|Igual acima
+livekernel-1a1|LiveKernelEvent 1a1: memory management fault|LiveKernelEvent 1a1: falha de gerenciamento de memória|O subsistema de memória reportou um erro|Testar memória; restaurar frequências padrão
+event-41|Kernel-Power 41: system shut down unexpectedly|Kernel-Power 41: o sistema desligou inesperadamente|Queda de energia, travamento ou reinício após bugcheck|Verificar a fonte; desativar reinício automático para preservar o dump

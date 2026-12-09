@@ -184,3 +184,17 @@ measured	実測
 calibrated	校正済み
 estimated	推定
 charge	充電
+Meaning: 	意味: 
+Common causes: 	よくある原因: 
+Advice: 	対処: 
+  Cause: 	  原因: 
+  Advice: 	  対処: 
+Copy report	レポートをコピー
+Copied	コピーしました
+Fix DirectX	DirectX を修復
+    Meaning: 	    意味: 
+    Common causes: 	    よくある原因: 
+    Advice: 	    対処: 
+=== Error code table (	=== エラーコード表（
+ entries) ===	 件）===
+  (no known error codes in the report)	  （レポートに既知のコードなし）

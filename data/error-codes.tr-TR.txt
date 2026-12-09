@@ -1,0 +1,27 @@
+0x887A0006|DXGI_ERROR_DEVICE_HUNG|GPU render komutlarına yanıt vermeyi durdurdu|Kararsız hız aşırtma, sürücü hatası, hesaplama birimi arızası|Hız aşırtmayı kaldır; sürücüyü güncelle/geri al; güç limitini düşür; HAGS kapat
+0x887A0005|DXGI_ERROR_DEVICE_REMOVED|GPU aygıtı kaldırıldı veya sıfırlandı (genelde donma sonrası)|Sürücü çökmesi, GPU kaybı, yetersiz güç|nvlddmkm olaylarını kontrol et; güç ve sıcaklıkları incele; sürücüyü DDU ile temiz kur
+0x887A0007|DXGI_ERROR_DEVICE_RESET|GPU aygıtı sıfırlandı|TDR zaman aşımı veya sürücü arızası|TdrDelay artır; kararlılığı test et; sürücüyü güncelle
+0x887A0020|DXGI_ERROR_DRIVER_INTERNAL_ERROR|Sürücü iç hatası|Sürücü hatası veya işletim sistemi uyumsuzluğu|Oyunun önerdiği sürücüye güncelle; Windows güncellemelerini kontrol et
+0x887A0004|DXGI_ERROR_UNSUPPORTED|İstenen DXGI özelliği desteklenmiyor|Sürücü eski veya GPU bu özelliğe sahip değil|Sürücüyü güncelle; DirectX 12 desteğini doğrula
+0x887A0001|DXGI_ERROR_INVALID_CALL|Oyun veya sürücüden geçersiz DXGI çağrısı|Oyun hatası, mod çakışması, sürücü arızası|Oyun dosyalarını doğrula; modları kaldır
+0xC0000005|ACCESS_VIOLATION|Geçersiz belleğe erişildi (en sık çökme)|Oyun hatası, kararsız RAM, sürücü taşması, enjekte DLL|Kaplamaları ve modları kapat; bellek testi; oyun dosyalarını doğrula
+0xC0000409|STACK_BUFFER_OVERRUN|Yığın taşması veya güvenlik kontrolü hatası|Anti-cheat çakışması, enjekte DLL, bozuk sistem bileşeni|Enjektörleri kaldır; oyun dosyalarını doğrula
+0xC0000374|HEAP_CORRUPTION|Yığın belleği bozuldu|Arızalı RAM, üçüncü taraf DLL, sürücü taşması|Bellek testi; temiz önyükleme ile ayır
+0x8007000E|E_OUTOFMEMORY|Yeterli VRAM veya RAM yok|Doku ayarları çok yüksek, VRAM sızıntısı, arka plan uygulamaları|Doku kalitesini düşür; arka plan uygulamalarını kapat; sayfa dosyasını büyüt
+0xC000001D|ILLEGAL_INSTRUCTION|Geçersiz CPU komutu çalıştırıldı|Kararsız CPU (hız aşırtma/undervolt), bozuk dosya|BIOS varsayılanlarını yükle; CPU hız aşırtmayı kaldır
+0x00000116|VIDEO_TDR_FAILURE|GPU sürücüsü zaman aşımına uğradı; sistem GPU'yu sıfırladı|Hız aşırtma, sürücü hatası, güç/sıcaklık, donanım|Hız aşırtmayı kaldır; güç limitini düşür; sürücüyü güncelle; soğutmayı kontrol et
+0x00000117|VIDEO_TDR_TIMEOUT_DETECTED|GPU sürücüsü zamanında yanıt vermedi|Yukarıdaki gibi|Yukarıdaki gibi
+0x0000003B|SYSTEM_SERVICE_EXCEPTION|Sistem hizmetinde özel durum|Sürücü çakışması veya bellek sorunu|Temiz önyükleme; sürücüleri güncelle
+0x0000001A|MEMORY_MANAGEMENT|Bellek yönetimi hatası|Arızalı RAM veya kararsız hız aşırtma|Bellek testi; varsayılan hızlara dön
+0x00000124|WHEA_UNCORRECTABLE_ERROR|Düzeltilemeyen donanım hatası|CPU/RAM/anakart veya kararsız hız aşırtma|Varsayılanlara dön; soğutma ve gücü kontrol et; gerekirse servis
+0x0000009F|DRIVER_POWER_STATE_FAILURE|Sürücü güç durumunu değiştiremedi|Sürücü hatası, uyku/uyanma çakışması|Sürücüleri güncelle; hızlı başlatmayı kapat
+0x00000101|CLOCK_WATCHDOG_TIMEOUT|Bir CPU çekirdeği yanıt vermeyi durdurdu|Kararsız hız aşırtma/undervolt, yetersiz soğutma|Varsayılanlara dön; soğutmayı iyileştir
+0x0000007E|SYSTEM_THREAD_EXCEPTION_NOT_HANDLED|Sistem iş parçacığında işlenmeyen özel durum|Sürücü hatası veya bellek sorunu|Sürücüleri güncelle; bellek testi
+nvlddmkm-13|NVIDIA driver: global graphics processor exception|NVIDIA sürücüsü: genel grafik işlemci istisnası|GPU hesaplama birimleri hata bildirdi|Hız aşırtmayı kaldır; hız/güç limitini düşür; soğutmayı iyileştir
+nvlddmkm-14|NVIDIA driver: memory access fault|NVIDIA sürücüsü: bellek erişim hatası|VRAM okuma/yazma hatası|VRAM hız aşırtmayı kaldır; gücü düşür; soğutmayı kontrol et
+nvlddmkm-153|NVIDIA driver: engine reset|NVIDIA sürücüsü: motor sıfırlaması|Sürücünün iç motoru sıfırlandı|Sürücüyü güncelle; tekrarını izle
+nvlddmkm-4101|NVIDIA driver stopped responding and recovered|NVIDIA sürücüsü yanıt vermeyi durdurdu ve kurtardı|Kısa GPU donması, sürücü kurtardı (TDR)|Hız aşırtmayı kaldır; TdrDelay artır; sürücüyü güncelle
+livekernel-141|LiveKernelEvent 141: GPU hardware error|LiveKernelEvent 141: GPU donanım hatası|Sistem GPU'da donanım hatası kaydetti|Güç limitini düşür; hız aşırtmayı kaldır; güç adaptörünü kontrol et
+livekernel-117|LiveKernelEvent 117: display driver timeout|LiveKernelEvent 117: görüntü sürücüsü zaman aşımı|Aynı TDR ailesi|Yukarıdaki gibi
+livekernel-1a1|LiveKernelEvent 1a1: memory management fault|LiveKernelEvent 1a1: bellek yönetimi hatası|Bellek alt sistemi hata bildirdi|Bellek testi; varsayılan hızlara dön
+event-41|Kernel-Power 41: system shut down unexpectedly|Kernel-Power 41: sistem beklenmedik şekilde kapandı|Ani güç kesintisi, donma veya bugcheck sonrası yeniden başlatma|Güç kaynağını kontrol et; dökümü korumak için otomatik yeniden başlatmayı kapat

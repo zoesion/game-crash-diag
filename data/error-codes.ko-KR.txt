@@ -1,0 +1,27 @@
+0x887A0006|DXGI_ERROR_DEVICE_HUNG|GPU가 렌더링 명령에 응답하지 않습니다|불안정한 오버클럭, 드라이버 결함, 연산 유닛 오류|오버클럭 해제; 드라이버 업데이트/롤백; 전력 제한 하향; HAGS 끄기
+0x887A0005|DXGI_ERROR_DEVICE_REMOVED|GPU 장치가 제거되거나 재설정되었습니다 (보통 멈춤 후)|드라이버 충돌, GPU 손실, 전력 부족|nvlddmkm 이벤트 확인; 전력과 온도 점검; DDU로 드라이버 재설치
+0x887A0007|DXGI_ERROR_DEVICE_RESET|GPU 장치가 재설정되었습니다|TDR 시간 초과 또는 드라이버 결함|TdrDelay 늘리기; 안정성 테스트; 드라이버 업데이트
+0x887A0020|DXGI_ERROR_DRIVER_INTERNAL_ERROR|드라이버 내부 오류|드라이버 결함 또는 OS 불일치|게임 권장 드라이버로 업데이트; Windows 업데이트 확인
+0x887A0004|DXGI_ERROR_UNSUPPORTED|요청한 DXGI 기능이 지원되지 않습니다|드라이버가 오래되었거나 GPU가 미지원|드라이버 업데이트; DirectX 12 지원 확인
+0x887A0001|DXGI_ERROR_INVALID_CALL|게임 또는 드라이버의 잘못된 DXGI 호출|게임 결함, 모드 충돌, 드라이버 결함|게임 파일 검사; 모드 제거
+0xC0000005|ACCESS_VIOLATION|잘못된 메모리에 접근했습니다 (가장 흔한 충돌)|게임 결함, 불안정한 RAM, 드라이버 범위 초과, 주입된 DLL|오버레이와 모드 끄기; 메모리 테스트; 게임 파일 검사
+0xC0000409|STACK_BUFFER_OVERRUN|스택 오버플로 또는 보안 검사 실패|안티치트 충돌, 주입된 DLL, 시스템 구성 요소 손상|인젝터 제거; 게임 파일 검사
+0xC0000374|HEAP_CORRUPTION|힙 메모리가 손상되었습니다|불량 RAM, 서드파티 DLL, 드라이버 범위 초과|메모리 테스트; 클린 부팅으로 확인
+0x8007000E|E_OUTOFMEMORY|VRAM 또는 RAM이 부족합니다|텍스처 설정 과다, VRAM 누수, 백그라운드 앱|텍스처 품질 낮추기; 백그라운드 앱 종료; 페이지 파일 늘리기
+0xC000001D|ILLEGAL_INSTRUCTION|잘못된 CPU 명령이 실행되었습니다|불안정한 CPU(오버클럭/언더볼트), 손상된 바이너리|BIOS 기본값 로드; CPU 오버클럭 해제
+0x00000116|VIDEO_TDR_FAILURE|GPU 드라이버가 시간 초과되어 시스템이 GPU를 재설정|오버클럭, 드라이버 결함, 전력/온도, 하드웨어|오버클럭 해제; 전력 제한 하향; 드라이버 업데이트; 냉각 점검
+0x00000117|VIDEO_TDR_TIMEOUT_DETECTED|GPU 드라이버가 제한 시간 내 응답하지 않았습니다|위와 동일|위와 동일
+0x0000003B|SYSTEM_SERVICE_EXCEPTION|시스템 서비스에서 예외 발생|드라이버 충돌 또는 메모리 문제|클린 부팅; 드라이버 업데이트
+0x0000001A|MEMORY_MANAGEMENT|메모리 관리 실패|불량 RAM 또는 불안정한 오버클럭|메모리 테스트; 기본 클럭 복원
+0x00000124|WHEA_UNCORRECTABLE_ERROR|수정 불가능한 하드웨어 오류|CPU/RAM/메인보드 또는 불안정한 오버클럭|기본값 복원; 냉각과 전력 점검; 반복 시 AS
+0x0000009F|DRIVER_POWER_STATE_FAILURE|드라이버가 전원 상태를 전환하지 못했습니다|드라이버 결함, 절전/복귀 충돌|드라이버 업데이트; 빠른 시작 끄기
+0x00000101|CLOCK_WATCHDOG_TIMEOUT|CPU 코어가 응답을 멈췄습니다|오버클럭/언더볼트 불안정, 냉각 부족|기본값 복원; 냉각 개선
+0x0000007E|SYSTEM_THREAD_EXCEPTION_NOT_HANDLED|시스템 스레드에서 처리되지 않은 예외|드라이버 결함 또는 메모리 문제|드라이버 업데이트; 메모리 테스트
+nvlddmkm-13|NVIDIA driver: global graphics processor exception|NVIDIA 드라이버: 그래픽 프로세서 전역 예외|GPU 연산 유닛이 오류를 보고|오버클럭 해제; 클럭/전력 제한 하향; 냉각 개선
+nvlddmkm-14|NVIDIA driver: memory access fault|NVIDIA 드라이버: 메모리 액세스 오류|VRAM 읽기/쓰기 오류|VRAM 오버클럭 해제; 전력 하향; 냉각 점검
+nvlddmkm-153|NVIDIA driver: engine reset|NVIDIA 드라이버: 엔진 재설정|드라이버 내부 엔진이 재설정되었습니다|드라이버 업데이트; 재발 여부 관찰
+nvlddmkm-4101|NVIDIA driver stopped responding and recovered|NVIDIA 드라이버가 응답하지 않다가 복구되었습니다|짧은 GPU 멈춤, 드라이버 복구(TDR)|오버클럭 해제; TdrDelay 늘리기; 드라이버 업데이트
+livekernel-141|LiveKernelEvent 141: GPU hardware error|LiveKernelEvent 141: GPU 하드웨어 오류|시스템이 GPU 하드웨어 오류를 기록|전력 제한 하향; 오버클럭 해제; 전원 어댑터 점검
+livekernel-117|LiveKernelEvent 117: display driver timeout|LiveKernelEvent 117: 디스플레이 드라이버 시간 초과|동일한 TDR 계열|위와 동일
+livekernel-1a1|LiveKernelEvent 1a1: memory management fault|LiveKernelEvent 1a1: 메모리 관리 오류|메모리 하위 시스템이 오류를 보고|메모리 테스트; 기본 클럭 복원
+event-41|Kernel-Power 41: system shut down unexpectedly|Kernel-Power 41: 시스템이 예기치 않게 종료됨|갑작스러운 전원 손실, 멈춤, 버그체크 후 재부팅|전원 점검; 덤프 보존을 위해 자동 재시작 끄기

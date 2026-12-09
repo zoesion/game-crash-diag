@@ -25,6 +25,7 @@ Copy-Item (Join-Path $appDir 'thirdparty') (Join-Path $stage 'thirdparty') -Recu
 $langDst = Join-Path $stage 'lang'
 New-Item -ItemType Directory -Force -Path $langDst | Out-Null
 Get-ChildItem (Join-Path $appDir 'lang') -Filter '*.ini' -File | Copy-Item -Destination $langDst -Force
+Get-ChildItem (Join-Path $appDir 'lang') -Filter '*.txt' -File | Copy-Item -Destination $langDst -Force
 
 # data: only the error-code tables; never ship history (user data, can be tens of MB)
 $dataDst = Join-Path $stage 'data'

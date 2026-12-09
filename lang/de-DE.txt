@@ -245,3 +245,17 @@ measured	gemessen
 calibrated	kalibriert
 estimated	geschätzt
 charge	Laden
+Meaning: 	Bedeutung: 
+Common causes: 	Häufige Ursachen: 
+Advice: 	Empfehlung: 
+  Cause: 	  Ursache: 
+  Advice: 	  Empfehlung: 
+Copy report	Bericht kopieren
+Copied	Kopiert
+Fix DirectX	DirectX reparieren
+    Meaning: 	    Bedeutung: 
+    Common causes: 	    Häufige Ursachen: 
+    Advice: 	    Empfehlung: 
+=== Error code table (	=== Fehlercode-Tabelle (
+ entries) ===	 Einträge) ===
+  (no known error codes in the report)	  (keine bekannten Codes im Bericht)

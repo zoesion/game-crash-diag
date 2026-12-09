@@ -245,3 +245,17 @@ measured	ölçüldü
 calibrated	kalibre
 estimated	tahmini
 charge	şarj
+Meaning: 	Anlam: 
+Common causes: 	Yaygın nedenler: 
+Advice: 	Öneri: 
+  Cause: 	  Neden: 
+  Advice: 	  Öneri: 
+Copy report	Raporu kopyala
+Copied	Kopyalandı
+Fix DirectX	DirectX'i onar
+    Meaning: 	    Anlam: 
+    Common causes: 	    Yaygın nedenler: 
+    Advice: 	    Öneri: 
+=== Error code table (	=== Hata kodu tablosu (
+ entries) ===	 kayıt) ===
+  (no known error codes in the report)	  (raporda bilinen kod yok)

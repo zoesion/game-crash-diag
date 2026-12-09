@@ -1,0 +1,27 @@
+0x887A0006|DXGI_ERROR_DEVICE_HUNG|Le GPU ne répond plus aux commandes de rendu|Overclock instable, bug du pilote, défaut de l'unité de calcul|Retirer l'overclock ; mettre à jour/rollback le pilote ; baisser la limite de puissance ; désactiver HAGS
+0x887A0005|DXGI_ERROR_DEVICE_REMOVED|Le périphérique GPU a été retiré ou réinitialisé (souvent après un blocage)|Crash du pilote, perte du GPU, alimentation insuffisante|Vérifier les événements nvlddmkm ; contrôler alimentation et températures ; réinstaller le pilote avec DDU
+0x887A0007|DXGI_ERROR_DEVICE_RESET|Le périphérique GPU a été réinitialisé|Délai TDR dépassé ou défaut du pilote|Augmenter TdrDelay ; tester la stabilité ; mettre à jour le pilote
+0x887A0020|DXGI_ERROR_DRIVER_INTERNAL_ERROR|Erreur interne du pilote|Bug du pilote ou incompatibilité avec l'OS|Mettre à jour vers le pilote recommandé par le jeu ; vérifier Windows Update
+0x887A0004|DXGI_ERROR_UNSUPPORTED|La fonction DXGI demandée n'est pas prise en charge|Pilote trop ancien ou GPU sans cette fonction|Mettre à jour le pilote ; vérifier la prise en charge de DirectX 12
+0x887A0001|DXGI_ERROR_INVALID_CALL|Appel DXGI invalide du jeu ou du pilote|Bug du jeu, conflit de mods, défaut du pilote|Vérifier les fichiers du jeu ; retirer les mods
+0xC0000005|ACCESS_VIOLATION|Accès à une mémoire invalide (crash le plus fréquent)|Bug du jeu, RAM instable, pilote hors limites, DLL injectée|Désactiver overlays et mods ; tester la mémoire ; vérifier les fichiers du jeu
+0xC0000409|STACK_BUFFER_OVERRUN|Débordement de pile ou échec de contrôle de sécurité|Conflit anti-triche, DLL injectée, composant système cassé|Retirer les injecteurs ; vérifier les fichiers du jeu
+0xC0000374|HEAP_CORRUPTION|Tas mémoire corrompu|RAM défectueuse, DLL tierce, pilote hors limites|Tester la mémoire ; démarrage propre pour isoler
+0x8007000E|E_OUTOFMEMORY|Mémoire vidéo ou RAM insuffisante|Textures trop élevées, fuite VRAM, applications en arrière-plan|Baisser la qualité des textures ; fermer les applications ; agrandir le fichier d'échange
+0xC000001D|ILLEGAL_INSTRUCTION|Instruction CPU illégale exécutée|CPU instable (overclock/undervolt), binaire corrompu|Charger les valeurs par défaut du BIOS ; retirer l'overclock CPU
+0x00000116|VIDEO_TDR_FAILURE|Le pilote GPU a dépassé le délai ; le système a réinitialisé le GPU|Overclock, bug du pilote, alimentation/température, matériel|Retirer l'overclock ; baisser la limite ; mettre à jour le pilote ; vérifier le refroidissement
+0x00000117|VIDEO_TDR_TIMEOUT_DETECTED|Le pilote GPU n'a pas répondu dans le délai|Comme ci-dessus|Comme ci-dessus
+0x0000003B|SYSTEM_SERVICE_EXCEPTION|Exception dans un service système|Conflit de pilotes ou problème mémoire|Démarrage propre ; mettre à jour les pilotes
+0x0000001A|MEMORY_MANAGEMENT|Échec de gestion de la mémoire|RAM défectueuse ou overclock instable|Tester la mémoire ; revenir aux fréquences par défaut
+0x00000124|WHEA_UNCORRECTABLE_ERROR|Erreur matérielle non corrigeable|CPU/RAM/carte mère ou overclock instable|Revenir aux valeurs par défaut ; vérifier refroidissement et alimentation ; SAV si persistant
+0x0000009F|DRIVER_POWER_STATE_FAILURE|Le pilote n'a pas pu changer d'état d'alimentation|Bug du pilote, conflit veille/réveil|Mettre à jour les pilotes ; désactiver le démarrage rapide
+0x00000101|CLOCK_WATCHDOG_TIMEOUT|Un cœur CPU ne répond plus|Overclock/undervolt instable, refroidissement insuffisant|Valeurs par défaut ; améliorer le refroidissement
+0x0000007E|SYSTEM_THREAD_EXCEPTION_NOT_HANDLED|Exception non gérée dans un thread système|Bug du pilote ou problème mémoire|Mettre à jour les pilotes ; tester la mémoire
+nvlddmkm-13|NVIDIA driver: global graphics processor exception|Pilote NVIDIA : exception globale du processeur graphique|Les unités de calcul du GPU ont signalé des erreurs|Retirer l'overclock ; baisser fréquence/limite ; améliorer le refroidissement
+nvlddmkm-14|NVIDIA driver: memory access fault|Pilote NVIDIA : défaut d'accès mémoire|Erreur lecture/écriture VRAM|Retirer l'overclock VRAM ; baisser la puissance ; vérifier le refroidissement
+nvlddmkm-153|NVIDIA driver: engine reset|Pilote NVIDIA : réinitialisation du moteur|Le moteur interne du pilote a été réinitialisé|Mettre à jour le pilote ; surveiller la récidive
+nvlddmkm-4101|NVIDIA driver stopped responding and recovered|Le pilote NVIDIA ne répondait plus et s'est rétabli|Blocage bref du GPU, pilote rétabli (TDR)|Retirer l'overclock ; augmenter TdrDelay ; mettre à jour le pilote
+livekernel-141|LiveKernelEvent 141: GPU hardware error|LiveKernelEvent 141 : erreur matérielle GPU|Le système a journalisé un défaut matériel du GPU|Baisser la limite de puissance ; retirer l'overclock ; vérifier l'adaptateur secteur
+livekernel-117|LiveKernelEvent 117: display driver timeout|LiveKernelEvent 117 : délai du pilote d'affichage|Même famille TDR|Comme ci-dessus
+livekernel-1a1|LiveKernelEvent 1a1: memory management fault|LiveKernelEvent 1a1 : défaut de gestion mémoire|Le sous-système mémoire a signalé une erreur|Tester la mémoire ; revenir aux fréquences par défaut
+event-41|Kernel-Power 41: system shut down unexpectedly|Kernel-Power 41 : arrêt inattendu du système|Coupure de courant, blocage ou redémarrage après bugcheck|Vérifier l'alimentation ; désactiver le redémarrage auto pour conserver le dump

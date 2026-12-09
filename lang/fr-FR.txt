@@ -245,3 +245,17 @@ measured	mesuré
 calibrated	calibré
 estimated	estimé
 charge	charge
+Meaning: 	Signification : 
+Common causes: 	Causes fréquentes : 
+Advice: 	Conseil : 
+  Cause: 	  Cause : 
+  Advice: 	  Conseil : 
+Copy report	Copier le rapport
+Copied	Copié
+Fix DirectX	Réparer DirectX
+    Meaning: 	    Signification : 
+    Common causes: 	    Causes fréquentes : 
+    Advice: 	    Conseil : 
+=== Error code table (	=== Table des codes d'erreur (
+ entries) ===	 entrées) ===
+  (no known error codes in the report)	  (aucun code connu dans le rapport)

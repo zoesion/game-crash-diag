@@ -184,3 +184,17 @@ measured	實測
 calibrated	已校準
 estimated	估算
 charge	充電
+Meaning: 	含義：
+Common causes: 	常見原因：
+Advice: 	建議：
+  Cause: 	  原因：
+  Advice: 	  建議：
+Copy report	複製報告
+Copied	已複製
+Fix DirectX	修復 DirectX
+    Meaning: 	    含義：
+    Common causes: 	    常見原因：
+    Advice: 	    建議：
+=== Error code table (	=== 錯誤碼對照表（
+ entries) ===	 條）===
+  (no known error codes in the report)	  （報告裡沒有出現已知錯誤碼）

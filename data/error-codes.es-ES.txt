@@ -1,0 +1,27 @@
+0x887A0006|DXGI_ERROR_DEVICE_HUNG|La GPU dejó de responder a las órdenes de renderizado|Overclock inestable, fallo del controlador, error de la unidad de cálculo|Quitar overclock; actualizar/revertir controlador; bajar límite de potencia; desactivar HAGS
+0x887A0005|DXGI_ERROR_DEVICE_REMOVED|El dispositivo GPU se extrajo o reinició (suele seguir a un cuelgue)|Cuelgue del controlador, pérdida de GPU, alimentación insuficiente|Revisar eventos nvlddmkm; revisar alimentación y temperaturas; reinstalar el controlador con DDU
+0x887A0007|DXGI_ERROR_DEVICE_RESET|El dispositivo GPU se reinició|Tiempo de espera TDR o fallo del controlador|Subir TdrDelay; probar estabilidad; actualizar controlador
+0x887A0020|DXGI_ERROR_DRIVER_INTERNAL_ERROR|Error interno del controlador|Fallo del controlador o incompatibilidad con el sistema|Actualizar al controlador recomendado por el juego; revisar actualizaciones de Windows
+0x887A0004|DXGI_ERROR_UNSUPPORTED|La función DXGI solicitada no es compatible|Controlador antiguo o GPU sin esa función|Actualizar el controlador; comprobar compatibilidad con DirectX 12
+0x887A0001|DXGI_ERROR_INVALID_CALL|Llamada DXGI no válida del juego o del controlador|Fallo del juego, conflicto de mods, fallo del controlador|Verificar archivos del juego; quitar mods
+0xC0000005|ACCESS_VIOLATION|Acceso a memoria no válida (el fallo más común)|Fallo del juego, RAM inestable, controlador fuera de rango, DLL inyectada|Desactivar overlays y mods; probar la memoria; verificar archivos del juego
+0xC0000409|STACK_BUFFER_OVERRUN|Desbordamiento de pila o fallo de comprobación de seguridad|Conflicto con el anticheat, DLL inyectada, componente del sistema dañado|Quitar inyectores; verificar archivos del juego
+0xC0000374|HEAP_CORRUPTION|Corrupción del montículo de memoria|RAM defectuosa, DLL de terceros, controlador fuera de rango|Probar la memoria; arranque limpio para diagnosticar
+0x8007000E|E_OUTOFMEMORY|Sin memoria de vídeo o RAM suficiente|Texturas demasiado altas, fuga de VRAM, aplicaciones en segundo plano|Bajar calidad de texturas; cerrar aplicaciones; ampliar el archivo de paginación
+0xC000001D|ILLEGAL_INSTRUCTION|Instrucción de CPU no válida|CPU inestable (overclock/undervolt), binario corrupto|Cargar valores por defecto de la BIOS; quitar overclock de CPU
+0x00000116|VIDEO_TDR_FAILURE|El controlador GPU agotó el tiempo; el sistema reinició la GPU|Overclock, fallo del controlador, alimentación/temperatura, hardware|Quitar overclock; bajar límite de potencia; actualizar controlador; revisar refrigeración
+0x00000117|VIDEO_TDR_TIMEOUT_DETECTED|El controlador GPU no respondió a tiempo|Igual que arriba|Igual que arriba
+0x0000003B|SYSTEM_SERVICE_EXCEPTION|Excepción en un servicio del sistema|Conflicto de controladores o problema de memoria|Arranque limpio; actualizar controladores
+0x0000001A|MEMORY_MANAGEMENT|Fallo de gestión de memoria|RAM defectuosa o overclock inestable|Probar la memoria; restaurar frecuencias por defecto
+0x00000124|WHEA_UNCORRECTABLE_ERROR|Error de hardware no corregible|CPU/RAM/placa o overclock inestable|Restaurar valores por defecto; revisar refrigeración y alimentación; RMA si persiste
+0x0000009F|DRIVER_POWER_STATE_FAILURE|El controlador no pudo cambiar el estado de energía|Fallo del controlador, conflicto suspensión/reanudación|Actualizar controladores; desactivar el inicio rápido
+0x00000101|CLOCK_WATCHDOG_TIMEOUT|Un núcleo de CPU dejó de responder|Overclock/undervolt inestable, refrigeración insuficiente|Restaurar valores por defecto; mejorar refrigeración
+0x0000007E|SYSTEM_THREAD_EXCEPTION_NOT_HANDLED|Excepción no controlada en un hilo del sistema|Fallo del controlador o problema de memoria|Actualizar controladores; probar la memoria
+nvlddmkm-13|NVIDIA driver: global graphics processor exception|Controlador NVIDIA: excepción global del procesador gráfico|Las unidades de cálculo de la GPU reportaron errores|Quitar overclock; bajar frecuencia/límite; mejorar refrigeración
+nvlddmkm-14|NVIDIA driver: memory access fault|Controlador NVIDIA: fallo de acceso a memoria|Error de lectura/escritura de VRAM|Quitar overclock de VRAM; bajar potencia; revisar refrigeración
+nvlddmkm-153|NVIDIA driver: engine reset|Controlador NVIDIA: reinicio del motor|El motor interno del controlador se reinició|Actualizar controlador; vigilar si se repite
+nvlddmkm-4101|NVIDIA driver stopped responding and recovered|El controlador NVIDIA dejó de responder y se recuperó|Cuelgue breve de GPU, el controlador se recuperó (TDR)|Quitar overclock; subir TdrDelay; actualizar controlador
+livekernel-141|LiveKernelEvent 141: GPU hardware error|LiveKernelEvent 141: error de hardware de GPU|El sistema registró un fallo de hardware de GPU|Bajar límite de potencia; quitar overclock; revisar el adaptador de corriente
+livekernel-117|LiveKernelEvent 117: display driver timeout|LiveKernelEvent 117: tiempo de espera del controlador de pantalla|Misma familia TDR|Igual que arriba
+livekernel-1a1|LiveKernelEvent 1a1: memory management fault|LiveKernelEvent 1a1: fallo de gestión de memoria|El subsistema de memoria reportó un error|Probar la memoria; restaurar frecuencias por defecto
+event-41|Kernel-Power 41: system shut down unexpectedly|Kernel-Power 41: el sistema se apagó de forma inesperada|Corte de alimentación súbito, cuelgue o reinicio tras un bugcheck|Revisar la alimentación; desactivar el reinicio automático para conservar el volcado
