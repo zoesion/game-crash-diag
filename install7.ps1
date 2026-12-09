@@ -101,8 +101,13 @@ if ($Autostart) {
     try {
         Unregister-ScheduledTask -TaskName 'GameCrashDiag7-Watchdog' -Confirm:$false -ErrorAction SilentlyContinue
         $action = New-ScheduledTaskAction -Execute $exe -Argument '-EnsureTray' -WorkingDirectory (Split-Path $exe -Parent)
-        $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) `
+        # 两个触发器：登录时（延迟 20 秒）+ 每 5 分钟保活
+        # 只有定时器的话，注销/重启后要等下一次触发；登录触发器保证一进桌面就起来
+        $repeat = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) `
             -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
+        $atLogon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+        $atLogon.Delay = 'PT20S'
+        $trigger = @($atLogon, $repeat)
         $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
             -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -MultipleInstances IgnoreNew
         Register-ScheduledTask -TaskName 'GameCrashDiag7-Watchdog' -Action $action -Trigger $trigger `
