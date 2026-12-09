@@ -21,6 +21,10 @@ public static class Updater
         public string HtmlUrl = PageUrl;
         public string PublishedAt = "";
         public string AssetUrl = "";   // 安装包下载地址（browser_download_url）
+        public string AssetName = "";
+        public long AssetSize;
+        public string Digest = "";     // 形如 sha256:xxxx（GitHub 新版 API 提供）
+        public string Notes = "";      // release 正文，用于"这次改了什么"
         public bool IsNewer;
     }
 
@@ -51,6 +55,21 @@ public static class Updater
             if (mName.Success) r.ReleaseName = Unescape(mName.Groups[1].Value);
             if (mUrl.Success) r.HtmlUrl = Unescape(mUrl.Groups[1].Value);
             if (mDate.Success) r.PublishedAt = mDate.Groups[1].Value;
+
+            Match mBody = Regex.Match(json, "\"body\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+            if (mBody.Success)
+            {
+                r.Notes = Unescape(mBody.Groups[1].Value)
+                    .Replace("\\n", "\n").Replace("\\r", "").Replace("\\t", "  ");
+            }
+
+            // 第一个安装包附件
+            Match mAsset = Regex.Match(json, "\"assets\"\\s*:\\s*\\[\\s*\\{.*?\"browser_download_url\"\\s*:\\s*\"([^\"]+)\"");
+            if (mAsset.Success) r.AssetUrl = Unescape(mAsset.Groups[1].Value);
+            Match mAssetName = Regex.Match(json, "\"assets\"\\s*:\\s*\\[\\s*\\{.*?\"name\"\\s*:\\s*\"([^\"]+)\"");
+            if (mAssetName.Success) r.AssetName = Unescape(mAssetName.Groups[1].Value);
+            Match mAssetSize = Regex.Match(json, "\"assets\"\\s*:\\s*\\[\\s*\\{.*?\"size\"\\s*:\\s*(\\d+)");
+            if (mAssetSize.Success) long.TryParse(mAssetSize.Groups[1].Value, out r.AssetSize);
             r.Ok = true;
             r.IsNewer = CompareVersions(r.LatestTag, currentVersion) > 0;
         }

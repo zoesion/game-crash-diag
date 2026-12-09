@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.IO;
+using System.Net;
 using System.Windows.Forms;
 
 // Main window: same layout as the PowerShell build, but compiled C#.
@@ -22,7 +23,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.88.1";
+    public const string AppVersion = "v7.89.0";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -216,6 +217,7 @@ public sealed class MainForm : Form
             RestoreHistory();
             _store.StartLog("system", 500);
             _timer.Start();
+        StartAutoUpdateCheck();
         };
         FormClosing += OnClosing;
         Resize += (s, e) => { if (WindowState == FormWindowState.Minimized) HideToTray(); };
@@ -2375,17 +2377,132 @@ public sealed class MainForm : Form
                     dlg.ShowDialog(this);
                 return;
             }
-            string msg = I18n.L("发现新版本：", "New version available: ") + r.LatestTag + "\r\n\r\n" +
-                         I18n.L("当前版本：", "Current version: ") + AppVersion + "\r\n" +
-                         I18n.L("最新版本：", "Latest version: ") + r.LatestTag + "\r\n" +
-                         I18n.L("发布日期：", "Published: ") + r.PublishedAt + "\r\n\r\n" +
-                         I18n.L("要打开下载页吗？", "Open the download page?");
-            if (UiBox.Show(msg, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+            string notes = TrimNotes(r.Notes, 900);
+            string headNew = I18n.L("发现新版本：", "New version available: ") + r.LatestTag;
+            string bodyNew = I18n.L("当前版本：", "Current version: ") + AppVersion + "\r\n" +
+                          I18n.L("最新版本：", "Latest version: ") + r.LatestTag + "\r\n" +
+                          I18n.L("发布日期：", "Published: ") + r.PublishedAt +
+                          (notes.Length > 0 ? "\r\n\r\n" + I18n.L("本次更新：", "What's new:") + "\r\n" + notes : "");
+            using (var dlg = new ApplyDialog(Text, headNew, bodyNew, I18n.L("确定", "OK"), "", true, DialogResult.Cancel))
+                dlg.ShowDialog(this);
+
+            if (UiBox.Show(I18n.L("要现在下载并安装吗？", "Download and install now?"), Text,
+                           MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                DownloadUpdate(r);
+            else
             {
                 try { Process.Start(r.HtmlUrl); } catch { }
             }
         };
         worker.RunWorkerAsync();
+    }
+
+    private static string TrimNotes(string notes, int max)
+    {
+        if (string.IsNullOrEmpty(notes)) return "";
+        string s = notes.Replace("\r", "").Trim();
+        // 去掉 markdown 标题符号和多余空行
+        var lines = new List<string>();
+        foreach (string raw in s.Split('\n'))
+        {
+            string line = raw.TrimEnd();
+            if (line.StartsWith("#")) line = line.TrimStart('#').Trim();
+            if (line.Length == 0 && lines.Count > 0 && lines[lines.Count - 1].Length == 0) continue;
+            lines.Add(line);
+        }
+        s = string.Join("\n", lines.ToArray()).Trim();
+        if (s.Length > max) s = s.Substring(0, max) + "…";
+        return s;
+    }
+
+    /// <summary>下载安装包（校验大小与 sha256）后运行安装程序。</summary>
+    private void DownloadUpdate(Updater.Result r)
+    {
+        if (string.IsNullOrEmpty(r.AssetUrl))
+        {
+            try { Process.Start(r.HtmlUrl); } catch { }
+            return;
+        }
+        _lblHint.Text = I18n.L("正在下载更新...", "Downloading update...");
+        _lblHint.ForeColor = CWarn;
+        string target = Path.Combine(Path.GetTempPath(), "GameCrashDiag7-" + r.LatestTag + "-setup.exe");
+        var worker = new System.ComponentModel.BackgroundWorker();
+        string error = "";
+        worker.DoWork += (s, e) =>
+        {
+            try
+            {
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                using (var wc = new WebClient())
+                {
+                    wc.Headers.Add("User-Agent", "GameCrashDiag");
+                    wc.DownloadFile(r.AssetUrl, target);
+                }
+                var fi = new FileInfo(target);
+                if (r.AssetSize > 0 && fi.Length != r.AssetSize)
+                    throw new Exception("size mismatch: " + fi.Length + " != " + r.AssetSize);
+                if (!string.IsNullOrEmpty(r.Digest) && r.Digest.StartsWith("sha256:"))
+                {
+                    string want = r.Digest.Substring(7).Trim().ToLowerInvariant();
+                    using (var sha = System.Security.Cryptography.SHA256.Create())
+                    using (var fs = File.OpenRead(target))
+                    {
+                        byte[] hash = sha.ComputeHash(fs);
+                        var sb = new System.Text.StringBuilder();
+                        foreach (byte b in hash) sb.Append(b.ToString("x2"));
+                        if (sb.ToString() != want) throw new Exception("sha256 mismatch");
+                    }
+                }
+            }
+            catch (Exception ex) { error = ex.Message; }
+        };
+        worker.RunWorkerCompleted += (s, e) =>
+        {
+            if (error.Length > 0)
+            {
+                try { if (File.Exists(target)) File.Delete(target); } catch { }
+                _lblHint.Text = I18n.L("下载失败", "Download failed");
+                _lblHint.ForeColor = CWarn;
+                UiBox.Show(I18n.L("下载失败：", "Download failed: ") + error + "\r\n\r\n" +
+                           I18n.L("可以手动打开下载页：", "You can open the download page manually:") + "\r\n" + r.HtmlUrl, Text);
+                return;
+            }
+            _lblHint.Text = I18n.L("更新已下载", "Update downloaded");
+            _lblHint.ForeColor = CAccent;
+            if (UiBox.Show(I18n.L("下载完成，将退出并运行安装程序。继续吗？", "Downloaded. The app will exit and run the installer. Continue?"),
+                           Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            try { Process.Start(target); } catch (Exception ex) { UiBox.Show(ex.Message, Text); return; }
+            _exitFlag = true;
+            Close();
+        };
+        worker.RunWorkerAsync();
+    }
+
+    /// <summary>后台自动检查（启动后 1 分钟一次，之后每 12 小时），只更新徽标，不弹窗。</summary>
+    private void StartAutoUpdateCheck()
+    {
+        var timer = new Timer();
+        timer.Interval = 60 * 1000;
+        timer.Tick += (s, e) =>
+        {
+            timer.Interval = 12 * 60 * 60 * 1000;
+            var worker = new System.ComponentModel.BackgroundWorker();
+            worker.DoWork += (s2, e2) => { e2.Result = Updater.Check(AppVersion); };
+            worker.RunWorkerCompleted += (s2, e2) =>
+            {
+                try
+                {
+                    var r = e2.Result as Updater.Result;
+                    if (r == null || !r.Ok || !r.IsNewer) return;
+                    ShowUpdateBadge(r.LatestTag, r.HtmlUrl);
+                    File.WriteAllText(Path.Combine(_root, "data", "update-available.txt"),
+                        r.LatestTag + "|" + r.HtmlUrl, new System.Text.UTF8Encoding(false));
+                }
+                catch { }
+            };
+            worker.RunWorkerAsync();
+        };
+        timer.Start();
     }
 
     private void RunUninstaller()
@@ -2737,7 +2854,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.88.1 (C#)";
+        d.Version = "v7.89.0 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
