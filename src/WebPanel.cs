@@ -292,7 +292,8 @@ canvas{display:block;width:100%!important;max-width:100%}
 <div class=""row""><div class=""k"">" + I18n.L("热阻（上一局）", "Thermal resistance (last session)") + @"</div><div class=""v2"" id=""tr"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("CPU 推荐", "CPU recommendation") + @"</div><div class=""v2"" id=""rc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("最近崩溃（7 天）", "Recent crashes (7 days)") + @"</div><div class=""v2"" id=""cr"">--</div></div>
-<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:6px"">" + I18n.L("最近 20 秒 · 每 0.5 秒刷新", "Last 20 s · refresh 0.5 s") + @"  ·  <span style=""color:#56d6b2"">● " + I18n.L("GPU 温度", "GPU temp") + @"</span>   <span style=""color:#9a82dc"">● " + I18n.L("CPU 温度", "CPU temp") + @"</span></div>
+<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:6px"">" + I18n.L("最近 20 秒 · 每 0.5 秒刷新", "Last 20 s · refresh 0.5 s") + @"</div>
+<div style=""font-size:13px;margin:0 0 6px""><span style=""color:#56d6b2"">● " + I18n.L("GPU", "GPU") + @" <b id=""lgv"">--</b></span>   <span style=""color:#9a82dc"">● " + I18n.L("CPU", "CPU") + @" <b id=""lcv"">--</b></span></div>
 <canvas id=""hc"" height=""110"" style=""width:100%;height:110px""></canvas></div>
 <div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:4px"">" + I18n.L("最近 5 次崩溃", "Last 5 crashes") + @"</div><div id=""cl"" style=""font-size:13px;color:#c8c8d4"">--</div></div>
 <div class=""foot""><span id=""upd"">--</span><span>" + I18n.L("只读页面 · 局域网", "Read-only · LAN") + @"</span></div>
@@ -308,6 +309,8 @@ async function tick(){
   document.getElementById('ct').textContent = ct==null?'--':ct+'°C';
   const csrc = document.getElementById('csrc');
   if (csrc) { const s = j['cpu_temp_source']||''; csrc.textContent = s==='DTS' ? '" + I18n.L("(DTS 准确)", "(DTS accurate)") + @"' : (s==='ACPI' ? '" + I18n.L("(ACPI 近似 · 误差大 · 仅供参考)", "(ACPI estimate · wide error · reference only)") + @"' : ''); csrc.style.color = (s==='ACPI') ? '#e8a03c' : '#8b8b9c'; }
+  document.getElementById('lgv').textContent = gt==null?'--':gt+'°';
+  document.getElementById('lcv').textContent = ct==null?'--':ct+'°';
   document.getElementById('gp').textContent = (pick(j,['gpu_power_w'])??'--')+' W';
   document.getElementById('gc').textContent = (pick(j,['gpu_clock_mhz'])??'--')+' MHz';
   const used=pick(j,['vram_used_mb']), total=pick(j,['vram_total_mb'])||16384;
@@ -338,6 +341,11 @@ async function tick(){
     document.getElementById('sessk').textContent = j['recording'] ? '" + I18n.L("● 记录中", "● recording") + @"' : '" + I18n.L("对局", "Session") + @"';
     document.getElementById('sessv').textContent = (j['game']||'') + ' · ' + (j['session_minutes']||0) + '" + I18n.L(" 分钟", " min") + @"';
   } else { sess.style.display='none'; }
+  if(j['history'] && j['history'].length){
+    const L=j['history'][j['history'].length-1];
+    if(gt!=null) L[1]=gt;
+    if(ct!=null) L[2]=ct;
+  }
   drawHistory(j['history']);
   renderCrashes(j['crashes']);
   document.getElementById('src').textContent = pick(j,['sample_source'])||'';
@@ -365,11 +373,7 @@ function drawHistory(h){
   for(const [idx,color] of [[1,'#56d6b2'],[2,'#9a82dc']]){
     const i=h.length-1; ctx.beginPath(); ctx.arc(x(i),y(h[i][idx]),3.2,0,Math.PI*2); ctx.fillStyle=color; ctx.fill();
   }
-  ctx.font='11px sans-serif';
-  ctx.fillStyle='#56d6b2'; ctx.fillText(Math.round(h[h.length-1][1])+'°', w-30, y(h[h.length-1][1])-6);
-  ctx.fillStyle='#9a82dc'; ctx.fillText(Math.round(h[h.length-1][2])+'°', w-30, y(h[h.length-1][2])-6);
-  ctx.fillStyle='#8b8b9c';
-  ctx.fillText(max+'°',4,12); ctx.fillText(min+'°',4,hh-4);
+
 }
 function renderCrashes(list){
   const el=document.getElementById('cl'); if(!el) return;
