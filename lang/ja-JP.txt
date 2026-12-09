@@ -308,3 +308,8 @@ VRAM near the limit: drop texture quality one step and disable high-res textures
   GPU faults : {0} (TDR / SM errors)	  GPU エラー : {0}（TDR / SM）
   · After a crash the app offers the next step down; keep it if two sessions stay clean	  · クラッシュ後は 1 段下げる提案が出ます。2 セッションきれいなら維持してください
   · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	  · このセッションで GPU ドライバーエラー {0} 件（TDR/SM）— 電力上限を下げるかドライバーを確認
+  --- CPU cooling ---	  --- CPU 冷却 ---
+  CPU averaged {0:0.0}W (PL1 {1}W) at {2:0}°C mean / {3:0}°C peak, {4:0} MHz - little headroom left and PL2 only bursts; clean the fans, repaste or raise the rear of the chassis	  CPU は平均 {0:0.0}W（PL1 {1}W）で平均 {2:0}°C / 最高 {3:0}°C、{4:0} MHz — 余裕はほとんどなく PL2 は瞬間のみ。ファン清掃・グリス交換・後部を浮かせてください
+  CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste	  CPU は平均 {0:0.0}W（PL1 {1}W）しか出ていないのに {2:0}°C / 最高 {3:0}°C — 冷却が明らかに不足。ファン清掃かグリス交換を
+  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom	  CPU 平均 {0:0}°C、平均 {1:0.0}W（PL1 {2}W）— やや高めだが余裕あり
+  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy	  CPU 平均 {0:0}°C、平均 {1:0.0}W（PL1 {2}W）— 冷却は良好

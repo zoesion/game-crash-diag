@@ -301,6 +301,12 @@ public static class CrashReport
             sb.Append(input.Stats.Summary());
             sb.AppendLine(string.Format(I18n.L("  显卡报错 : {0} 条（TDR / SM 异常）", "  GPU faults : {0} (TDR / SM errors)"), input.GpuFaults));
             if (!string.IsNullOrEmpty(input.ThermalLine)) sb.AppendLine(input.ThermalLine);
+            string cpuCool = input.Stats.CpuCoolingLine();
+            if (!string.IsNullOrEmpty(cpuCool))
+            {
+                sb.AppendLine(I18n.L("  --- CPU 散热 ---", "  --- CPU cooling ---"));
+                sb.AppendLine(cpuCool);
+            }
             sb.AppendLine();
 
             if (!string.IsNullOrEmpty(input.LoadState) && input.IsCrash)

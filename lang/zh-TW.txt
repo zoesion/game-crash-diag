@@ -308,3 +308,8 @@ VRAM near the limit: drop texture quality one step and disable high-res textures
   GPU faults : {0} (TDR / SM errors)	  顯卡報錯 : {0}（TDR / SM）
   · After a crash the app offers the next step down; keep it if two sessions stay clean	  · 崩潰後程式會建議再降一檔；連續兩局不崩就保留該檔
   · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	  · 本局期間顯卡驅動報錯 {0} 條（TDR/SM）— 建議降低功耗限制或排查驅動
+  --- CPU cooling ---	  --- CPU 散熱 ---
+  CPU averaged {0:0.0}W (PL1 {1}W) at {2:0}°C mean / {3:0}°C peak, {4:0} MHz - little headroom left and PL2 only bursts; clean the fans, repaste or raise the rear of the chassis	  CPU 平均 {0:0.0}W（PL1 {1}W）時平均 {2:0}°C、最高 {3:0}°C，頻率 {4:0} MHz —— 散熱餘量很小，PL2 只能瞬間；建議清灰、換散熱膏或墊高機身後部
+  CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste	  CPU 只跑到平均 {0:0.0}W（設定 PL1 {1}W）溫度就到 {2:0}°C / 最高 {3:0}°C —— 散熱明顯不足；建議清灰或換散熱膏
+  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom	  CPU 平均 {0:0}°C、平均 {1:0.0}W（PL1 {2}W），偏熱但仍有些餘量
+  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy	  CPU 平均 {0:0}°C、平均 {1:0.0}W（PL1 {2}W），散熱良好

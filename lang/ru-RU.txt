@@ -381,3 +381,8 @@ VRAM near the limit: drop texture quality one step and disable high-res textures
   4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	  4. Если в отчёте есть 0x887A0006 / 0x887A0005 — обычно это драйвер или нестабильная VRAM
   · After a crash the app offers the next step down; keep it if two sessions stay clean	  · После сбоя программа предлагает шаг вниз; если две сессии чистые — оставьте его
   · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	  · {0} ошибок драйвера GPU за сессию (TDR/SM) — снизьте лимит мощности или проверьте драйвер
+  --- CPU cooling ---	  --- Охлаждение CPU ---
+  CPU averaged {0:0.0}W (PL1 {1}W) at {2:0}°C mean / {3:0}°C peak, {4:0} MHz - little headroom left and PL2 only bursts; clean the fans, repaste or raise the rear of the chassis	  CPU в среднем {0:0.0} Вт (PL1 {1} Вт) при {2:0}°C в среднем / {3:0}°C пик, {4:0} МГц — запаса почти нет, PL2 только кратковременно; почистите вентиляторы, замените термопасту или приподнимите заднюю часть корпуса
+  CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste	  CPU достигает {2:0}°C / {3:0}°C при среднем всего {0:0.0} Вт (PL1 {1} Вт) — явно не хватает охлаждения; почистите вентиляторы или замените термопасту
+  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom	  CPU в среднем {0:0}°C при {1:0.0} Вт (PL1 {2} Вт) — тепловато, но запас ещё есть
+  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy	  CPU в среднем {0:0}°C при {1:0.0} Вт (PL1 {2} Вт) — охлаждение в порядке

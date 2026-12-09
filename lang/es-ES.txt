@@ -381,3 +381,8 @@ VRAM near the limit: drop texture quality one step and disable high-res textures
   4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	  4. Si aparece 0x887A0006 / 0x887A0005, suele ser controlador o VRAM inestable
   · After a crash the app offers the next step down; keep it if two sessions stay clean	  · Tras un fallo la app propone bajar un escalón; si dos sesiones van limpias, déjelo
   · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	  · {0} errores de controlador en la sesión (TDR/SM): baje la potencia o revise el controlador
+  --- CPU cooling ---	  --- Refrigeración de la CPU ---
+  CPU averaged {0:0.0}W (PL1 {1}W) at {2:0}°C mean / {3:0}°C peak, {4:0} MHz - little headroom left and PL2 only bursts; clean the fans, repaste or raise the rear of the chassis	  CPU a {0:0.0}W de media (PL1 {1}W) con {2:0}°C medio / {3:0}°C máx, {4:0} MHz: casi sin margen y PL2 solo en ráfagas; limpie los ventiladores, cambie la pasta térmica o eleve la parte trasera
+  CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste	  La CPU llega a {2:0}°C / {3:0}°C máx con solo {0:0.0}W de media (PL1 {1}W): la refrigeración es claramente el límite; limpie los ventiladores o cambie la pasta
+  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom	  CPU {0:0}°C de media con {1:0.0}W (PL1 {2}W): algo caliente, pero aún hay margen
+  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy	  CPU {0:0}°C de media con {1:0.0}W (PL1 {2}W): la refrigeración está bien

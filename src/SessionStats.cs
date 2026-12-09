@@ -129,6 +129,41 @@ public sealed class SessionStats
         return list;
     }
 
+    /// <summary>用本局自己的功耗/温度/频率判断 CPU 散热余量；不依赖具体机型。</summary>
+    public string CpuCoolingLine()
+    {
+        if (Samples == 0 || CpuPowerSum <= 0 || CpuTempSum <= 0) return "";
+        double avgT = CpuTempSum / Samples;
+        double avgP = CpuPowerSum / Samples;
+        double avgF = CpuFreqSum / Samples;
+        int pl1 = 55;
+        try { pl1 = CpuPower.GamePl1; } catch { }
+        if (pl1 <= 0) pl1 = 55;
+
+        bool hot = CpuTempMax >= 95 || HotCpuSamples * 100.0 / Samples >= 5;
+        bool atWall = avgP >= pl1 * 0.9;
+
+        if (hot && atWall)
+            return string.Format(I18n.L(
+                "  CPU 平均 {0:0.0}W（PL1 {1}W）时已达平均 {2:0}°C、最高 {3:0}°C，频率 {4:0} MHz —— 散热余量很小，PL2 只能瞬时；建议清灰、换硅脂或垫高机身后部",
+                "  CPU averaged {0:0.0}W (PL1 {1}W) at {2:0}°C mean / {3:0}°C peak, {4:0} MHz - little headroom left and PL2 only bursts; clean the fans, repaste or raise the rear of the chassis"),
+                avgP, pl1, avgT, CpuTempMax, avgF);
+        if (hot && !atWall)
+            return string.Format(I18n.L(
+                "  CPU 只跑到平均 {0:0.0}W（设定 PL1 {1}W）温度就到 {2:0}°C / 最高 {3:0}°C —— 散热明显不足，功耗上不去，建议清灰/换硅脂",
+                "  CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste"),
+                avgP, pl1, avgT, CpuTempMax);
+        if (avgT >= 85)
+            return string.Format(I18n.L(
+                "  CPU 平均 {0:0}°C、平均 {1:0.0}W（PL1 {2}W），偏热但仍有余量",
+                "  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom"),
+                avgT, avgP, pl1);
+        return string.Format(I18n.L(
+            "  CPU 平均 {0:0}°C、平均 {1:0.0}W（PL1 {2}W），散热状态良好",
+            "  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy"),
+            avgT, avgP, pl1);
+    }
+
     /// <summary>One or two concrete suggestions derived from the observations.</summary>
     public List<string> Advice()
     {

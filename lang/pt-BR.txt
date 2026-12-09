@@ -309,3 +309,8 @@ VRAM near the limit: drop texture quality one step and disable high-res textures
   GPU faults : {0} (TDR / SM errors)	  Erros de GPU : {0} (TDR / SM)
   · After a crash the app offers the next step down; keep it if two sessions stay clean	  · Após um crash o app sugere descer um nível; se duas sessões ficarem limpas, mantenha
   · {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	  · {0} erros de driver nesta sessão (TDR/SM) — baixe a potência ou verifique o driver
+  --- CPU cooling ---	  --- Refrigeração da CPU ---
+  CPU averaged {0:0.0}W (PL1 {1}W) at {2:0}°C mean / {3:0}°C peak, {4:0} MHz - little headroom left and PL2 only bursts; clean the fans, repaste or raise the rear of the chassis	  CPU em média {0:0.0}W (PL1 {1}W) com {2:0}°C médio / {3:0}°C pico, {4:0} MHz — pouca margem e o PL2 só em picos; limpe os ventiladores, troque a pasta térmica ou eleve a traseira
+  CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste	  A CPU chega a {2:0}°C / {3:0}°C pico com apenas {0:0.0}W médios (PL1 {1}W) — a refrigeração é claramente o limite; limpe ou troque a pasta
+  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom	  CPU {0:0}°C médio com {1:0.0}W (PL1 {2}W) — quente, mas ainda há margem
+  CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy	  CPU {0:0}°C médio com {1:0.0}W (PL1 {2}W) — refrigeração saudável
