@@ -259,3 +259,83 @@ Fix DirectX	DirectX reparieren
 === Error code table (	=== Fehlercode-Tabelle (
  entries) ===	 Einträge) ===
   (no known error codes in the report)	  (keine bekannten Codes im Bericht)
+{0}   max {1:N0}  min {2:N0}	{0}   max {1:N0}  min {2:N0}
+Mitigation	Gegenmaßnahme
+all games	alle Spiele
+Drop game	Spiel entfernen
+Steam link	Steam-Verknüpfung
+ (list only)	 (nur Liste)
+Module    : 	Modul     : 
+Open failed: 	Öffnen fehlgeschlagen: 
+unknown error	unbekannter Fehler
+No reports yet.	Noch keine Berichte.
+Power & CPU State	Energie & CPU
+No temperature archive data yet	Noch keine Daten im Temperaturarchiv
+Could not recognise this program	Programm nicht erkannt
+Clean Up Background GPU Usage While Gaming	GPU im Spiel freigeben
+Minutes:	Minuten:
+Selected 	Ausgewählt 
+Version: 	Version: 
+Current: 	Aktuell: 
+Ultimate	Maximum
+shortcut	Verknüpfung
+disabled	deaktiviert
+Address: 	Adresse: 
+Clear all	Alle löschen
+Recommend	Empfehlen
+Based on: 	Basiert auf: 
+, current 	, aktuell 
+installed	installiert
+not found	nicht gefunden
+CPU power: 	CPU-Leistung: 
+How to use	Bedienung
+DLSS model	DLSS-Modell
+Suggested: 	Empfohlen: 
+Aggressive	Aggressiv
+Guaranteed	Garantiert
+Boost mode	Boost-Modus
+ sessions / 	 Sitzungen / 
+Empty path	Leerer Pfad
+GPU driver	GPU-Treiber
+Open report	Bericht öffnen
+Dump file : 	Dump-Datei   : 
+File time : 	Dateizeit    : 
+Process   : 	Prozess      : 
+Note      : 	Hinweis      : 
+Error code:	Fehlercode:
+Scanning...	Suche läuft...
+What's new:	Neu:
+Screen off: 	Bildschirm: 
+ samples   →   	 Messpunkte   →   
+not present	nicht vorhanden
+● recording 	● Aufzeichnung 
+● recording	● Aufzeichnung
+Module path: 	Modulpfad: 
+Drop failed: 	Ziehen fehlgeschlagen: 
+Render scale	Render-Skalierung
+no clock cap	kein Taktlimit
+, {0:0}% GPU	, {0:0}% GPU
+Fix commands	Befehle zur Behebung
+not detected	nicht erkannt
+manual reset	manuelles Zurücksetzen
+Efficient On	Effizient an
+read failed: 	Lesefehler: 
+Disconnected	Getrennt
+  Config file : 	  Konfigurationsdatei : 
+  Modified    : 	  Geändert            : 
+  Resolution  : 	  Auflösung           : 
+helper online	Helfer online
+Start failed: 	Start fehlgeschlagen: 
+Current state	Aktueller Zustand
+not installed	nicht installiert
+default (2 s)	Standard (2 s)
+Overall quality	Gesamtqualität
+NVIDIA upscaling	NVIDIA-Upscaling
+Frame generation	Frame-Generierung
+NVIDIA frame gen	NVIDIA Frame-Gen
+Dynamic frame gen	Dynamische Frame-Gen
+RT AO	RT AO
+VSync	VSync
+On (1)	Ein (1)
+Off (0)	Aus (0)
+Off / native (0)	Aus / nativ (0)

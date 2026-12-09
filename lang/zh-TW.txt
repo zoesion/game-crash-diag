@@ -198,3 +198,82 @@ Fix DirectX	修復 DirectX
 === Error code table (	=== 錯誤碼對照表（
  entries) ===	 條）===
   (no known error codes in the report)	  （報告裡沒有出現已知錯誤碼）
+Mitigation	緩解措施
+all games	所有遊戲
+Drop game	移除遊戲
+Steam link	Steam 連結
+ (list only)	（僅清單）
+Module    : 	模組      : 
+Open failed: 	開啟失敗: 
+unknown error	未知錯誤
+No reports yet.	尚無報告。
+Power & CPU State	電源與 CPU
+No temperature archive data yet	尚無溫度封存資料
+Could not recognise this program	無法辨識此程式
+Clean Up Background GPU Usage While Gaming	遊戲時釋放 GPU
+Minutes:	分鐘：
+Selected 	已選 
+Version: 	版本：
+Current: 	目前：
+Ultimate	最高
+shortcut	捷徑
+disabled	已停用
+Address: 	位址：
+Clear all	全部清除
+Recommend	建議
+Based on: 	依據：
+, current 	，目前 
+installed	已安裝
+not found	找不到
+CPU power: 	CPU 功耗：
+How to use	使用方式
+DLSS model	DLSS 模型
+Suggested: 	建議值：
+Aggressive	積極
+Guaranteed	保證
+Boost mode	Boost 模式
+ sessions / 	 局 / 
+Empty path	路徑為空
+GPU driver	GPU 驅動
+Open report	開啟報告
+Dump file : 	傾印檔案 : 
+File time : 	檔案時間 : 
+Process   : 	處理程序 : 
+Note      : 	備註     : 
+Error code:	錯誤碼:
+Scanning...	掃描中...
+What's new:	新功能：
+Screen off: 	螢幕：
+ samples   →   	 取樣   →   
+not present	未放置
+● recording 	● 記錄中 
+● recording	● 記錄中
+Module path: 	模組路徑: 
+Drop failed: 	拖放失敗: 
+Render scale	渲染倍率
+no clock cap	無頻率上限
+, {0:0}% GPU	, {0:0}% GPU
+Fix commands	修復指令
+not detected	未偵測到
+manual reset	手動重設
+Efficient On	省電開啟
+read failed: 	讀取失敗: 
+Disconnected	已中斷連線
+  Config file : 	  設定檔 : 
+  Modified    : 	  修改時間 : 
+  Resolution  : 	  解析度 : 
+helper online	助手在線
+Start failed: 	啟動失敗: 
+Current state	目前狀態
+not installed	未安裝
+default (2 s)	預設 (2 秒)
+Overall quality	總體畫質
+NVIDIA upscaling	NVIDIA 上採樣
+Frame generation	影格生成
+NVIDIA frame gen	NVIDIA 影格生成
+Dynamic frame gen	動態影格生成
+RT AO	光追 AO
+VSync	垂直同步
+On (1)	開啟 (1)
+Off (0)	關閉 (0)
+Off / native (0)	關閉 / 原生 (0)

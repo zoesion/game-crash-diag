@@ -259,3 +259,83 @@ Fix DirectX	Réparer DirectX
 === Error code table (	=== Table des codes d'erreur (
  entries) ===	 entrées) ===
   (no known error codes in the report)	  (aucun code connu dans le rapport)
+{0}   max {1:N0}  min {2:N0}	{0}   max {1:N0}  min {2:N0}
+Mitigation	Mesure d'atténuation
+all games	tous les jeux
+Drop game	Retirer le jeu
+Steam link	Lien Steam
+ (list only)	 (liste seule)
+Module    : 	Module    : 
+Open failed: 	Échec d'ouverture : 
+unknown error	erreur inconnue
+No reports yet.	Pas encore de rapports.
+Power & CPU State	Énergie et CPU
+No temperature archive data yet	Pas encore de données d'archive
+Could not recognise this program	Programme non reconnu
+Clean Up Background GPU Usage While Gaming	Libérer le GPU en jeu
+Minutes:	Minutes :
+Selected 	Sélectionné 
+Version: 	Version : 
+Current: 	Actuel : 
+Ultimate	Maximum
+shortcut	raccourci
+disabled	désactivé
+Address: 	Adresse : 
+Clear all	Tout effacer
+Recommend	Recommander
+Based on: 	Basé sur : 
+, current 	, actuel 
+installed	installé
+not found	introuvable
+CPU power: 	Puissance CPU : 
+How to use	Utilisation
+DLSS model	Modèle DLSS
+Suggested: 	Suggéré : 
+Aggressive	Agressif
+Guaranteed	Garanti
+Boost mode	Mode Boost
+ sessions / 	 sessions / 
+Empty path	Chemin vide
+GPU driver	Pilote GPU
+Open report	Ouvrir le rapport
+Dump file : 	Fichier de vidage : 
+File time : 	Heure du fichier  : 
+Process   : 	Processus         : 
+Note      : 	Remarque          : 
+Error code:	Code d'erreur :
+Scanning...	Analyse...
+What's new:	Nouveautés :
+Screen off: 	Écran : 
+ samples   →   	 échantillons   →   
+not present	absent
+● recording 	● enregistrement 
+● recording	● enregistrement
+Module path: 	Chemin du module : 
+Drop failed: 	Échec du glisser : 
+Render scale	Échelle de rendu
+no clock cap	sans limite de fréquence
+, {0:0}% GPU	, {0:0}% GPU
+Fix commands	Commandes de correction
+not detected	non détecté
+manual reset	réinitialisation manuelle
+Efficient On	Économe activé
+read failed: 	échec de lecture : 
+Disconnected	Déconnecté
+  Config file : 	  Fichier de configuration : 
+  Modified    : 	  Modifié                 : 
+  Resolution  : 	  Résolution              : 
+helper online	assistant en ligne
+Start failed: 	Échec du lancement : 
+Current state	État actuel
+not installed	non installé
+default (2 s)	par défaut (2 s)
+Overall quality	Qualité globale
+NVIDIA upscaling	Upscaling NVIDIA
+Frame generation	Génération d'images
+NVIDIA frame gen	Génération NVIDIA
+Dynamic frame gen	Génération dynamique
+RT AO	RT AO
+VSync	VSync
+On (1)	Activé (1)
+Off (0)	Désactivé (0)
+Off / native (0)	Désactivé / natif (0)

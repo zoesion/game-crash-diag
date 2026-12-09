@@ -259,3 +259,83 @@ Fix DirectX	DirectX'i onar
 === Error code table (	=== Hata kodu tablosu (
  entries) ===	 kayıt) ===
   (no known error codes in the report)	  (raporda bilinen kod yok)
+{0}   max {1:N0}  min {2:N0}	{0}   maks {1:N0}  min {2:N0}
+Mitigation	Azaltma
+all games	tüm oyunlar
+Drop game	Oyunu kaldır
+Steam link	Steam bağlantısı
+ (list only)	 (yalnız liste)
+Module    : 	Modül     : 
+Open failed: 	Açılamadı: 
+unknown error	bilinmeyen hata
+No reports yet.	Henüz rapor yok.
+Power & CPU State	Güç ve CPU
+No temperature archive data yet	Henüz sıcaklık arşivi verisi yok
+Could not recognise this program	Bu program tanınamadı
+Clean Up Background GPU Usage While Gaming	Oyun sırasında GPU'yu serbest bırak
+Minutes:	Dakika:
+Selected 	Seçili 
+Version: 	Sürüm: 
+Current: 	Geçerli: 
+Ultimate	Maksimum
+shortcut	kısayol
+disabled	devre dışı
+Address: 	Adres: 
+Clear all	Tümünü temizle
+Recommend	Öner
+Based on: 	Dayanak: 
+, current 	, geçerli 
+installed	kurulu
+not found	bulunamadı
+CPU power: 	CPU gücü: 
+How to use	Nasıl kullanılır
+DLSS model	DLSS modeli
+Suggested: 	Önerilen: 
+Aggressive	Agresif
+Guaranteed	Garantili
+Boost mode	Boost modu
+ sessions / 	 oturum / 
+Empty path	Boş yol
+GPU driver	GPU sürücüsü
+Open report	Raporu aç
+Dump file : 	Döküm dosyası : 
+File time : 	Dosya zamanı  : 
+Process   : 	Süreç         : 
+Note      : 	Not           : 
+Error code:	Hata kodu:
+Scanning...	Taranıyor...
+What's new:	Yenilikler:
+Screen off: 	Ekran: 
+ samples   →   	 örnek   →   
+not present	yok
+● recording 	● kayıt 
+● recording	● kayıt
+Module path: 	Modül yolu: 
+Drop failed: 	Sürükleme başarısız: 
+Render scale	Render ölçeği
+no clock cap	hız sınırı yok
+, {0:0}% GPU	, {0:0}% GPU
+Fix commands	Düzeltme komutları
+not detected	algılanmadı
+manual reset	elle sıfırlama
+Efficient On	Verimli açık
+read failed: 	okuma hatası: 
+Disconnected	Bağlantı kesildi
+  Config file : 	  Yapılandırma dosyası : 
+  Modified    : 	  Değiştirilme         : 
+  Resolution  : 	  Çözünürlük           : 
+helper online	yardımcı çevrimiçi
+Start failed: 	Başlatılamadı: 
+Current state	Geçerli durum
+not installed	kurulu değil
+default (2 s)	varsayılan (2 sn)
+Overall quality	Genel kalite
+NVIDIA upscaling	NVIDIA yükseltme
+Frame generation	Kare üretimi
+NVIDIA frame gen	NVIDIA kare üretimi
+Dynamic frame gen	Dinamik kare üretimi
+RT AO	RT AO
+VSync	VSync
+On (1)	Açık (1)
+Off (0)	Kapalı (0)
+Off / native (0)	Kapalı / yerel (0)

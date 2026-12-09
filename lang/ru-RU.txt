@@ -273,3 +273,83 @@ Fix DirectX	Исправить DirectX
 === Error code table (	=== Таблица кодов ошибок (
  entries) ===	 записей) ===
   (no known error codes in the report)	  (в отчёте нет известных кодов ошибок)
+{0}   max {1:N0}  min {2:N0}	{0}   макс {1:N0}  мин {2:N0}
+Mitigation	Мера снижения
+all games	все игры
+Drop game	Убрать игру
+Steam link	Ссылка Steam
+ (list only)	 (только список)
+Module    : 	Модуль    : 
+Open failed: 	Не удалось открыть: 
+unknown error	неизвестная ошибка
+No reports yet.	Отчётов пока нет.
+Power & CPU State	Питание и CPU
+No temperature archive data yet	Данных температурного архива пока нет
+Could not recognise this program	Не удалось распознать программу
+Clean Up Background GPU Usage While Gaming	Освобождать GPU в игре
+Minutes:	Минуты:
+Selected 	Выбрано 
+Version: 	Версия: 
+Current: 	Сейчас: 
+Ultimate	Максимум
+shortcut	ярлык
+disabled	выключено
+Address: 	Адрес: 
+Clear all	Очистить всё
+Recommend	Рекомендовать
+Based on: 	Основано на: 
+, current 	, сейчас 
+installed	установлено
+not found	не найдено
+CPU power: 	Питание CPU: 
+How to use	Как пользоваться
+DLSS model	Модель DLSS
+Suggested: 	Рекомендуется: 
+Aggressive	Агрессивный
+Guaranteed	Гарантированный
+Boost mode	Режим Boost
+ sessions / 	 сессий / 
+Empty path	Пустой путь
+GPU driver	Драйвер GPU
+Open report	Открыть отчёт
+Dump file : 	Файл дампа : 
+File time : 	Время файла : 
+Process   : 	Процесс     : 
+Note      : 	Примечание  : 
+Error code:	Код ошибки:
+Scanning...	Сканирование...
+What's new:	Что нового:
+Screen off: 	Экран: 
+ samples   →   	 выборок   →   
+not present	отсутствует
+● recording 	● запись 
+● recording	● запись
+Module path: 	Путь модуля: 
+Drop failed: 	Ошибка перетаскивания: 
+Render scale	Масштаб рендера
+no clock cap	без лимита частоты
+, {0:0}% GPU	, {0:0}% GPU
+Fix commands	Команды исправления
+not detected	не обнаружено
+manual reset	ручной сброс
+Efficient On	Экономичный вкл
+read failed: 	ошибка чтения: 
+Disconnected	Соединение потеряно
+  Config file : 	  Файл конфигурации : 
+  Modified    : 	  Изменён          : 
+  Resolution  : 	  Разрешение       : 
+helper online	помощник в сети
+Start failed: 	Не удалось запустить: 
+Current state	Текущее состояние
+not installed	не установлено
+default (2 s)	по умолчанию (2 с)
+Overall quality	Общее качество
+NVIDIA upscaling	Апскейл NVIDIA
+Frame generation	Генерация кадров
+NVIDIA frame gen	Генерация кадров NVIDIA
+Dynamic frame gen	Динамическая генерация кадров
+RT AO	RT AO
+VSync	VSync
+On (1)	Вкл (1)
+Off (0)	Выкл (0)
+Off / native (0)	Выкл / нативно (0)

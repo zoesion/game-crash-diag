@@ -198,3 +198,82 @@ Fix DirectX	DirectX を修復
 === Error code table (	=== エラーコード表（
  entries) ===	 件）===
   (no known error codes in the report)	  （レポートに既知のコードなし）
+Mitigation	緩和策
+all games	すべてのゲーム
+Drop game	ゲームを削除
+Steam link	Steam リンク
+ (list only)	（一覧のみ）
+Module    : 	モジュール : 
+Open failed: 	開けませんでした: 
+unknown error	不明なエラー
+No reports yet.	レポートはまだありません。
+Power & CPU State	電力と CPU
+No temperature archive data yet	温度アーカイブのデータはまだありません
+Could not recognise this program	このプログラムを認識できません
+Clean Up Background GPU Usage While Gaming	ゲーム中に GPU を解放
+Minutes:	分:
+Selected 	選択中 
+Version: 	バージョン: 
+Current: 	現在: 
+Ultimate	最大
+shortcut	ショートカット
+disabled	無効
+Address: 	アドレス: 
+Clear all	すべて消去
+Recommend	推奨
+Based on: 	根拠: 
+, current 	、現在 
+installed	インストール済み
+not found	見つかりません
+CPU power: 	CPU 電力: 
+How to use	使い方
+DLSS model	DLSS モデル
+Suggested: 	推奨値: 
+Aggressive	積極的
+Guaranteed	保証
+Boost mode	Boost モード
+ sessions / 	 セッション / 
+Empty path	パスが空です
+GPU driver	GPU ドライバー
+Open report	レポートを開く
+Dump file : 	ダンプファイル : 
+File time : 	ファイル時刻   : 
+Process   : 	プロセス       : 
+Note      : 	備考           : 
+Error code:	エラーコード:
+Scanning...	スキャン中...
+What's new:	新機能:
+Screen off: 	画面: 
+ samples   →   	 サンプル   →   
+not present	未配置
+● recording 	● 記録中 
+● recording	● 記録中
+Module path: 	モジュールパス: 
+Drop failed: 	ドロップ失敗: 
+Render scale	レンダー倍率
+no clock cap	クロック上限なし
+, {0:0}% GPU	, {0:0}% GPU
+Fix commands	修正コマンド
+not detected	未検出
+manual reset	手動リセット
+Efficient On	省電力オン
+read failed: 	読み取り失敗: 
+Disconnected	切断
+  Config file : 	  設定ファイル : 
+  Modified    : 	  更新日時     : 
+  Resolution  : 	  解像度       : 
+helper online	ヘルパー稼働中
+Start failed: 	起動に失敗: 
+Current state	現在の状態
+not installed	未インストール
+default (2 s)	既定 (2 秒)
+Overall quality	総合画質
+NVIDIA upscaling	NVIDIA アップスケーリング
+Frame generation	フレーム生成
+NVIDIA frame gen	NVIDIA フレーム生成
+Dynamic frame gen	動的フレーム生成
+RT AO	RT AO
+VSync	VSync
+On (1)	オン (1)
+Off (0)	オフ (0)
+Off / native (0)	オフ / ネイティブ (0)

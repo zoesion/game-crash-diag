@@ -273,3 +273,83 @@ Fix DirectX	Reparar DirectX
 === Error code table (	=== Tabla de códigos de error (
  entries) ===	 entradas) ===
   (no known error codes in the report)	  (no hay códigos conocidos en el informe)
+{0}   max {1:N0}  min {2:N0}	{0}   máx {1:N0}  mín {2:N0}
+Mitigation	Mitigación
+all games	todos los juegos
+Drop game	Quitar juego
+Steam link	Enlace de Steam
+ (list only)	 (solo lista)
+Module    : 	Módulo    : 
+Open failed: 	Error al abrir: 
+unknown error	error desconocido
+No reports yet.	Aún no hay informes.
+Power & CPU State	Energía y CPU
+No temperature archive data yet	Aún no hay datos del archivo de temperaturas
+Could not recognise this program	No se reconoce este programa
+Clean Up Background GPU Usage While Gaming	Liberar GPU durante el juego
+Minutes:	Minutos:
+Selected 	Seleccionado 
+Version: 	Versión: 
+Current: 	Actual: 
+Ultimate	Máximo
+shortcut	acceso directo
+disabled	desactivado
+Address: 	Dirección: 
+Clear all	Borrar todo
+Recommend	Recomendar
+Based on: 	Basado en: 
+, current 	, actual 
+installed	instalado
+not found	no encontrado
+CPU power: 	Potencia CPU: 
+How to use	Cómo se usa
+DLSS model	Modelo DLSS
+Suggested: 	Sugerido: 
+Aggressive	Agresivo
+Guaranteed	Garantizado
+Boost mode	Modo Boost
+ sessions / 	 sesiones / 
+Empty path	Ruta vacía
+GPU driver	Controlador GPU
+Open report	Abrir informe
+Dump file : 	Archivo de volcado : 
+File time : 	Hora del archivo   : 
+Process   : 	Proceso            : 
+Note      : 	Nota               : 
+Error code:	Código de error:
+Scanning...	Analizando...
+What's new:	Novedades:
+Screen off: 	Pantalla: 
+ samples   →   	 muestras   →   
+not present	no presente
+● recording 	● grabando 
+● recording	● grabando
+Module path: 	Ruta del módulo: 
+Drop failed: 	Error al arrastrar: 
+Render scale	Escala de renderizado
+no clock cap	sin límite de frecuencia
+, {0:0}% GPU	, {0:0}% GPU
+Fix commands	Comandos de corrección
+not detected	no detectado
+manual reset	restablecimiento manual
+Efficient On	Eficiente activado
+read failed: 	error de lectura: 
+Disconnected	Desconectado
+  Config file : 	  Archivo de configuración : 
+  Modified    : 	  Modificado               : 
+  Resolution  : 	  Resolución               : 
+helper online	ayudante en línea
+Start failed: 	Error al iniciar: 
+Current state	Estado actual
+not installed	no instalado
+default (2 s)	predeterminado (2 s)
+Overall quality	Calidad general
+NVIDIA upscaling	Escalado NVIDIA
+Frame generation	Generación de fotogramas
+NVIDIA frame gen	Generación NVIDIA
+Dynamic frame gen	Generación dinámica
+RT AO	RT AO
+VSync	VSync
+On (1)	Activado (1)
+Off (0)	Desactivado (0)
+Off / native (0)	Desactivado / nativo (0)

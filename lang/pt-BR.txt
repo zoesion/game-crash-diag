@@ -199,3 +199,82 @@ Fix DirectX	Reparar DirectX
 === Error code table (	=== Tabela de códigos de erro (
  entries) ===	 entradas) ===
   (no known error codes in the report)	  (nenhum código conhecido no relatório)
+Mitigation	Mitigação
+all games	todos os jogos
+Drop game	Remover jogo
+Steam link	Link do Steam
+ (list only)	 (somente lista)
+Module    : 	Módulo    : 
+Open failed: 	Falha ao abrir: 
+unknown error	erro desconhecido
+No reports yet.	Ainda não há relatórios.
+Power & CPU State	Energia e CPU
+No temperature archive data yet	Ainda não há dados de temperatura
+Could not recognise this program	Não foi possível reconhecer o programa
+Clean Up Background GPU Usage While Gaming	Liberar GPU durante o jogo
+Minutes:	Minutos:
+Selected 	Selecionado 
+Version: 	Versão: 
+Current: 	Atual: 
+Ultimate	Máximo
+shortcut	atalho
+disabled	desativado
+Address: 	Endereço: 
+Clear all	Limpar tudo
+Recommend	Recomendar
+Based on: 	Baseado em: 
+, current 	, atual 
+installed	instalado
+not found	não encontrado
+CPU power: 	Potência CPU: 
+How to use	Como usar
+DLSS model	Modelo DLSS
+Suggested: 	Sugerido: 
+Aggressive	Agressivo
+Guaranteed	Garantido
+Boost mode	Modo Boost
+ sessions / 	 sessões / 
+Empty path	Caminho vazio
+GPU driver	Driver da GPU
+Open report	Abrir relatório
+Dump file : 	Arquivo de dump : 
+File time : 	Hora do arquivo : 
+Process   : 	Processo        : 
+Note      : 	Observação      : 
+Error code:	Código de erro:
+Scanning...	Analisando...
+What's new:	Novidades:
+Screen off: 	Tela: 
+ samples   →   	 amostras   →   
+not present	ausente
+● recording 	● gravando 
+● recording	● gravando
+Module path: 	Caminho do módulo: 
+Drop failed: 	Falha ao arrastar: 
+Render scale	Escala de renderização
+no clock cap	sem limite de clock
+, {0:0}% GPU	, {0:0}% GPU
+Fix commands	Comandos de correção
+not detected	não detectado
+manual reset	redefinição manual
+Efficient On	Econômico ligado
+read failed: 	falha de leitura: 
+Disconnected	Desconectado
+  Config file : 	  Arquivo de configuração : 
+  Modified    : 	  Modificado             : 
+  Resolution  : 	  Resolução              : 
+helper online	assistente online
+Start failed: 	Falha ao iniciar: 
+Current state	Estado atual
+not installed	não instalado
+default (2 s)	padrão (2 s)
+Overall quality	Qualidade geral
+NVIDIA upscaling	Upscaling NVIDIA
+Frame generation	Geração de quadros
+NVIDIA frame gen	Geração NVIDIA
+Dynamic frame gen	Geração dinâmica
+RT AO	RT AO
+VSync	VSync
+On (1)	Ligado (1)
+Off (0)	Desligado (0)
+Off / native (0)	Desligado / nativo (0)
