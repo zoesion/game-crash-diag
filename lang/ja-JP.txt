@@ -46,7 +46,7 @@ transition	シーン切替
 normal	正常
 Cooling check running (60 s)... keep the app open	冷却チェック中（60 秒）… アプリを閉じないでください
 Cooling check incomplete	冷却チェック未完了
-OK	OK
+OK	確認
 Cancel	キャンセル
 Cooling: 	冷却：
 Cooling matches the machine baseline - no repaste needed.	冷却は機種の基準どおりです。グリスの塗り直しは不要です。

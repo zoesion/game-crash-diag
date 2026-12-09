@@ -259,6 +259,9 @@ public static class CrashReport
         if (input.IsCrash)
         {
         sb.AppendLine(I18n.L("  --- 最后 40 条遥测 ---", "  --- Last 40 telemetry rows ---"));
+        // 列名（与 CSV 列顺序一致），避免读者靠猜
+        sb.AppendLine(I18n.L("  时间,GPU°C,GPU W,GPU MHz,显存MHz,GPU %,显存%,显存MB,电源,原因码,功耗墙,硬件降频,温度墙,说明,CPU°C,CPU MHz,CPU %,活跃核,总核,内存%,CPU W",
+                             "  time,GPU°C,GPU W,GPU MHz,VRAM MHz,GPU %,VRAM %,VRAM MB,pwr,reason,PL,thr,thermal,note,CPU°C,CPU MHz,CPU %,cores,total,RAM%,CPU W"));
         int from = Math.Max(0, input.TailRows.Count - 40);
         for (int i = from; i < input.TailRows.Count; i++) sb.AppendLine("  " + input.TailRows[i]);
         sb.AppendLine();
