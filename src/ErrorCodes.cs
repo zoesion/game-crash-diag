@@ -22,12 +22,15 @@ public static class ErrorCodes
 
     public static void Load(string root, string langCode)
     {
-        string want = langCode == "en-US" ? "error-codes.en.txt" : "error-codes.txt";
+        // 中文用中文表；其它语言优先用 <code> 专用表，其次英文表，最后才回退中文
+        bool zh = langCode == null || langCode.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+        string want = zh ? "error-codes.txt" : "error-codes." + langCode + ".txt";
+        string path = Path.Combine(root, "data", want);
+        if (!zh && !File.Exists(path)) { want = "error-codes.en.txt"; path = Path.Combine(root, "data", want); }
+        if (!File.Exists(path)) { want = "error-codes.txt"; path = Path.Combine(root, "data", want); }
+        if (!File.Exists(path)) return;
         if (_loadedFor == want && _map.Count > 0) return;
         _map.Clear();
-        string path = Path.Combine(root, "data", want);
-        if (!File.Exists(path)) path = Path.Combine(root, "data", "error-codes.txt");
-        if (!File.Exists(path)) return;
         try
         {
             foreach (string raw in File.ReadAllLines(path, Encoding.UTF8))
