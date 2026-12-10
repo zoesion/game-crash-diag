@@ -400,7 +400,7 @@ enabled	включён
 missing	отсутствует
 ok (starts at logon)	норма (запуск при входе)
 no logon trigger	нет триггера входа
-Useful? A donation keeps GameCrashDiag going	Полезная программа? Донат помогает её развитию
+Useful? A donation keeps GameCrashDiag going	Как вы считаете, GameCrashDiag полезен? Донат помогает развитию
 Donate	Поддержать
 Project page	Страница проекта
 Hide	Скрыть

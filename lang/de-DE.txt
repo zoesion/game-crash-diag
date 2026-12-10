@@ -386,7 +386,7 @@ enabled	aktiv
 missing	fehlt
 ok (starts at logon)	ok (startet bei Anmeldung)
 no logon trigger	kein Anmelde-Trigger
-Useful? A donation keeps GameCrashDiag going	Nützlich? Eine Spende hilft weiter
+Useful? A donation keeps GameCrashDiag going	Finden Sie GameCrashDiag nützlich? Eine Spende hilft weiter
 Donate	Spenden
 Project page	Projektseite
 Hide	Ausblenden

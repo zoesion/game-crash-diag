@@ -23,7 +23,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.94.0";
+    public const string AppVersion = "v7.94.1";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -364,8 +364,8 @@ public sealed class MainForm : Form
                                         "Without ThrottleStop the CPU power wall is left to the firmware (~200 W); long heavy loads can shut the machine down.\nUse 性能与游戏 -> CPU 功耗限制 to download and enable it."));
         _lblStats = MakeLabel("", new Point(S(6), S(494)), 9f, CDim, false);
         _lblHint = MakeLabel("", new Point(S(6), S(518)), 9f, CDim, false);
-        _lblVer = MakeLabel("", new Point(S(6), S(586)), 8f, Color.FromArgb(96, 96, 108), false);
-        _lblSrc = MakeLabel("", new Point(S(600), S(586)), 8f, CAccent, true);
+        _lblVer = MakeLabel("", new Point(S(6), S(566)), 8f, Color.FromArgb(96, 96, 108), false);
+        _lblSrc = MakeLabel("", new Point(S(600), S(566)), 8f, CAccent, true);
 
         // 底部支持条：捐赠 + 项目主页，可隐藏（对应 DDU 底部那种做法，但不做第三方广告）
         try
@@ -2883,7 +2883,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.94.0 (C#)";
+        d.Version = "v7.94.1 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

@@ -386,7 +386,7 @@ enabled	activé
 missing	absente
 ok (starts at logon)	ok (démarre à l'ouverture)
 no logon trigger	pas de déclencheur d'ouverture
-Useful? A donation keeps GameCrashDiag going	Utile ? Un don aide à continuer
+Useful? A donation keeps GameCrashDiag going	Trouvez-vous GameCrashDiag utile ? Un don aide à continuer
 Donate	Faire un don
 Project page	Page du projet
 Hide	Masquer

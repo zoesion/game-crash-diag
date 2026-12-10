@@ -327,7 +327,7 @@ enabled	已啟用
 missing	不存在
 ok (starts at logon)	正常（登入即啟動）
 no logon trigger	缺少登入觸發器
-Useful? A donation keeps GameCrashDiag going	覺得 GameCrashDiag 有用嗎？歡迎捐贈支持開發
+Useful? A donation keeps GameCrashDiag going	您覺得 GameCrashDiag 有用嗎？歡迎捐贈支持開發
 Donate	捐贈
 Project page	專案首頁
 Hide	隱藏
