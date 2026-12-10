@@ -372,3 +372,17 @@ VRAM near the limit: drop texture quality one step and disable high-res textures
   CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste	  CPU erreicht {2:0}°C / {3:0}°C Spitze bei nur {0:0.0}W im Mittel (PL1 {1}W) – die Kühlung ist klar der begrenzende Faktor; Lüfter reinigen oder Paste erneuern
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom	  CPU {0:0}°C im Mittel bei {1:0.0}W (PL1 {2}W) – warm, aber noch Reserve
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy	  CPU {0:0}°C im Mittel bei {1:0.0}W (PL1 {2}W) – Kühlung sieht gut aus
+  PL check   : 	  PL-Prüfung : 
+set {0}/{1}W, read back {2}/{3}W{4}	gesetzt {0}/{1}W, gelesen {2}/{3}W{4}
+ ⚠ mismatch	 ⚠ abweichend
+  GPU cap    : set {0} MHz, session peak {1:0} MHz{2}	  GPU-Limit  : gesetzt {0} MHz, Sitzungsspitze {1:0} MHz{2}
+ ⚠ not applied?	 ⚠ nicht aktiv?
+Same crash seen {0} times (first {1})	Derselbe Absturz {0} Mal (erster {1})
+Run key: 	Autostart (Registry): 
+not set	nicht gesetzt
+disabled by Windows	von Windows deaktiviert
+enabled	aktiv
+ · watchdog: 	 · Wächter: 
+missing	fehlt
+ok (starts at logon)	ok (startet bei Anmeldung)
+no logon trigger	kein Anmelde-Trigger

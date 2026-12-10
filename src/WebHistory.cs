@@ -8,7 +8,7 @@ using System.Text;
 // 只读、不缓存大文件，每次请求最多读几百 KB。
 public static class WebHistory
 {
-    public static string HistoryJson(string root)
+    public static string HistoryJson(string root, int points)
     {
         try
         {
@@ -16,7 +16,7 @@ public static class WebHistory
             if (csv.Length == 0) return "[]";
             var lines = new List<string>();
             var all = File.ReadAllLines(csv, Encoding.UTF8);
-            int from = Math.Max(1, all.Length - 40);      // 跳过表头
+            int from = Math.Max(1, all.Length - Math.Max(4, points));      // 跳过表头
             for (int i = from; i < all.Length; i++) lines.Add(all[i]);
 
             var sb = new StringBuilder();

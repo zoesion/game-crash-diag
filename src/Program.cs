@@ -237,6 +237,13 @@ internal static class Program
         if (powerTest) return ReadOnlyPowerEvents();
         if (codeTest) return CodeTest();
 
+        try
+        {
+            string fixedRun = StartupGuard.Ensure(Application.ExecutablePath);
+            if (!string.IsNullOrEmpty(fixedRun)) LogFatal("startup", new Exception("autostart: " + fixedRun));
+        }
+        catch { }
+
         string mutexName = "Local\\GameCrashDiag_v7_" + (tag.Length > 0 ? tag : "main");
         bool created = false;
         Mutex mutex = null;

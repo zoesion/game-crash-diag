@@ -313,3 +313,17 @@ VRAM near the limit: drop texture quality one step and disable high-res textures
   CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste	  CPU가 평균 {0:0.0}W(PL1 {1}W)밖에 안 되는데 {2:0}°C / 최고 {3:0}°C — 냉각이 확실히 한계; 팬 청소나 재도포
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom	  CPU 평균 {0:0}°C, 평균 {1:0.0}W(PL1 {2}W) — 다소 뜨겁지만 여유 있음
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy	  CPU 평균 {0:0}°C, 평균 {1:0.0}W(PL1 {2}W) — 냉각 양호
+  PL check   : 	  PL 검증    : 
+set {0}/{1}W, read back {2}/{3}W{4}	설정 {0}/{1}W, 읽기 {2}/{3}W{4}
+ ⚠ mismatch	 ⚠ 불일치
+  GPU cap    : set {0} MHz, session peak {1:0} MHz{2}	  GPU 상한   : 설정 {0} MHz, 세션 최고 {1:0} MHz{2}
+ ⚠ not applied?	 ⚠ 적용 안 됨?
+Same crash seen {0} times (first {1})	같은 충돌 {0}회 (첫 {1})
+Run key: 	자동 시작(레지스트리): 
+not set	설정 안 됨
+disabled by Windows	Windows에서 사용 안 함
+enabled	사용
+ · watchdog: 	 · 감시 작업: 
+missing	없음
+ok (starts at logon)	정상 (로그온 시 시작)
+no logon trigger	로그온 트리거 없음

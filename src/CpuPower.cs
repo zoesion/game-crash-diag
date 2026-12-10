@@ -229,6 +229,33 @@ public static class CpuPower
         return I18n.L("CPU 功耗限制：", "CPU power: ") + _gamePl1 + "/" + _gamePl2 + I18n.L("W · 生效于 ", "W · for ") + scope + " · " + (_applied ? I18n.L("已应用", "applied") : I18n.L("待命", "idle"));
     }
 
+    /// <summary>用 MSR 读回验证 PL 是否真的生效；读不到就返回空串。</summary>
+    public static string VerifyReadback()
+    {
+        int p1 = 0, p2 = 0;
+        try
+        {
+            // 优先用提权助手写下的读回值（主进程没有 MSR 权限）
+            string f = Path.Combine(_root, "data", "pl-readback.txt");
+            if (File.Exists(f))
+            {
+                string[] parts = File.ReadAllText(f).Trim().Split('|');
+                if (parts.Length >= 2) { int.TryParse(parts[0], out p1); int.TryParse(parts[1], out p2); }
+            }
+        }
+        catch { }
+        if (p1 <= 0 && p2 <= 0)
+        {
+            if (!CpuMsrPower.ReadPackageLimits(out p1, out p2)) return "";
+        }
+        if (p1 <= 0 && p2 <= 0) return "";
+        bool ok = Math.Abs(p1 - _gamePl1) <= 2 && Math.Abs(p2 - _gamePl2) <= 2;
+        return string.Format(I18n.L("设定 {0}/{1}W，读回 {2}/{3}W{4}",
+                                    "set {0}/{1}W, read back {2}/{3}W{4}"),
+                             _gamePl1, _gamePl2, p1, p2,
+                             ok ? I18n.L(" ✓", " ✓") : I18n.L(" ⚠ 不一致", " ⚠ mismatch"));
+    }
+
     private static void Log(string msg)
     {
         try

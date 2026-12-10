@@ -355,7 +355,18 @@ public static class GpuControl
                         {
                             int pl1v, pl2v;
                             if (int.TryParse(tok[1], out pl1v) && int.TryParse(tok[2], out pl2v))
+                            {
                                 result = CpuPower.ApplyPl(pl1v, pl2v, log);
+                                try
+                                {
+                                    int a, b;
+                                    if (CpuMsrPower.ReadPackageLimits(out a, out b))
+                                        File.WriteAllText(Path.Combine(root, "data", "pl-readback.txt"),
+                                            a + "|" + b + "|" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                                            new UTF8Encoding(false));
+                                }
+                                catch { }
+                            }
                             else
                                 result = "bad cpupl args (need: cpupl 55 75)";
                         }

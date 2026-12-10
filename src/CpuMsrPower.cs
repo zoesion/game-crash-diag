@@ -65,6 +65,24 @@ public static class CpuMsrPower
         return 14;   // 常见的 2^-14 J 单位
     }
 
+    /// <summary>读 MSR 0x610 里的 PL1/PL2（瓦），用于验证功耗墙是否真的写进去了。</summary>
+    public static bool ReadPackageLimits(out int pl1W, out int pl2W)
+    {
+        pl1W = 0; pl2W = 0;
+        try
+        {
+            if (!Ready && !Init(null)) return false;
+            ulong v;
+            if (!ReadMsrRaw(0x610, out v)) return false;
+            int p1 = (int)(v & 0x7FFF);
+            int p2 = (int)((v >> 32) & 0x7FFF);
+            pl1W = (int)Math.Round(p1 / 8.0);
+            pl2W = (int)Math.Round(p2 / 8.0);
+            return pl1W > 0 || pl2W > 0;
+        }
+        catch { return false; }
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool ReadMsrRaw(uint index, out ulong value)
     {

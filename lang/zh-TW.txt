@@ -313,3 +313,17 @@ VRAM near the limit: drop texture quality one step and disable high-res textures
   CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste	  CPU 只跑到平均 {0:0.0}W（設定 PL1 {1}W）溫度就到 {2:0}°C / 最高 {3:0}°C —— 散熱明顯不足；建議清灰或換散熱膏
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom	  CPU 平均 {0:0}°C、平均 {1:0.0}W（PL1 {2}W），偏熱但仍有些餘量
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy	  CPU 平均 {0:0}°C、平均 {1:0.0}W（PL1 {2}W），散熱良好
+  PL check   : 	  PL 驗證    : 
+set {0}/{1}W, read back {2}/{3}W{4}	設定 {0}/{1}W，讀回 {2}/{3}W{4}
+ ⚠ mismatch	 ⚠ 不一致
+  GPU cap    : set {0} MHz, session peak {1:0} MHz{2}	  GPU 上限   : 設定 {0} MHz，本局實測峰值 {1:0} MHz{2}
+ ⚠ not applied?	 ⚠ 未生效?
+Same crash seen {0} times (first {1})	同類崩潰第 {0} 次（首次 {1}）
+Run key: 	登錄檔自啟: 
+not set	未設定
+disabled by Windows	已被系統停用
+enabled	已啟用
+ · watchdog: 	 · 看護任務: 
+missing	不存在
+ok (starts at logon)	正常（登入即啟動）
+no logon trigger	缺少登入觸發器

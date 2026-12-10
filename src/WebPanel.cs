@@ -147,8 +147,11 @@ public static class WebPanel
                             int sp = request.IndexOf(' ', 4);
                             if (sp > 4) path = request.Substring(4, sp - 4);
                         }
+                        string query = "";
                         int q = path.IndexOf('?');
-                        if (q > 0) path = path.Substring(0, q);
+                        if (q > 0) { query = path.Substring(q + 1); path = path.Substring(0, q); }
+                        int winMin = QueryInt(query, "w", 20);
+                        if (winMin != 120) winMin = 20;
 
                         if (request.StartsWith("OPTIONS "))
                         {
@@ -156,11 +159,13 @@ public static class WebPanel
                             continue;
                         }
                         if (path == "/api")
-                            WriteResponse(stream, "application/json; charset=utf-8", ApiJson());
+                            WriteResponse(stream, "application/json; charset=utf-8", ApiJson(winMin * 2));
                         else if (path == "/widget.js")
                             WriteResponse(stream, "application/javascript; charset=utf-8", WidgetJs());
+                        else if (path == "/crash")
+                            WriteResponse(stream, "text/html; charset=utf-8", CrashHtml(QueryValue(query, "f")));
                         else if (path == "/" || path == "/index.html")
-                            WriteResponse(stream, "text/html; charset=utf-8", Html());
+                            WriteResponse(stream, "text/html; charset=utf-8", Html(winMin));
                         else
                             WriteResponse(stream, "text/plain; charset=utf-8", "not found");
                     }
@@ -201,7 +206,53 @@ public static class WebPanel
         stream.Flush();
     }
 
-    private static string ApiJson()
+    private static string QueryValue(string query, string key)
+    {
+        if (string.IsNullOrEmpty(query)) return "";
+        foreach (string part in query.Split('&'))
+        {
+            int eq = part.IndexOf('=');
+            if (eq <= 0) continue;
+            if (part.Substring(0, eq) == key) return Uri.UnescapeDataString(part.Substring(eq + 1));
+        }
+        return "";
+    }
+
+    private static int QueryInt(string query, string key, int fallback)
+    {
+        int v;
+        return int.TryParse(QueryValue(query, key), out v) ? v : fallback;
+    }
+
+    /// <summary>把某一份报告渲染成只读网页（只看 reports 目录里的 txt，文件名做白名单校验）。</summary>
+    private static string CrashHtml(string name)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(name)) return "<p>missing file</p>";
+            string clean = Path.GetFileName(name);
+            if (clean != name) return "<p>bad name</p>";
+            if (!clean.StartsWith("crash-") && !clean.StartsWith("session-")) return "<p>bad name</p>";
+            string full = Path.Combine(_root, "reports", clean);
+            if (!File.Exists(full)) return "<p>not found</p>";
+            var sb = new StringBuilder();
+            sb.Append("<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
+            sb.Append("<title>").Append(clean).Append("</title><style>body{background:#16161c;color:#dcdce6;font-family:Consolas,monospace;padding:14px}");
+            sb.Append("pre{white-space:pre-wrap;word-break:break-all;font-size:12.5px;line-height:1.45}a{color:#56d6b2}</style></head><body>");
+            sb.Append("<p><a href=\"/\">← 返回</a></p><pre>");
+            sb.Append(EscapeHtml(File.ReadAllText(full, Encoding.UTF8)));
+            sb.Append("</pre></body></html>");
+            return sb.ToString();
+        }
+        catch (Exception ex) { return "<p>" + EscapeHtml(ex.Message) + "</p>"; }
+    }
+
+    private static string EscapeHtml(string s)
+    {
+        return (s ?? "").Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
+    }
+
+    private static string ApiJson(int points)
     {
         try
         {
@@ -209,7 +260,7 @@ public static class WebPanel
             try
             {
                 string extra = WebInsights.Json(_root);
-                string hist = WebHistory.HistoryJson(_root);
+                string hist = WebHistory.HistoryJson(_root, points);
                 string crashes = WebHistory.CrashesJson(_root);
                 if (json.EndsWith("}"))
                     json = json.Substring(0, json.Length - 1) +
@@ -251,7 +302,7 @@ public static class WebPanel
         return js;
     }
 
-    private static string Html()
+    private static string Html(int winMin)
     {
         string page = @"<!doctype html>
 <html lang=""zh-CN""><head><meta charset=""utf-8"">
@@ -292,7 +343,8 @@ canvas{display:block;width:100%!important;max-width:100%}
 <div class=""row""><div class=""k"">" + I18n.L("热阻（上一局）", "Thermal resistance (last session)") + @"</div><div class=""v2"" id=""tr"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("CPU 推荐", "CPU recommendation") + @"</div><div class=""v2"" id=""rc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("最近崩溃（7 天）", "Recent crashes (7 days)") + @"</div><div class=""v2"" id=""cr"">--</div></div>
-<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:6px"">" + I18n.L("最近 20 秒 · 每 0.5 秒刷新", "Last 20 s · refresh 0.5 s") + @"</div>
+<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:6px"">" + (winMin == 120 ? I18n.L("最近 2 分钟 · 每 0.5 秒刷新", "Last 2 min · refresh 0.5 s")
+                                  : I18n.L("最近 20 秒 · 每 0.5 秒刷新", "Last 20 s · refresh 0.5 s")) + @"  <a href=""?w=20"" style=""color:" + (winMin == 20 ? "#56d6b2" : "#6a6a7c") + @""">20s</a> <a href=""?w=120"" style=""color:" + (winMin == 120 ? "#56d6b2" : "#6a6a7c") + @""">2min</a></div>
 <div style=""font-size:13px;margin:0 0 6px""><span style=""color:#56d6b2"">● " + I18n.L("GPU", "GPU") + @" <b id=""lgv"">--</b></span>   <span style=""color:#9a82dc"">● " + I18n.L("CPU", "CPU") + @" <b id=""lcv"">--</b></span></div>
 <canvas id=""hc"" height=""110"" style=""width:100%;height:110px""></canvas></div>
 <div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:4px"">" + I18n.L("最近 5 次崩溃", "Last 5 crashes") + @"</div><div id=""cl"" style=""font-size:13px;color:#c8c8d4"">--</div></div>
@@ -302,7 +354,8 @@ canvas{display:block;width:100%!important;max-width:100%}
 function pick(o,ks){for(var i=0;i<ks.length;i++){if(o[ks[i]]!==undefined&&o[ks[i]]!==null)return o[ks[i]];}return null;}
 async function tick(){
  try{
-  const r=await fetch('/api',{cache:'no-store'});
+  const w=(location.search.indexOf('w=120')>=0)?120:20;
+  const r=await fetch('/api?w='+w,{cache:'no-store'});
   const j=await r.json();
   const gt=pick(j,['gpu_temp_c','gpu_temp']), ct=pick(j,['cpu_temp_c','cpu_temp']);
   document.getElementById('gt').textContent = gt==null?'--':gt+'°C';
@@ -378,7 +431,7 @@ function drawHistory(h){
 function renderCrashes(list){
   const el=document.getElementById('cl'); if(!el) return;
   if(!list||!list.length){ el.textContent='" + I18n.L("7 天内没有崩溃", "no crashes in 7 days") + @"'; return; }
-  el.innerHTML=list.map(c=>'<div style=""padding:3px 0;border-bottom:1px solid #2a2a33""><span style=""color:#e85c5c"">✕</span> '+c.t+'  <span style=""color:#8b8b9c"">'+c.f+'</span></div>').join('');
+  el.innerHTML=list.map(c=>'<div style=""padding:3px 0;border-bottom:1px solid #2a2a33""><span style=""color:#e85c5c"">✕</span> '+c.t+'  <a style=""color:#9a9aad"" href=""/crash?f='+encodeURIComponent(c.f)+'"">'+c.f+'</a></div>').join('');
 }
 const once = location.search.indexOf('shot=1') >= 0;
 let hTimer = null;

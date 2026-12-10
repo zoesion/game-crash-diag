@@ -386,3 +386,17 @@ VRAM near the limit: drop texture quality one step and disable high-res textures
   CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste	  CPU достигает {2:0}°C / {3:0}°C при среднем всего {0:0.0} Вт (PL1 {1} Вт) — явно не хватает охлаждения; почистите вентиляторы или замените термопасту
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom	  CPU в среднем {0:0}°C при {1:0.0} Вт (PL1 {2} Вт) — тепловато, но запас ещё есть
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy	  CPU в среднем {0:0}°C при {1:0.0} Вт (PL1 {2} Вт) — охлаждение в порядке
+  PL check   : 	  Проверка PL : 
+set {0}/{1}W, read back {2}/{3}W{4}	задано {0}/{1} Вт, прочитано {2}/{3} Вт{4}
+ ⚠ mismatch	 ⚠ не совпадает
+  GPU cap    : set {0} MHz, session peak {1:0} MHz{2}	  Лимит GPU  : задан {0} МГц, пик за сессию {1:0} МГц{2}
+ ⚠ not applied?	 ⚠ не применился?
+Same crash seen {0} times (first {1})	Тот же сбой {0} раз (первый {1})
+Run key: 	Автозапуск (реестр): 
+not set	не задан
+disabled by Windows	отключён Windows
+enabled	включён
+ · watchdog: 	 · сторож: 
+missing	отсутствует
+ok (starts at logon)	норма (запуск при входе)
+no logon trigger	нет триггера входа

@@ -23,7 +23,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.91.1";
+    public const string AppVersion = "v7.92.0";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -162,7 +162,7 @@ public sealed class MainForm : Form
         promote.Start();
 
         _timer = new Timer();
-        _timer.Interval = 500;
+        _timer.Interval = 2000;          // 无游戏时 2 秒一次，进游戏后切回 500ms
         _timer.Tick += (s, e) => Tick();
 
         // 卡死看门狗：UI 线程被驱动调用卡住时，Tick 会停，但进程还活着。
@@ -1001,6 +1001,17 @@ public sealed class MainForm : Form
     }
 
     // ── game detection ──────────────────────────────────────────
+    private void SetSampleInterval(int ms)
+    {
+        try
+        {
+            if (_timer.Interval == ms) return;
+            _timer.Interval = ms;
+            LogLine("sample interval -> " + ms + " ms");
+        }
+        catch { }
+    }
+
     private void CheckGame()
     {
         if ((DateTime.Now - _scanAt).TotalSeconds < 1) return;
@@ -1012,6 +1023,7 @@ public sealed class MainForm : Form
         if (hit != null && _game == null)
         {
             _game = hit;
+            SetSampleInterval(500);
             _gameStart = hit.StartTime > DateTime.Now.AddDays(-1) ? hit.StartTime : DateTime.Now;
             _gameGpuSum = 0; _gameCpuSum = 0; _gameGpuMax = 0; _gameCount = 0;
             _stats.Reset();
@@ -1036,6 +1048,7 @@ public sealed class MainForm : Form
         {
             var closed = _game;
             _game = null;
+            SetSampleInterval(2000);
             DateTime exitTime = DateTime.Now;
             LogLine("game end: " + closed.Name + " after " + Math.Round((exitTime - _gameStart).TotalMinutes, 1) + " min");
             try { GpuHogs.OnGameEnd(); } catch { }
@@ -2174,7 +2187,8 @@ public sealed class MainForm : Form
                    "C# + WinForms, no install dependencies; GPU through NVML (0.09 ms per read), CPU through performance counters,\n") +
             I18n.L("AMD / Intel 显卡通过内置的 LibreHardwareMonitor 读取。\n\n",
                    "AMD / Intel GPUs are read through the bundled LibreHardwareMonitor.\n\n") +
-            I18n.L("版本: ", "Version: ") + AppVersion + I18n.L(" (C#)\n数据目录: ", " (C#)\nData dir: ") + _root;
+            I18n.L("版本: ", "Version: ") + AppVersion + I18n.L(" (C#)\n数据目录: ", " (C#)\nData dir: ") + _root +
+            "\n" + StartupGuard.StatusText(Application.ExecutablePath);
         var dlg = new TextDialog(I18n.T("AboutTitle", "关于 游戏崩溃诊断器"), body, false, null);
         dlg.ShowDialog(this);
     }
@@ -2854,7 +2868,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.91.1 (C#)";
+        d.Version = "v7.92.0 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

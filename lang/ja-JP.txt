@@ -313,3 +313,17 @@ VRAM near the limit: drop texture quality one step and disable high-res textures
   CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste	  CPU は平均 {0:0.0}W（PL1 {1}W）しか出ていないのに {2:0}°C / 最高 {3:0}°C — 冷却が明らかに不足。ファン清掃かグリス交換を
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom	  CPU 平均 {0:0}°C、平均 {1:0.0}W（PL1 {2}W）— やや高めだが余裕あり
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy	  CPU 平均 {0:0}°C、平均 {1:0.0}W（PL1 {2}W）— 冷却は良好
+  PL check   : 	  PL 検証    : 
+set {0}/{1}W, read back {2}/{3}W{4}	設定 {0}/{1}W、読み戻し {2}/{3}W{4}
+ ⚠ mismatch	 ⚠ 不一致
+  GPU cap    : set {0} MHz, session peak {1:0} MHz{2}	  GPU 上限   : 設定 {0} MHz、セッション最大 {1:0} MHz{2}
+ ⚠ not applied?	 ⚠ 未適用?
+Same crash seen {0} times (first {1})	同じクラッシュ {0} 回（初回 {1}）
+Run key: 	自動起動（レジストリ）: 
+not set	未設定
+disabled by Windows	Windows により無効
+enabled	有効
+ · watchdog: 	 · 監視タスク: 
+missing	なし
+ok (starts at logon)	正常（ログオン時に起動）
+no logon trigger	ログオントリガーなし

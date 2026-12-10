@@ -372,3 +372,17 @@ VRAM near the limit: drop texture quality one step and disable high-res textures
   CPU reaches {2:0}°C / {3:0}°C peak at only {0:0.0}W average (PL1 {1}W) - cooling is clearly the limit; clean the fans or repaste	  CPU ortalama sadece {0:0.0}W (PL1 {1}W) iken {2:0}°C / {3:0}°C tepeye çıkıyor — soğutma açıkça sınır; fanları temizleyin veya macunu yenileyin
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - warm but still has headroom	  CPU ortalama {0:0}°C, {1:0.0}W (PL1 {2}W) — sıcak ama hâlâ pay var
   CPU {0:0}°C average at {1:0.0}W (PL1 {2}W) - cooling looks healthy	  CPU ortalama {0:0}°C, {1:0.0}W (PL1 {2}W) — soğutma iyi görünüyor
+  PL check   : 	  PL kontrol : 
+set {0}/{1}W, read back {2}/{3}W{4}	ayar {0}/{1}W, okunan {2}/{3}W{4}
+ ⚠ mismatch	 ⚠ uyuşmuyor
+  GPU cap    : set {0} MHz, session peak {1:0} MHz{2}	  GPU limiti : {0} MHz ayarlandı, oturum zirvesi {1:0} MHz{2}
+ ⚠ not applied?	 ⚠ uygulanmadı?
+Same crash seen {0} times (first {1})	Aynı çökme {0} kez (ilk {1})
+Run key: 	Otomatik başlatma (kayıt): 
+not set	ayarlı değil
+disabled by Windows	Windows tarafından devre dışı
+enabled	etkin
+ · watchdog: 	 · gözcü: 
+missing	yok
+ok (starts at logon)	tamam (girişte başlar)
+no logon trigger	giriş tetikleyicisi yok

@@ -301,6 +301,27 @@ public static class CrashReport
             sb.Append(input.Stats.Summary());
             sb.AppendLine(string.Format(I18n.L("  显卡报错 : {0} 条（TDR / SM 异常）", "  GPU faults : {0} (TDR / SM errors)"), input.GpuFaults));
             if (!string.IsNullOrEmpty(input.ThermalLine)) sb.AppendLine(input.ThermalLine);
+            try
+            {
+                string pl = CpuPower.VerifyReadback();
+                if (!string.IsNullOrEmpty(pl))
+                    sb.AppendLine(I18n.L("  PL 验证    : ", "  PL check   : ") + pl);
+            }
+            catch { }
+            try
+            {
+                int cap = GpuControl.ClockCapMhz;
+                if (cap > 0)
+                {
+                    double peak = input.Stats.ClockMax;
+                    bool ok = peak <= cap + 50;
+                    sb.AppendLine(string.Format(I18n.L(
+                        "  GPU 上限   : 设定 {0} MHz，本局实测峰值 {1:0} MHz{2}",
+                        "  GPU cap    : set {0} MHz, session peak {1:0} MHz{2}"),
+                        cap, peak, ok ? I18n.L(" ✓", " ✓") : I18n.L(" ⚠ 未生效?", " ⚠ not applied?")));
+                }
+            }
+            catch { }
             string cpuCool = input.Stats.CpuCoolingLine();
             if (!string.IsNullOrEmpty(cpuCool))
             {
@@ -321,9 +342,16 @@ public static class CrashReport
             if (input.IsCrash && !string.IsNullOrEmpty(input.DumpPath) && System.IO.File.Exists(input.DumpPath))
             {
                 sb.AppendLine(I18n.L("  --- 崩溃转储解析 ---", "  --- Crash dump analysis ---"));
-                string parsed = DumpParser.Describe(DumpParser.Parse(input.DumpPath));
+                var dump = DumpParser.Parse(input.DumpPath);
+                string parsed = DumpParser.Describe(dump);
                 foreach (string ln in parsed.Replace("\r", "").Split('\n'))
                     sb.AppendLine("  " + ln);
+                try
+                {
+                    string hist = CrashBook.Record(root, input.GameName, dump);
+                    if (!string.IsNullOrEmpty(hist)) sb.AppendLine("  " + hist);
+                }
+                catch { }
                 sb.AppendLine();
             }
 
