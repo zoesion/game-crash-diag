@@ -328,3 +328,7 @@ enabled	ativado
 missing	ausente
 ok (starts at logon)	ok (inicia ao entrar)
 no logon trigger	sem gatilho de logon
+Useful? A donation keeps GameCrashDiag going	Útil? Uma doação ajuda a manter
+Donate	Doar
+Project page	Página do projeto
+Hide	Ocultar

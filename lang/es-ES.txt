@@ -400,3 +400,7 @@ enabled	activado
 missing	ausente
 ok (starts at logon)	correcto (inicia al entrar)
 no logon trigger	sin disparador de inicio
+Useful? A donation keeps GameCrashDiag going	¿Te resulta útil? Un donativo ayuda a mantenerlo
+Donate	Donar
+Project page	Página del proyecto
+Hide	Ocultar

@@ -23,7 +23,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.93.1";
+    public const string AppVersion = "v7.94.0";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -366,6 +366,21 @@ public sealed class MainForm : Form
         _lblHint = MakeLabel("", new Point(S(6), S(518)), 9f, CDim, false);
         _lblVer = MakeLabel("", new Point(S(6), S(586)), 8f, Color.FromArgb(96, 96, 108), false);
         _lblSrc = MakeLabel("", new Point(S(600), S(586)), 8f, CAccent, true);
+
+        // 底部支持条：捐赠 + 项目主页，可隐藏（对应 DDU 底部那种做法，但不做第三方广告）
+        try
+        {
+            SupportBar bar = SupportBar.Create(_root, ShowDonate);
+            if (bar != null)
+            {
+                bar.Location = new Point(0, ClientSize.Height - bar.Height);
+                bar.Width = ClientSize.Width;
+                bar.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+                Controls.Add(bar);
+                bar.BringToFront();
+            }
+        }
+        catch { }
 
         try { _tsRunning = Process.GetProcessesByName("ThrottleStop").Length > 0; } catch { }
         if (_lblTs != null) _lblTs.Text = _tsRunning ? "" : I18n.L("ThrottleStop 未运行", "ThrottleStop not running");
@@ -2868,7 +2883,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.93.1 (C#)";
+        d.Version = "v7.94.0 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

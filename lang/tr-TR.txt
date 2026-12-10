@@ -386,3 +386,7 @@ enabled	etkin
 missing	yok
 ok (starts at logon)	tamam (girişte başlar)
 no logon trigger	giriş tetikleyicisi yok
+Useful? A donation keeps GameCrashDiag going	Faydalı mı? Bağış gelişmeye destek olur
+Donate	Bağış yap
+Project page	Proje sayfası
+Hide	Gizle

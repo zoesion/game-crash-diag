@@ -327,3 +327,7 @@ enabled	사용
 missing	없음
 ok (starts at logon)	정상 (로그온 시 시작)
 no logon trigger	로그온 트리거 없음
+Useful? A donation keeps GameCrashDiag going	유용한가요? 후원이 개발을 돕습니다
+Donate	후원
+Project page	프로젝트 페이지
+Hide	숨기기
