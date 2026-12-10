@@ -24,7 +24,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.94.5";
+    public const string AppVersion = "v8.0.0-alpha1";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -64,6 +64,9 @@ public sealed class MainForm : Form
     private Label _lblGpuName, _lblStatus, _lblDetail, _lblStats, _lblHint, _lblVer, _lblCpuName, _lblTitle, _lblTs;
     private UpdateChip _chipUpdate;
     private SupportBar _supportBar;
+    private TabHeader _tabs, _expTabs;
+    private Panel _expPage;
+    private bool _switching;
     private Label _tip;
     private ToolStripItem _miStart;
     private Label[] _unitLabels;
@@ -620,8 +623,104 @@ public sealed class MainForm : Form
         trayMenu.ShowImageMargin = false;
         _trayMenu = trayMenu;
 
+        // v8：两个页签（实时监控 / 调参实验），实验页是叠加层，主页控件不动
+        _lblTitle.Visible = false;
+        _tabs = new TabHeader(new string[] { I18n.L("实时监控", "Live monitor"), I18n.L("调参实验", "Experiments") }, _dpi);
+        _tabs.Location = new Point(S(52), S(8));
+        _tabs.Selected += OnTabSelected;
+        Controls.Add(_tabs);
+        BuildExperimentPage();
+
         _timer = new Timer();
         _timer.Interval = 500;
+    }
+
+    private void OnTabSelected(int i)
+    {
+        if (_switching) return;
+        _switching = true;
+        try
+        {
+            if (_tabs != null) _tabs.SetIndex(i);
+            if (_expTabs != null) _expTabs.SetIndex(i);
+            if (_expPage != null)
+            {
+                _expPage.Visible = i == 1;
+                if (i == 1) _expPage.BringToFront();
+            }
+        }
+        catch { }
+        finally { _switching = false; }
+    }
+
+    /// <summary>v8 的调参实验页：先做外壳，数据逻辑随后补。</summary>
+    private void BuildExperimentPage()
+    {
+        _expPage = new Panel();
+        _expPage.Dock = DockStyle.Fill;
+        _expPage.BackColor = Color.FromArgb(23, 23, 28);
+        _expPage.Visible = false;
+
+        _expTabs = new TabHeader(new string[] { I18n.L("实时监控", "Live monitor"), I18n.L("调参实验", "Experiments") }, _dpi);
+        _expTabs.Location = new Point(S(52), S(8));
+        _expTabs.SetIndex(1);
+        _expTabs.Selected += OnTabSelected;
+        _expPage.Controls.Add(_expTabs);
+
+        var title = new Label();
+        title.Text = I18n.L("调参实验", "Tuning experiments");
+        title.Font = new Font("Microsoft YaHei UI", 15f, FontStyle.Bold);
+        title.ForeColor = Color.FromArgb(220, 220, 232);
+        title.AutoSize = true;
+        title.Location = new Point(S(16), S(48));
+        _expPage.Controls.Add(title);
+
+        var body = new Label();
+        body.AutoSize = false;
+        body.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        body.Bounds = new Rectangle(S(16), S(82), Math.Max(S(200), ClientSize.Width - S(32)), S(120));
+        body.Font = new Font("Microsoft YaHei UI", 10f);
+        body.ForeColor = Color.FromArgb(150, 150, 165);
+        body.Text = I18n.L(
+            "这里会把每次调参做成可对比的实验：\n" +
+            "· 每局自动记录当前档位、显卡驱动和关键设置\n" +
+            "· 同一游戏、同一驱动下，把「改之前」和「改之后」并排比较\n" +
+            "· 崩溃次数、GPU/CPU 最高温、功耗墙占比、帧数损失\n" +
+            "· 样本不足时明确提示「还差几局」，不会两局就下结论",
+            "Each tuning change becomes a comparable experiment here:\n" +
+            "· every session records the active profile, driver and key settings\n" +
+            "· before vs after, on the same game and driver\n" +
+            "· crashes, peak GPU/CPU temperature, power-cap share, frame loss\n" +
+            "· says how many sessions are still missing instead of concluding early");
+        _expPage.Controls.Add(body);
+
+        var card = new Panel();
+        card.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        card.Bounds = new Rectangle(S(16), S(212), Math.Max(S(200), ClientSize.Width - S(32)), S(140));
+        card.BackColor = Color.FromArgb(30, 30, 38);
+        _expPage.Controls.Add(card);
+
+        var empty = new Label();
+        empty.Dock = DockStyle.Fill;
+        empty.TextAlign = ContentAlignment.MiddleCenter;
+        empty.Font = new Font("Microsoft YaHei UI", 10.5f);
+        empty.ForeColor = Color.FromArgb(120, 120, 134);
+        empty.Text = I18n.L("还没有实验数据 —— 玩一局后这里会出现第一条记录",
+                            "No experiments yet - play one session and the first record appears");
+        card.Controls.Add(empty);
+
+        _expPage.Resize += (a, b) =>
+        {
+            try
+            {
+                int w = Math.Max(S(200), _expPage.Width - S(32));
+                body.Width = w;
+                card.Width = w;
+            }
+            catch { }
+        };
+
+        Controls.Add(_expPage);
     }
 
     private Label MakeLabel(string text, Point pos, float size, Color color, bool bold)
@@ -2939,7 +3038,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.94.5 (C#)";
+        d.Version = "v8.0.0-alpha1 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
