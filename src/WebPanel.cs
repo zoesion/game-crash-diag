@@ -321,6 +321,10 @@ body{margin:0;background:#16161c;color:#e6e6ee;font-family:-apple-system,'Segoe 
 .k{min-width:0}
 .v,.v2{white-space:nowrap}
 canvas{display:block;width:100%!important;max-width:100%}
+.grid{display:block}
+.col{min-width:0}
+@media (min-width:760px){.wrap{max-width:1180px;padding:16px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:12px;align-items:start}#hc{height:150px!important}}
+@media (orientation:landscape) and (max-height:540px){.wrap{max-width:1000px;padding:10px 14px}.row{padding:10px 14px;margin-bottom:8px}#hc{height:120px!important}}
 @media (max-width:520px){.row{flex-direction:column;align-items:flex-start;gap:4px}.v,.v2{white-space:normal;font-size:20px}.k{font-size:13px}}
 .k{color:#9a9aad;font-size:14px}
 .v{font-size:22px;font-weight:600}
@@ -331,6 +335,7 @@ canvas{display:block;width:100%!important;max-width:100%}
 .foot{margin-top:14px;display:flex;justify-content:space-between;font-size:12px;color:#7c7c8e}
 </style></head><body><div class=""wrap"">
 <div class=""h""><div class=""t""><span class=""dot""></span>GameCrashDiag</div><div class=""small"" id=""src"">" + I18n.L("读取中", "Loading") + @"</div></div>
+<div class=""grid""><div class=""col"">
 <div class=""row"" id=""sess"" style=""display:none""><div class=""k"" id=""sessk"">" + I18n.L("对局", "Session") + @"</div><div class=""v2"" id=""sessv"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("GPU 温度", "GPU temp") + @"</div><div class=""v"" id=""gt"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("CPU 温度", "CPU temp") + @"<span id=""csrc"" style=""font-size:12px;color:#8b8b9c""></span></div><div class=""v"" id=""ct"">--</div></div>
@@ -343,11 +348,13 @@ canvas{display:block;width:100%!important;max-width:100%}
 <div class=""row""><div class=""k"">" + I18n.L("热阻（上一局）", "Thermal resistance (last session)") + @"</div><div class=""v2"" id=""tr"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("CPU 推荐", "CPU recommendation") + @"</div><div class=""v2"" id=""rc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("最近崩溃（7 天）", "Recent crashes (7 days)") + @"</div><div class=""v2"" id=""cr"">--</div></div>
+</div><div class=""col"">
 <div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:6px"">" + (winMin == 120 ? I18n.L("最近 2 分钟 · 每 0.5 秒刷新", "Last 2 min · refresh 0.5 s")
                                   : I18n.L("最近 20 秒 · 每 0.5 秒刷新", "Last 20 s · refresh 0.5 s")) + @"  <a href=""?w=20"" style=""color:" + (winMin == 20 ? "#56d6b2" : "#6a6a7c") + @""">20s</a> <a href=""?w=120"" style=""color:" + (winMin == 120 ? "#56d6b2" : "#6a6a7c") + @""">2min</a></div>
 <div style=""font-size:13px;margin:0 0 6px""><span style=""color:#56d6b2"">● " + I18n.L("GPU", "GPU") + @" <b id=""lgv"">--</b></span>   <span style=""color:#9a82dc"">● " + I18n.L("CPU", "CPU") + @" <b id=""lcv"">--</b></span></div>
 <canvas id=""hc"" height=""110"" style=""width:100%;height:110px""></canvas></div>
 <div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:4px"">" + I18n.L("最近 5 次崩溃", "Last 5 crashes") + @"</div><div id=""cl"" style=""font-size:13px;color:#c8c8d4"">--</div></div>
+</div></div>
 <div class=""foot""><span id=""upd"">--</span><span>" + I18n.L("只读页面 · 局域网", "Read-only · LAN") + @"</span></div>
 </div>
 <script>
