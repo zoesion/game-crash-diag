@@ -24,7 +24,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.94.3";
+    public const string AppVersion = "v7.94.4";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -355,7 +355,7 @@ public sealed class MainForm : Form
         _lblDetail.Size = new Size(S(748), S(20));
         _lblDetail.AutoEllipsis = true;
 
-        _lblTs = MakeLabel("", new Point(S(350), S(566)), 8f, CDim, false);
+        _lblTs = MakeLabel("", new Point(S(350), S(576)), 8f, CDim, false);
         _lblTs.AutoSize = false;
         _lblTs.Size = new Size(S(240), S(18));
         _lblTs.TextAlign = ContentAlignment.MiddleRight;
@@ -366,8 +366,8 @@ public sealed class MainForm : Form
                                         "Without ThrottleStop the CPU power wall is left to the firmware (~200 W); long heavy loads can shut the machine down.\nUse 性能与游戏 -> CPU 功耗限制 to download and enable it."));
         _lblStats = MakeLabel("", new Point(S(6), S(494)), 9f, CDim, false);
         _lblHint = MakeLabel("", new Point(S(6), S(518)), 9f, CDim, false);
-        _lblVer = MakeLabel("", new Point(S(6), S(566)), 8f, Color.FromArgb(96, 96, 108), false);
-        _lblSrc = MakeLabel("", new Point(S(600), S(566)), 8f, CAccent, true);
+        _lblVer = MakeLabel("", new Point(S(8), S(576)), 8f, Color.FromArgb(96, 96, 108), false);
+        _lblSrc = MakeLabel("", new Point(S(600), S(576)), 8f, CAccent, true);
 
         // 底部支持条：捐赠 + 项目主页，可隐藏（对应 DDU 底部那种做法，但不做第三方广告）
         try
@@ -534,14 +534,17 @@ public sealed class MainForm : Form
             item.Click += (s, e) => SwitchLanguage(code);
             if (k == 0) miLang.DropDown.Items.Add(new ToolStripSeparator());
         }
+        var miSettings = new ToolStripMenuItem(I18n.L("设置", "Settings"));
+        _menu.Items.Add(miSettings);
+
         var miSupportBar = new ToolStripMenuItem(I18n.L("显示支持栏", "Show support bar"));
         miSupportBar.CheckOnClick = true;
-        miSupportBar.Checked = _supportBar != null;
+        miSupportBar.Checked = _supportBar != null;      // 默认显示
         miSupportBar.CheckedChanged += (s, e) =>
         {
             try { SetSupportBarVisible(miSupportBar.Checked); } catch { }
         };
-        _menu.Items.Add(miSupportBar);
+        miSettings.DropDown.Items.Add(miSupportBar);
 
         _miUpdate = _menu.Items.Add(I18n.T("MenuUpdate", "检查更新"));
         var miUpdate = _miUpdate;
@@ -2936,7 +2939,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.94.3 (C#)";
+        d.Version = "v7.94.4 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -3610,7 +3613,7 @@ public sealed class MainForm : Form
             {
                 _lblSrc.Text = text;
                 _lblSrc.ForeColor = color;
-                _lblSrc.Left = Math.Max(S(6), ClientSize.Width - _lblSrc.Width - S(10));
+                _lblSrc.Left = Math.Max(S(6), ClientSize.Width - _lblSrc.Width - S(8));
             }
         }
         catch { }
