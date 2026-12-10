@@ -194,6 +194,11 @@ public sealed class CpuPowerForm : Form
         return n;
     }
 
+    private string _appliedSummary = "";
+
+    /// <summary>刚写入的按游戏推荐值（一行一个），供外层合并到同一次提示里。</summary>
+    public string AppliedSummary { get { return _appliedSummary; } }
+
     private void OnRecommendPl(object sender, EventArgs e)
     {
         try
@@ -232,9 +237,8 @@ public sealed class CpuPowerForm : Form
                 CpuPower.Save(_chkEnable.Checked, (int)_numPl1.Value, (int)_numPl2.Value,
                               (int)_numIdle1.Value, (int)_numIdle2.Value, _txtGames.Text.Trim());
 
-                UiBox.Show(this, I18n.L("已写入按游戏的推荐值：", "Applied per-game values:") + "\r\n\r\n" + sb.ToString() +
-                    "\r\n" + I18n.L("下一局开始时按对应游戏生效。", "They take effect at that game's next start."),
-                    I18n.L("推荐值", "Recommendation"));
+                _appliedSummary = sb.ToString().Trim();
+                _lblBackend.Text = I18n.L("已写入推荐值，点「确定」保存", "Recommendations queued - press OK to save");
             }
         }
         catch (Exception ex)

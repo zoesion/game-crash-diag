@@ -23,7 +23,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.93.0";
+    public const string AppVersion = "v7.93.1";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -2868,7 +2868,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.93.0 (C#)";
+        d.Version = "v7.93.1 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
@@ -3016,9 +3016,13 @@ public sealed class MainForm : Form
                     RefreshCpuPowerMenu();
                     LogLine("cpu power saved: enabled=" + dlg.ResultEnabled + " pl=" + dlg.ResultPl1 + "/" + dlg.ResultPl2
                             + " idle=" + dlg.ResultIdle1 + "/" + dlg.ResultIdle2);
-                    UiBox.Show(dlg.ResultEnabled
+                    string msg = dlg.ResultEnabled
                         ? I18n.L("已启用。\r\n游戏开始：PL ", "Enabled.\r\nOn game start: PL ") + dlg.ResultPl1 + "/" + dlg.ResultPl2 + I18n.L("W\r\n退出游戏：恢复 ", "W\r\nOn game exit: restore ") + dlg.ResultIdle1 + "/" + dlg.ResultIdle2 + "W"
-                        : I18n.L("已关闭 CPU 功耗限制。", "CPU power limit disabled."), Text);
+                        : I18n.L("已关闭 CPU 功耗限制。", "CPU power limit disabled.");
+                    if (!string.IsNullOrEmpty(dlg.AppliedSummary))
+                        msg += "\r\n\r\n" + I18n.L("按游戏写入：", "Per-game values:") + "\r\n" + dlg.AppliedSummary +
+                               "\r\n" + I18n.L("下一局开始时生效。", "They take effect at that game's next start.");
+                    UiBox.Show(msg, Text);
                 }
             }
         }
