@@ -65,7 +65,8 @@ public sealed class MainForm : Form
     private UpdateChip _chipUpdate;
     private SupportBar _supportBar;
     private TabHeader _tabs, _expTabs;
-    private Panel _expPage;
+    private Panel _expPage, _expList;
+    private Label _expSummary;
     private bool _switching;
     private Label _tip;
     private ToolStripItem _miStart;
@@ -646,7 +647,7 @@ public sealed class MainForm : Form
             if (_expPage != null)
             {
                 _expPage.Visible = i == 1;
-                if (i == 1) _expPage.BringToFront();
+                if (i == 1) { _expPage.BringToFront(); RefreshExperimentPage(); }
             }
         }
         catch { }
@@ -694,20 +695,20 @@ public sealed class MainForm : Form
             "· says how many sessions are still missing instead of concluding early");
         _expPage.Controls.Add(body);
 
-        var card = new Panel();
-        card.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        card.Bounds = new Rectangle(S(16), S(212), Math.Max(S(200), ClientSize.Width - S(32)), S(140));
-        card.BackColor = Color.FromArgb(30, 30, 38);
-        _expPage.Controls.Add(card);
+        _expSummary = new Label();
+        _expSummary.AutoSize = false;
+        _expSummary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        _expSummary.Bounds = new Rectangle(S(16), S(204), Math.Max(S(200), ClientSize.Width - S(32)), S(24));
+        _expSummary.Font = new Font("Microsoft YaHei UI", 10f, FontStyle.Bold);
+        _expSummary.ForeColor = Color.FromArgb(86, 214, 178);
+        _expPage.Controls.Add(_expSummary);
 
-        var empty = new Label();
-        empty.Dock = DockStyle.Fill;
-        empty.TextAlign = ContentAlignment.MiddleCenter;
-        empty.Font = new Font("Microsoft YaHei UI", 10.5f);
-        empty.ForeColor = Color.FromArgb(120, 120, 134);
-        empty.Text = I18n.L("还没有实验数据 —— 玩一局后这里会出现第一条记录",
-                            "No experiments yet - play one session and the first record appears");
-        card.Controls.Add(empty);
+        _expList = new Panel();
+        _expList.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        _expList.Bounds = new Rectangle(S(16), S(232), Math.Max(S(200), ClientSize.Width - S(32)), S(300));
+        _expList.BackColor = Color.FromArgb(24, 24, 31);
+        _expList.AutoScroll = true;
+        _expPage.Controls.Add(_expList);
 
         _expPage.Resize += (a, b) =>
         {
@@ -715,12 +716,70 @@ public sealed class MainForm : Form
             {
                 int w = Math.Max(S(200), _expPage.Width - S(32));
                 body.Width = w;
-                card.Width = w;
+                if (_expSummary != null) _expSummary.Width = w;
+                if (_expList != null) _expList.Width = w;
             }
             catch { }
         };
 
         Controls.Add(_expPage);
+    }
+
+    /// <summary>把 profile.csv 里最近的对局画到调参实验页。</summary>
+    private void RefreshExperimentPage()
+    {
+        if (_expList == null || _expSummary == null) return;
+        try
+        {
+            _expList.Controls.Clear();
+            var rows = SessionBook.Read(_root);
+            if (rows.Count == 0)
+            {
+                _expSummary.Text = I18n.L("还没有对局数据", "No sessions yet");
+                var empty = new Label();
+                empty.Dock = DockStyle.Fill;
+                empty.TextAlign = ContentAlignment.MiddleCenter;
+                empty.Font = new Font("Microsoft YaHei UI", 10f);
+                empty.ForeColor = Color.FromArgb(120, 120, 134);
+                empty.Text = I18n.L("玩一局后这里会出现第一条记录（档位 / 驱动 / 崩溃与否）",
+                                    "Play one session and the first record appears (profile / driver / crash)");
+                _expList.Controls.Add(empty);
+                return;
+            }
+
+            int crashes = 0;
+            double minutes = 0;
+            foreach (SessionBook.Row r in rows) { if (r.Crash) crashes++; minutes += r.Minutes; }
+            _expSummary.Text = string.Format(I18n.L("共 {0} 局 · {1:0} 小时 · 崩溃 {2} 次 · 最近驱动 {3}",
+                                                    "{0} sessions · {1:0} h · {2} crashes · driver {3}"),
+                                             rows.Count, minutes / 60.0, crashes,
+                                             string.IsNullOrEmpty(rows[rows.Count - 1].Driver) ? "-" : rows[rows.Count - 1].Driver);
+
+            int shown = 0;
+            for (int i = rows.Count - 1; i >= 0 && shown < 12; i--, shown++)
+            {
+                SessionBook.Row r = rows[i];
+                string prof = !string.IsNullOrEmpty(r.Profile) ? r.Profile
+                            : ("cap " + r.GpuCap + "MHz / PL " + r.Pl1 + "-" + r.Pl2 + "W");
+                var line = new Label();
+                line.AutoSize = false;
+                line.Dock = DockStyle.Top;
+                line.Height = S(28);
+                line.Padding = new Padding(S(10), 0, S(10), 0);
+                line.TextAlign = ContentAlignment.MiddleLeft;
+                line.AutoEllipsis = true;
+                line.Font = new Font("Microsoft YaHei UI", 9.5f);
+                line.ForeColor = r.Crash ? Color.FromArgb(232, 92, 92) : Color.FromArgb(200, 200, 212);
+                line.Text = string.Format("{0:MM-dd HH:mm}   {1}   {2:0} 分钟   {3}   {4}   GPU {5:0}°C / CPU {6:0}°C   {7}",
+                    r.When, r.Game, r.Minutes, prof,
+                    r.Crash ? I18n.L("崩溃", "crash") : I18n.L("正常", "clean"),
+                    r.GpuMax, r.CpuMax,
+                    string.IsNullOrEmpty(r.Driver) ? "-" : r.Driver);
+                _expList.Controls.Add(line);
+                line.BringToFront();
+            }
+        }
+        catch { }
     }
 
     private Label MakeLabel(string text, Point pos, float size, Color color, bool bold)
@@ -1213,20 +1272,17 @@ public sealed class MainForm : Form
                 ConfigChangeNote = ConfigChangeNote(closed.Name, exitTime),
                 DumpPath = FindRecentDump(exitTime)
             };
-            // 记录"用了什么设置、结果如何"，供以后算个性化推荐
+            // 记录"用了什么设置、结果如何"：v8 起带驱动、档位、功耗墙占比、频率峰值
             try
             {
-                string prof = Path.Combine(_root, "data", "profile.csv");
-                if (!File.Exists(prof))
-                    File.WriteAllText(prof, "时间,游戏,GPU上限,PL1,PL2,CPU平均,CPU最高,GPU平均,GPU最高,报错,崩溃,分钟" + Environment.NewLine,
-                        new System.Text.UTF8Encoding(true));
-                string line = string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                    "{0:yyyy-MM-dd HH:mm},{1},{2},{3},{4},{5:0.0},{6:0.0},{7:0.0},{8:0.0},{9},{10},{11:0.0}",
-                    exitTime, closed.Name, GpuControl.ClockCapMhz, CpuPower.GamePl1, CpuPower.GamePl2,
+                string profText = "L" + Mitigation.Current + " / " + GpuControl.ClockCapMhz + "MHz / PL" +
+                                  CpuPower.GamePl1 + "-" + CpuPower.GamePl2 + "W";
+                double pwrWall = _stats.Samples > 0 ? _stats.PowerWallSamples * 100.0 / _stats.Samples : 0;
+                string drv = !string.IsNullOrEmpty(Nvml.DriverVersion) ? Nvml.DriverVersion : DriverVersion();
+                SessionBook.Append(_root, closed.Name, exitTime, (exitTime - _gameStart).TotalMinutes,
+                    GpuControl.ClockCapMhz, CpuPower.GamePl1, CpuPower.GamePl2,
                     _stats.CpuTempAvg, _stats.CpuTempMax, _stats.GpuTempAvg, _stats.GpuTempMax,
-                    SafeGpuFaults(), verdict.IsCrash ? "1" : "0",
-                    (exitTime - _gameStart).TotalMinutes);
-                File.AppendAllText(prof, line + Environment.NewLine, new System.Text.UTF8Encoding(false));
+                    SafeGpuFaults(), verdict.IsCrash, drv, profText, pwrWall, (int)_stats.ClockMax);
             }
             catch { }
 

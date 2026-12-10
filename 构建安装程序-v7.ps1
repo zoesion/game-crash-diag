@@ -11,6 +11,9 @@ Remove-Item $stage -Recurse -Force -EA 0
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
 Copy-Item (Join-Path $appDir 'GameCrashDiag7.exe') $stage -Force
+# v8：Rust 采集 sidecar（如果已构建）
+$sensor = Join-Path $appDir 'gcd-sensor.exe'
+if (Test-Path $sensor) { Copy-Item $sensor $stage -Force }
 foreach ($f in 'app.ico', 'README.md', 'LICENSE') {
     $p = Join-Path $root $f
     if (Test-Path $p) { Copy-Item $p $stage -Force }
