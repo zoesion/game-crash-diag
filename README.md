@@ -601,6 +601,28 @@ v5 是 PowerShell + WinForms 实现；v6 起用 C# 重写，仍然**零依赖**�
 
 v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自建服务，架构待定。
 
+### 进程结构 / Process layout
+
+一个 `GameCrashDiag7.exe`，按启动参数分成三种角色：
+
+| 进程 | 启动参数 | 权限 | 职责 |
+|---|---|---|---|
+| 主程序 | `-Tray` | 普通用户 | 界面、写 CSV、生成报告、网页服务 |
+| **NVML 采样子进程** | `-NvmlServer <文件>` | 普通用户 | 每 0.5 秒读 GPU 温度/功耗/频率，写 `data\nvml-sample.txt` |
+| **GPU 助手** | `-GpuHelper`（计划任务） | 管理员 | 执行 `nvidia-smi -lgc/-pl`、写 MSR 0x610 |
+
+```
+主程序 (-Tray)
+  ├─ NVML 子进程 (-NvmlServer)   ← 只读显卡传感器
+  └─ GPU 助手（按需，提权）      ← 只在你同意降频/限功耗时启动
+```
+
+**为什么把 NVML 调用拆到子进程：** 驱动状态不好时，`nvml.dll` 可能访问违规（`c0000005`）或卡死不返回，这种原生崩溃 `try/catch` 挡不住。放进子进程后，最坏结果是子进程死掉；主程序发现采样文件超过 12 秒没更新就重新拉起它，**界面、CSV、报告都不中断**。
+
+**提权助手同理：** 它只在需要改频率/功耗时启动一次，执行完就退出，不常驻。
+
+*One exe, three roles: the tray app, a non-elevated child process that is the only thing calling into NVML (so a driver crash kills the child, not the recorder), and an elevated helper that runs only when you accept a clock/power change.*
+
 ## 更新日志
 
 只记录**功能层面的里程碑**。日常小修在 git 历史和对应 Release 说明里，不单独列。
