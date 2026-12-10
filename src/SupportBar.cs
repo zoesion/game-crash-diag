@@ -16,8 +16,8 @@ public sealed class SupportBar : Panel
         int s = 1;
         try { s = Math.Max(1, (int)Math.Round(DeviceDpi / 96.0)); } catch { }
 
-        BackColor = Color.FromArgb(24, 24, 30);
-        Height = 24 * s;
+        BackColor = Color.Transparent;
+        Height = 22 * s;
 
         // ui.ini 可选：support_url=...  support_text=...（以后换成自己的主页或广告位不用改代码）
         string siteUrl = DefaultSiteUrl;
@@ -50,7 +50,7 @@ public sealed class SupportBar : Panel
             ? customText
             : I18n.L("您觉得 GameCrashDiag 有用吗？欢迎捐赠支持开发",
                      "Useful? A donation keeps GameCrashDiag going");
-        lbl.Location = new Point(8 * s, 4 * s);
+        lbl.Location = new Point(6 * s, 3 * s);
         lbl.Click += (a, b) =>
         {
             try
@@ -70,7 +70,7 @@ public sealed class SupportBar : Panel
         lnkDonate.ActiveLinkColor = Color.FromArgb(140, 230, 200);
         lnkDonate.LinkBehavior = LinkBehavior.HoverUnderline;
         lnkDonate.Text = I18n.L("捐赠", "Donate");
-        lnkDonate.Location = new Point(x, 4 * s);
+        lnkDonate.Location = new Point(x, 3 * s);
         lnkDonate.Click += (a, b) => { try { if (donate != null) donate(); } catch { } };
         Controls.Add(lnkDonate);
 
@@ -79,7 +79,7 @@ public sealed class SupportBar : Panel
         sep.ForeColor = Color.FromArgb(70, 70, 84);
         sep.Font = new Font("Microsoft YaHei UI", 8f);
         sep.Text = "·";
-        sep.Location = new Point(lnkDonate.Right + 6 * s, 4 * s);
+        sep.Location = new Point(lnkDonate.Right + 6 * s, 3 * s);
         Controls.Add(sep);
 
         var lnkSite = new LinkLabel();
@@ -89,7 +89,7 @@ public sealed class SupportBar : Panel
         lnkSite.ActiveLinkColor = Color.FromArgb(200, 200, 215);
         lnkSite.LinkBehavior = LinkBehavior.HoverUnderline;
         lnkSite.Text = I18n.L("项目主页", "Project page");
-        lnkSite.Location = new Point(sep.Right + 6 * s, 4 * s);
+        lnkSite.Location = new Point(sep.Right + 6 * s, 3 * s);
         lnkSite.Click += (a, b) => { try { Process.Start(siteUrl); } catch { } };
         Controls.Add(lnkSite);
 
@@ -115,7 +115,7 @@ public sealed class SupportBar : Panel
         Controls.Add(lnkHide);
         Paint += (a, e) =>
         {
-            try { using (var pen = new Pen(Color.FromArgb(48, 48, 60))) e.Graphics.DrawLine(pen, 0, 0, Width, 0); } catch { }
+            try { using (var pen = new Pen(Color.FromArgb(48, 48, 60))) e.Graphics.DrawLine(pen, 6, 0, Width - 6, 0); } catch { }
         };
         lnkHide.Left = Width - lnkHide.Width - 8 * s;   // 由父容器锚定后再校正一次
         Resize += (a, b) => { try { lnkHide.Left = Width - lnkHide.Width - 8 * s; } catch { } };

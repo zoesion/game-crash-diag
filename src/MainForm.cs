@@ -23,7 +23,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.94.1";
+    public const string AppVersion = "v7.94.2";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -353,7 +353,7 @@ public sealed class MainForm : Form
         _lblDetail.Size = new Size(S(748), S(20));
         _lblDetail.AutoEllipsis = true;
 
-        _lblTs = MakeLabel("", new Point(S(350), S(586)), 8f, CDim, false);
+        _lblTs = MakeLabel("", new Point(S(350), S(566)), 8f, CDim, false);
         _lblTs.AutoSize = false;
         _lblTs.Size = new Size(S(240), S(18));
         _lblTs.TextAlign = ContentAlignment.MiddleRight;
@@ -373,8 +373,8 @@ public sealed class MainForm : Form
             SupportBar bar = SupportBar.Create(_root, ShowDonate);
             if (bar != null)
             {
-                bar.Location = new Point(0, ClientSize.Height - bar.Height);
-                bar.Width = ClientSize.Width;
+                bar.Location = new Point(S(8), ClientSize.Height - bar.Height - S(4));
+                bar.Width = ClientSize.Width - S(16);
                 bar.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
                 Controls.Add(bar);
                 bar.BringToFront();
@@ -2883,7 +2883,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.94.1 (C#)";
+        d.Version = "v7.94.2 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
