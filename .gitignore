@@ -27,3 +27,9 @@ _*.ps1
 
 setup/app6.zip
 setup/setup6.exe
+
+# v8：Roslyn 编译器与 Rust 构建产物不进仓库
+tools/roslyn/
+build/
+src-rust/**/target/
+*.pdb

@@ -1470,13 +1470,26 @@ public sealed class MainForm : Form
                 try { _nvmlHelper.WaitForExit(1500); } catch { }
             }
 
-            var psi = new ProcessStartInfo(Application.ExecutablePath,
+            // 采集进程可选：C# 自身（默认）或 Rust sidecar（data\vml-mode.txt 写 rust）
+            string mode = "";
+            try
+            {
+                string modeFile = Path.Combine(_root, "data", "vml-mode.txt");
+                if (File.Exists(modeFile)) mode = File.ReadAllText(modeFile).Trim().ToLowerInvariant();
+            }
+            catch { }
+            string sensorExe = Path.Combine(_root, "gcd-sensor.exe");
+            ProcessStartInfo psi;
+            if (mode == "rust" && File.Exists(sensorExe))
+                psi = new ProcessStartInfo(sensorExe, "\"" + _nvmlSamplePath + "\"");
+            else
+                psi = new ProcessStartInfo(Application.ExecutablePath,
                                            "-NvmlServer \"" + _nvmlSamplePath + "\"");
             psi.UseShellExecute = false;
             psi.CreateNoWindow = true;
             psi.WorkingDirectory = _root;
             _nvmlHelper = Process.Start(psi);
-            LogLine("nvml helper started (pid " + (_nvmlHelper != null ? _nvmlHelper.Id : 0) + ")");
+            LogLine("nvml helper started (" + (mode == "rust" ? "rust" : "csharp") + ", pid " + (_nvmlHelper != null ? _nvmlHelper.Id : 0) + ")");
         }
         catch (Exception ex)
         {
