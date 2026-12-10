@@ -6,6 +6,7 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.IO;
 using System.Net;
+using System.Text;
 using System.Windows.Forms;
 
 // Main window: same layout as the PowerShell build, but compiled C#.
@@ -23,7 +24,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v7.94.2";
+    public const string AppVersion = "v7.94.3";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -62,6 +63,7 @@ public sealed class MainForm : Form
     // controls
     private Label _lblGpuName, _lblStatus, _lblDetail, _lblStats, _lblHint, _lblVer, _lblCpuName, _lblTitle, _lblTs;
     private UpdateChip _chipUpdate;
+    private SupportBar _supportBar;
     private Label _tip;
     private ToolStripItem _miStart;
     private Label[] _unitLabels;
@@ -370,14 +372,14 @@ public sealed class MainForm : Form
         // 底部支持条：捐赠 + 项目主页，可隐藏（对应 DDU 底部那种做法，但不做第三方广告）
         try
         {
-            SupportBar bar = SupportBar.Create(_root, ShowDonate);
-            if (bar != null)
+            _supportBar = SupportBar.Create(_root, ShowDonate);
+            if (_supportBar != null)
             {
-                bar.Location = new Point(S(8), ClientSize.Height - bar.Height - S(4));
-                bar.Width = ClientSize.Width - S(16);
-                bar.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
-                Controls.Add(bar);
-                bar.BringToFront();
+                _supportBar.Location = new Point(S(8), ClientSize.Height - _supportBar.Height - S(4));
+                _supportBar.Width = ClientSize.Width - S(16);
+                _supportBar.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+                Controls.Add(_supportBar);
+                _supportBar.BringToFront();
             }
         }
         catch { }
@@ -532,6 +534,15 @@ public sealed class MainForm : Form
             item.Click += (s, e) => SwitchLanguage(code);
             if (k == 0) miLang.DropDown.Items.Add(new ToolStripSeparator());
         }
+        var miSupportBar = new ToolStripMenuItem(I18n.L("显示支持栏", "Show support bar"));
+        miSupportBar.CheckOnClick = true;
+        miSupportBar.Checked = _supportBar != null;
+        miSupportBar.CheckedChanged += (s, e) =>
+        {
+            try { SetSupportBarVisible(miSupportBar.Checked); } catch { }
+        };
+        _menu.Items.Add(miSupportBar);
+
         _miUpdate = _menu.Items.Add(I18n.T("MenuUpdate", "检查更新"));
         var miUpdate = _miUpdate;
         miUpdate.Click += (s, e) => CheckUpdates();
@@ -2176,6 +2187,48 @@ public sealed class MainForm : Form
         catch (Exception ex) { LogLine("donate failed: " + ex.Message); }
     }
 
+    /// <summary>显示/隐藏底部支持栏，并把选择写进 data\ui.ini（保留其它键）。</summary>
+    private void SetSupportBarVisible(bool show)
+    {
+        try
+        {
+            string ini = Path.Combine(_root, "data", "ui.ini");
+            var keep = new System.Collections.Generic.List<string>();
+            if (File.Exists(ini))
+            {
+                foreach (string raw in File.ReadAllLines(ini, Encoding.UTF8))
+                {
+                    string line = raw.Trim();
+                    if (line.StartsWith("support_bar=")) continue;
+                    if (line.Length > 0) keep.Add(line);
+                }
+            }
+            if (!show) keep.Add("support_bar=0");
+            Directory.CreateDirectory(Path.GetDirectoryName(ini));
+            File.WriteAllText(ini, string.Join(Environment.NewLine, keep.ToArray()) + (keep.Count > 0 ? Environment.NewLine : ""), new UTF8Encoding(false));
+
+            if (show && _supportBar == null)
+            {
+                _supportBar = SupportBar.Create(_root, ShowDonate);
+                if (_supportBar != null)
+                {
+                    _supportBar.Location = new Point(S(8), ClientSize.Height - _supportBar.Height - S(4));
+                    _supportBar.Width = ClientSize.Width - S(16);
+                    _supportBar.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+                    Controls.Add(_supportBar);
+                    _supportBar.BringToFront();
+                }
+            }
+            else if (!show && _supportBar != null)
+            {
+                Controls.Remove(_supportBar);
+                _supportBar.Dispose();
+                _supportBar = null;
+            }
+        }
+        catch (Exception ex) { LogLine("support bar toggle failed: " + ex.Message); }
+    }
+
     private void ShowAbout()
     {
         string body =
@@ -2883,7 +2936,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v7.94.2 (C#)";
+        d.Version = "v7.94.3 (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)
