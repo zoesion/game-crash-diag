@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Security;
@@ -23,7 +23,7 @@ public static class StartupGuard
                 if (k == null) return "run key missing";
                 object v = k.GetValue("GameCrashDiag7");
                 string want = "\"" + exe + "\" -Tray";
-                if (v == null || (v as string) != want)
+                if (v == null || !string.Equals(v as string, want, StringComparison.OrdinalIgnoreCase))
                 {
                     k.SetValue("GameCrashDiag7", want, RegistryValueKind.String);
                     return "run key written";

@@ -4092,6 +4092,22 @@ public sealed class MainForm : Form
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             ShowWindow(Handle, SW_RESTORE);
 
+            // 防御：窗口可能被缩成 0 或被移到屏幕外（多显示器/截图工具都可能造成），
+            // 这种情况 Show() 也看不见，直接恢复到默认尺寸并居中。
+            try
+            {
+                Rectangle wa = Screen.FromControl(this).WorkingArea;
+                bool bad = Width < S(400) || Height < S(300) || !wa.IntersectsWith(Bounds);
+                if (bad)
+                {
+                    ClientSize = new Size(S(760), S(620));
+                    Location = new Point(wa.Left + Math.Max(0, (wa.Width - Width) / 2),
+                                         wa.Top + Math.Max(0, (wa.Height - Height) / 2));
+                    LogLine("window bounds restored (was off-screen or zero-size)");
+                }
+            }
+            catch { }
+
             if (inGame)
             {
                 LogLine("show from tray (game running, focus kept)");
