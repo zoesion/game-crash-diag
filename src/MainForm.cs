@@ -666,6 +666,8 @@ public sealed class MainForm : Form
     private Button _btnKeep, _btnRollback, _btnRetest;
     private Label _cmpHistory;
     private readonly List<SessionBook.Row> _expRows = new List<SessionBook.Row>();
+    private int _expScroll;
+    private Button _btnExpPrev, _btnExpNext;
     private string _cmpBaseKey = "", _cmpExpKey = "", _cmpVerdictText = "", _cmpConfText = "";
 
     private void BuildExperimentPage()
@@ -735,7 +737,39 @@ public sealed class MainForm : Form
         _expList.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _expList.BackColor = Color.FromArgb(22, 22, 29);
         _expList.AutoScroll = false;      // 8 行放得下，不要任何滚动条
+        _btnExpPrev = new Button();
+        _btnExpPrev.Text = "◀ " + I18n.L("上一页", "Prev");
+        _btnExpPrev.Bounds = new Rectangle(S(520), S(336), S(96), S(24));
+        _btnExpPrev.FlatStyle = FlatStyle.Flat;
+        _btnExpPrev.FlatAppearance.BorderColor = Color.FromArgb(60, 60, 74);
+        _btnExpPrev.BackColor = Color.FromArgb(32, 32, 42);
+        _btnExpPrev.ForeColor = Color.FromArgb(214, 214, 226);
+        _btnExpPrev.Click += (s, e) => ScrollExp(-8);
+        _expPage.Controls.Add(_btnExpPrev);
+
+        _btnExpNext = new Button();
+        _btnExpNext.Text = I18n.L("下一页", "Next") + " ▶";
+        _btnExpNext.Bounds = new Rectangle(S(624), S(336), S(96), S(24));
+        _btnExpNext.FlatStyle = FlatStyle.Flat;
+        _btnExpNext.FlatAppearance.BorderColor = Color.FromArgb(60, 60, 74);
+        _btnExpNext.BackColor = Color.FromArgb(32, 32, 42);
+        _btnExpNext.ForeColor = Color.FromArgb(214, 214, 226);
+        _btnExpNext.Click += (s, e) => ScrollExp(8);
+        _expPage.Controls.Add(_btnExpNext);
+
         _expList.Paint += (s, e) => PaintSessionRows(e.Graphics);
+        // 鼠标在列表上时用滚轮翻页；面板本身拿不到焦点，所以挂在窗口上
+        MouseWheel += (s, e) =>
+        {
+            try
+            {
+                if (_expPage == null || !_expPage.Visible) return;
+                Point pt = _expList.PointToClient(Cursor.Position);
+                if (_expList.ClientRectangle.Contains(pt)) ScrollExp(-e.Delta / 120);
+            }
+            catch { }
+        };
+        _expList.MouseEnter += (s, e) => { try { _expList.Focus(); } catch { } };
         _expPage.Controls.Add(_expList);
 
         _expPage.Resize += (a, b) =>
@@ -1003,10 +1037,14 @@ public sealed class MainForm : Form
             _btnKeep.Enabled = true;
             _btnRollback.Enabled = Mitigation.Current > 0;
 
-            // 最近 8 局：单块自绘，避免子控件/滚动条互相盖住
+            // 全部对局：单块自绘，滚轮翻页（每页 8 行）
             _expRows.Clear();
-            int shown = 0;
-            for (int i = rows.Count - 1; i >= 0 && shown < 8; i--, shown++) _expRows.Add(rows[i]);
+            for (int i = rows.Count - 1; i >= 0; i--) _expRows.Add(rows[i]);
+            int maxScroll = Math.Max(0, _expRows.Count - 8);
+            if (_expScroll > maxScroll) _expScroll = maxScroll;
+            if (_expScroll < 0) _expScroll = 0;
+            _btnExpPrev.Enabled = _expScroll > 0;
+            _btnExpNext.Enabled = _expScroll < maxScroll;
             _expList.Invalidate();
         }
         catch { }
@@ -1014,6 +1052,21 @@ public sealed class MainForm : Form
         try
         {
             _expList.AutoScroll = false;
+        }
+        catch { }
+    }
+
+    private void ScrollExp(int steps)
+    {
+        int max = Math.Max(0, _expRows.Count - 8);
+        _expScroll += steps * 1;
+        if (_expScroll < 0) _expScroll = 0;
+        if (_expScroll > max) _expScroll = max;
+        try
+        {
+            _btnExpPrev.Enabled = _expScroll > 0;
+            _btnExpNext.Enabled = _expScroll < max;
+            _expList.Invalidate();
         }
         catch { }
     }
@@ -1029,15 +1082,35 @@ public sealed class MainForm : Form
             {
                 fmt.Trimming = StringTrimming.EllipsisCharacter;
                 fmt.FormatFlags = StringFormatFlags.NoWrap;
-                for (int i = 0; i < _expRows.Count; i++)
+                int last = Math.Min(_expRows.Count, _expScroll + 8);
+                for (int i = _expScroll; i < last; i++)
                 {
                     var r = _expRows[i];
+                    int row = i - _expScroll;
                     string text = string.Format("{0:MM-dd HH:mm}   {1}   {2:0} 分钟   {3}   {4}   GPU {5:0}°C / CPU {6:0}°C",
                         r.When, r.Game, r.Minutes, ProfileOf(r),
                         r.Crash ? I18n.L("崩溃", "crash") : I18n.L("正常", "clean"),
                         r.GpuMax, r.CpuMax);
                     using (var brush = new SolidBrush(r.Crash ? Color.FromArgb(232, 92, 92) : Color.FromArgb(190, 190, 202)))
-                        g.DrawString(text, font, brush, new RectangleF(S(8), i * rowH + S(4), _expList.Width - S(16), rowH), fmt);
+                        g.DrawString(text, font, brush, new RectangleF(S(8), row * rowH + S(4), _expList.Width - S(16), rowH), fmt);
+                }
+
+                if (_expRows.Count > 8)
+                {
+                    int total = _expRows.Count;
+                    int trackX = _expList.Width - S(6);
+                    int trackH = _expList.Height - S(8);
+                    using (var tb = new SolidBrush(Color.FromArgb(45, 45, 56)))
+                        g.FillRectangle(tb, trackX, S(4), S(4), trackH);
+                    int thumbH = Math.Max(S(28), (int)(trackH * 8.0 / total));
+                    int travel = Math.Max(1, trackH - thumbH);
+                    int pos = (int)Math.Round(travel * (_expScroll / (double)Math.Max(1, total - 8)));
+                    using (var th = new SolidBrush(Color.FromArgb(140, 140, 160)))
+                        g.FillRectangle(th, trackX, S(4) + pos, S(4), thumbH);
+                    using (var f2 = new Font("Microsoft YaHei UI", 8f))
+                    using (var b2 = new SolidBrush(Color.FromArgb(120, 120, 138)))
+                        g.DrawString((_expScroll + 1) + "-" + last + " / " + total, f2, b2,
+                                     _expList.Width - S(110), _expList.Height - S(18));
                 }
             }
         }
