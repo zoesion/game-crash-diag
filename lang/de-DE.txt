@@ -390,3 +390,25 @@ Useful? A donation keeps GameCrashDiag going	Finden Sie GameCrashDiag nützlich?
 Donate	Spenden
 Project page	Projektseite
 Hide	Ausblenden
+Keep {0} - no crashes at this profile	{0} behalten – keine Abstürze in diesem Profil
+Step back to {0}	Zurück zu {0}
+Neither profile crashed - not enough data to conclude	Kein Profil ist abgestürzt – Daten reichen nicht
+Both profiles crashed - consider stepping down again	Beide Profile stürzten ab – eine Stufe tiefer
+No baseline yet - change a setting and play another session	Noch keine Basis – Einstellung ändern und eine Runde spielen
+Confidence: high	Konfidenz: hoch
+Confidence: medium	Konfidenz: mittel
+Confidence: low ({0} more sessions or {1} min)	Konfidenz: niedrig (noch {0} Sitzungen oder {1} Min.)
+Keep this	Behalten
+Step back	Eine Stufe zurück
+Test again	Nochmal testen
+{0} sessions · {1:0} min · {2} crashes	{0} Sitzungen · {1:0} Min. · {2} Abstürze
+GPU peak {0:0}°C · CPU peak {1:0}°C	GPU-Spitze {0:0}°C · CPU-Spitze {1:0}°C
+power-capped {0} · clock peak {1} MHz	leistungsbegrenzt {0} · Taktspitze {1} MHz
+{0} · driver {1} · profile {2}	{0} · Treiber {1} · Profil {2}
+Tuning experiments	Experimente
+No sessions yet	Noch keine Sitzungen
+Play one session and the first record appears	Eine Runde spielen – dann erscheint der erste Eintrag
+No earlier profile to compare	Kein früheres Profil zum Vergleichen
+Recorded: keeping the current profile. The comparison resets when you change it.	Gespeichert: aktuelles Profil bleibt. Der Vergleich startet bei Änderung neu.
+Stepped back one level - it applies from the next session.	Eine Stufe zurück; gilt ab der nächsten Sitzung.
+Already at L0 - there is no lower level.	Bereits L0 – tiefer geht nicht.

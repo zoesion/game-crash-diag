@@ -331,3 +331,25 @@ Useful? A donation keeps GameCrashDiag going	您覺得 GameCrashDiag 有用嗎�
 Donate	捐贈
 Project page	專案首頁
 Hide	隱藏
+Keep {0} - no crashes at this profile	保留 {0} — 本檔 0 崩潰
+Step back to {0}	回到 {0}
+Neither profile crashed - not enough data to conclude	兩檔都沒崩，資料不足
+Both profiles crashed - consider stepping down again	兩檔都崩過，建議再降一檔
+No baseline yet - change a setting and play another session	還沒有對比檔位 — 換個設定再跑一局
+Confidence: high	信賴度：高
+Confidence: medium	信賴度：中
+Confidence: low ({0} more sessions or {1} min)	信賴度：低（再跑 {0} 局或 {1} 分鐘）
+Keep this	保留此檔
+Step back	回滾一檔
+Test again	再測一局
+{0} sessions · {1:0} min · {2} crashes	{0} 局 · {1:0} 分鐘 · 崩潰 {2} 次
+GPU peak {0:0}°C · CPU peak {1:0}°C	GPU 峰值 {0:0}°C · CPU 峰值 {1:0}°C
+power-capped {0} · clock peak {1} MHz	功耗牆 {0} · 頻率峰值 {1} MHz
+{0} · driver {1} · profile {2}	{0} · 驅動 {1} · 檔位 {2}
+Tuning experiments	調參實驗
+No sessions yet	還沒有對局資料
+Play one session and the first record appears	玩一局後這裡會出現第一筆記錄
+No earlier profile to compare	沒有可對比的舊檔位
+Recorded: keeping the current profile. The comparison resets when you change it.	已記錄：保留目前檔位。換檔時會重新對比。
+Stepped back one level - it applies from the next session.	已回滾一檔，下一局生效。
+Already at L0 - there is no lower level.	已經是 L0，沒有更低的檔位。

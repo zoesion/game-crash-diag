@@ -331,3 +331,25 @@ Useful? A donation keeps GameCrashDiag going	GameCrashDiag이 유용하다고 �
 Donate	후원
 Project page	프로젝트 페이지
 Hide	숨기기
+Keep {0} - no crashes at this profile	{0} 유지 — 이 설정에서 충돌 없음
+Step back to {0}	{0}(으)로 되돌리기
+Neither profile crashed - not enough data to conclude	두 설정 모두 충돌 없음 — 데이터 부족
+Both profiles crashed - consider stepping down again	둘 다 충돌 — 한 단계 더 내리기
+No baseline yet - change a setting and play another session	비교 대상 없음 — 설정을 바꾸고 한 판 더
+Confidence: high	신뢰도: 높음
+Confidence: medium	신뢰도: 보통
+Confidence: low ({0} more sessions or {1} min)	신뢰도: 낮음 ({0}판 또는 {1}분 더)
+Keep this	이 설정 유지
+Step back	한 단계 뒤로
+Test again	다시 테스트
+{0} sessions · {1:0} min · {2} crashes	{0}판 · {1:0}분 · 충돌 {2}회
+GPU peak {0:0}°C · CPU peak {1:0}°C	GPU 최고 {0:0}°C · CPU 최고 {1:0}°C
+power-capped {0} · clock peak {1} MHz	전력 제한 {0} · 클럭 최고 {1} MHz
+{0} · driver {1} · profile {2}	{0} · 드라이버 {1} · 설정 {2}
+Tuning experiments	튜닝 실험
+No sessions yet	아직 세션이 없습니다
+Play one session and the first record appears	한 판 플레이하면 첫 기록이 나타납니다
+No earlier profile to compare	비교할 이전 설정이 없습니다
+Recorded: keeping the current profile. The comparison resets when you change it.	기록됨: 현재 설정을 유지합니다. 설정을 바꾸면 비교가 초기화됩니다.
+Stepped back one level - it applies from the next session.	한 단계 되돌렸습니다. 다음 판부터 적용됩니다.
+Already at L0 - there is no lower level.	이미 L0입니다. 더 낮출 수 없습니다.

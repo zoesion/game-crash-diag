@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -7,7 +7,7 @@ using System.Text;
 // 以后改 profile.csv / markers.csv / mitigation.ini 的字段时，把 Current +1，并在 Migrate 里补迁移逻辑。
 public static class DataSchema
 {
-    public const int Current = 2;
+    public const int Current = 3;
 
     public static string Warning = "";
 
@@ -59,7 +59,7 @@ public static class DataSchema
 
     private static void Migrate(string root, int from, int to)
     {
-        // 目前只有 v2：新增了 profile.csv 的数字故障列与 mitigation.ini。
+        // v2：profile.csv 的数字故障列与 mitigation.ini；v3：profile.csv 追加驱动/档位/功耗墙/频率峰值。
         // 旧数据无需改写 —— 读取端都有默认值，这里只记录一次。
         try
         {

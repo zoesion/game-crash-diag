@@ -390,3 +390,25 @@ Useful? A donation keeps GameCrashDiag going	Sizce GameCrashDiag faydalı mı? B
 Donate	Bağış yap
 Project page	Proje sayfası
 Hide	Gizle
+Keep {0} - no crashes at this profile	{0} korunsun — bu profilde çökme yok
+Step back to {0}	{0} profiline dön
+Neither profile crashed - not enough data to conclude	İki profilde de çökme yok — veri yetersiz
+Both profiles crashed - consider stepping down again	İkisi de çöktü — bir kademe daha in
+No baseline yet - change a setting and play another session	Henüz karşılaştırma yok — ayarı değiştirip bir oturum oyna
+Confidence: high	Güven: yüksek
+Confidence: medium	Güven: orta
+Confidence: low ({0} more sessions or {1} min)	Güven: düşük ({0} oturum veya {1} dk daha)
+Keep this	Koru
+Step back	Bir kademe geri
+Test again	Tekrar test
+{0} sessions · {1:0} min · {2} crashes	{0} oturum · {1:0} dk · {2} çökme
+GPU peak {0:0}°C · CPU peak {1:0}°C	GPU zirve {0:0}°C · CPU zirve {1:0}°C
+power-capped {0} · clock peak {1} MHz	güç sınırı {0} · frekans zirvesi {1} MHz
+{0} · driver {1} · profile {2}	{0} · sürücü {1} · profil {2}
+Tuning experiments	Deneyler
+No sessions yet	Henüz oturum yok
+Play one session and the first record appears	Bir oturum oyna, ilk kayıt burada görünecek
+No earlier profile to compare	Karşılaştırılacak eski profil yok
+Recorded: keeping the current profile. The comparison resets when you change it.	Kaydedildi: mevcut profil korunuyor. Değiştirince karşılaştırma sıfırlanır.
+Stepped back one level - it applies from the next session.	Bir kademe geri alındı; sonraki oturumda geçerli.
+Already at L0 - there is no lower level.	Zaten L0 — daha alt kademe yok.

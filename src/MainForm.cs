@@ -878,6 +878,7 @@ public sealed class MainForm : Form
             foreach (SessionBook.Row r in rows)
             {
                 if (!string.Equals(r.Game, latest.Game, StringComparison.OrdinalIgnoreCase)) continue;
+                if (r.Minutes < 3) continue;     // 忽略菜单/闪退造成的几秒会话
                 if (!string.IsNullOrEmpty(r.Driver) && !string.IsNullOrEmpty(latest.Driver) &&
                     !string.Equals(r.Driver, latest.Driver, StringComparison.OrdinalIgnoreCase)) continue;
                 sameGame.Add(r);
@@ -911,7 +912,9 @@ public sealed class MainForm : Form
                                           latest.Game, string.IsNullOrEmpty(latest.Driver) ? "-" : latest.Driver, expKey);
             _cmpBaseTitle.Text = (baseRows == null ? I18n.L("基线（无）", "Baseline (none)") : I18n.L("基线 ", "Baseline ") + baseKey);
             _cmpExpTitle.Text = I18n.L("实验 ", "Experiment ") + expKey;
-            _cmpBaseBody.Text = Summary(baseRows);
+            _cmpBaseBody.Text = baseRows == null
+                ? I18n.L("还没有可对比的旧档位", "No earlier profile to compare")
+                : Summary(baseRows);
             _cmpExpBody.Text = Summary(expRows);
 
             int expCrashes = CountCrashes(expRows);
@@ -923,9 +926,9 @@ public sealed class MainForm : Form
             if (baseRows == null)
                 verdict = I18n.L("还没有对比档位 —— 换个设置再跑一局", "No baseline yet - change a setting and play another session");
             else if (expCrashes == 0 && baseCrashes > 0)
-                verdict = I18n.L("保留 " + expKey + " —— 本档 0 崩溃", "Keep " + expKey + " - no crashes at this profile");
+                verdict = string.Format(I18n.L("保留 {0} —— 本档 0 崩溃", "Keep {0} - no crashes at this profile"), expKey);
             else if (expCrashes > 0 && baseCrashes == 0)
-                verdict = I18n.L("建议回滚到 " + baseKey, "Step back to " + baseKey);
+                verdict = string.Format(I18n.L("建议回滚到 {0}", "Step back to {0}"), baseKey);
             else if (expCrashes == 0 && baseCrashes == 0)
                 verdict = I18n.L("两档都没崩，样本还不足以下结论", "Neither profile crashed - not enough data to conclude");
             else
@@ -935,10 +938,12 @@ public sealed class MainForm : Form
             _cmpExpKey = expKey;
             _cmpVerdictText = verdict;
 
+            int needSessions = Math.Max(0, 2 - expSessions);
             string conf = expMin >= 90 && expSessions >= 4 ? I18n.L("置信度：高", "Confidence: high")
                         : expMin >= 30 && expSessions >= 2 ? I18n.L("置信度：中", "Confidence: medium")
-                        : I18n.L("置信度：低（还差 " + Math.Max(0, (int)Math.Ceiling((30 - expMin) / 10.0)) + " 局左右）",
-                                 "Confidence: low (about " + Math.Max(0, (int)Math.Ceiling((30 - expMin) / 10.0)) + " more sessions)");
+                        : string.Format(I18n.L("置信度：低（再跑 {0} 局或 {1} 分钟）",
+                                               "Confidence: low ({0} more sessions or {1} min)"),
+                                        Math.Max(1, needSessions), Math.Max(0, (int)Math.Ceiling(30 - expMin)));
             _cmpConf.Text = conf;
             _cmpConfText = conf;
             _cmpHistory.Text = RecentConclusions();
@@ -1007,11 +1012,13 @@ public sealed class MainForm : Form
             if (r.ClockMax > clock) clock = r.ClockMax;
             if (r.Crash) crashes++;
         }
-        return string.Format(I18n.L("{0} 局 · {1:0} 分钟 · 崩溃 {2} 次\nGPU 峰值 {3:0}°C · CPU 峰值 {4:0}°C\n功耗墙 {5} · 频率峰值 {6} MHz",
-                                    "{0} sessions · {1:0} min · {2} crashes\nGPU peak {3:0}°C · CPU peak {4:0}°C\npower-capped {5} · clock peak {6} MHz"),
-                          rows.Count, minutes, crashes, gpuMax, cpuMax,
-                          pwCount > 0 ? (pw / pwCount).ToString("0") + "%" : "-",
-                          (int)clock);
+        string l1 = string.Format(I18n.L("{0} 局 · {1:0} 分钟 · 崩溃 {2} 次", "{0} sessions · {1:0} min · {2} crashes"),
+                                   rows.Count, minutes, crashes);
+        string l2 = string.Format(I18n.L("GPU 峰值 {0:0}°C · CPU 峰值 {1:0}°C", "GPU peak {0:0}°C · CPU peak {1:0}°C"),
+                                   gpuMax, cpuMax);
+        string l3 = string.Format(I18n.L("功耗墙 {0} · 频率峰值 {1} MHz", "power-capped {0} · clock peak {1} MHz"),
+                                   pwCount > 0 ? (pw / pwCount).ToString("0") + "%" : "-", (int)clock);
+        return l1 + "\n" + l2 + "\n" + l3;
     }
 
     private Label MakeLabel(string text, Point pos, float size, Color color, bool bold)

@@ -404,3 +404,25 @@ Useful? A donation keeps GameCrashDiag going	Как вы считаете, GameC
 Donate	Поддержать
 Project page	Страница проекта
 Hide	Скрыть
+Keep {0} - no crashes at this profile	Оставить {0} — без сбоев на этом уровне
+Step back to {0}	Вернуться к {0}
+Neither profile crashed - not enough data to conclude	Ни один профиль не падал — данных мало
+Both profiles crashed - consider stepping down again	Оба профиля падали — снизьте ещё на шаг
+No baseline yet - change a setting and play another session	Нет базы для сравнения — измените настройку и сыграйте ещё
+Confidence: high	Достоверность: высокая
+Confidence: medium	Достоверность: средняя
+Confidence: low ({0} more sessions or {1} min)	Достоверность: низкая (ещё {0} сессий или {1} мин)
+Keep this	Оставить
+Step back	Шаг назад
+Test again	Ещё тест
+{0} sessions · {1:0} min · {2} crashes	{0} сессий · {1:0} мин · сбоев {2}
+GPU peak {0:0}°C · CPU peak {1:0}°C	Пик GPU {0:0}°C · пик CPU {1:0}°C
+power-capped {0} · clock peak {1} MHz	по мощности {0} · пик частоты {1} МГц
+{0} · driver {1} · profile {2}	{0} · драйвер {1} · профиль {2}
+Tuning experiments	Эксперименты
+No sessions yet	Сессий пока нет
+Play one session and the first record appears	Сыграйте одну сессию — появится первая запись
+No earlier profile to compare	Нет прошлого профиля для сравнения
+Recorded: keeping the current profile. The comparison resets when you change it.	Записано: профиль сохранён. Сравнение сбросится при смене.
+Stepped back one level - it applies from the next session.	Шаг назад применён со следующей сессии.
+Already at L0 - there is no lower level.	Уже L0 — ниже некуда.

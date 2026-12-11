@@ -331,3 +331,25 @@ Useful? A donation keeps GameCrashDiag going	GameCrashDiag はお役に立ちま
 Donate	寄付
 Project page	プロジェクトページ
 Hide	非表示
+Keep {0} - no crashes at this profile	{0} を維持 — この設定でクラッシュなし
+Step back to {0}	{0} に戻す
+Neither profile crashed - not enough data to conclude	どちらもクラッシュなし — データ不足
+Both profiles crashed - consider stepping down again	どちらもクラッシュ — もう一段下げる
+No baseline yet - change a setting and play another session	比較対象なし — 設定を変えてもう 1 回
+Confidence: high	信頼度：高
+Confidence: medium	信頼度：中
+Confidence: low ({0} more sessions or {1} min)	信頼度：低（あと {0} 回または {1} 分）
+Keep this	この設定を維持
+Step back	一段戻す
+Test again	もう一度テスト
+{0} sessions · {1:0} min · {2} crashes	{0} 回 · {1:0} 分 · クラッシュ {2} 回
+GPU peak {0:0}°C · CPU peak {1:0}°C	GPU 最高 {0:0}°C · CPU 最高 {1:0}°C
+power-capped {0} · clock peak {1} MHz	電力上限 {0} · クロック最高 {1} MHz
+{0} · driver {1} · profile {2}	{0} · ドライバー {1} · 設定 {2}
+Tuning experiments	チューニング実験
+No sessions yet	まだデータがありません
+Play one session and the first record appears	1 回プレイすると最初の記録が出ます
+No earlier profile to compare	比較できる以前の設定がありません
+Recorded: keeping the current profile. The comparison resets when you change it.	記録しました：現在の設定を維持します。変更すると比較がリセットされます。
+Stepped back one level - it applies from the next session.	一段戻しました。次回のプレイから適用されます。
+Already at L0 - there is no lower level.	すでに L0 です。これ以上下げられません。
