@@ -180,6 +180,7 @@ public sealed class MainForm : Form
 
         LogHook = LogLine;
         LogLine("form load, tag=" + _tag);
+        LogLine("ui: dpi=" + _dpi + " client=" + ClientSize.Width + "x" + ClientSize.Height);
         try
         {
             // 手动启动就代表用户想用它 → 清掉"用户主动退出"的标记
@@ -4097,7 +4098,7 @@ public sealed class MainForm : Form
             try
             {
                 Rectangle wa = Screen.FromControl(this).WorkingArea;
-                bool bad = Width < S(400) || Height < S(300) || !wa.IntersectsWith(Bounds);
+                bool bad = Width < S(400) || Height < S(300) || Width > S(1100) || Height > S(950) || !wa.IntersectsWith(Bounds);
                 if (bad)
                 {
                     ClientSize = new Size(S(760), S(620));
