@@ -658,6 +658,8 @@ public sealed class MainForm : Form
     private Panel _cmpBaseCard, _cmpExpCard;
     private Label _cmpGame, _cmpBaseTitle, _cmpBaseBody, _cmpExpTitle, _cmpExpBody, _cmpVerdict, _cmpConf;
     private Button _btnKeep, _btnRollback, _btnRetest;
+    private Label _cmpHistory;
+    private string _cmpBaseKey = "", _cmpExpKey = "", _cmpVerdictText = "", _cmpConfText = "";
 
     private void BuildExperimentPage()
     {
@@ -711,9 +713,17 @@ public sealed class MainForm : Form
         _btnRollback = MakeSmallButton(I18n.L("回滚一档", "Step back"), S(150), S(304), (s, e) => OnRollbackProfile());
         _btnRetest = MakeSmallButton(I18n.L("再测一局", "Test again"), S(284), S(304), (s, e) => OnRetest());
 
+        _cmpHistory = new Label();
+        _cmpHistory.AutoSize = false;
+        _cmpHistory.Location = new Point(S(16), S(340));
+        _cmpHistory.Size = new Size(S(728), S(20));
+        _cmpHistory.Font = new Font("Microsoft YaHei UI", 8.5f);
+        _cmpHistory.ForeColor = Color.FromArgb(130, 130, 145);
+        _expPage.Controls.Add(_cmpHistory);
+
         _expList = new Panel();
-        _expList.Location = new Point(S(16), S(348));
-        _expList.Size = new Size(S(728), S(230));
+        _expList.Location = new Point(S(16), S(364));
+        _expList.Size = new Size(S(728), S(214));
         _expList.BackColor = Color.FromArgb(22, 22, 29);
         _expList.AutoScroll = true;
         _expPage.Controls.Add(_expList);
@@ -769,6 +779,7 @@ public sealed class MainForm : Form
             File.AppendAllText(path, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  keep  L" + Mitigation.Current + Environment.NewLine, new UTF8Encoding(false));
         }
         catch { }
+        AppendConclusion("keep");
         UiBox.Show(I18n.L("已记录：保留当前档位。下次换档时这里会自动重新对比。",
                           "Recorded: keeping the current profile. The comparison resets when you change it."), Text);
     }
@@ -781,6 +792,7 @@ public sealed class MainForm : Form
             if (level > 0)
             {
                 Mitigation.Apply(level - 1, "rollback (experiments page)");
+                AppendConclusion("rollback");
                 UiBox.Show(I18n.L("已回滚一档，下一局生效。", "Stepped back one level - it applies from the next session."), Text);
             }
             else
@@ -790,6 +802,46 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) { UiBox.Show(ex.Message, Text); }
         RefreshExperimentPage();
+    }
+
+    private void AppendConclusion(string action)
+    {
+        try
+        {
+            string path = Path.Combine(_root, "data", "experiments.csv");
+            if (!File.Exists(path))
+                File.WriteAllText(path, "# time|game|base|experiment|action|verdict|confidence" + Environment.NewLine,
+                    new UTF8Encoding(false));
+            string line = string.Join("|", new string[] {
+                DateTime.Now.ToString("yyyy-MM-dd HH:mm"), _cmpExpKey, _cmpBaseKey, _cmpExpKey,
+                action, _cmpVerdictText, _cmpConfText });
+            File.AppendAllText(path, line + Environment.NewLine, new UTF8Encoding(false));
+        }
+        catch { }
+    }
+
+    private string RecentConclusions()
+    {
+        try
+        {
+            string path = Path.Combine(_root, "data", "experiments.csv");
+            if (!File.Exists(path)) return "";
+            string[] lines = File.ReadAllLines(path, Encoding.UTF8);
+            var sb = new StringBuilder();
+            int shown = 0;
+            for (int i = lines.Length - 1; i >= 0 && shown < 2; i--)
+            {
+                string s = lines[i].Trim();
+                if (s.Length == 0 || s.StartsWith("#")) continue;
+                string[] p = s.Split('|');
+                if (p.Length < 7) continue;
+                if (shown > 0) sb.Append("   ·   ");
+                sb.Append(p[0]).Append("  ").Append(p[4] == "keep" ? I18n.L("保留", "kept") : I18n.L("回滚", "stepped back"));
+                shown++;
+            }
+            return sb.Length > 0 ? I18n.L("最近结论：", "Recent: ") + sb.ToString() : "";
+        }
+        catch { return ""; }
     }
 
     private void OnRetest()
@@ -879,12 +931,17 @@ public sealed class MainForm : Form
             else
                 verdict = I18n.L("两档都出现过崩溃，建议再降一档", "Both profiles crashed - consider stepping down again");
             _cmpVerdict.Text = verdict;
+            _cmpBaseKey = baseKey;
+            _cmpExpKey = expKey;
+            _cmpVerdictText = verdict;
 
             string conf = expMin >= 90 && expSessions >= 4 ? I18n.L("置信度：高", "Confidence: high")
                         : expMin >= 30 && expSessions >= 2 ? I18n.L("置信度：中", "Confidence: medium")
                         : I18n.L("置信度：低（还差 " + Math.Max(0, (int)Math.Ceiling((30 - expMin) / 10.0)) + " 局左右）",
                                  "Confidence: low (about " + Math.Max(0, (int)Math.Ceiling((30 - expMin) / 10.0)) + " more sessions)");
             _cmpConf.Text = conf;
+            _cmpConfText = conf;
+            _cmpHistory.Text = RecentConclusions();
 
             _btnKeep.Enabled = true;
             _btnRollback.Enabled = Mitigation.Current > 0;
@@ -2125,10 +2182,22 @@ public sealed class MainForm : Form
     }
 
     /// <summary>标记文字按当前语言生成；旧数据里存的中文会被识别并转换。</summary>
+    private void AddConfigMarker(string note)
+    {
+        try
+        {
+            _markers.Add(new Marker { Time = DateTime.Now, Kind = "config", Note = note });
+            _store.SaveMarkers(_markers);
+            LogLine("config marker: " + note);
+        }
+        catch { }
+    }
+
     private string MarkerText(Marker m)
     {
         if (m.Kind == "crash") return I18n.L("崩溃", "crash");
         if (m.Kind == "down") return I18n.L("宕机", "power loss");
+        if (m.Kind == "config") return string.IsNullOrEmpty(m.Note) ? I18n.L("改设置", "settings") : m.Note;
         double mins = ParseGapMinutes(m.Note);
         if (mins >= 60) return I18n.L("隔 " + Math.Round(mins / 60.0, 1) + " 小时", Math.Round(mins / 60.0, 1) + " h ago");
         if (mins >= 2) return I18n.L("隔 " + (int)mins + " 分钟", (int)mins + " min ago");
@@ -2184,6 +2253,7 @@ public sealed class MainForm : Form
                     float x = 6f + frac * (bmp.Width - 12);
                     Color col = m.Kind == "crash" ? Color.FromArgb(220, 235, 90, 90)
                               : m.Kind == "down" ? Color.FromArgb(220, 232, 150, 70)
+                              : m.Kind == "config" ? Color.FromArgb(230, 86, 214, 178)
                               : Color.FromArgb(120, 150, 150, 172);
                     using (var pen = new Pen(col, m.Kind == "gap" ? 1f : 1.6f))
                     {
@@ -3037,6 +3107,7 @@ public sealed class MainForm : Form
         if (delta == -99)
         {
             if (!Mitigation.Apply(0, I18n.L("手动恢复默认档", "manual reset"))) return;
+            AddConfigMarker(I18n.L("恢复 L0", "reset L0"));
             UiBox.Show(this, I18n.L("已恢复默认档。下次进游戏生效。", "Base level restored; it applies on the next game start."),
                        I18n.L("缓解措施", "Mitigation"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
@@ -3049,6 +3120,7 @@ public sealed class MainForm : Form
             return;
         }
         Mitigation.Apply(next, I18n.L("手动降档", "manual step down"));
+        AddConfigMarker("L" + next);
         UiBox.Show(this, I18n.L("已降档，下次进游戏生效：", "Stepped down; applies on the next game start:") + Environment.NewLine + Environment.NewLine +
                    Mitigation.Describe(), I18n.L("缓解措施", "Mitigation"), MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
