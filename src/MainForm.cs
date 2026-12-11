@@ -655,6 +655,10 @@ public sealed class MainForm : Form
     }
 
     /// <summary>v8 的调参实验页：先做外壳，数据逻辑随后补。</summary>
+    private Panel _cmpBaseCard, _cmpExpCard;
+    private Label _cmpGame, _cmpBaseTitle, _cmpBaseBody, _cmpExpTitle, _cmpExpBody, _cmpVerdict, _cmpConf;
+    private Button _btnKeep, _btnRollback, _btnRetest;
+
     private void BuildExperimentPage()
     {
         _expPage = new Panel();
@@ -673,113 +677,284 @@ public sealed class MainForm : Form
         title.Font = new Font("Microsoft YaHei UI", 15f, FontStyle.Bold);
         title.ForeColor = Color.FromArgb(220, 220, 232);
         title.AutoSize = true;
-        title.Location = new Point(S(16), S(48));
+        title.Location = new Point(S(16), S(46));
         _expPage.Controls.Add(title);
 
-        var body = new Label();
-        body.AutoSize = false;
-        body.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        body.Bounds = new Rectangle(S(16), S(82), Math.Max(S(200), ClientSize.Width - S(32)), S(120));
-        body.Font = new Font("Microsoft YaHei UI", 10f);
-        body.ForeColor = Color.FromArgb(150, 150, 165);
-        body.Text = I18n.L(
-            "这里会把每次调参做成可对比的实验：\n" +
-            "· 每局自动记录当前档位、显卡驱动和关键设置\n" +
-            "· 同一游戏、同一驱动下，把「改之前」和「改之后」并排比较\n" +
-            "· 崩溃次数、GPU/CPU 最高温、功耗墙占比、帧数损失\n" +
-            "· 样本不足时明确提示「还差几局」，不会两局就下结论",
-            "Each tuning change becomes a comparable experiment here:\n" +
-            "· every session records the active profile, driver and key settings\n" +
-            "· before vs after, on the same game and driver\n" +
-            "· crashes, peak GPU/CPU temperature, power-cap share, frame loss\n" +
-            "· says how many sessions are still missing instead of concluding early");
-        _expPage.Controls.Add(body);
+        _cmpGame = new Label();
+        _cmpGame.AutoSize = false;
+        _cmpGame.Location = new Point(S(16), S(82));
+        _cmpGame.Size = new Size(S(728), S(20));
+        _cmpGame.Font = new Font("Microsoft YaHei UI", 9.5f);
+        _cmpGame.ForeColor = Color.FromArgb(140, 140, 155);
+        _expPage.Controls.Add(_cmpGame);
 
-        _expSummary = new Label();
-        _expSummary.AutoSize = false;
-        _expSummary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _expSummary.Bounds = new Rectangle(S(16), S(204), Math.Max(S(200), ClientSize.Width - S(32)), S(24));
-        _expSummary.Font = new Font("Microsoft YaHei UI", 10f, FontStyle.Bold);
-        _expSummary.ForeColor = Color.FromArgb(86, 214, 178);
-        _expPage.Controls.Add(_expSummary);
+        _cmpBaseCard = MakeCompareCard(S(16), S(108), out _cmpBaseTitle, out _cmpBaseBody);
+        _cmpExpCard = MakeCompareCard(S(392), S(108), out _cmpExpTitle, out _cmpExpBody);
+
+        _cmpVerdict = new Label();
+        _cmpVerdict.AutoSize = false;
+        _cmpVerdict.Location = new Point(S(16), S(238));
+        _cmpVerdict.Size = new Size(S(728), S(38));
+        _cmpVerdict.Font = new Font("Microsoft YaHei UI", 10.5f, FontStyle.Bold);
+        _cmpVerdict.ForeColor = Color.FromArgb(86, 214, 178);
+        _expPage.Controls.Add(_cmpVerdict);
+
+        _cmpConf = new Label();
+        _cmpConf.AutoSize = false;
+        _cmpConf.Location = new Point(S(16), S(278));
+        _cmpConf.Size = new Size(S(728), S(20));
+        _cmpConf.Font = new Font("Microsoft YaHei UI", 9f);
+        _cmpConf.ForeColor = Color.FromArgb(150, 150, 165);
+        _expPage.Controls.Add(_cmpConf);
+
+        _btnKeep = MakeSmallButton(I18n.L("保留此档", "Keep this"), S(16), S(304), (s, e) => OnKeepProfile());
+        _btnRollback = MakeSmallButton(I18n.L("回滚一档", "Step back"), S(150), S(304), (s, e) => OnRollbackProfile());
+        _btnRetest = MakeSmallButton(I18n.L("再测一局", "Test again"), S(284), S(304), (s, e) => OnRetest());
 
         _expList = new Panel();
-        _expList.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _expList.Bounds = new Rectangle(S(16), S(232), Math.Max(S(200), ClientSize.Width - S(32)), S(300));
-        _expList.BackColor = Color.FromArgb(24, 24, 31);
+        _expList.Location = new Point(S(16), S(348));
+        _expList.Size = new Size(S(728), S(230));
+        _expList.BackColor = Color.FromArgb(22, 22, 29);
         _expList.AutoScroll = true;
         _expPage.Controls.Add(_expList);
-
-        _expPage.Resize += (a, b) =>
-        {
-            try
-            {
-                int w = Math.Max(S(200), _expPage.Width - S(32));
-                body.Width = w;
-                if (_expSummary != null) _expSummary.Width = w;
-                if (_expList != null) _expList.Width = w;
-            }
-            catch { }
-        };
 
         Controls.Add(_expPage);
     }
 
-    /// <summary>把 profile.csv 里最近的对局画到调参实验页。</summary>
+    private Panel MakeCompareCard(int x, int y, out Label title, out Label body)
+    {
+        var card = new Panel();
+        card.Bounds = new Rectangle(x, y, S(356), S(120));
+        card.BackColor = Color.FromArgb(30, 30, 38);
+        _expPage.Controls.Add(card);
+
+        var t = new Label();
+        t.AutoSize = false;
+        t.Bounds = new Rectangle(S(10), S(8), S(336), S(20));
+        t.Font = new Font("Microsoft YaHei UI", 9.5f, FontStyle.Bold);
+        t.ForeColor = Color.FromArgb(170, 170, 185);
+        card.Controls.Add(t);
+
+        var b = new Label();
+        b.AutoSize = false;
+        b.Bounds = new Rectangle(S(10), S(32), S(336), S(80));
+        b.Font = new Font("Microsoft YaHei UI", 9f);
+        b.ForeColor = Color.FromArgb(205, 205, 218);
+        card.Controls.Add(b);
+
+        title = t;
+        body = b;
+        return card;
+    }
+
+    private Button MakeSmallButton(string text, int x, int y, EventHandler onClick)
+    {
+        var btn = new Button();
+        btn.Text = text;
+        btn.Bounds = new Rectangle(x, y, S(120), S(30));
+        btn.FlatStyle = FlatStyle.Flat;
+        btn.FlatAppearance.BorderColor = Color.FromArgb(60, 60, 74);
+        btn.BackColor = Color.FromArgb(32, 32, 42);
+        btn.ForeColor = Color.FromArgb(214, 214, 226);
+        btn.Click += onClick;
+        _expPage.Controls.Add(btn);
+        return btn;
+    }
+
+    private void OnKeepProfile()
+    {
+        try
+        {
+            string path = Path.Combine(_root, "data", "experiments.log");
+            File.AppendAllText(path, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  keep  L" + Mitigation.Current + Environment.NewLine, new UTF8Encoding(false));
+        }
+        catch { }
+        UiBox.Show(I18n.L("已记录：保留当前档位。下次换档时这里会自动重新对比。",
+                          "Recorded: keeping the current profile. The comparison resets when you change it."), Text);
+    }
+
+    private void OnRollbackProfile()
+    {
+        try
+        {
+            int level = Mitigation.Current;
+            if (level > 0)
+            {
+                Mitigation.Apply(level - 1, "rollback (experiments page)");
+                UiBox.Show(I18n.L("已回滚一档，下一局生效。", "Stepped back one level - it applies from the next session."), Text);
+            }
+            else
+            {
+                UiBox.Show(I18n.L("已经是 L0，没有更低的档位了。", "Already at L0 - there is no lower level."), Text);
+            }
+        }
+        catch (Exception ex) { UiBox.Show(ex.Message, Text); }
+        RefreshExperimentPage();
+    }
+
+    private void OnRetest()
+    {
+        OnTabSelected(0);
+        _lblHint.Text = I18n.L("实验模式：进游戏记录这一局，结束后回「调参实验」看对比。",
+                               "Experiment mode: play a session, then check 调参实验 for the comparison.");
+        _lblHint.ForeColor = CAccent;
+    }
+
+    /// <summary>把 profile.csv 里最近的对局和两档对比画到实验页。</summary>
     private void RefreshExperimentPage()
     {
-        if (_expList == null || _expSummary == null) return;
+        if (_expList == null || _cmpVerdict == null) return;
         try
         {
             _expList.Controls.Clear();
             var rows = SessionBook.Read(_root);
             if (rows.Count == 0)
             {
-                _expSummary.Text = I18n.L("还没有对局数据", "No sessions yet");
-                var empty = new Label();
-                empty.Dock = DockStyle.Fill;
-                empty.TextAlign = ContentAlignment.MiddleCenter;
-                empty.Font = new Font("Microsoft YaHei UI", 10f);
-                empty.ForeColor = Color.FromArgb(120, 120, 134);
-                empty.Text = I18n.L("玩一局后这里会出现第一条记录（档位 / 驱动 / 崩溃与否）",
-                                    "Play one session and the first record appears (profile / driver / crash)");
-                _expList.Controls.Add(empty);
+                _cmpGame.Text = I18n.L("还没有对局数据", "No sessions yet");
+                _cmpBaseTitle.Text = I18n.L("基线", "Baseline");
+                _cmpExpTitle.Text = I18n.L("实验", "Experiment");
+                _cmpBaseBody.Text = _cmpExpBody.Text = "-";
+                _cmpVerdict.Text = I18n.L("玩一局后这里会出现第一条记录", "Play one session and the first record appears");
+                _cmpConf.Text = "";
+                _btnKeep.Enabled = _btnRollback.Enabled = false;
                 return;
             }
 
-            int crashes = 0;
-            double minutes = 0;
-            foreach (SessionBook.Row r in rows) { if (r.Crash) crashes++; minutes += r.Minutes; }
-            _expSummary.Text = string.Format(I18n.L("共 {0} 局 · {1:0} 小时 · 崩溃 {2} 次 · 最近驱动 {3}",
-                                                    "{0} sessions · {1:0} h · {2} crashes · driver {3}"),
-                                             rows.Count, minutes / 60.0, crashes,
-                                             string.IsNullOrEmpty(rows[rows.Count - 1].Driver) ? "-" : rows[rows.Count - 1].Driver);
+            SessionBook.Row latest = rows[rows.Count - 1];
+            string expKey = ProfileOf(latest);
+            var sameGame = new List<SessionBook.Row>();
+            foreach (SessionBook.Row r in rows)
+            {
+                if (!string.Equals(r.Game, latest.Game, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!string.IsNullOrEmpty(r.Driver) && !string.IsNullOrEmpty(latest.Driver) &&
+                    !string.Equals(r.Driver, latest.Driver, StringComparison.OrdinalIgnoreCase)) continue;
+                sameGame.Add(r);
+            }
 
+            var groups = new List<KeyValuePair<string, List<SessionBook.Row>>>();
+            foreach (SessionBook.Row r in sameGame)
+            {
+                string key = ProfileOf(r);
+                var hit = groups.Find(g => g.Key == key);
+                if (hit.Value == null) { hit = new KeyValuePair<string, List<SessionBook.Row>>(key, new List<SessionBook.Row>()); groups.Add(hit); }
+                hit.Value.Add(r);
+            }
+
+            List<SessionBook.Row> expRows = null;
+            foreach (var g in groups) if (g.Key == expKey) expRows = g.Value;
+            if (expRows == null) expRows = new List<SessionBook.Row>();
+
+            List<SessionBook.Row> baseRows = null;
+            string baseKey = "";
+            DateTime baseLatest = DateTime.MinValue;
+            foreach (var g in groups)
+            {
+                if (g.Key == expKey) continue;
+                DateTime last = DateTime.MinValue;
+                foreach (SessionBook.Row r in g.Value) if (r.When > last) last = r.When;
+                if (last > baseLatest) { baseLatest = last; baseRows = g.Value; baseKey = g.Key; }
+            }
+
+            _cmpGame.Text = string.Format(I18n.L("{0} · 驱动 {1} · 实验档 {2}", "{0} · driver {1} · profile {2}"),
+                                          latest.Game, string.IsNullOrEmpty(latest.Driver) ? "-" : latest.Driver, expKey);
+            _cmpBaseTitle.Text = (baseRows == null ? I18n.L("基线（无）", "Baseline (none)") : I18n.L("基线 ", "Baseline ") + baseKey);
+            _cmpExpTitle.Text = I18n.L("实验 ", "Experiment ") + expKey;
+            _cmpBaseBody.Text = Summary(baseRows);
+            _cmpExpBody.Text = Summary(expRows);
+
+            int expCrashes = CountCrashes(expRows);
+            int baseCrashes = CountCrashes(baseRows);
+            double expMin = TotalMinutes(expRows);
+            int expSessions = expRows.Count;
+
+            string verdict;
+            if (baseRows == null)
+                verdict = I18n.L("还没有对比档位 —— 换个设置再跑一局", "No baseline yet - change a setting and play another session");
+            else if (expCrashes == 0 && baseCrashes > 0)
+                verdict = I18n.L("保留 " + expKey + " —— 本档 0 崩溃", "Keep " + expKey + " - no crashes at this profile");
+            else if (expCrashes > 0 && baseCrashes == 0)
+                verdict = I18n.L("建议回滚到 " + baseKey, "Step back to " + baseKey);
+            else if (expCrashes == 0 && baseCrashes == 0)
+                verdict = I18n.L("两档都没崩，样本还不足以下结论", "Neither profile crashed - not enough data to conclude");
+            else
+                verdict = I18n.L("两档都出现过崩溃，建议再降一档", "Both profiles crashed - consider stepping down again");
+            _cmpVerdict.Text = verdict;
+
+            string conf = expMin >= 90 && expSessions >= 4 ? I18n.L("置信度：高", "Confidence: high")
+                        : expMin >= 30 && expSessions >= 2 ? I18n.L("置信度：中", "Confidence: medium")
+                        : I18n.L("置信度：低（还差 " + Math.Max(0, (int)Math.Ceiling((30 - expMin) / 10.0)) + " 局左右）",
+                                 "Confidence: low (about " + Math.Max(0, (int)Math.Ceiling((30 - expMin) / 10.0)) + " more sessions)");
+            _cmpConf.Text = conf;
+
+            _btnKeep.Enabled = true;
+            _btnRollback.Enabled = Mitigation.Current > 0;
+
+            // 最近 8 局列表
             int shown = 0;
-            for (int i = rows.Count - 1; i >= 0 && shown < 12; i--, shown++)
+            for (int i = rows.Count - 1; i >= 0 && shown < 8; i--, shown++)
             {
                 SessionBook.Row r = rows[i];
-                string prof = !string.IsNullOrEmpty(r.Profile) ? r.Profile
-                            : ("cap " + r.GpuCap + "MHz / PL " + r.Pl1 + "-" + r.Pl2 + "W");
                 var line = new Label();
                 line.AutoSize = false;
                 line.Dock = DockStyle.Top;
-                line.Height = S(28);
-                line.Padding = new Padding(S(10), 0, S(10), 0);
+                line.Height = S(26);
+                line.Padding = new Padding(S(8), 0, S(8), 0);
                 line.TextAlign = ContentAlignment.MiddleLeft;
                 line.AutoEllipsis = true;
-                line.Font = new Font("Microsoft YaHei UI", 9.5f);
-                line.ForeColor = r.Crash ? Color.FromArgb(232, 92, 92) : Color.FromArgb(200, 200, 212);
-                line.Text = string.Format("{0:MM-dd HH:mm}   {1}   {2:0} 分钟   {3}   {4}   GPU {5:0}°C / CPU {6:0}°C   {7}",
-                    r.When, r.Game, r.Minutes, prof,
+                line.Font = new Font("Microsoft YaHei UI", 9f);
+                line.ForeColor = r.Crash ? Color.FromArgb(232, 92, 92) : Color.FromArgb(190, 190, 202);
+                line.Text = string.Format("{0:MM-dd HH:mm}  {1}  {2:0} 分钟  {3}  {4}  GPU {5:0}°C / CPU {6:0}°C",
+                    r.When, r.Game, r.Minutes, ProfileOf(r),
                     r.Crash ? I18n.L("崩溃", "crash") : I18n.L("正常", "clean"),
-                    r.GpuMax, r.CpuMax,
-                    string.IsNullOrEmpty(r.Driver) ? "-" : r.Driver);
+                    r.GpuMax, r.CpuMax);
                 _expList.Controls.Add(line);
                 line.BringToFront();
             }
         }
         catch { }
+    }
+
+    private static string ProfileOf(SessionBook.Row r)
+    {
+        return !string.IsNullOrEmpty(r.Profile) ? r.Profile
+             : ("cap " + r.GpuCap + "MHz / PL " + r.Pl1 + "-" + r.Pl2 + "W");
+    }
+
+    private static int CountCrashes(List<SessionBook.Row> rows)
+    {
+        if (rows == null || rows.Count == 0) return 0;
+        int n = 0;
+        foreach (SessionBook.Row r in rows) if (r.Crash) n++;
+        return n;
+    }
+
+    private static double TotalMinutes(List<SessionBook.Row> rows)
+    {
+        if (rows == null) return 0;
+        double m = 0;
+        foreach (SessionBook.Row r in rows) m += r.Minutes;
+        return m;
+    }
+
+    private static string Summary(List<SessionBook.Row> rows)
+    {
+        if (rows == null || rows.Count == 0) return "-";
+        double minutes = 0, gpuMax = 0, cpuMax = 0, pw = 0, clock = 0;
+        int crashes = 0, pwCount = 0;
+        foreach (SessionBook.Row r in rows)
+        {
+            minutes += r.Minutes;
+            if (r.GpuMax > gpuMax) gpuMax = r.GpuMax;
+            if (r.CpuMax > cpuMax) cpuMax = r.CpuMax;
+            if (r.PowerWallPct > 0) { pw += r.PowerWallPct; pwCount++; }
+            if (r.ClockMax > clock) clock = r.ClockMax;
+            if (r.Crash) crashes++;
+        }
+        return string.Format(I18n.L("{0} 局 · {1:0} 分钟 · 崩溃 {2} 次\nGPU 峰值 {3:0}°C · CPU 峰值 {4:0}°C\n功耗墙 {5} · 频率峰值 {6} MHz",
+                                    "{0} sessions · {1:0} min · {2} crashes\nGPU peak {3:0}°C · CPU peak {4:0}°C\npower-capped {5} · clock peak {6} MHz"),
+                          rows.Count, minutes, crashes, gpuMax, cpuMax,
+                          pwCount > 0 ? (pw / pwCount).ToString("0") + "%" : "-",
+                          (int)clock);
     }
 
     private Label MakeLabel(string text, Point pos, float size, Color color, bool bold)
