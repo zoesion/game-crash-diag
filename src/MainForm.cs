@@ -653,6 +653,8 @@ public sealed class MainForm : Form
                 _expPage.Visible = i == 1;
                 if (i == 1) { _expPage.BringToFront(); RefreshExperimentPage(); }
             }
+            // 主页面图表下方的时间轴拖动条，在实验页必须藏起来（之前会透出来横在列表中间）
+            if (_barTrack != null) _barTrack.Visible = i == 0;
         }
         catch { }
         finally { _switching = false; }
@@ -663,11 +665,13 @@ public sealed class MainForm : Form
     private Label _cmpGame, _cmpBaseTitle, _cmpBaseBody, _cmpExpTitle, _cmpExpBody, _cmpVerdict, _cmpConf;
     private Button _btnKeep, _btnRollback, _btnRetest;
     private Label _cmpHistory;
+    private readonly List<SessionBook.Row> _expRows = new List<SessionBook.Row>();
     private string _cmpBaseKey = "", _cmpExpKey = "", _cmpVerdictText = "", _cmpConfText = "";
 
     private void BuildExperimentPage()
     {
         _expPage = new Panel();
+        _expPage.BackColor = Color.FromArgb(14, 14, 18);   // 不透明：否则主页面控件会透出来
         _expPage.Dock = DockStyle.Fill;
         _expPage.BackColor = Color.FromArgb(23, 23, 28);
         _expPage.Visible = false;
@@ -727,12 +731,11 @@ public sealed class MainForm : Form
 
         _expList = new Panel();
         _expList.Location = new Point(S(16), S(364));
-        _expList.Size = new Size(S(728), Math.Max(S(180), ClientSize.Height - S(380)));
-        _expList.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        _expList.Size = new Size(S(728), S(28) * 8 + S(6));
+        _expList.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _expList.BackColor = Color.FromArgb(22, 22, 29);
         _expList.AutoScroll = false;      // 8 行放得下，不要任何滚动条
-        _expList.HorizontalScroll.Enabled = false;
-        _expList.HorizontalScroll.Visible = false;
+        _expList.Paint += (s, e) => PaintSessionRows(e.Graphics);
         _expPage.Controls.Add(_expList);
 
         _expPage.Resize += (a, b) =>
@@ -740,7 +743,6 @@ public sealed class MainForm : Form
             try
             {
                 _expList.Width = Math.Max(S(200), _expPage.Width - S(32));
-                _expList.Height = Math.Max(S(180), _expPage.Height - S(380));
             }
             catch { }
         };
@@ -1001,36 +1003,43 @@ public sealed class MainForm : Form
             _btnKeep.Enabled = true;
             _btnRollback.Enabled = Mitigation.Current > 0;
 
-            // 最近 8 局列表
+            // 最近 8 局：单块自绘，避免子控件/滚动条互相盖住
+            _expRows.Clear();
             int shown = 0;
-            for (int i = rows.Count - 1; i >= 0 && shown < 8; i--, shown++)
-            {
-                SessionBook.Row r = rows[i];
-                var line = new Label();
-                line.AutoSize = false;
-                line.Dock = DockStyle.Top;
-                line.Height = S(26);
-                line.Padding = new Padding(S(8), 0, S(8), 0);
-                line.TextAlign = ContentAlignment.MiddleLeft;
-                line.AutoEllipsis = true;
-                line.Font = new Font("Microsoft YaHei UI", 9f);
-                line.ForeColor = r.Crash ? Color.FromArgb(232, 92, 92) : Color.FromArgb(190, 190, 202);
-                line.Text = string.Format("{0:MM-dd HH:mm}  {1}  {2:0} 分钟  {3}  {4}  GPU {5:0}°C / CPU {6:0}°C",
-                    r.When, r.Game, r.Minutes, ProfileOf(r),
-                    r.Crash ? I18n.L("崩溃", "crash") : I18n.L("正常", "clean"),
-                    r.GpuMax, r.CpuMax);
-                line.Width = Math.Max(S(200), _expList.ClientSize.Width - S(4));
-                _expList.Controls.Add(line);
-                line.BringToFront();
-            }
+            for (int i = rows.Count - 1; i >= 0 && shown < 8; i--, shown++) _expRows.Add(rows[i]);
+            _expList.Invalidate();
         }
         catch { }
 
         try
         {
-            _expList.HorizontalScroll.Enabled = false;
-            _expList.HorizontalScroll.Visible = false;
             _expList.AutoScroll = false;
+        }
+        catch { }
+    }
+
+    private void PaintSessionRows(Graphics g)
+    {
+        try
+        {
+            g.Clear(Color.FromArgb(22, 22, 29));
+            int rowH = S(28);
+            using (var font = new Font("Microsoft YaHei UI", 9f))
+            using (var fmt = new StringFormat())
+            {
+                fmt.Trimming = StringTrimming.EllipsisCharacter;
+                fmt.FormatFlags = StringFormatFlags.NoWrap;
+                for (int i = 0; i < _expRows.Count; i++)
+                {
+                    var r = _expRows[i];
+                    string text = string.Format("{0:MM-dd HH:mm}   {1}   {2:0} 分钟   {3}   {4}   GPU {5:0}°C / CPU {6:0}°C",
+                        r.When, r.Game, r.Minutes, ProfileOf(r),
+                        r.Crash ? I18n.L("崩溃", "crash") : I18n.L("正常", "clean"),
+                        r.GpuMax, r.CpuMax);
+                    using (var brush = new SolidBrush(r.Crash ? Color.FromArgb(232, 92, 92) : Color.FromArgb(190, 190, 202)))
+                        g.DrawString(text, font, brush, new RectangleF(S(8), i * rowH + S(4), _expList.Width - S(16), rowH), fmt);
+                }
+            }
         }
         catch { }
     }
@@ -2380,6 +2389,8 @@ public sealed class MainForm : Form
 
     private void UpdateScrollbar(int total, int span)
     {
+        // 实验页盖住主页面时，时间轴拖动条必须保持隐藏，否则会横在列表中间
+        if (_expPage != null && _expPage.Visible) { _barTrack.Visible = false; return; }
         if (total <= span) { _barTrack.Visible = false; return; }
         _barTrack.Visible = true;
         int w = _barTrack.Width;
