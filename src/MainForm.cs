@@ -727,10 +727,23 @@ public sealed class MainForm : Form
 
         _expList = new Panel();
         _expList.Location = new Point(S(16), S(364));
-        _expList.Size = new Size(S(728), S(214));
+        _expList.Size = new Size(S(728), Math.Max(S(180), ClientSize.Height - S(380)));
+        _expList.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         _expList.BackColor = Color.FromArgb(22, 22, 29);
-        _expList.AutoScroll = true;
+        _expList.AutoScroll = false;      // 8 行放得下，不要任何滚动条
+        _expList.HorizontalScroll.Enabled = false;
+        _expList.HorizontalScroll.Visible = false;
         _expPage.Controls.Add(_expList);
+
+        _expPage.Resize += (a, b) =>
+        {
+            try
+            {
+                _expList.Width = Math.Max(S(200), _expPage.Width - S(32));
+                _expList.Height = Math.Max(S(180), _expPage.Height - S(380));
+            }
+            catch { }
+        };
 
         Controls.Add(_expPage);
     }
@@ -1006,9 +1019,18 @@ public sealed class MainForm : Form
                     r.When, r.Game, r.Minutes, ProfileOf(r),
                     r.Crash ? I18n.L("崩溃", "crash") : I18n.L("正常", "clean"),
                     r.GpuMax, r.CpuMax);
+                line.Width = Math.Max(S(200), _expList.ClientSize.Width - S(4));
                 _expList.Controls.Add(line);
                 line.BringToFront();
             }
+        }
+        catch { }
+
+        try
+        {
+            _expList.HorizontalScroll.Enabled = false;
+            _expList.HorizontalScroll.Visible = false;
+            _expList.AutoScroll = false;
         }
         catch { }
     }
