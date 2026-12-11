@@ -235,6 +235,8 @@ public static class CrashReport
         public string LoadAdvice = "";       // 按负载状态的建议
         public string ConfigChangeNote = ""; // 崩溃前是否改过画质
         public string DumpPath = "";         // 崩溃转储（可选）
+        public bool LowLoadCrash;            // 崩在菜单/加载，且温度与频率都正常
+        public List<VramTools.Consumer> VramAtCrash = new List<VramTools.Consumer>(); // 崩溃瞬间的显存 Top
     }
 
     public static string Write(string root, ReportInput input)
@@ -355,11 +357,38 @@ public static class CrashReport
                 sb.AppendLine();
             }
 
+            // ---- 崩溃时显存占用 ----
+            if (input.VramAtCrash != null && input.VramAtCrash.Count > 0)
+            {
+                sb.AppendLine(I18n.L("  --- 崩溃时显存占用 ---", "  --- VRAM at crash ---"));
+                int shownVram = 0;
+                foreach (var c in input.VramAtCrash)
+                {
+                    if (c.Mb < 64) continue;
+                    sb.AppendLine("    " + c.Name.PadRight(22) + c.Mb.ToString("N0") + " MB");
+                    if (++shownVram >= 6) break;
+                }
+                if (input.LowLoadCrash)
+                    sb.AppendLine(I18n.L("  · 崩在低负载（菜单/加载），GPU 温度与频率都正常 → 先查显存/驱动，不建议降频。",
+                                         "  · Low-load crash (menu/loading) with normal GPU temperature and clocks: check VRAM and the driver before lowering clocks."));
+                sb.AppendLine();
+            }
+            else if (input.LowLoadCrash)
+            {
+                sb.AppendLine(I18n.L("  --- 崩溃时显存占用 ---", "  --- VRAM at crash ---"));
+                sb.AppendLine(I18n.L("    （读不到按进程统计）", "    (per-process counters unavailable)"));
+                sb.AppendLine();
+            }
+
             if (input.IsCrash)
             {
                 sb.AppendLine(I18n.L("  --- 缓解措施 ---", "  --- Mitigation ---"));
                 sb.AppendLine("  " + Mitigation.Describe());
-                sb.AppendLine(I18n.L("  · 崩溃后程序会建议再降一档；连续两局不崩就保留该档", "  · After a crash the app offers the next step down; keep it if two sessions stay clean"));
+                if (input.LowLoadCrash)
+                    sb.AppendLine(I18n.L("  · 本次为低负载崩溃（温度与频率正常），程序没有建议降档；先排查显存/驱动",
+                                         "  · This was a low-load crash with normal temperatures and clocks, so no step-down was suggested; check VRAM and the driver first"));
+                else
+                    sb.AppendLine(I18n.L("  · 崩溃后程序会建议再降一档；连续两局不崩就保留该档", "  · After a crash the app offers the next step down; keep it if two sessions stay clean"));
                 sb.AppendLine();
             }
 

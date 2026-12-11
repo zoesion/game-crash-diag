@@ -1686,6 +1686,13 @@ public sealed class MainForm : Form
             try { PowerProfile.OnGameEnd(); } catch { }
 
             var verdict = CrashReport.Test(exitTime, closed.Name);
+
+            // 崩溃瞬间的显存占用（游戏已退出，留下的是别的程序）
+            List<VramTools.Consumer> vramAtCrash = new List<VramTools.Consumer>();
+            try { vramAtCrash = VramTools.Top(8); } catch { }
+
+            bool lowLoadCrash = IsLowLoadCrash();
+
             var input = new CrashReport.ReportInput
             {
                 IsCrash = verdict.IsCrash,
@@ -1712,7 +1719,9 @@ public sealed class MainForm : Form
                 LoadState = CrashLoadState(),
                 LoadAdvice = CrashLoadAdvice(),
                 ConfigChangeNote = ConfigChangeNote(closed.Name, exitTime),
-                DumpPath = FindRecentDump(exitTime)
+                DumpPath = FindRecentDump(exitTime),
+                LowLoadCrash = lowLoadCrash,
+                VramAtCrash = vramAtCrash
             };
             // 记录"用了什么设置、结果如何"：v8 起带驱动、档位、功耗墙占比、频率峰值
             try
@@ -1761,7 +1770,7 @@ public sealed class MainForm : Form
                     card.Show();
                     LogLine("crash card shown: " + Path.GetFileName(report));
                     Mitigation.RecordCrash(exitTime);
-                    OfferMitigation(exitTime);
+                    OfferMitigation(exitTime, lowLoadCrash, vramAtCrash);
                 }
                 catch { }
             }
@@ -1814,6 +1823,15 @@ public sealed class MainForm : Form
         }
         sb.AppendLine("已采集 " + _tail.Count + " 条");
 
+        // 模拟低负载崩溃：利用率 0、GPU 功耗 20W、温度不高
+        _lastUtil = 0;
+        _lastGpuPowerW = 20;
+        bool lowLoad = IsLowLoadCrash();
+        sb.AppendLine("低负载判定: " + (lowLoad ? "是（不会降档）" : "否（按原逻辑）"));
+
+        List<VramTools.Consumer> vramNow = new List<VramTools.Consumer>();
+        try { vramNow = VramTools.Top(6); } catch { }
+
         var verdict = CrashReport.Test(DateTime.Now, "testgame");
         var input = new CrashReport.ReportInput
         {
@@ -1824,7 +1842,9 @@ public sealed class MainForm : Form
             StartTime = _gameStart,
             ExitTime = DateTime.Now,
             TelemetryFile = _store.LogFile,
-            TailRows = new List<string>(_tail)
+            TailRows = new List<string>(_tail),
+            LowLoadCrash = lowLoad,
+            VramAtCrash = vramNow
         };
         string report = CrashReport.Write(Path.Combine(Path.GetTempPath(), "gcd-test-reports"), input);
         sb.AppendLine(I18n.L("判定: ", "Verdict: ") + (verdict.IsCrash ? I18n.L("崩溃", "crash") : I18n.L("正常退出", "normal exit")) + I18n.L("  依据: ", "  reason: ") + verdict.Reason);
@@ -3380,11 +3400,57 @@ public sealed class MainForm : Form
                    Mitigation.Describe(), I18n.L("缓解措施", "Mitigation"), MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
-    /// <summary>崩溃后自动建议降一档；用户同意才写配置。</summary>
-    private void OfferMitigation(DateTime crashTime)
+    /// <summary>低负载崩溃：菜单/加载 + GPU 温度正常 + 频率没超上限（不是热/频率问题）。</summary>
+    private bool IsLowLoadCrash()
     {
         try
         {
+            bool menu = _lastUtil <= 10 && _lastGpuPowerW <= 60;
+            bool cool = _stats == null || _stats.GpuTempMax < 70;
+            bool clockOk = GpuControl.ClockCapMhz <= 0 || _stats == null ||
+                           _stats.ClockMax <= GpuControl.ClockCapMhz * 1.02;
+            return menu && cool && clockOk;
+        }
+        catch { return false; }
+    }
+
+    /// <summary>崩溃后自动建议降一档；低负载崩溃（菜单/加载、温度频率正常）只给排查方向，不降档。</summary>
+    private void OfferMitigation(DateTime crashTime, bool lowLoad, List<VramTools.Consumer> vram)
+    {
+        try
+        {
+            if (lowLoad)
+            {
+                var sb = new StringBuilder();
+                sb.AppendLine(I18n.L("这次崩溃发生在菜单 / 加载阶段，GPU 温度和频率都正常 —— 不是过热或高频导致的。",
+                                     "This crash happened in a menu/loading phase with normal GPU temperature and clocks - not heat or frequency."));
+                sb.AppendLine();
+                sb.AppendLine(I18n.L("建议先排查：", "Check first:"));
+                sb.AppendLine("  · " + I18n.L("显存被别的程序占用（见下方列表）", "VRAM held by another process (see list below)"));
+                sb.AppendLine("  · " + I18n.L("清一次游戏着色器缓存", "Clear the game shader cache once"));
+                sb.AppendLine("  · " + I18n.L("更新或回滚显卡驱动", "Update or roll back the GPU driver"));
+                sb.AppendLine("  · " + I18n.L("改完画质后重启游戏，不要在对局内切换", "Restart the game after changing graphics settings"));
+                sb.AppendLine();
+                sb.AppendLine(I18n.L("崩溃时显存占用（前 6）：", "VRAM at crash (top 6):"));
+                int shown = 0;
+                if (vram != null)
+                {
+                    foreach (var c in vram)
+                    {
+                        if (c.Mb < 64) continue;
+                        sb.AppendLine("  " + c.Name.PadRight(20) + c.Mb.ToString("N0") + " MB");
+                        if (++shown >= 6) break;
+                    }
+                }
+                if (shown == 0) sb.AppendLine("  " + I18n.L("（读不到按进程统计）", "(unavailable)"));
+                sb.AppendLine();
+                sb.AppendLine(I18n.L("所以本次不自动降档 —— 降频解决不了显存/驱动问题，只会掉帧。",
+                                     "No automatic step-down this time - lowering clocks would not fix a VRAM or driver issue, it would only cost FPS."));
+                LogLine("mitigation: skipped (low-load crash, normal temps/clocks)");
+                UiBox.Show(this, sb.ToString(), I18n.L("崩溃分析", "Crash advice"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             int next = Mitigation.SuggestNext(crashTime);
             if (next < 0) return;
             var lv = Mitigation.Levels[next];
