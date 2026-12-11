@@ -1765,12 +1765,24 @@ public sealed class MainForm : Form
                 _lblHint.ForeColor = CBad;
                 try
                 {
-                    var card = new CrashCard(I18n.L("游戏崩溃诊断器", "GameCrashDiag"),
-                        string.Format(I18n.L("{0}  (依据: {1})", "{0}  (reason: {1})"), closed.Name, verdict.Reason), report, snap);
+                    string cardVerdict = string.Format(I18n.L("{0}  (依据: {1})", "{0}  (reason: {1})"), closed.Name, verdict.Reason);
+                    if (lowLoadCrash)
+                        cardVerdict += I18n.L("  · 低负载崩溃，先查显存/驱动（详见报告）",
+                                              "  - low-load crash: check VRAM and the driver first (see report)");
+                    var card = new CrashCard(I18n.L("游戏崩溃诊断器", "GameCrashDiag"), cardVerdict, report, snap);
+                    if (!lowLoadCrash)
+                    {
+                        // 顺序显示：先让用户看崩溃卡片，关掉后才问是否降档，避免同时弹两个窗口
+                        card.FormClosed += (s, e) =>
+                        {
+                            try { BeginInvoke(new Action(() => OfferMitigation(exitTime, false, vramAtCrash))); }
+                            catch { }
+                        };
+                    }
                     card.Show();
-                    LogLine("crash card shown: " + Path.GetFileName(report));
+                    LogLine("crash card shown: " + Path.GetFileName(report) +
+                            (lowLoadCrash ? " (low-load, no step-down)" : ""));
                     Mitigation.RecordCrash(exitTime);
-                    OfferMitigation(exitTime, lowLoadCrash, vramAtCrash);
                 }
                 catch { }
             }
