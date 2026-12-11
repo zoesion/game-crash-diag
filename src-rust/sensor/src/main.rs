@@ -1,4 +1,4 @@
-// GameCrashDiag 的 Rust 采集 sidecar（实验）
+﻿// GameCrashDiag 的 Rust 采集 sidecar（实验）
 //
 // 作用：唯一调用 nvml.dll 的进程，每 500ms 写一行采样到指定文件。
 // 格式与 C# 版 NvmlServer 完全一致，主程序不需要改读取逻辑：
@@ -38,6 +38,8 @@ extern "system" {
     fn LoadLibraryA(name: *const u8) -> *mut c_void;
     fn GetProcAddress(module: *mut c_void, name: *const u8) -> *mut c_void;
     fn FreeLibrary(module: *mut c_void) -> i32;
+    fn CreateMutexA(attr: *mut c_void, owner: i32, name: *const u8) -> *mut c_void;
+    fn GetLastError() -> u32;
 }
 
 type FnInit = unsafe extern "system" fn() -> i32;
@@ -210,6 +212,14 @@ fn write_atomic(path: &PathBuf, text: &str) {
 }
 
 fn main() {
+    // 单实例：多个采集进程同时写同一个文件会互相覆盖
+    unsafe {
+        let m = CreateMutexA(std::ptr::null_mut(), 0, b"Global\\GameCrashDiagSensor\0".as_ptr());
+        if m.is_null() || GetLastError() == 183 {
+            return;
+        }
+    }
+
     let args: Vec<String> = env::args().collect();
     let once = args.iter().any(|a| a == "--once");
     let out = args

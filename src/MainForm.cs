@@ -845,11 +845,32 @@ public sealed class MainForm : Form
         catch { return ""; }
     }
 
+    private string PendingExperimentPath { get { return Path.Combine(_root, "data", "experiment-pending.txt"); } }
+
     private void OnRetest()
     {
+        try
+        {
+            if (File.Exists(PendingExperimentPath))
+            {
+                File.Delete(PendingExperimentPath);
+                _lblHint.Text = I18n.L("已取消本轮实验标记。", "Experiment mark cancelled.");
+                _lblHint.ForeColor = CDim;
+                RefreshExperimentPage();
+                return;
+            }
+
+            Directory.CreateDirectory(Path.Combine(_root, "data"));
+            File.WriteAllText(PendingExperimentPath,
+                _cmpExpKey + "|" + DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
+                new UTF8Encoding(false));
+            LogLine("experiment pending: " + _cmpExpKey);
+        }
+        catch { }
+
         OnTabSelected(0);
-        _lblHint.Text = I18n.L("实验模式：进游戏记录这一局，结束后回「调参实验」看对比。",
-                               "Experiment mode: play a session, then check 调参实验 for the comparison.");
+        _lblHint.Text = I18n.L("实验已标记：保持当前设置进游戏跑一局，结束后回「调参实验」看对比。",
+                               "Experiment marked: play a session with the current settings, then check 调参实验.");
         _lblHint.ForeColor = CAccent;
     }
 
@@ -945,7 +966,19 @@ public sealed class MainForm : Form
                         : string.Format(I18n.L("置信度：低（再跑 {0} 局或 {1} 分钟）",
                                                "Confidence: low ({0} more sessions or {1} min)"),
                                         Math.Max(1, needSessions), Math.Max(0, (int)Math.Ceiling(30 - expMin)));
-            _cmpConf.Text = conf;
+            string pending = "";
+            try
+            {
+                if (File.Exists(PendingExperimentPath))
+                {
+                    string[] pp = File.ReadAllText(PendingExperimentPath).Trim().Split('|');
+                    pending = string.Format(I18n.L("实验进行中 · 保持 {0} 进游戏，结束后自动记录",
+                                                    "Experiment pending · keep {0} and play; it records automatically"),
+                                            pp.Length > 0 ? pp[0] : expKey);
+                }
+            }
+            catch { }
+            _cmpConf.Text = pending.Length > 0 ? conf + "    " + pending : conf;
             _cmpConfText = conf;
             _cmpHistory.Text = RecentConclusions();
 
@@ -1519,6 +1552,15 @@ public sealed class MainForm : Form
                                   CpuPower.GamePl1 + "-" + CpuPower.GamePl2 + "W";
                 double pwrWall = _stats.Samples > 0 ? _stats.PowerWallSamples * 100.0 / _stats.Samples : 0;
                 string drv = !string.IsNullOrEmpty(Nvml.DriverVersion) ? Nvml.DriverVersion : DriverVersion();
+                try
+                {
+                    if (File.Exists(PendingExperimentPath))
+                    {
+                        File.Delete(PendingExperimentPath);
+                        LogLine("experiment sample recorded: " + closed.Name);
+                    }
+                }
+                catch { }
                 SessionBook.Append(_root, closed.Name, exitTime, (exitTime - _gameStart).TotalMinutes,
                     GpuControl.ClockCapMhz, CpuPower.GamePl1, CpuPower.GamePl2,
                     _stats.CpuTempAvg, _stats.CpuTempMax, _stats.GpuTempAvg, _stats.GpuTempMax,
