@@ -172,7 +172,15 @@ public static class NvmlServer
 
             long ticks;
             if (!long.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out ticks)) return false;
-            if ((DateTime.Now - new DateTime(ticks)).TotalSeconds > maxAgeSeconds) return false;
+            double age = (DateTime.Now - new DateTime(ticks)).TotalSeconds;
+            if (age > maxAgeSeconds)
+            {
+                // Rust 采集进程写的是 UTC 时间戳（本地时间会差 8 小时），两种都接受
+                DateTime utc = new DateTime(ticks, DateTimeKind.Utc).ToLocalTime();
+                double ageUtc = (DateTime.Now - utc).TotalSeconds;
+                if (ageUtc <= maxAgeSeconds) age = ageUtc;
+            }
+            if (age > maxAgeSeconds) return false;
 
             temp = ParseDouble(parts[1]);
             power = ParseDouble(parts[2]);

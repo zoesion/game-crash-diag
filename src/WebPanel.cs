@@ -20,6 +20,7 @@ public static class WebPanel
     private static string _root = "";
     private static bool _enabled;
     private static int _port = 8765;
+    private static int _activePort = 8765;
     private static TcpListener _listener;
     private static Thread _thread;
     private static volatile bool _running;
@@ -34,6 +35,7 @@ public static class WebPanel
     {
         _root = root;
         Load();
+        _activePort = _port;
         if (_enabled) Start();
     }
 
@@ -94,32 +96,42 @@ public static class WebPanel
             foreach (IPAddress ip in Dns.GetHostAddresses(Dns.GetHostName()))
             {
                 if (ip.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(ip))
-                    return "http://" + ip + ":" + _port + "/";
+                    return "http://" + ip + ":" + _activePort + "/";
             }
         }
         catch { }
-        return "http://127.0.0.1:" + _port + "/";
+        return "http://127.0.0.1:" + _activePort + "/";
     }
 
     public static void Start()
     {
         if (_running) return;
-        try
+        // 端口被旧实例/幽灵连接占住时，自动往后找一个可用端口
+        for (int i = 0; i < 6; i++)
         {
-            _listener = new TcpListener(IPAddress.Any, _port);
-            _listener.Start();
-            _running = true;
-            _thread = new Thread(Loop);
-            _thread.IsBackground = true;
-            _thread.Name = "web-panel";
-            _thread.Start();
-            Log("web panel: listening on " + Url());
+            int port = _port + i;
+            if (port > 65535) break;
+            try
+            {
+                _listener = new TcpListener(IPAddress.Any, port);
+                _listener.Start();
+                _activePort = port;
+                _running = true;
+                _thread = new Thread(Loop);
+                _thread.IsBackground = true;
+                _thread.Name = "web-panel";
+                _thread.Start();
+                Log("web panel: listening on " + Url());
+                return;
+            }
+            catch (Exception ex)
+            {
+                _listener = null;
+                Log("web panel: port " + port + " failed: " + ex.Message);
+            }
         }
-        catch (Exception ex)
-        {
-            _running = false;
-            Log("web panel: start failed: " + ex.Message);
-        }
+        _running = false;
+        Log("web panel: no free port near " + _port);
     }
 
     public static void Stop()
@@ -371,8 +383,8 @@ async function tick(){
   if (csrc) { const s = j['cpu_temp_source']||''; csrc.textContent = s==='DTS' ? '" + I18n.L("(DTS 准确)", "(DTS accurate)") + @"' : (s==='ACPI' ? '" + I18n.L("(ACPI 近似 · 误差大 · 仅供参考)", "(ACPI estimate · wide error · reference only)") + @"' : ''); csrc.style.color = (s==='ACPI') ? '#e8a03c' : '#8b8b9c'; }
   document.getElementById('lgv').textContent = gt==null?'--':gt+'°';
   document.getElementById('lcv').textContent = ct==null?'--':ct+'°';
-  document.getElementById('gp').textContent = (pick(j,['gpu_power_w'])??'--')+' W';
-  document.getElementById('gc').textContent = (pick(j,['gpu_clock_mhz'])??'--')+' MHz';
+  document.getElementById('gp').textContent = (pick(j,['gpu_power_w'])!=null?pick(j,['gpu_power_w']):'--')+' W';
+  document.getElementById('gc').textContent = (pick(j,['gpu_clock_mhz'])!=null?pick(j,['gpu_clock_mhz']):'--')+' MHz';
   const used=pick(j,['vram_used_mb']), total=pick(j,['vram_total_mb'])||16384;
   if(used!=null){document.getElementById('vr').textContent=Math.round(used)+' / '+Math.round(total)+' MB';
    document.getElementById('vf').style.width=Math.min(100,used/total*100)+'%';}

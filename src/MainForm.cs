@@ -146,6 +146,7 @@ public sealed class MainForm : Form
         catch { }
         Text = I18n.T("AppTitle", "游戏崩溃诊断器") + (string.IsNullOrEmpty(tag) ? "" : "  [" + tag + "]");
         ClientSize = new Size(S(760), S(620));
+        MinimumSize = new Size(S(760), S(620));
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = CBg;
         ForeColor = CText;
@@ -249,6 +250,9 @@ public sealed class MainForm : Form
 
         _lblTitle = MakeLabel(I18n.T("AppTitle", "游戏崩溃诊断器"), new Point(S(52), S(2)), 17f, CDim, true);
         _lblGpuName = MakeLabel("GPU", new Point(S(8), S(38)), 9.5f, CDim, false);
+        _lblGpuName.AutoSize = false;
+        _lblGpuName.Size = new Size(S(560), S(20));
+        _lblGpuName.AutoEllipsis = true;
         _lblStatus = MakeLabel("● --", new Point(S(620), S(12)), 9f, CAccent, false);
         _lblStatus.AutoSize = false;
         _lblStatus.Size = new Size(S(134), S(22));
@@ -390,7 +394,7 @@ public sealed class MainForm : Form
         catch { }
 
         try { _tsRunning = Process.GetProcessesByName("ThrottleStop").Length > 0; } catch { }
-        if (_lblTs != null) _lblTs.Text = _tsRunning ? "" : I18n.L("ThrottleStop 未运行", "ThrottleStop not running");
+        if (_lblTs != null) _lblTs.Text = _tsRunning ? "" : I18n.L("ThrottleStop 未常驻（按需调用）", "ThrottleStop idle (used on demand)");
 
         _tip = new Label();
         _tip.AutoSize = true;
@@ -667,7 +671,8 @@ public sealed class MainForm : Form
     private Label _cmpHistory;
     private readonly List<SessionBook.Row> _expRows = new List<SessionBook.Row>();
     private int _expScroll;
-    private Button _btnExpPrev, _btnExpNext;
+    private bool _expDrag;
+    private int _expDragOffset;
     private string _cmpBaseKey = "", _cmpExpKey = "", _cmpVerdictText = "", _cmpConfText = "";
 
     private void BuildExperimentPage()
@@ -737,25 +742,39 @@ public sealed class MainForm : Form
         _expList.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _expList.BackColor = Color.FromArgb(22, 22, 29);
         _expList.AutoScroll = false;      // 8 行放得下，不要任何滚动条
-        _btnExpPrev = new Button();
-        _btnExpPrev.Text = "◀ " + I18n.L("上一页", "Prev");
-        _btnExpPrev.Bounds = new Rectangle(S(520), S(336), S(96), S(24));
-        _btnExpPrev.FlatStyle = FlatStyle.Flat;
-        _btnExpPrev.FlatAppearance.BorderColor = Color.FromArgb(60, 60, 74);
-        _btnExpPrev.BackColor = Color.FromArgb(32, 32, 42);
-        _btnExpPrev.ForeColor = Color.FromArgb(214, 214, 226);
-        _btnExpPrev.Click += (s, e) => ScrollExp(-8);
-        _expPage.Controls.Add(_btnExpPrev);
-
-        _btnExpNext = new Button();
-        _btnExpNext.Text = I18n.L("下一页", "Next") + " ▶";
-        _btnExpNext.Bounds = new Rectangle(S(624), S(336), S(96), S(24));
-        _btnExpNext.FlatStyle = FlatStyle.Flat;
-        _btnExpNext.FlatAppearance.BorderColor = Color.FromArgb(60, 60, 74);
-        _btnExpNext.BackColor = Color.FromArgb(32, 32, 42);
-        _btnExpNext.ForeColor = Color.FromArgb(214, 214, 226);
-        _btnExpNext.Click += (s, e) => ScrollExp(8);
-        _expPage.Controls.Add(_btnExpNext);
+        _expList.MouseDown += (s, e) =>
+        {
+            if (_expRows.Count <= 8) return;
+            if (ExpArrowRect(true).Contains(e.Location)) { ScrollExp(-8); return; }
+            if (ExpArrowRect(false).Contains(e.Location)) { ScrollExp(8); return; }
+            Rectangle thumb = ExpThumbRect();
+            Rectangle track = ExpTrackRect();
+            if (thumb.Contains(e.Location))
+            {
+                _expDrag = true;
+                _expDragOffset = e.Y - thumb.Top;
+            }
+            else if (track.Contains(e.Location))
+            {
+                int travel = Math.Max(1, track.Height - thumb.Height);
+                double frac = Math.Max(0, Math.Min(1, (e.Y - track.Top - thumb.Height / 2) / (double)travel));
+                _expScroll = (int)Math.Round(frac * Math.Max(1, _expRows.Count - 8));
+                _expList.Invalidate();
+            }
+        };
+        _expList.MouseMove += (s, e) =>
+        {
+            if (!_expDrag || _expRows.Count <= 8) return;
+            Rectangle track = ExpTrackRect();
+            Rectangle thumb = ExpThumbRect();
+            int travel = Math.Max(1, track.Height - thumb.Height);
+            int top = e.Y - _expDragOffset - track.Top;
+            double frac = Math.Max(0, Math.Min(1, top / (double)travel));
+            _expScroll = (int)Math.Round(frac * Math.Max(1, _expRows.Count - 8));
+            _expList.Invalidate();
+        };
+        _expList.MouseUp += (s, e) => { _expDrag = false; };
+        _expList.MouseCaptureChanged += (s, e) => { _expDrag = false; };
 
         _expList.Paint += (s, e) => PaintSessionRows(e.Graphics);
         // 鼠标在列表上时用滚轮翻页；面板本身拿不到焦点，所以挂在窗口上
@@ -1043,8 +1062,6 @@ public sealed class MainForm : Form
             int maxScroll = Math.Max(0, _expRows.Count - 8);
             if (_expScroll > maxScroll) _expScroll = maxScroll;
             if (_expScroll < 0) _expScroll = 0;
-            _btnExpPrev.Enabled = _expScroll > 0;
-            _btnExpNext.Enabled = _expScroll < maxScroll;
             _expList.Invalidate();
         }
         catch { }
@@ -1064,8 +1081,6 @@ public sealed class MainForm : Form
         if (_expScroll > max) _expScroll = max;
         try
         {
-            _btnExpPrev.Enabled = _expScroll > 0;
-            _btnExpNext.Enabled = _expScroll < max;
             _expList.Invalidate();
         }
         catch { }
@@ -1108,13 +1123,46 @@ public sealed class MainForm : Form
                     using (var th = new SolidBrush(Color.FromArgb(140, 140, 160)))
                         g.FillRectangle(th, trackX, S(4) + pos, S(4), thumbH);
                     using (var f2 = new Font("Microsoft YaHei UI", 8f))
-                    using (var b2 = new SolidBrush(Color.FromArgb(120, 120, 138)))
-                        g.DrawString((_expScroll + 1) + "-" + last + " / " + total, f2, b2,
-                                     _expList.Width - S(110), _expList.Height - S(18));
+                    using (var b2 = new SolidBrush(Color.FromArgb(150, 150, 168)))
+                    using (var fa = new Font("Segoe UI Symbol", 9f))
+                    {
+                        var cf = new StringFormat();
+                        cf.Alignment = StringAlignment.Center;
+                        Rectangle cr = new Rectangle(_expList.Width - S(150), _expList.Height - S(22), S(96), S(18));
+                        g.DrawString((_expScroll + 1) + "-" + last + " / " + total, f2, b2, cr, cf);
+                        cf.Dispose();
+                        Rectangle la = ExpArrowRect(true);
+                        Rectangle ra = ExpArrowRect(false);
+                        g.DrawString("◀", fa, b2, la.X, la.Y);
+                        g.DrawString("▶", fa, b2, ra.X, ra.Y);
+                    }
                 }
             }
         }
         catch { }
+    }
+
+    private Rectangle ExpArrowRect(bool left)
+    {
+        return left
+            ? new Rectangle(_expList.Width - S(170), _expList.Height - S(24), S(20), S(20))
+            : new Rectangle(_expList.Width - S(28), _expList.Height - S(24), S(20), S(20));
+    }
+
+    private Rectangle ExpTrackRect()
+    {
+        return new Rectangle(_expList.Width - S(6), S(4), S(4), Math.Max(S(40), _expList.Height - S(8)));
+    }
+
+    private Rectangle ExpThumbRect()
+    {
+        int total = _expRows.Count;
+        if (total <= 8) return Rectangle.Empty;
+        Rectangle t = ExpTrackRect();
+        int thumbH = Math.Max(S(28), (int)(t.Height * 8.0 / total));
+        int travel = Math.Max(1, t.Height - thumbH);
+        int pos = (int)Math.Round(travel * (_expScroll / (double)Math.Max(1, total - 8)));
+        return new Rectangle(t.X, t.Y + pos, t.Width, thumbH);
     }
 
     private static string ProfileOf(SessionBook.Row r)
@@ -1457,7 +1505,7 @@ public sealed class MainForm : Form
         try
         {
             if (_lblTs != null)
-                _lblTs.Text = _tsRunning ? "" : I18n.L("ThrottleStop 未运行", "ThrottleStop not running");
+                _lblTs.Text = _tsRunning ? "" : I18n.L("ThrottleStop 未常驻（按需调用）", "ThrottleStop idle (used on demand)");
         }
         catch { }
 
@@ -1484,10 +1532,10 @@ public sealed class MainForm : Form
 
         // 记录最新数值，托盘提示与悬浮窗都用它
         UpdateSampleSourceLabel();
-        if (!_gpuNameShown && !string.IsNullOrEmpty(_gpuNameFromHelper))
+        if (!string.IsNullOrEmpty(_gpuNameFromHelper))
         {
-            _gpuNameShown = true;
-            try { _lblGpuName.Text = "GPU · " + _gpuNameFromHelper; } catch { }
+            string want = "GPU · " + _gpuNameFromHelper;
+            if (_lblGpuName.Text != want) { _gpuNameShown = true; try { _lblGpuName.Text = want; } catch { } }
         }
         if (s.ClockSm > _maxClockSeen) _maxClockSeen = s.ClockSm;
         _lastGpuTemp = s.GpuTemp;
@@ -2241,8 +2289,9 @@ public sealed class MainForm : Form
     {
         _lblVer.Text = AppVersion + "  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
-        _lblGpuName.Text = I18n.L("GPU · 正在读取（隔离采样）", "GPU · reading (isolated sampling)");
+        _lblGpuName.Text = I18n.L("GPU · 独立采集（独立进程读取）", "GPU · isolated sampler (separate process)");
         _nvmlReady = false;
+        _gpuNameShown = false;
         // v7 起不再加载 LibreHardwareMonitor（它需要注册被微软列入漏洞名单的 WinRing0 驱动）
         _lblCpuName.Text = string.Format(I18n.L("CPU · {0}   {1} 核 / {2} 线程",
             "CPU · {0}   {1} cores / {2} threads"),
