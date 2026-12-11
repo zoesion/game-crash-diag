@@ -129,6 +129,32 @@ public static class GameDetect
             }
             catch { }
         }
+        // 兜底：已知游戏（games-seen / logs 目录）即使是窗口化也认，
+        // 否则无边框窗口 / 低分辨率窗口的玩家永远采不到数据。
+        if (candidates.Count == 0)
+        {
+            var known = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            try { foreach (string k in GameCatalog.Seen()) known.Add(k); } catch { }
+            foreach (Process p in Process.GetProcesses())
+            {
+                try
+                {
+                    if (p.Id == Process.GetCurrentProcess().Id) continue;
+                    string name = p.ProcessName;
+                    if (!known.Contains(name)) continue;
+                    if (Blocked.Contains(name)) continue;
+                    IntPtr hwnd = p.MainWindowHandle;
+                    if (hwnd == IntPtr.Zero || !IsWindowVisible(hwnd)) continue;
+                    long mem = p.WorkingSet64;
+                    if (mem < 400L * 1024 * 1024) continue;
+                    candidates.Add(new Hit
+                    {
+                        Pid = p.Id, Name = name, Memory = mem, StartTime = SafeStart(p)
+                    });
+                }
+                catch { }
+            }
+        }
         if (candidates.Count == 0) return null;
         candidates.Sort((a, b) => b.Memory.CompareTo(a.Memory));
         return candidates[0];

@@ -511,6 +511,9 @@ public sealed class MainForm : Form
         tMitReset.Click += (s, e) => StepMitigation(-99);
         var tStab = mTools.DropDown.Items.Add(I18n.L("稳定性检查（防显卡重置）", "Stability check (driver resets)"));
         tStab.Click += (s, e) => ShowStabilityCheck();
+        var tVram = mTools.DropDown.Items.Add(I18n.L("显存占用…", "VRAM usage…"));
+        tVram.Click += (s, e) => ShowVramDialog();
+
         var tCodes = mTools.DropDown.Items.Add(I18n.L("错误码对照表", "Error codes"));
         tCodes.Click += (s, e) =>
         {
@@ -634,7 +637,7 @@ public sealed class MainForm : Form
         BuildExperimentPage();
 
         _timer = new Timer();
-        _timer.Interval = 500;
+        _timer.Interval = 2000;      // 无游戏时 2 秒一次；进游戏由 SetSampleInterval 切到 500ms
     }
 
     private void OnTabSelected(int i)
@@ -1406,7 +1409,8 @@ public sealed class MainForm : Form
         catch { }
 
         if (_followLive) _shiftPts = 0;
-        Draw();
+        // 窗口在托盘里隐藏时不画图：省 CPU，也避免后台抢占影响游戏帧率
+        if (Visible) Draw();
     }
 
     private void ApplyDarkTitleBar()
@@ -1484,6 +1488,19 @@ public sealed class MainForm : Form
         {
             _game = hit;
             SetSampleInterval(500);
+            try
+            {
+                var big = VramTools.Top(1);
+                if (big.Count > 0 && big[0].Mb >= 6144)
+                {
+                    _tray.ShowBalloonTip(4000, I18n.L("显存被占用", "VRAM in use"),
+                        big[0].Name + I18n.L(" 占用 ", " uses ") + big[0].Mb + " MB" +
+                        I18n.L("，可能影响帧数（游戏工具 → 显存占用 可一键释放）",
+                               " - this can hurt frame rate (Tools -> VRAM usage to release)"),
+                        ToolTipIcon.Warning);
+                }
+            }
+            catch { }
             _gameStart = hit.StartTime > DateTime.Now.AddDays(-1) ? hit.StartTime : DateTime.Now;
             _gameGpuSum = 0; _gameCpuSum = 0; _gameGpuMax = 0; _gameCount = 0;
             _stats.Reset();
@@ -1791,7 +1808,8 @@ public sealed class MainForm : Form
             }
             catch { }
 
-            if (alive && !stale) return;                 // 正常在跑，什么都不做
+            // 只要采样文件是新鲜的，就说明某个采集进程在写（可能是上一次启动留下的），不要再拉起新的
+            if (!stale) return;
             if ((DateTime.Now - _nvmlHelperAt).TotalSeconds < 8) return;
             _nvmlHelperAt = DateTime.Now;
 
@@ -2693,6 +2711,38 @@ public sealed class MainForm : Form
             }
         }
         catch (Exception ex) { LogLine("support bar toggle failed: " + ex.Message); }
+    }
+
+    private void ShowVramDialog()
+    {
+        try
+        {
+            var top = VramTools.Top(6);
+            var sb = new StringBuilder();
+            sb.AppendLine(I18n.L("当前显存占用（前 6 名）：", "VRAM used (top 6):"));
+            if (top.Count == 0) sb.AppendLine(I18n.L("  读不到按进程统计（可能没有权限）", "  per-process counters unavailable"));
+            foreach (var c in top)
+                sb.AppendLine("  " + c.Mb + " MB   " + c.Name);
+            sb.AppendLine();
+            sb.AppendLine(I18n.L("可以尝试：让 ComfyUI 卸载模型、关闭壁纸类程序；其它程序需要手动关闭。",
+                                 "Can try: ask ComfyUI to unload models, close wallpaper apps; others must be closed manually."));
+            if (UiBox.Show(sb.ToString() + "\r\n\r\n" + I18n.L("要尝试一键释放吗？", "Try releasing now?"),
+                           I18n.L("显存占用", "VRAM usage"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            string msg;
+            bool comfy = VramTools.TryFreeComfyUi(out msg);
+            var closed = VramTools.StopWallpaperApps();
+            var after = VramTools.Top(3);
+            var res = new StringBuilder();
+            res.AppendLine(I18n.L("ComfyUI：", "ComfyUI: ") + (comfy ? I18n.L("已请求卸载模型", "unload requested") : I18n.L("未检测到或失败（", "not found or failed (") + msg + ")"));
+            res.AppendLine(I18n.L("壁纸程序：", "Wallpaper apps: ") + (closed.Count > 0 ? string.Join(", ", closed.ToArray()) : I18n.L("无", "none")));
+            res.AppendLine();
+            res.AppendLine(I18n.L("释放后：", "After release:"));
+            foreach (var c in after) res.AppendLine("  " + c.Mb + " MB   " + c.Name);
+            UiBox.Show(res.ToString(), I18n.L("显存占用", "VRAM usage"));
+        }
+        catch (Exception ex) { UiBox.Show(ex.Message, I18n.L("显存占用", "VRAM usage")); }
     }
 
     private void ShowAbout()
@@ -4165,6 +4215,7 @@ public sealed class MainForm : Form
             SetForegroundWindow(Handle);
             BringToFront();
             LogLine("show from tray");
+            try { Draw(); } catch { }
         }
         catch (Exception ex) { LogLine("show from tray failed: " + ex.Message); }
     }
