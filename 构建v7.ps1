@@ -1,7 +1,11 @@
-﻿$ErrorActionPreference = 'Stop'
-$root = 'D:\AI_Work\game-crash-diag'
+﻿param(
+    [string]$Root = 'D:\AI_Work\game-crash-diag',
+    [string]$OutDir = 'D:\Program Files\GameCrashDiag7'
+)
+$ErrorActionPreference = 'Stop'
+$root = $Root
 $src = Join-Path $root 'src'
-$outDir = 'D:\Program Files\GameCrashDiag7'
+$outDir = $OutDir
 $stageDir = Join-Path $root 'build'
 # 优先用 Roslyn（C# 7.3）；找不到就回退到系统自带的 C# 5 编译器
 $roslyn = Join-Path $root 'tools\roslyn\csc.exe'
@@ -19,15 +23,15 @@ $argLine = @(
     '/platform:x64',
     '/optimize+',
     ('/out:' + (Join-Path $stageDir 'GameCrashDiag7.exe')),
-    '/win32icon:D:\AI_Work\game-crash-diag\app.ico',
-    '/win32manifest:"D:\AI_Work\game-crash-diag\src\app.manifest"',
+    ('/win32icon:' + (Join-Path $root 'app.ico')),
+    ('/win32manifest:"' + (Join-Path $root 'src\app.manifest') + '"'),
     '/reference:System.dll',
     '/reference:System.Core.dll',
     '/reference:System.Drawing.dll',
     '/reference:System.Windows.Forms.dll',
     '/reference:System.Management.dll',
-      '/reference:"D:\Program Files\GameCrashDiag7\thirdparty\lhm\LibreHardwareMonitorLib.dll"',
-      '/reference:"D:\Program Files\GameCrashDiag7\thirdparty\lhm\HidSharp.dll"',
+      ('/reference:"' + (Join-Path $root 'thirdparty\lhm\LibreHardwareMonitorLib.dll') + '"'),
+      ('/reference:"' + (Join-Path $root 'thirdparty\lhm\HidSharp.dll') + '"'),
     $files
 ) -join ' '
 
