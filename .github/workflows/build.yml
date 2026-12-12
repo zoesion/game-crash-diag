@@ -1,0 +1,52 @@
+﻿name: build
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Roslyn 4.14 (matches the local toolchain)
+        shell: pwsh
+        run: |
+          $url = 'https://www.nuget.org/api/v2/package/Microsoft.Net.Compilers.Toolset/4.14.0'
+          Invoke-WebRequest -Uri $url -OutFile "$env:RUNNER_TEMP\roslyn.zip"
+          Expand-Archive "$env:RUNNER_TEMP\roslyn.zip" "$env:RUNNER_TEMP\roslyn" -Force
+          New-Item -ItemType Directory -Force tools\roslyn | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\roslyn\tasks\net472\*" tools\roslyn -Recurse -Force
+          (Get-Item tools\roslyn\csc.exe).VersionInfo.FileVersion
+
+      - name: Build GameCrashDiag7.exe
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File 构建v7.ps1 -Root $PWD -OutDir "$PWD\dist\app"
+
+      - name: Assemble payload and build installer
+        shell: pwsh
+        run: |
+          Copy-Item lang "$PWD\dist\app\lang" -Recurse -Force
+          Copy-Item thirdparty "$PWD\dist\app\thirdparty" -Recurse -Force
+          New-Item -ItemType Directory -Force "$PWD\dist\app\data" | Out-Null
+          Copy-Item data\error-codes*.txt "$PWD\dist\app\data" -Force
+          New-Item -ItemType Directory -Force "$PWD\dist\setup" | Out-Null
+          Copy-Item setup\Setup6.cs "$PWD\dist\setup\" -Force
+          powershell -NoProfile -ExecutionPolicy Bypass -File 构建安装程序-v7.ps1 `
+            -Root $PWD -AppDir "$PWD\dist\app" -SetupDir "$PWD\dist\setup"
+
+      - name: Upload unsigned artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameCrashDiag7-unsigned
+          path: |
+            dist/app/GameCrashDiag7.exe
+            dist/setup/setup7.exe
+          if-no-files-found: error

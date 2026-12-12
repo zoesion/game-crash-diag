@@ -1,7 +1,12 @@
-﻿$ErrorActionPreference = 'Stop'
-$root = 'D:\AI_Work\game-crash-diag'
-$setupDir = Join-Path $root 'setup'
-$appDir = 'D:\Program Files\GameCrashDiag7'
+﻿param(
+    [string]$Root = 'D:\AI_Work\game-crash-diag',
+    [string]$AppDir = 'D:\Program Files\GameCrashDiag7',
+    [string]$SetupDir = ''
+)
+$ErrorActionPreference = 'Stop'
+$root = $Root
+$setupDir = if ($SetupDir) { $SetupDir } else { Join-Path $root 'setup' }
+$appDir = $AppDir
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) { throw "csc.exe not found" }
 
