@@ -1022,12 +1022,18 @@ internal static class Program
 
     private static int Headless(bool selfTest, int collectSeconds)
     {
+        int selfFails = selfTest ? SelfTests.Run(Root) : 0;
+
         bool nv = Nvml.Init();
         Say("NVML: " + (nv ? "OK  " + Nvml.DeviceName : "unavailable - " + Nvml.LastError));
         var cpu = new CpuSampler();
         cpu.Prime();
         Thread.Sleep(600);
-        if (!nv) return 2;
+        if (!nv)
+        {
+            if (selfTest) { Say("NVML 不可用，跳过采样检查"); return selfFails; }
+            return 2;
+        }
 
         if (selfTest)
         {
@@ -1047,7 +1053,7 @@ internal static class Program
             Say(string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "单次采样耗时: {0:N2} ms（nvidia-smi 版本约 106 ms）", ms));
             cpu.Dispose(); Nvml.Shutdown();
-            return 0;
+            return selfFails;
         }
 
         string dir = Path.Combine(Root, "logs", "v6test");

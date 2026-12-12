@@ -426,3 +426,4 @@ Already at L0 - there is no lower level.	Zaten L0 — daha alt kademe yok.
 所以本次不自动降档 —— 降频解决不了显存/驱动问题，只会掉帧。	Bu yüzden seviye düşürülmedi — VRAM/sürücü sorununu çözmez, sadece FPS kaybı.
 全部游戏	tüm oyunlar
 该游戏没有崩溃记录	bu oyun için çökme yok
+崩溃率 {0:0}% · 平均 {1:0} 分钟/局	çökme oranı %{0:0} · oturum başına {1:0} dk

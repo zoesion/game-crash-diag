@@ -426,3 +426,4 @@ Already at L0 - there is no lower level.	Déjà en L0 — pas de niveau inférie
 所以本次不自动降档 —— 降频解决不了显存/驱动问题，只会掉帧。	Pas de baisse de niveau cette fois : cela ne règle pas la VRAM/le pilote et coûte des FPS.
 全部游戏	tous les jeux
 该游戏没有崩溃记录	aucun plantage pour ce jeu
+崩溃率 {0:0}% · 平均 {1:0} 分钟/局	taux de plantage {0:0}% · {1:0} min/session

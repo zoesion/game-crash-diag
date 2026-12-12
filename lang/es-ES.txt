@@ -440,3 +440,4 @@ Already at L0 - there is no lower level.	Ya está en L0: no hay nivel inferior.
 所以本次不自动降档 —— 降频解决不了显存/驱动问题，只会掉帧。	Por eso no se baja de nivel: no arregla VRAM/controlador, solo quita FPS.
 全部游戏	todos los juegos
 该游戏没有崩溃记录	sin fallos para este juego
+崩溃率 {0:0}% · 平均 {1:0} 分钟/局	tasa de fallos {0:0}% · {1:0} min/sesión

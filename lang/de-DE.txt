@@ -426,3 +426,4 @@ Already at L0 - there is no lower level.	Bereits L0 – tiefer geht nicht.
 所以本次不自动降档 —— 降频解决不了显存/驱动问题，只会掉帧。	Deshalb keine Herabstufung – sie behebt kein VRAM-/Treiberproblem, kostet nur FPS.
 全部游戏	alle Spiele
 该游戏没有崩溃记录	keine Abstürze für dieses Spiel
+崩溃率 {0:0}% · 平均 {1:0} 分钟/局	Absturzrate {0:0}% · {1:0} Min./Sitzung

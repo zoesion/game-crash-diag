@@ -1217,7 +1217,10 @@ public sealed class MainForm : Form
             marks.Append(rows[rows.Count - 1 - i].Crash ? "✗" : "✓");
         }
         string l4 = string.Format(I18n.L("最近 {0} 局：{1}", "last {0}: {1}"), trendN, marks.ToString());
-        return l1 + "\n" + l2 + "\n" + l3 + "\n" + l4;
+        string l5 = string.Format(I18n.L("崩溃率 {0:0}% · 平均 {1:0} 分钟/局", "crash rate {0:0}% · {1:0} min/session"),
+                                  rows.Count > 0 ? crashes * 100.0 / rows.Count : 0,
+                                  rows.Count > 0 ? minutes / rows.Count : 0);
+        return l1 + "\n" + l2 + "\n" + l3 + "\n" + l4 + "\n" + l5;
     }
 
     private Label MakeLabel(string text, Point pos, float size, Color color, bool bold)
