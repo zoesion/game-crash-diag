@@ -869,6 +869,8 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 
 610.88 驱动下的实测记录（107 分钟、0 崩溃、0 TDR，含设置与数字对照）：[docs/测试记录-BF6-610.88.md](docs/测试记录-BF6-610.88.md)
 
+17 局排查实录（显存被占导致 DXGI_ERROR_DEVICE_HUNG）：[中文](docs/文章-战地6崩溃17局数据.md) · [English](docs/article-bf6-17-sessions.md)
+
 *A 107-minute field test with driver 610.88 - zero crashes, zero TDRs; settings, numbers and the comparison with 621.14:* [docs/测试记录-BF6-610.88.md](docs/测试记录-BF6-610.88.md)
 
 ## 接口 / Status API
