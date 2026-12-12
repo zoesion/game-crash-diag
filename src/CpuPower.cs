@@ -282,9 +282,32 @@ public static class CpuPower
             string backup = ThrottleStopIni + ".gcd-bak";
             if (!File.Exists(backup)) File.Copy(ThrottleStopIni, backup, true);
 
-            // 已经开着就先关掉，避免它持有旧值
-            try { foreach (System.Diagnostics.Process p in System.Diagnostics.Process.GetProcessesByName("ThrottleStop")) p.Kill(); } catch { }
-            System.Threading.Thread.Sleep(500);
+            // 已经开着就先关掉，避免它持有旧值。
+            // stop_ts=0 时不动用户正在运行的 ThrottleStop（会被部分杀软当成"结束安全进程"），
+            // 这时如果它正在跑，就直接返回失败，让上层回退到 powercfg。
+            bool stopTs = true;
+            try
+            {
+                string cfg = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "cpu_pl.ini");
+                if (File.Exists(cfg))
+                {
+                    foreach (string line in File.ReadAllLines(cfg, Encoding.UTF8))
+                    {
+                        string s = line.Trim();
+                        if (s.StartsWith("stop_ts=")) stopTs = (s.Substring(8).Trim() != "0");
+                    }
+                }
+            }
+            catch { }
+            if (stopTs)
+            {
+                try { foreach (System.Diagnostics.Process p in System.Diagnostics.Process.GetProcessesByName("ThrottleStop")) p.Kill(); } catch { }
+                System.Threading.Thread.Sleep(500);
+            }
+            else if (System.Diagnostics.Process.GetProcessesByName("ThrottleStop").Length > 0)
+            {
+                return "throttlestop already running (stop_ts=0)";
+            }
 
             string text = File.ReadAllText(ThrottleStopIni, Encoding.UTF8);
             // ThrottleStop 的 NoSetPL 位掩码会阻止它写 MSR（0xE 表示不写 PL1/PL2）。
