@@ -1207,7 +1207,17 @@ public sealed class MainForm : Form
                                    gpuMax, cpuMax);
         string l3 = string.Format(I18n.L("功耗墙 {0} · 频率峰值 {1} MHz", "power-capped {0} · clock peak {1} MHz"),
                                    pwCount > 0 ? (pw / pwCount).ToString("0") + "%" : "-", (int)clock);
-        return l1 + "\n" + l2 + "\n" + l3;
+
+        // 最近几局的结果（✓ 正常 / ✗ 崩溃），一眼看出趋势
+        var marks = new StringBuilder();
+        int trendN = Math.Min(8, rows.Count);
+        for (int i = 0; i < trendN; i++)
+        {
+            if (i > 0) marks.Append(' ');
+            marks.Append(rows[rows.Count - 1 - i].Crash ? "✗" : "✓");
+        }
+        string l4 = string.Format(I18n.L("最近 {0} 局：{1}", "last {0}: {1}"), trendN, marks.ToString());
+        return l1 + "\n" + l2 + "\n" + l3 + "\n" + l4;
     }
 
     private Label MakeLabel(string text, Point pos, float size, Color color, bool bold)
