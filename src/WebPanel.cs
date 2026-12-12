@@ -21,6 +21,7 @@ public static class WebPanel
     private static bool _enabled;
     private static int _port = 8765;
     private static int _activePort = 8765;
+    private static bool _fixedPort;
     private static TcpListener _listener;
     private static Thread _thread;
     private static volatile bool _running;
@@ -58,6 +59,7 @@ public static class WebPanel
                     int n;
                     if (k == "enabled") _enabled = (v == "1");
                     else if (k == "port" && int.TryParse(v, out n)) _port = (n >= 1024 && n <= 65535) ? n : 8765;
+                    else if (k == "fixed") _fixedPort = (v == "1");
                 }
             }
         }
@@ -106,6 +108,30 @@ public static class WebPanel
     public static void Start()
     {
         if (_running) return;
+        if (_fixedPort)
+        {
+            // 固定端口：不自动顺延，方便收藏/手机书签
+            try
+            {
+                _listener = new TcpListener(IPAddress.Any, _port);
+                _listener.Start();
+                _activePort = _port;
+                _running = true;
+                _thread = new Thread(Loop);
+                _thread.IsBackground = true;
+                _thread.Name = "web-panel";
+                _thread.Start();
+                Log("web panel: listening on " + Url() + " (fixed port)");
+                return;
+            }
+            catch (Exception ex)
+            {
+                _listener = null;
+                _running = false;
+                Log("web panel: fixed port " + _port + " unavailable: " + ex.Message);
+                return;
+            }
+        }
         // 端口被旧实例/幽灵连接占住时，自动往后找一个可用端口
         for (int i = 0; i < 6; i++)
         {
