@@ -412,3 +412,17 @@ No earlier profile to compare	Aucun profil précédent à comparer
 Recorded: keeping the current profile. The comparison resets when you change it.	Enregistré : profil conservé. La comparaison repart au changement.
 Stepped back one level - it applies from the next session.	Un cran en arrière ; appliqué dès la prochaine session.
 Already at L0 - there is no lower level.	Déjà en L0 — pas de niveau inférieur.
+最近 {0} 局：{1}	{0} dernières : {1}
+  · 低负载崩溃，先查显存/驱动（详见报告）	  · plantage à faible charge : vérifiez la VRAM et le pilote (voir rapport)
+崩溃分析	Analyse du plantage
+这次崩溃发生在菜单 / 加载阶段，GPU 温度和频率都正常 —— 不是过热或高频导致的。	Le plantage a eu lieu en menu/chargement, température et fréquences GPU normales : ni chaleur ni overclock.
+建议先排查：	À vérifier d'abord :
+显存被别的程序占用（见下方列表）	VRAM occupée par un autre programme (voir liste)
+清一次游戏着色器缓存	Vider une fois le cache de shaders du jeu
+更新或回滚显卡驱动	Mettre à jour ou revenir à un ancien pilote GPU
+改完画质后重启游戏，不要在对局内切换	Après un changement graphique, relancez le jeu ; ne le faites pas en partie
+崩溃时显存占用（前 6）：	VRAM au moment du plantage (top 6) :
+（读不到按进程统计）	(compteurs par processus indisponibles)
+所以本次不自动降档 —— 降频解决不了显存/驱动问题，只会掉帧。	Pas de baisse de niveau cette fois : cela ne règle pas la VRAM/le pilote et coûte des FPS.
+全部游戏	tous les jeux
+该游戏没有崩溃记录	aucun plantage pour ce jeu

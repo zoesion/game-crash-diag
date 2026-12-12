@@ -365,7 +365,7 @@ canvas{display:block;width:100%!important;max-width:100%}
                                   : I18n.L("最近 20 秒 · 每 0.5 秒刷新", "Last 20 s · refresh 0.5 s")) + @"  <a href=""?w=20"" style=""color:" + (winMin == 20 ? "#56d6b2" : "#6a6a7c") + @""">20s</a> <a href=""?w=120"" style=""color:" + (winMin == 120 ? "#56d6b2" : "#6a6a7c") + @""">2min</a></div>
 <div style=""font-size:13px;margin:0 0 6px""><span style=""color:#56d6b2"">● " + I18n.L("GPU", "GPU") + @" <b id=""lgv"">--</b></span>   <span style=""color:#9a82dc"">● " + I18n.L("CPU", "CPU") + @" <b id=""lcv"">--</b></span></div>
 <canvas id=""hc"" height=""110"" style=""width:100%;height:110px""></canvas></div>
-<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:4px"">" + I18n.L("最近 5 次崩溃", "Last 5 crashes") + @"</div><div id=""cl"" style=""font-size:13px;color:#c8c8d4"">--</div></div>
+<div class=""row"" style=""display:block""><div class=""k"" style=""margin-bottom:4px"">" + I18n.L("最近 5 次崩溃", "Last 5 crashes") + @" <select id=""crGame"" style=""background:#22222b;color:#d8d8e2;border:1px solid #3a3a46;border-radius:4px;font-size:12px;padding:1px 4px;margin-left:6px""><option value="""">" + I18n.L("全部游戏", "all games") + @"</option></select></div><div id=""cl"" style=""font-size:13px;color:#c8c8d4"">--</div></div>
 </div></div>
 <div class=""foot""><span id=""upd"">--</span><span>" + I18n.L("只读页面 · 局域网", "Read-only · LAN") + @"</span></div>
 </div>
@@ -449,9 +449,23 @@ function drawHistory(h){
 }
 function renderCrashes(list){
   const el=document.getElementById('cl'); if(!el) return;
-  if(!list||!list.length){ el.textContent='" + I18n.L("7 天内没有崩溃", "no crashes in 7 days") + @"'; return; }
-  el.innerHTML=list.map(c=>'<div style=""padding:3px 0;border-bottom:1px solid #2a2a33""><span style=""color:#e85c5c"">✕</span> '+c.t+'  <a style=""color:#9a9aad"" href=""/crash?f='+encodeURIComponent(c.f)+'"">'+c.f+'</a></div>').join('');
+  const sel=document.getElementById('crGame');
+  if(!list||!list.length){ el.textContent='" + I18n.L("7 天内没有崩溃", "no crashes in 7 days") + @"'; if(sel) sel.style.display='none'; return; }
+  if(sel){
+    sel.style.display='';
+    const cur=sel.value;
+    const games=[...new Set(list.map(c=>c.g||'').filter(Boolean))];
+    sel.innerHTML='<option value="""">" + I18n.L("全部游戏", "all games") + @"</option>'+games.map(g=>'<option>'+g+'</option>').join('');
+    sel.value=games.indexOf(cur)>=0?cur:'';
+  }
+  const g=sel?sel.value:'';
+  const rows=list.filter(c=>!g||c.g===g);
+  if(!rows.length){ el.textContent='" + I18n.L("该游戏没有崩溃记录", "no crashes for this game") + @"'; return; }
+  el.innerHTML=rows.map(c=>'<div style=""padding:3px 0;border-bottom:1px solid #2a2a33""><span style=""color:#e85c5c"">✕</span> '+c.t+'  <b style=""color:#d8d8e2"">'+(c.g||'')+'</b>  <span style=""color:#e8a03c"">'+(c.c||'')+'</span> <span style=""color:#8b8b9c"">'+(c.m||'')+'</span>  <a style=""color:#9a9aad"" href=""/crash?f='+encodeURIComponent(c.f)+'"">'+c.f+'</a></div>').join('');
 }
+const crSel=document.getElementById('crGame');
+if(crSel) crSel.addEventListener('change', ()=>{ tick(); });
+
 const once = location.search.indexOf('shot=1') >= 0;
 let hTimer = null;
 function schedule(ms){ if(hTimer) clearInterval(hTimer); hTimer = setInterval(tick, ms); }

@@ -412,3 +412,17 @@ No earlier profile to compare	Karşılaştırılacak eski profil yok
 Recorded: keeping the current profile. The comparison resets when you change it.	Kaydedildi: mevcut profil korunuyor. Değiştirince karşılaştırma sıfırlanır.
 Stepped back one level - it applies from the next session.	Bir kademe geri alındı; sonraki oturumda geçerli.
 Already at L0 - there is no lower level.	Zaten L0 — daha alt kademe yok.
+最近 {0} 局：{1}	son {0}: {1}
+  · 低负载崩溃，先查显存/驱动（详见报告）	  · düşük yükte çökme: VRAM ve sürücüyü kontrol edin (rapora bakın)
+崩溃分析	Çökme analizi
+这次崩溃发生在菜单 / 加载阶段，GPU 温度和频率都正常 —— 不是过热或高频导致的。	Çökme menü/yükleme sırasında oldu; GPU sıcaklığı ve frekansları normal — ısı veya hız aşırtma değil.
+建议先排查：	Önce şunlara bakın:
+显存被别的程序占用（见下方列表）	VRAM'i başka program kullanıyor (aşağıdaki liste)
+清一次游戏着色器缓存	Oyunun shader önbelleğini bir kez temizleyin
+更新或回滚显卡驱动	GPU sürücüsünü güncelleyin veya geri alın
+改完画质后重启游戏，不要在对局内切换	Grafik ayarını değiştirdikten sonra oyunu yeniden başlatın
+崩溃时显存占用（前 6）：	Çökme anında VRAM (ilk 6):
+（读不到按进程统计）	(süreç başına sayaçlar yok)
+所以本次不自动降档 —— 降频解决不了显存/驱动问题，只会掉帧。	Bu yüzden seviye düşürülmedi — VRAM/sürücü sorununu çözmez, sadece FPS kaybı.
+全部游戏	tüm oyunlar
+该游戏没有崩溃记录	bu oyun için çökme yok

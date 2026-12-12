@@ -426,3 +426,17 @@ No earlier profile to compare	No hay perfil anterior para comparar
 Recorded: keeping the current profile. The comparison resets when you change it.	Registrado: se mantiene el perfil actual. La comparación se reinicia al cambiarlo.
 Stepped back one level - it applies from the next session.	Se retrocedió un nivel; se aplica desde la próxima sesión.
 Already at L0 - there is no lower level.	Ya está en L0: no hay nivel inferior.
+最近 {0} 局：{1}	últimas {0}: {1}
+  · 低负载崩溃，先查显存/驱动（详见报告）	  · fallo con poca carga: revisa VRAM y controlador (ver informe)
+崩溃分析	Análisis del fallo
+这次崩溃发生在菜单 / 加载阶段，GPU 温度和频率都正常 —— 不是过热或高频导致的。	El fallo ocurrió en menú/carga, con temperatura y frecuencias de GPU normales: no es calor ni overclock.
+建议先排查：	Revisa primero:
+显存被别的程序占用（见下方列表）	VRAM ocupada por otro programa (ver lista)
+清一次游戏着色器缓存	Borra la caché de shaders del juego
+更新或回滚显卡驱动	Actualiza o revierte el controlador de GPU
+改完画质后重启游戏，不要在对局内切换	Tras cambiar gráficos, reinicia el juego; no lo hagas en partida
+崩溃时显存占用（前 6）：	VRAM en el fallo (top 6):
+（读不到按进程统计）	(contadores por proceso no disponibles)
+所以本次不自动降档 —— 降频解决不了显存/驱动问题，只会掉帧。	Por eso no se baja de nivel: no arregla VRAM/controlador, solo quita FPS.
+全部游戏	todos los juegos
+该游戏没有崩溃记录	sin fallos para este juego

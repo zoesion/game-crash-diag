@@ -58,8 +58,30 @@ public static class WebHistory
             {
                 if (n++ >= 5) break;
                 if (n > 1) sb.Append(",");
+                string game = "", code = "", module = "";
+                try
+                {
+                    string[] head = File.ReadAllLines(f.FullName, Encoding.UTF8);
+                    for (int i = 0; i < head.Length && i < 120; i++)
+                    {
+                        string line = head[i];
+                        if (game.Length == 0 && line.Contains("崩溃报告"))
+                            game = line.Split(' ')[0].Trim();
+                        if (code.Length == 0 && line.Contains("异常代码") && line.Contains(":"))
+                        {
+                            string v = line.Substring(line.IndexOf(':') + 1).Trim();
+                            code = v.Split(' ')[0];
+                        }
+                        if (module.Length == 0 && line.Contains("出错模块") && line.Contains(":"))
+                            module = line.Substring(line.IndexOf(':') + 1).Trim();
+                    }
+                }
+                catch { }
                 sb.Append("{\"t\":\"").Append(f.LastWriteTime.ToString("MM-dd HH:mm")).Append("\",")
-                  .Append("\"f\":\"").Append(Esc(f.Name)).Append("\"}");
+                  .Append("\"f\":\"").Append(Esc(f.Name)).Append("\",")
+                  .Append("\"g\":\"").Append(Esc(game)).Append("\",")
+                  .Append("\"c\":\"").Append(Esc(code)).Append("\",")
+                  .Append("\"m\":\"").Append(Esc(module)).Append("\"}");
             }
             sb.Append("]");
             return sb.ToString();

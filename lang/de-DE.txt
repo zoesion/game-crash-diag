@@ -412,3 +412,17 @@ No earlier profile to compare	Kein früheres Profil zum Vergleichen
 Recorded: keeping the current profile. The comparison resets when you change it.	Gespeichert: aktuelles Profil bleibt. Der Vergleich startet bei Änderung neu.
 Stepped back one level - it applies from the next session.	Eine Stufe zurück; gilt ab der nächsten Sitzung.
 Already at L0 - there is no lower level.	Bereits L0 – tiefer geht nicht.
+最近 {0} 局：{1}	letzte {0}: {1}
+  · 低负载崩溃，先查显存/驱动（详见报告）	  · Absturz bei geringer Last: VRAM und Treiber prüfen (siehe Bericht)
+崩溃分析	Absturzanalyse
+这次崩溃发生在菜单 / 加载阶段，GPU 温度和频率都正常 —— 不是过热或高频导致的。	Der Absturz kam im Menü/Laden, GPU-Temperatur und Takte sind normal – kein Hitzeproblem, kein Übertakten.
+建议先排查：	Zuerst prüfen:
+显存被别的程序占用（见下方列表）	VRAM von einem anderen Programm belegt (siehe Liste)
+清一次游戏着色器缓存	Shader-Cache des Spiels einmal leeren
+更新或回滚显卡驱动	GPU-Treiber aktualisieren oder zurückrollen
+改完画质后重启游戏，不要在对局内切换	Nach Grafikänderungen das Spiel neu starten, nicht mitten im Match
+崩溃时显存占用（前 6）：	VRAM beim Absturz (Top 6):
+（读不到按进程统计）	(Zähler pro Prozess nicht verfügbar)
+所以本次不自动降档 —— 降频解决不了显存/驱动问题，只会掉帧。	Deshalb keine Herabstufung – sie behebt kein VRAM-/Treiberproblem, kostet nur FPS.
+全部游戏	alle Spiele
+该游戏没有崩溃记录	keine Abstürze für dieses Spiel
