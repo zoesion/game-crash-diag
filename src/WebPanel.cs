@@ -21,7 +21,9 @@ public static class WebPanel
     private static bool _enabled;
     private static int _port = 8765;
     private static int _activePort = 8765;
-    private static bool _fixedPort = true;   // 默认固定端口，地址可收藏
+    private static bool _fixedPort = true;
+    private static DateTime _lastRequest = DateTime.MinValue;
+    private static Thread _watchdog;   // 默认固定端口，地址可收藏
     private static TcpListener _listener;
     private static Thread _thread;
     private static volatile bool _running;
@@ -39,6 +41,7 @@ public static class WebPanel
         Load();
         _activePort = _port;
         if (_enabled) Start();
+        StartWatchdog();     // 绑定失败也要有看门狗，端口释放后自动重试
     }
 
     public static void Load()
@@ -121,6 +124,7 @@ public static class WebPanel
     public static void Start()
     {
         if (_running) return;
+        StartWatchdog();
         if (_fixedPort)
         {
             // 固定端口：不自动顺延，方便收藏/手机书签
@@ -135,6 +139,7 @@ public static class WebPanel
                 _thread.Name = "web-panel";
                 _thread.Start();
                 Log("web panel: listening on " + Url() + " (fixed port)");
+                StartWatchdog();
                 return;
             }
             catch (Exception ex)
@@ -161,6 +166,7 @@ public static class WebPanel
                 _thread.Name = "web-panel";
                 _thread.Start();
                 Log("web panel: listening on " + Url());
+                StartWatchdog();
                 return;
             }
             catch (Exception ex)
@@ -209,6 +215,12 @@ public static class WebPanel
                             WriteResponse(stream, "text/plain; charset=utf-8", "");
                             continue;
                         }
+                        if (path == "/health")
+                        {
+                            WriteResponse(stream, "application/json; charset=utf-8", "{\"ok\":true}");
+                            continue;
+                        }
+                        if (path != "/health") _lastRequest = DateTime.UtcNow;
                         if (path == "/api")
                             WriteResponse(stream, "application/json; charset=utf-8", ApiJson(winMin * 2));
                         else if (path == "/widget.js")
@@ -224,6 +236,69 @@ public static class WebPanel
             }
             catch { Thread.Sleep(200); }
         }
+    }
+
+    /// <summary>看门狗：监听线程死了、或端口无响应时自动重启监听。</summary>
+    private static void StartWatchdog()
+    {
+        if (_watchdog != null) return;
+        _watchdog = new Thread(() =>
+        {
+            while (true)
+            {
+                Thread.Sleep(10000);
+                try
+                {
+                    if (!_enabled) continue;
+                    if (!_running) { Log("web panel: watchdog retrying listen"); Start(); continue; }
+                    if (_thread == null || !_thread.IsAlive)
+                    {
+                        Log("web panel: watchdog found dead listener, restarting");
+                        _running = false;
+                        Start();
+                        continue;
+                    }
+                    // 最近 20 秒有正常请求就不打扰
+                    if ((DateTime.UtcNow - _lastRequest).TotalSeconds < 20) continue;
+                    if (!ProbeHealth())
+                    {
+                        Log("web panel: health check failed, restarting listener");
+                        Stop();
+                        Thread.Sleep(500);
+                        Start();
+                    }
+                }
+                catch { }
+            }
+        });
+        _watchdog.IsBackground = true;
+        _watchdog.Name = "web-watchdog";
+        _watchdog.Start();
+    }
+
+    /// <summary>本机探活：连得上但 2 秒内没有 200 响应，就认为监听线程卡死。</summary>
+    private static bool ProbeHealth()
+    {
+        try
+        {
+            using (var c = new TcpClient())
+            {
+                IAsyncResult ar = c.BeginConnect(IPAddress.Loopback, _activePort, null, null);
+                if (!ar.AsyncWaitHandle.WaitOne(2000)) return false;
+                c.EndConnect(ar);
+                c.ReceiveTimeout = 2000;
+                using (NetworkStream s = c.GetStream())
+                {
+                    byte[] req = Encoding.ASCII.GetBytes("GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");
+                    s.Write(req, 0, req.Length);
+                    var buf = new byte[256];
+                    int n = s.Read(buf, 0, buf.Length);
+                    if (n <= 0) return false;
+                    return Encoding.ASCII.GetString(buf, 0, n).Contains("200");
+                }
+            }
+        }
+        catch { return false; }
     }
 
     private static string ReadRequest(NetworkStream stream)
