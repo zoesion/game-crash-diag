@@ -3900,11 +3900,11 @@ public sealed class MainForm : Form
         try
         {
             WebPanel.Load();
-            using (var dlg = new WebPanelForm(WebPanel.Enabled, WebPanel.Port))
+            using (var dlg = new WebPanelForm(WebPanel.Enabled, WebPanel.Port, WebPanel.Fixed))
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                 {
-                    WebPanel.Apply(dlg.ResultEnabled, dlg.ResultPort);
+                    WebPanel.Apply(dlg.ResultEnabled, dlg.ResultPort, dlg.ResultFixed);
                     LogLine("web panel saved: enabled=" + dlg.ResultEnabled + " port=" + dlg.ResultPort);
                     UiBox.Show(dlg.ResultEnabled
                         ? I18n.L("已保存，访问地址：\r\n\r\n", "Saved. Open: \r\n\r\n") + WebPanel.Url()

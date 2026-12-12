@@ -21,7 +21,7 @@ public static class WebPanel
     private static bool _enabled;
     private static int _port = 8765;
     private static int _activePort = 8765;
-    private static bool _fixedPort;
+    private static bool _fixedPort = true;   // 默认固定端口，地址可收藏
     private static TcpListener _listener;
     private static Thread _thread;
     private static volatile bool _running;
@@ -31,6 +31,7 @@ public static class WebPanel
     public static bool Enabled { get { return _enabled; } }
     public static int Port { get { return _port; } }
     public static bool Running { get { return _running; } }
+    public static bool Fixed { get { return _fixedPort; } }
 
     public static void Init(string root)
     {
@@ -66,7 +67,7 @@ public static class WebPanel
         catch { }
     }
 
-    public static void Save(bool enabled, int port)
+    public static void Save(bool enabled, int port, bool fixedPort)
     {
         try
         {
@@ -75,20 +76,32 @@ public static class WebPanel
             sb.AppendLine("# 局域网监控页面");
             sb.AppendLine("enabled=" + (enabled ? "1" : "0"));
             sb.AppendLine("port=" + port);
+            sb.AppendLine("fixed=" + (fixedPort ? "1" : "0"));
             File.WriteAllText(IniPath, sb.ToString(), new UTF8Encoding(false));
             _enabled = enabled;
             _port = port;
+            _fixedPort = fixedPort;
         }
         catch { }
     }
 
-    public static void Apply(bool enabled, int port)
+    public static void Save(bool enabled, int port)
+    {
+        Save(enabled, port, _fixedPort);
+    }
+
+    public static void Apply(bool enabled, int port, bool fixedPort)
     {
         bool wasRunning = _running;
         Stop();
-        Save(enabled, port);
+        Save(enabled, port, fixedPort);
         if (enabled) Start();
         if (wasRunning && !enabled) Log("web panel: stopped");
+    }
+
+    public static void Apply(bool enabled, int port)
+    {
+        Apply(enabled, port, _fixedPort);
     }
 
     public static string Url()
