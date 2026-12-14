@@ -526,3 +526,7 @@ No experiment data at that time	Damals keine Experimentdaten
 Session statistics & advice (all sessions)...	Sitzungsstatistik & Rat (alle)…
 Stats & advice	Statistik & Rat
 Session statistics & advice	Sitzungsstatistik & Rat
+Recent: current · {0} sessions (◀ ▶ or click a row)	Aktuell: jetzt · {0} Sitzungen (◀ ▶ oder Zeile anklicken)
+Recent {0}/{1} · {2} · {3} · {4}	Aktuell {0}/{1} · {2} · {3} · {4}
+No earlier profile to compare at that point	Damals gab es kein früheres Profil zum Vergleichen
+Baseline (none)	Basis (keine)

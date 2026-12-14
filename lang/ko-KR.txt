@@ -467,3 +467,7 @@ No experiment data at that time	그 시점의 실험 데이터가 없습니다
 Session statistics & advice (all sessions)...	세션 통계 및 조언(전체)…
 Stats & advice	통계 및 조언
 Session statistics & advice	세션 통계 및 조언
+Recent: current · {0} sessions (◀ ▶ or click a row)	최근: 현재 · {0}회(◀ ▶ 또는 행 클릭)
+Recent {0}/{1} · {2} · {3} · {4}	최근 {0}/{1} · {2} · {3} · {4}
+No earlier profile to compare at that point	그 시점에 비교할 이전 프로필이 없습니다
+Baseline (none)	기준(없음)

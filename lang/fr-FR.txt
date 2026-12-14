@@ -526,3 +526,7 @@ No experiment data at that time	Aucune donnée d'expérience à ce moment
 Session statistics & advice (all sessions)...	Statistiques et conseils (toutes sessions)…
 Stats & advice	Stats et conseils
 Session statistics & advice	Statistiques et conseils des sessions
+Recent: current · {0} sessions (◀ ▶ or click a row)	Récent : actuel · {0} sessions (◀ ▶ ou cliquer une ligne)
+Recent {0}/{1} · {2} · {3} · {4}	Récent {0}/{1} · {2} · {3} · {4}
+No earlier profile to compare at that point	Aucun profil antérieur à comparer à ce moment
+Baseline (none)	Référence (aucune)

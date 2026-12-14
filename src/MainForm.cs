@@ -706,6 +706,7 @@ public sealed class MainForm : Form
     private Label _cmpHistory;
     private Button _btnHistPrev, _btnHistNext;
     private int _cmpRecordIndex = -1;
+    private int _cmpSessionIndex = -1;
     private readonly List<SessionBook.Row> _expRows = new List<SessionBook.Row>();
 
     private sealed class CmpRecord
@@ -819,6 +820,19 @@ public sealed class MainForm : Form
         _expList.AutoScroll = false;      // 8 行放得下，不要任何滚动条
         _expList.MouseDown += (s, e) =>
         {
+            if (_expRows.Count == 0) return;
+            int rowH = S(28);
+            if (e.Y >= S(4) && e.Y < S(4) + rowH * 8)
+            {
+                int row = (e.Y - S(4)) / rowH;
+                int idx = _expScroll + row;
+                if (idx >= 0 && idx < _expRows.Count)
+                {
+                    _cmpSessionIndex = idx;
+                    RefreshExperimentPage();
+                }
+                return;
+            }
             if (_expRows.Count <= 8) return;
             if (ExpArrowRect(true).Contains(e.Location)) { ScrollExp(-8); return; }
             if (ExpArrowRect(false).Contains(e.Location)) { ScrollExp(8); return; }
@@ -996,14 +1010,13 @@ public sealed class MainForm : Form
     {
         try
         {
-            var recs = LoadCmpRecords();
-            if (recs.Count == 0) return;
-            // -1 = 当前（最新对局）；0 = 最新一条结论；1.. = 更早的结论
-            int count = recs.Count + 1;
-            int pos = _cmpRecordIndex + 1;
-            // ◀ = 更早（current → 最新一条 → 更早…）；▶ = 更新（回到 current）
+            if (_expRows.Count == 0) return;
+            // -1 = 当前（最新一局）；0 = 最新一局；1.. = 更早的对局
+            int count = _expRows.Count + 1;
+            int pos = _cmpSessionIndex + 1;
+            // ◀ = 更早（current → 最新一局 → 更早…）；▶ = 更新（回到 current）
             pos = ((pos - delta) % count + count) % count;
-            _cmpRecordIndex = pos - 1;
+            _cmpSessionIndex = pos - 1;
             RefreshExperimentPage();
         }
         catch { }
@@ -1011,74 +1024,104 @@ public sealed class MainForm : Form
 
     private void ShowSelectedConclusion(List<SessionBook.Row> rows)
     {
-        var recs = LoadCmpRecords();
-        if (recs.Count == 0)
+        // 列表 = 每一局游戏记录（新→旧）；默认 -1 表示"当前"（最新一局）
+        if (_expRows.Count == 0)
         {
             _cmpHistory.Text = "";
             _btnHistPrev.Enabled = _btnHistNext.Enabled = false;
             return;
         }
-        if (_cmpRecordIndex >= recs.Count) _cmpRecordIndex = -1;
+        if (_cmpSessionIndex >= _expRows.Count) _cmpSessionIndex = -1;
         _btnHistPrev.Enabled = _btnHistNext.Enabled = true;
-        if (_cmpRecordIndex < 0)
+        if (_cmpSessionIndex < 0)
         {
-            // 默认：当前（最新对局）的实时对比，操作按钮可用
-            _cmpHistory.Text = string.Format(I18n.L("最近结论：当前 · 共 {0} 条历史（◀ ▶ 查看）",
-                                                    "Recent: current · {0} saved (◀ ▶ to browse)"), recs.Count);
+            _cmpHistory.Text = string.Format(I18n.L("最近记录：当前 · 共 {0} 局（◀ ▶ 或点下方某一行）",
+                                                    "Recent: current · {0} sessions (◀ ▶ or click a row)"), _expRows.Count);
             _btnKeep.Enabled = true;
             _btnRollback.Enabled = Mitigation.Current > 0;
             _btnRetest.Enabled = true;
             return;
         }
-        CmpRecord rec = recs[_cmpRecordIndex];
-        _cmpHistory.Text = string.Format(I18n.L("最近结论 {0}/{1} · {2} · {3}", "Recent {0}/{1} · {2} · {3}"),
-            _cmpRecordIndex + 1, recs.Count, rec.Time.ToString("MM-dd HH:mm"),
-            rec.Action == "keep" ? I18n.L("保留", "kept") : I18n.L("回滚", "stepped back"));
 
-        // 还原这条记录当时的对局（只看该时间点之前、同一游戏、同一驱动）
-        string driver = "";
-        foreach (var r in rows)
-        {
-            if (!string.Equals(r.Game, rec.Game, StringComparison.OrdinalIgnoreCase)) continue;
-            if (r.When > rec.Time) continue;
-            if (!string.IsNullOrEmpty(r.Driver)) driver = r.Driver;
-        }
+        SessionBook.Row s = _expRows[_cmpSessionIndex];
+        string game = s.Game;
+        string driver = s.Driver;
+        string expKey = ProfileOf(s);
+        DateTime at = s.When;
+
         var rowsAt = new List<SessionBook.Row>();
         foreach (var r in rows)
         {
-            if (!string.Equals(r.Game, rec.Game, StringComparison.OrdinalIgnoreCase)) continue;
-            if (r.When > rec.Time) continue;
+            if (!string.Equals(r.Game, game, StringComparison.OrdinalIgnoreCase)) continue;
+            if (r.When > at) continue;
             if (r.Minutes < 3) continue;
             if (!string.IsNullOrEmpty(driver) && !string.IsNullOrEmpty(r.Driver) &&
                 !string.Equals(r.Driver, driver, StringComparison.OrdinalIgnoreCase)) continue;
             rowsAt.Add(r);
         }
-        var baseRows = new List<SessionBook.Row>();
         var expRows = new List<SessionBook.Row>();
+        foreach (var r in rowsAt) if (ProfileOf(r) == expKey) expRows.Add(r);
+
+        // 基线 = 这一局之前最近一个不同的档位
+        string baseKey = "";
+        DateTime baseAt = DateTime.MinValue;
         foreach (var r in rowsAt)
         {
-            string k = ProfileOf(r);
-            if (k == rec.Base) baseRows.Add(r);
-            if (k == rec.Exp) expRows.Add(r);
+            if (r.When >= at) continue;
+            if (ProfileOf(r) == expKey) continue;
+            if (r.When > baseAt) { baseAt = r.When; baseKey = ProfileOf(r); }
+        }
+        var baseRows = new List<SessionBook.Row>();
+        foreach (var r in rowsAt)
+        {
+            if (ProfileOf(r) == baseKey) baseRows.Add(r);
+            else if (r.When >= at && ProfileOf(r) == baseKey) baseRows.Add(r);
         }
 
+        _cmpHistory.Text = string.Format(I18n.L("最近记录 {0}/{1} · {2} · {3} · {4}",
+                                                "Recent {0}/{1} · {2} · {3} · {4}"),
+            _cmpSessionIndex + 1, _expRows.Count, at.ToString("MM-dd HH:mm"), expKey,
+            s.Crash ? I18n.L("崩溃", "crash") : I18n.L("正常", "clean"));
         _cmpGame.Text = string.Format(I18n.L("{0} · 记录 {1} · 驱动 {2} · 实验档 {3}", "{0} · record {1} · driver {2} · profile {3}"),
-                                      rec.Game, rec.Time.ToString("MM-dd HH:mm"),
-                                      string.IsNullOrEmpty(driver) ? "-" : driver, rec.Exp);
-        _cmpBaseTitle.Text = I18n.L("基线 ", "Baseline ") + rec.Base;
-        _cmpExpTitle.Text = I18n.L("实验 ", "Experiment ") + rec.Exp;
-        _cmpBaseBody.Text = baseRows.Count == 0 ? I18n.L("这条记录时还没有基线数据", "No baseline data at that time") : Summary(baseRows);
-        _cmpExpBody.Text = expRows.Count == 0 ? I18n.L("这条记录时还没有实验数据", "No experiment data at that time") : Summary(expRows);
-        _cmpVerdict.Text = rec.Verdict;
-        _cmpConf.Text = rec.Confidence;
-        _cmpBaseKey = rec.Base; _cmpExpKey = rec.Exp;
-        _cmpVerdictText = rec.Verdict; _cmpConfText = rec.Confidence;
+                                      game, at.ToString("MM-dd HH:mm"),
+                                      string.IsNullOrEmpty(driver) ? "-" : driver, expKey);
+        _cmpBaseTitle.Text = baseRows.Count == 0 ? I18n.L("基线（无）", "Baseline (none)") : I18n.L("基线 ", "Baseline ") + baseKey;
+        _cmpExpTitle.Text = I18n.L("实验 ", "Experiment ") + expKey;
+        _cmpBaseBody.Text = baseRows.Count == 0
+            ? I18n.L("这一局之前还没有可对比的档位", "No earlier profile to compare at that point")
+            : Summary(baseRows);
+        _cmpExpBody.Text = Summary(expRows);
 
-        // 查看历史记录时不允许直接改档；切回最新一条后恢复
-        bool latest = _cmpRecordIndex == 0;
-        _btnKeep.Enabled = latest;
-        _btnRollback.Enabled = latest && Mitigation.Current > 0;
-        _btnRetest.Enabled = latest;
+        int expCrashes = CountCrashes(expRows);
+        int baseCrashes = CountCrashes(baseRows);
+        double expMin = TotalMinutes(expRows);
+        int expSessions = expRows.Count;
+        string verdict;
+        if (baseRows.Count == 0)
+            verdict = I18n.L("还没有对比档位 —— 换个设置再跑一局", "No baseline yet - change a setting and play another session");
+        else if (expCrashes == 0 && baseCrashes > 0)
+            verdict = string.Format(I18n.L("保留 {0} —— 本档 0 崩溃", "Keep {0} - no crashes at this profile"), expKey);
+        else if (expCrashes > 0 && baseCrashes == 0)
+            verdict = string.Format(I18n.L("建议回滚到 {0}", "Step back to {0}"), baseKey);
+        else if (expCrashes == 0 && baseCrashes == 0)
+            verdict = I18n.L("两档都没崩，样本还不足以下结论", "Neither profile crashed - not enough data to conclude");
+        else
+            verdict = I18n.L("两档都出现过崩溃，建议再降一档", "Both profiles crashed - consider stepping down again");
+        int needSessions = Math.Max(0, 2 - expSessions);
+        string conf = expMin >= 90 && expSessions >= 4 ? I18n.L("置信度：高", "Confidence: high")
+                    : expMin >= 30 && expSessions >= 2 ? I18n.L("置信度：中", "Confidence: medium")
+                    : string.Format(I18n.L("置信度：低（再跑 {0} 局或 {1} 分钟）",
+                                           "Confidence: low ({0} more sessions or {1} min)"),
+                                    Math.Max(1, needSessions), Math.Max(0, (int)Math.Ceiling(30 - expMin)));
+        _cmpVerdict.Text = verdict;
+        _cmpConf.Text = conf;
+        _cmpBaseKey = baseKey; _cmpExpKey = expKey;
+        _cmpVerdictText = verdict; _cmpConfText = conf;
+
+        // 查看历史记录时不允许直接改档
+        _btnKeep.Enabled = false;
+        _btnRollback.Enabled = false;
+        _btnRetest.Enabled = false;
     }
 
     private string RecentConclusions()
@@ -1245,15 +1288,15 @@ public sealed class MainForm : Form
             _btnKeep.Enabled = true;
             _btnRollback.Enabled = Mitigation.Current > 0;
 
-            // 调参实验：卡片默认显示最新一条"最近结论"；可用 ◀ ▶ 切到更早的记录
-            try { ShowSelectedConclusion(rows); } catch { }
-
             // 全部对局：单块自绘，滚轮翻页（每页 8 行）
             _expRows.Clear();
             for (int i = rows.Count - 1; i >= 0; i--) _expRows.Add(rows[i]);
             int maxScroll = Math.Max(0, _expRows.Count - 8);
             if (_expScroll > maxScroll) _expScroll = maxScroll;
             if (_expScroll < 0) _expScroll = 0;
+
+            // 卡片默认显示当前（最新一局）；◀ ▶ / 点击下方行查看历史某局
+            try { ShowSelectedConclusion(rows); } catch { }
             _expList.Invalidate();
         }
         catch { }
@@ -1294,6 +1337,11 @@ public sealed class MainForm : Form
                 {
                     var r = _expRows[i];
                     int row = i - _expScroll;
+                    if (i == _cmpSessionIndex)
+                    {
+                        using (var sb2 = new SolidBrush(Color.FromArgb(36, 60, 52)))
+                            g.FillRectangle(sb2, S(2), row * rowH + S(1), _expList.Width - S(10), rowH - S(2));
+                    }
                     string text = string.Format("{0:MM-dd HH:mm}   {1}   {2:0} 分钟   {3}   {4}   GPU {5:0}°C / CPU {6:0}°C",
                         r.When, r.Game, r.Minutes, ProfileOf(r),
                         r.Crash ? I18n.L("崩溃", "crash") : I18n.L("正常", "clean"),

@@ -526,3 +526,7 @@ No experiment data at that time	O anda deney verisi yoktu
 Session statistics & advice (all sessions)...	Oturum istatistikleri ve öneri (tümü)…
 Stats & advice	İstatistik ve öneri
 Session statistics & advice	Oturum istatistikleri ve öneri
+Recent: current · {0} sessions (◀ ▶ or click a row)	Son: güncel · {0} oturum (◀ ▶ veya satıra tıkla)
+Recent {0}/{1} · {2} · {3} · {4}	Son {0}/{1} · {2} · {3} · {4}
+No earlier profile to compare at that point	O anda karşılaştırılacak önceki profil yoktu
+Baseline (none)	Temel (yok)

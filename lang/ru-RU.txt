@@ -540,3 +540,7 @@ No experiment data at that time	На тот момент данных экспе
 Session statistics & advice (all sessions)...	Статистика и совет по сессиям (все)…
 Stats & advice	Статистика и совет
 Session statistics & advice	Статистика и совет по сессиям
+Recent: current · {0} sessions (◀ ▶ or click a row)	Недавние: текущее · {0} сессий (◀ ▶ или клик по строке)
+Recent {0}/{1} · {2} · {3} · {4}	Недавние {0}/{1} · {2} · {3} · {4}
+No earlier profile to compare at that point	На тот момент не было предыдущего профиля для сравнения
+Baseline (none)	Базовая (нет)

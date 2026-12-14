@@ -540,3 +540,7 @@ No experiment data at that time	No había datos del experimento en ese momento
 Session statistics & advice (all sessions)...	Estadísticas y consejo (todas las sesiones)…
 Stats & advice	Estadísticas y consejo
 Session statistics & advice	Estadísticas y consejo de sesiones
+Recent: current · {0} sessions (◀ ▶ or click a row)	Reciente: actual · {0} sesiones (◀ ▶ o clic en una fila)
+Recent {0}/{1} · {2} · {3} · {4}	Reciente {0}/{1} · {2} · {3} · {4}
+No earlier profile to compare at that point	No había un perfil anterior para comparar en ese punto
+Baseline (none)	Base (ninguna)

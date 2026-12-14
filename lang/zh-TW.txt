@@ -467,3 +467,7 @@ No experiment data at that time	這筆記錄當時還沒有實驗資料
 Session statistics & advice (all sessions)...	對局統計與建議（全部）…
 Stats & advice	統計與建議
 Session statistics & advice	對局統計與建議
+Recent: current · {0} sessions (◀ ▶ or click a row)	最近紀錄：目前 · 共 {0} 局（◀ ▶ 或點下面某一行）
+Recent {0}/{1} · {2} · {3} · {4}	最近紀錄 {0}/{1} · {2} · {3} · {4}
+No earlier profile to compare at that point	這局之前還沒有可對比的檔位
+Baseline (none)	基準（無）
