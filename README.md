@@ -876,6 +876,8 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 ## 接口 / Status API
 
 只读状态接口（-Status）的字段与约定：[中文](docs/Status-API.md) · [English](docs/Status-API.en.md)
+
+错误码与事件 ID 的官方来源：[docs/错误码参考.md](docs/错误码参考.md)
 ## 常见问题 · FAQ
 
 **Q：安装时 SmartScreen / 杀毒软件报警？**
