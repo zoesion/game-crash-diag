@@ -103,6 +103,7 @@ public static class GpuControl
     public static void Save(bool enabled, string mode, int clockCapMhz, int powerLimitW,
                             string gameProfile, string idleProfile, string onlyGames, bool fallbackAll)
     {
+        string before = "cap " + _clockCapMhz + "MHz/PL " + _powerLimitW + "W/enabled " + (_enabled ? 1 : 0);
         _fallbackAll = fallbackAll;
         _onlyGames = ParseGames(onlyGames);
         try
@@ -126,6 +127,8 @@ public static class GpuControl
         }
         catch { }
         Load();
+        ChangeLog.Append(_root, "gpu", "settings", before,
+            "cap " + _clockCapMhz + "MHz/PL " + _powerLimitW + "W/enabled " + (_enabled ? 1 : 0), "UI save");
     }
 
     /// <summary>助手有没有在跑（心跳文件 5 秒内更新）。</summary>
@@ -195,6 +198,8 @@ public static class GpuControl
         if (_powerLimitW > 0)
             Send("pl " + _powerLimitW);
         _applied = true;
+        ChangeLog.Append(_root, "gpu", "game start", "defaults",
+            "cap " + _clockCapMhz + "MHz/PL " + _powerLimitW + "W", gameName);
         Log("gpu control: applied clock cap " + _clockCapMhz + "MHz / power " + _powerLimitW + "W");
     }
 
@@ -211,6 +216,8 @@ public static class GpuControl
             Send("rgc");   // 恢复频率上限；本机不支持改功耗，所以不发 pl
         }
         _applied = false;
+        ChangeLog.Append(_root, "gpu", "game end", "cap " + _clockCapMhz + "MHz/PL " + _powerLimitW + "W",
+            "defaults (rgc)", "");
         Log("gpu control: restored defaults");
     }
 

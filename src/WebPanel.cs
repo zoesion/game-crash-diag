@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Diagnostics;
 using System.Text;
 using System.Threading;
 
@@ -121,13 +122,70 @@ public static class WebPanel
         return "http://127.0.0.1:" + _activePort + "/";
     }
 
+    /// <summary>用 netstat 找出占用指定端口的 PID，并返回可读描述。</summary>
+    private static string PortOwnerText(int port, out int pid)
+    {
+        pid = 0;
+        try
+        {
+            var psi = new ProcessStartInfo("netstat", "-ano -p tcp");
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.RedirectStandardOutput = true;
+            using (Process p = Process.Start(psi))
+            {
+                string line;
+                while ((line = p.StandardOutput.ReadLine()) != null)
+                {
+                    if (!line.Contains(":" + port + " ")) continue;
+                    if (!line.Contains("LISTENING")) continue;
+                    string[] parts = line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length < 5) continue;
+                    int id;
+                    if (!int.TryParse(parts[parts.Length - 1], out id)) continue;
+                    pid = id;
+                    try
+                    {
+                        Process owner = Process.GetProcessById(id);
+                        return "pid " + id + " (" + owner.ProcessName + ")";
+                    }
+                    catch { return "pid " + id + " (process not found - ghost socket)"; }
+                }
+            }
+        }
+        catch (Exception ex) { return "unknown (" + ex.Message + ")"; }
+        return "free";
+    }
+
+    /// <summary>如果占用者是同名的旧实例，就直接结束它，好把固定端口抢回来。</summary>
+    private static bool ReclaimOwnPort(int port)
+    {
+        int pid;
+        string text = PortOwnerText(port, out pid);
+        Log("web panel: port " + port + " owner: " + text);
+        if (pid <= 0) return false;
+        try
+        {
+            Process owner = Process.GetProcessById(pid);
+            if (owner.Id == Process.GetCurrentProcess().Id) return false;
+            if (!string.Equals(owner.ProcessName, Process.GetCurrentProcess().ProcessName,
+                               StringComparison.OrdinalIgnoreCase)) return false;
+            owner.Kill();
+            owner.WaitForExit(2000);
+            Log("web panel: killed stale instance pid " + pid + " to reclaim port " + port);
+            return true;
+        }
+        catch { return false; }
+    }
+
     public static void Start()
     {
         if (_running) return;
         StartWatchdog();
         if (_fixedPort)
         {
-            // 固定端口：不自动顺延，方便收藏/手机书签
+            // 固定端口：先看看占用者是谁；如果是同名旧实例就结束它
+            try { ReclaimOwnPort(_port); } catch { }
             try
             {
                 _listener = new TcpListener(IPAddress.Any, _port);
@@ -146,8 +204,9 @@ public static class WebPanel
             {
                 _listener = null;
                 _running = false;
-                Log("web panel: fixed port " + _port + " unavailable: " + ex.Message);
-                return;
+                int pid;
+                Log("web panel: fixed port " + _port + " unavailable (" + ex.Message + "), owner: " + PortOwnerText(_port, out pid) + ", falling back to the next free port");
+                // 不再直接放弃：继续走下面的顺延逻辑，保证网页至少能用
             }
         }
         // 端口被旧实例/幽灵连接占住时，自动往后找一个可用端口

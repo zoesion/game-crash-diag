@@ -113,6 +113,7 @@ public static class CpuPower
 
     public static void Save(bool enabled, int gamePl1, int gamePl2, int idlePl1, int idlePl2, string onlyGames)
     {
+        string before = _gamePl1 + "/" + _gamePl2 + "W idle " + _idlePl1 + "/" + _idlePl2 + "W";
         _enabled = enabled;
         _gamePl1 = Math.Max(5, gamePl1);
         _gamePl2 = Math.Max(_gamePl1, gamePl2);
@@ -141,6 +142,8 @@ public static class CpuPower
             File.WriteAllText(IniPath, sb.ToString(), new UTF8Encoding(false));
         }
         catch { }
+        ChangeLog.Append(_root, "cpu", "settings", before,
+            _gamePl1 + "/" + _gamePl2 + "W idle " + _idlePl1 + "/" + _idlePl2 + "W", "UI save");
     }
 
     private static string[] ParseGames(string value)
@@ -191,6 +194,16 @@ public static class CpuPower
             if (!GpuControl.HelperAlive()) { Log("cpu power: 助手没在跑，跳过"); return; }
             GpuControl.Send("cpupl " + usePl1 + " " + usePl2);
             _applied = true;
+            // 记录本局实际下发的值，崩溃报告用它做对比（全局 game_pl1 可能被按游戏覆盖）
+            try
+            {
+                File.WriteAllText(Path.Combine(_root, "data", "pl-applied.txt"),
+                    usePl1 + "|" + usePl2 + "|" + DateTime.Now.Ticks,
+                    new UTF8Encoding(false));
+            }
+            catch { }
+            ChangeLog.Append(_root, "cpu", "game start", "global " + _gamePl1 + "/" + _gamePl2 + "W",
+                "applied " + usePl1 + "/" + usePl2 + "W", (per != null ? "per-game" : "global") + " / " + gameName);
             Log("cpu power: 游戏开始，PL 降到 " + usePl1 + "/" + usePl2 + "W" + (per != null ? "（按游戏）" : ""));
         }
         catch (Exception ex) { Log("cpu power: start 失败 " + ex.Message); }
@@ -212,6 +225,7 @@ public static class CpuPower
             if (GpuControl.HelperAlive())
             {
                 GpuControl.Send("cpupl " + _idlePl1 + " " + _idlePl2);
+                ChangeLog.Append(_root, "cpu", "game end", "game", "idle " + _idlePl1 + "/" + _idlePl2 + "W", "");
                 Log("cpu power: 游戏结束，PL 恢复 " + _idlePl1 + "/" + _idlePl2 + "W");
             }
             _applied = false;
@@ -249,10 +263,34 @@ public static class CpuPower
             if (!CpuMsrPower.ReadPackageLimits(out p1, out p2)) return "";
         }
         if (p1 <= 0 && p2 <= 0) return "";
-        bool ok = Math.Abs(p1 - _gamePl1) <= 2 && Math.Abs(p2 - _gamePl2) <= 2;
+
+        // 期望值优先用"本局实际下发"的 pl-applied.txt（按游戏覆盖时全局值不准）
+        int want1 = _gamePl1, want2 = _gamePl2;
+        try
+        {
+            string applied = Path.Combine(_root, "data", "pl-applied.txt");
+            if (File.Exists(applied))
+            {
+                string[] a = File.ReadAllText(applied).Trim().Split('|');
+                int x1, x2;
+                if (a.Length >= 2 && int.TryParse(a[0], out x1) && int.TryParse(a[1], out x2) && x1 > 0)
+                {
+                    want1 = x1; want2 = x2;
+                }
+            }
+        }
+        catch { }
+
+        // 对局结束后 PL 已恢复成 idle 值，这是正常的，不算不一致
+        if (Math.Abs(p1 - _idlePl1) <= 3 && Math.Abs(p2 - _idlePl2) <= 3)
+            return string.Format(I18n.L("对局中设定 {0}/{1}W，结束后已恢复 {2}/{3}W",
+                                        "set {0}/{1}W in game, restored to {2}/{3}W"),
+                                 want1, want2, p1, p2);
+
+        bool ok = Math.Abs(p1 - want1) <= 3 && Math.Abs(p2 - want2) <= 3;
         return string.Format(I18n.L("设定 {0}/{1}W，读回 {2}/{3}W{4}",
                                     "set {0}/{1}W, read back {2}/{3}W{4}"),
-                             _gamePl1, _gamePl2, p1, p2,
+                             want1, want2, p1, p2,
                              ok ? I18n.L(" ✓", " ✓") : I18n.L(" ⚠ 不一致", " ⚠ mismatch"));
     }
 

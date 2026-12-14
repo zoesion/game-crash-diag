@@ -14,6 +14,7 @@
 use std::env;
 use std::ffi::{c_char, c_void, CStr};
 use std::fs;
+use std::io::Write;
 use std::path::PathBuf;
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -211,7 +212,24 @@ fn write_atomic(path: &PathBuf, text: &str) {
     }
 }
 
+fn install_panic_hook() {
+    std::panic::set_hook(Box::new(|info| {
+        let msg = format!("{}", info);
+        let ts = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(dir) = exe.parent() {
+                let data = dir.join("data");
+                let _ = fs::create_dir_all(&data);
+                if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(data.join("sensor-crash.log")) {
+                    let _ = writeln!(f, "{} {}", ts, msg);
+                }
+            }
+        }
+    }));
+}
+
 fn main() {
+    install_panic_hook();
     // 单实例：多个采集进程同时写同一个文件会互相覆盖
     unsafe {
         let m = CreateMutexA(std::ptr::null_mut(), 0, b"Global\\GameCrashDiagSensor\0".as_ptr());

@@ -239,6 +239,33 @@ public static class CrashReport
         public List<VramTools.Consumer> VramAtCrash = new List<VramTools.Consumer>(); // 崩溃瞬间的显存 Top
     }
 
+    /// <summary>给"先看这里"用的短建议（完整版仍在文末）。</summary>
+    private static List<string> TopAdvice(ReportInput input)
+    {
+        var list = new List<string>();
+        if (!input.IsCrash)
+        {
+            list.Add(I18n.L("本次正常退出，无需处理。", "Normal exit this time - nothing to do."));
+            return list;
+        }
+        if (input.LowLoadCrash)
+            list.Add(I18n.L("低负载崩溃：先查显存占用/驱动，不建议继续降频。", "Low-load crash: check VRAM and the driver first; lowering clocks will not help."));
+        if (!string.IsNullOrEmpty(input.ConfigChangeNote))
+            list.Add(I18n.L("崩溃前改过画质：退出游戏 → 清一次着色器缓存 → 重进。", "Graphics settings changed before the crash: quit, clear the shader cache once, then relaunch."));
+        if (!string.IsNullOrEmpty(input.LoadAdvice))
+            list.Add(input.LoadAdvice);
+        try
+        {
+            if (input.Stats != null)
+                foreach (string a in input.Stats.Advice())
+                    if (list.Count < 4) list.Add(a);
+        }
+        catch { }
+        if (list.Count == 0)
+            list.Add(I18n.L("先更新/回滚显卡驱动、关掉超频、检查散热。", "Update or roll back the GPU driver, disable overclocking, check cooling."));
+        return list;
+    }
+
     public static string Write(string root, ReportInput input)
     {
         string dir = Path.Combine(root, "reports");
@@ -249,15 +276,49 @@ public static class CrashReport
         var sb = new StringBuilder();
         string title = input.IsCrash ? I18n.L("崩溃报告", "Crash report") : I18n.L("对局记录", "Session log");
         sb.AppendLine("==================================================================");
-        sb.AppendLine(string.Format(I18n.L("{0} {1}  {2}    [判定依据: {3}]", "{0} {1}  {2}    [Verdict: {3}]"),
+        sb.AppendLine(string.Format("{0} {1}  {2}",
             string.IsNullOrEmpty(input.GameName) ? I18n.L("游戏", "Game") : input.GameName,
-            title, input.ExitTime.ToString("yyyy-MM-dd HH:mm:ss"),
-            string.IsNullOrEmpty(input.Reason) ? I18n.L("正常退出", "Normal exit") : input.Reason));
+            title, input.ExitTime.ToString("yyyy-MM-dd HH:mm:ss")));
         sb.AppendLine("==================================================================");
         sb.AppendLine(I18n.L("  游戏开始 : ", "  Game start : ") + input.StartTime.ToString("yyyy-MM-dd HH:mm:ss"));
         sb.AppendLine(I18n.L("  运行时长 : ", "  Duration   : ") + Math.Round((input.ExitTime - input.StartTime).TotalMinutes, 1) + I18n.L(" 分钟", " min"));
         sb.AppendLine(I18n.L("  记录条数 : ", "  Samples    : ") + input.TailRows.Count);
         sb.AppendLine(I18n.L("  遥测文件 : ", "  Telemetry  : ") + input.TelemetryFile);
+        sb.AppendLine();
+
+        // ---- 先看这里：一句话结论 + 建议，普通人不用往下翻 ----
+        sb.AppendLine(I18n.L("  ======== 先看这里：结论 ========", "  ======== Read this first: verdict ========"));
+        if (input.IsCrash)
+        {
+            sb.AppendLine(I18n.L("  · 结果：游戏崩溃了", "  · Result: the game crashed"));
+            if (input.Stats != null && input.Stats.Samples > 0)
+            {
+                sb.AppendLine(string.Format(I18n.L("  · 崩溃时：GPU {0:0}°C（最高）、频率 {1:0}MHz、显存 {2:0}MB、GPU 报错 {3} 条",
+                                                    "  · At crash: GPU {0:0}°C (max), clock {1:0}MHz, VRAM {2:0}MB, GPU faults {3}"),
+                    input.Stats.GpuTempMax, input.Stats.ClockMax, input.Stats.VramMax, input.GpuFaults));
+                sb.AppendLine(string.Format(I18n.L("  · 本局 CPU 最高 {0:0}°C，时长 {1:0} 分钟，场景：{2}",
+                                                    "  · CPU max {0:0}°C, duration {1:0} min, phase: {2}"),
+                    input.Stats.CpuTempMax, Math.Round((input.ExitTime - input.StartTime).TotalMinutes, 1),
+                    string.IsNullOrEmpty(input.LoadState) ? "?" : input.LoadState));
+            }
+            if (input.LowLoadCrash)
+                sb.AppendLine(I18n.L("  · 判定：低负载崩溃（菜单/加载，温度与频率都正常）→ 不是过热/高频",
+                                     "  · Verdict: low-load crash (menu/loading, normal temperatures and clocks) - not heat or overclock"));
+        }
+        else
+        {
+            sb.AppendLine(I18n.L("  · 结果：正常退出，没有检测到崩溃", "  · Result: normal exit, no crash detected"));
+        }
+        if (!string.IsNullOrEmpty(input.Reason))
+            sb.AppendLine(I18n.L("  · 怎么判定：", "  · How: ") + input.Reason);
+        sb.AppendLine();
+        sb.AppendLine(I18n.L("  ======== 先看这里：建议 ========", "  ======== Read this first: advice ========"));
+        {
+            var top = TopAdvice(input);
+            for (int k = 0; k < top.Count && k < 5; k++)
+                sb.AppendLine("  " + (k + 1) + ". " + top[k]);
+        }
+        sb.AppendLine(I18n.L("  （数据表格、转储解析、完整建议在下面）", "  (tables, dump analysis and full advice below)"));
         sb.AppendLine();
         if (input.IsCrash)
         {
@@ -447,6 +508,8 @@ public static class CrashReport
 
         sb.AppendLine(I18n.L("  --- 错误码解读 ---", "  --- Error code explanations ---"));
         sb.Append(ErrorCodes.Explain(evidence));
+        sb.AppendLine(I18n.L("  （来源：Microsoft DXGI_ERROR 文档、TDR 注册表说明等；详见 docs\\错误码参考.md）",
+                             "  (Sources: Microsoft DXGI_ERROR docs, TDR registry docs, etc.; see docs\\error-codes.md)"));
         sb.AppendLine();
 
         sb.AppendLine(I18n.L("  --- 建议 ---", "  --- Advice ---"));

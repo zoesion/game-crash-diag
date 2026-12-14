@@ -518,6 +518,30 @@ public sealed class MainForm : Form
         var tVram = mTools.DropDown.Items.Add(I18n.L("显存占用…", "VRAM usage…"));
         tVram.Click += (s, e) => ShowVramDialog();
 
+        var tGameCfg = mTools.DropDown.Items.Add(I18n.L("游戏配置记录…", "Game config records..."));
+        tGameCfg.Click += (s, e) =>
+        {
+            try
+            {
+                using (var dlg = new TextDialog(I18n.L("游戏配置记录", "Game config records"),
+                                                GameConfigLog.Table(_root, 100), false, null))
+                    dlg.ShowDialog(this);
+            }
+            catch { }
+        };
+
+        var tChanges = mTools.DropDown.Items.Add(I18n.L("设置变更记录…", "Setting change log..."));
+        tChanges.Click += (s, e) =>
+        {
+            try
+            {
+                using (var dlg = new TextDialog(I18n.L("设置变更记录", "Setting change log"),
+                                                ChangeLog.Table(_root, 200), false, null))
+                    dlg.ShowDialog(this);
+            }
+            catch { }
+        };
+
         var tCodes = mTools.DropDown.Items.Add(I18n.L("错误码对照表", "Error codes"));
         tCodes.Click += (s, e) =>
         {
@@ -1652,6 +1676,34 @@ public sealed class MainForm : Form
         if (hit != null && _game == null)
         {
             _game = hit;
+            try
+            {
+                _settingsHashAtStart = GameSettings.ProfileHash(hit.Name);
+                if (!string.IsNullOrEmpty(_settingsHashAtStart))
+                {
+                    string hf = Path.Combine(_root, "data", "game-config-hash.txt");
+                    string prev = "";
+                    try { if (File.Exists(hf)) prev = File.ReadAllText(hf).Trim(); } catch { }
+                    if (!string.IsNullOrEmpty(prev) && prev != _settingsHashAtStart)
+                    {
+                        ChangeLog.Append(_root, "game-config", "content changed before start",
+                            prev.Substring(0, Math.Min(8, prev.Length)),
+                            _settingsHashAtStart.Substring(0, Math.Min(8, _settingsHashAtStart.Length)), hit.Name);
+                        try
+                        {
+                            _tray.ShowBalloonTip(5000, I18n.L("画质配置有变化", "Graphics settings changed"),
+                                I18n.L("检测到游戏画质设置变了：建议退出游戏 → 清理一次着色器缓存 → 再进游戏（可降低闪退概率）",
+                                       "Game graphics settings changed: quit the game, clear the shader cache once, then relaunch (reduces crash risk)."),
+                                ToolTipIcon.Info);
+                        }
+                        catch { }
+                    }
+                    try { File.WriteAllText(hf, _settingsHashAtStart, new UTF8Encoding(false)); } catch { }
+                }
+                GameConfigLog.Append(_root, hit.Name, "start",
+                    GameSettings.Snapshot(hit.Name), _settingsHashAtStart, "");
+            }
+            catch { _settingsHashAtStart = ""; }
             SetSampleInterval(500);
             try
             {
@@ -1756,6 +1808,25 @@ public sealed class MainForm : Form
                     GpuControl.ClockCapMhz, CpuPower.GamePl1, CpuPower.GamePl2,
                     _stats.CpuTempAvg, _stats.CpuTempMax, _stats.GpuTempAvg, _stats.GpuTempMax,
                     SafeGpuFaults(), verdict.IsCrash, drv, profText, pwrWall, (int)_stats.ClockMax);
+            }
+            catch { }
+
+            try
+            {
+                GameConfigLog.Append(_root, closed.Name, verdict.IsCrash ? "crash" : "end",
+                    GameSettings.Snapshot(closed.Name), GameSettings.ProfileHash(closed.Name),
+                    (int)Math.Round((exitTime - _gameStart).TotalMinutes) + " min");
+            }
+            catch { }
+
+            try
+            {
+                string nowHash = GameSettings.ProfileHash(closed.Name);
+                if (!string.IsNullOrEmpty(_settingsHashAtStart) && !string.IsNullOrEmpty(nowHash) &&
+                    nowHash != _settingsHashAtStart)
+                    ChangeLog.Append(_root, "game-config", "changed during session",
+                        _settingsHashAtStart.Substring(0, Math.Min(8, _settingsHashAtStart.Length)),
+                        nowHash.Substring(0, Math.Min(8, nowHash.Length)), closed.Name);
             }
             catch { }
 
@@ -1996,12 +2067,16 @@ public sealed class MainForm : Form
         {
             if (string.IsNullOrEmpty(_nvmlSamplePath)) return;
 
-            bool alive = _nvmlHelper != null && !_nvmlHelper.HasExited;
+            bool hasHelper = _nvmlHelper != null;
+            bool alive = hasHelper && !_nvmlHelper.HasExited;
+            double sampleAge = -1;
             bool stale = true;
             try
             {
                 stale = !File.Exists(_nvmlSamplePath) ||
                         (DateTime.Now - File.GetLastWriteTime(_nvmlSamplePath)).TotalSeconds > 12;
+                if (File.Exists(_nvmlSamplePath))
+                    sampleAge = (DateTime.Now - File.GetLastWriteTime(_nvmlSamplePath)).TotalSeconds;
             }
             catch { }
 
@@ -2010,15 +2085,24 @@ public sealed class MainForm : Form
             if ((DateTime.Now - _nvmlHelperAt).TotalSeconds < 8) return;
             _nvmlHelperAt = DateTime.Now;
 
+            // 诊断：把"为什么重启"写清楚（退出码 / 采样年龄 / pid）
+            if (hasHelper && !alive)
+            {
+                int code = int.MinValue;
+                try { code = _nvmlHelper.ExitCode; } catch { }
+                LogLine("nvml helper exited (code=" + code + ", sample age=" + (int)sampleAge + "s), restarting");
+            }
+            else if (alive)
+            {
+                LogLine("nvml helper stale (pid " + _nvmlHelper.Id + ", sample age=" + (int)sampleAge + "s), killing and restarting");
+            }
+            else
+            {
+                LogLine("nvml helper missing (sample age=" + (int)sampleAge + "s), starting");
+            }
+
             if (alive)
             {
-                // 进程还在但采样停了：多半卡死在驱动调用里，杀掉重开
-                try
-                {
-                    double age = (DateTime.Now - File.GetLastWriteTime(_nvmlSamplePath)).TotalSeconds;
-                    LogLine("nvml helper stale (" + (int)age + "s), restarting");
-                }
-                catch { }
                 try { _nvmlHelper.Kill(); } catch { }
                 try { _nvmlHelper.WaitForExit(1500); } catch { }
             }
@@ -2168,14 +2252,24 @@ public sealed class MainForm : Form
             if (at == DateTime.MinValue) return "";
             double mins = (exitTime - at).TotalMinutes;
             if (mins < 0 || mins > 10) return "";
+
+            // 游戏自己会在启动/退出时重写配置，mtime 变了但内容没变 —— 不算用户改画质
+            try
+            {
+                string nowHash = GameSettings.ProfileHash(gameName);
+                if (!string.IsNullOrEmpty(_settingsHashAtStart) && nowHash == _settingsHashAtStart)
+                    return "";
+            }
+            catch { }
             return I18n.L("崩溃前 ", "Graphics settings changed ") + Math.Round(mins, 1) +
-                   I18n.L(" 分钟改过画质设置 —— 改完建议退出游戏重开，别在对局内直接切。",
-                         " min before the crash. Restart the game after changing settings instead of applying them mid-session.");
+                   I18n.L(" 分钟改过画质设置 —— 建议退出游戏，清理一次着色器缓存（菜单 → 清理着色器缓存…），再重进；别在对局内直接切画质。",
+                         " min before the crash. Quit the game, clear the shader cache once (menu -> Clear shader cache), then relaunch; do not apply graphics changes mid-match.");
         }
         catch { return ""; }
     }
 
     private double _sysOverheadW = -1;
+    private string _settingsHashAtStart = "";
 
     /// <summary>整机功耗里"CPU+GPU 之外"的部分：屏幕、内存、硬盘、风扇。默认 20W，可在 data\power.ini 里改。</summary>
     private double SysPowerOverheadW()

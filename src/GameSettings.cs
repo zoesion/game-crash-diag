@@ -34,6 +34,27 @@ public static class GameSettings
         catch { return DateTime.MinValue; }
     }
 
+    /// <summary>画质配置文件的 SHA-256；游戏自己重写但内容没变时，哈希不变。</summary>
+    public static string ProfileHash(string gameName)
+    {
+        try
+        {
+            string lower = (gameName ?? "").ToLowerInvariant();
+            if (!(lower.Contains("bf6") || lower.Contains("battlefield"))) return "";
+            string p = BattlefieldProfilePath();
+            if (string.IsNullOrEmpty(p) || !File.Exists(p)) return "";
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            using (var fs = File.OpenRead(p))
+            {
+                byte[] h = sha.ComputeHash(fs);
+                var sb = new StringBuilder();
+                foreach (byte b in h) sb.Append(b.ToString("x2"));
+                return sb.ToString();
+            }
+        }
+        catch { return ""; }
+    }
+
     public static string BattlefieldProfilePath()
     {
         var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Battlefield 6");
@@ -50,6 +71,45 @@ public static class GameSettings
         }
         catch { }
         return best;
+    }
+
+    /// <summary>结构化读取：返回键值（分辨率宽/高/刷新率/画质/光追/DLSS/帧生成…）。解析不了返回空字典。</summary>
+    public static Dictionary<string, string> Snapshot(string gameName)
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        try
+        {
+            string lower = (gameName ?? "").ToLowerInvariant();
+            if (!(lower.Contains("bf6") || lower.Contains("battlefield"))) return map;
+            string p = BattlefieldProfilePath();
+            if (string.IsNullOrEmpty(p) || !File.Exists(p)) return map;
+
+            var want = new Dictionary<string, string>(StringComparer.Ordinal);
+            want["GstRender.ResolutionWidth"] = "W";
+            want["GstRender.ResolutionHeight"] = "H";
+            want["GstRender.ResolutionHertz"] = "Hz";
+            want["GstRender.OverallGraphicsQuality"] = "Q";
+            want["GstRender.NvidiaUpscalingTechnique"] = "DLSS";
+            want["GstRender.FrameGeneration"] = "FG";
+            want["GstRender.NVIDIAFrameGenerationEnabled"] = "NFG";
+            want["GstRender.RaytracingAmbientOcclusion"] = "RT";
+            want["GstRender.RaytracingQuality"] = "RTQ";
+            want["GstRender.RayTracingQuality"] = "RTQ";
+            want["GstRender.RaytracingEnabled"] = "RTOn";
+            want["GstRender.VSyncMode"] = "VSync";
+            want["GstRender.ResolutionScale"] = "Scale";
+            foreach (string raw in File.ReadLines(p))
+            {
+                string line = raw.Trim();
+                int sp = line.IndexOf(' ');
+                if (sp <= 0) continue;
+                string key = line.Substring(0, sp);
+                string label;
+                if (want.TryGetValue(key, out label)) map[label] = line.Substring(sp + 1).Trim();
+            }
+        }
+        catch { }
+        return map;
     }
 
     private static string ReadBattlefield()

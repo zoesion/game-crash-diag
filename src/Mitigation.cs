@@ -112,11 +112,13 @@ public static class Mitigation
                 File.WriteAllText(cpuIni, t, new UTF8Encoding(false));
             }
 
+            string beforeDesc = (Current >= 0 && Current < Levels.Length) ? Levels[Current].Desc : "?";
             _level = level;
             _applied = DateTime.Now;
             _clean = 0;
             _reason = reason ?? "";
             Save();
+            ChangeLog.Append(_root, "mitigation", "level", beforeDesc, lv.Desc, _reason);
             Log("applied L" + level + " " + lv.Desc + " (" + _reason + ")");
             return true;
         }
