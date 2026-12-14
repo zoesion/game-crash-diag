@@ -30,7 +30,7 @@ public static class GameConfigLog
               .Append(Q(game)).Append(',')
               .Append(Q(eventName)).Append(',')
               .Append(Q(res)).Append(',')
-              .Append(Q(Num(Get(snap, "Hz")))).Append(',')
+              .Append(Q(HzText(Get(snap, "Hz")))).Append(',')
               .Append(Q(Get(snap, "Q"))).Append(',')
               .Append(Q(Get(snap, "DLSS"))).Append(',')
               .Append(Q(Get(snap, "FG"))).Append(',')
@@ -149,6 +149,15 @@ public static class GameConfigLog
                 parts.Add(names[i] + " " + prev[i] + "→" + cur[i]);
         }
         return parts.Count == 0 ? I18n.L("无变化", "unchanged") : string.Join("; ", parts.ToArray());
+    }
+
+    private static string HzText(string s)
+    {
+        double d;
+        if (double.TryParse(s, System.Globalization.NumberStyles.Float,
+                            System.Globalization.CultureInfo.InvariantCulture, out d) && d > 0)
+            return Math.Round(d).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+        return s ?? "";
     }
 
     private static string Num(string s)

@@ -34,7 +34,28 @@ public static class GameSettings
         catch { return DateTime.MinValue; }
     }
 
-    /// <summary>画质配置文件的 SHA-256；游戏自己重写但内容没变时，哈希不变。</summary>
+    /// <summary>画质指纹：只对解析出的画质字段算 SHA-256（游戏存其它内容不算改画质）。</summary>
+    public static string GraphicsHash(Dictionary<string, string> snap)
+    {
+        try
+        {
+            if (snap == null || snap.Count == 0) return "";
+            var keys = new List<string>(snap.Keys);
+            keys.Sort(StringComparer.Ordinal);
+            var sb = new StringBuilder();
+            foreach (string k in keys) sb.Append(k).Append('=').Append(snap[k] ?? "").Append(';');
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                byte[] h = sha.ComputeHash(Encoding.UTF8.GetBytes(sb.ToString()));
+                var hex = new StringBuilder();
+                foreach (byte b in h) hex.Append(b.ToString("x2"));
+                return hex.ToString();
+            }
+        }
+        catch { return ""; }
+    }
+
+    /// <summary>画质配置文件的 SHA-256；BF6 优先用画质指纹，游戏自己重写非画质内容时不再误报。</summary>
     public static string ProfileHash(string gameName)
     {
         try
@@ -43,6 +64,12 @@ public static class GameSettings
             if (!(lower.Contains("bf6") || lower.Contains("battlefield"))) return "";
             string p = BattlefieldProfilePath();
             if (string.IsNullOrEmpty(p) || !File.Exists(p)) return "";
+            var snap = Snapshot(gameName);
+            if (snap.Count > 0)
+            {
+                string gh = GraphicsHash(snap);
+                if (!string.IsNullOrEmpty(gh)) return gh;
+            }
             using (var sha = System.Security.Cryptography.SHA256.Create())
             using (var fs = File.OpenRead(p))
             {
@@ -87,7 +114,10 @@ public static class GameSettings
             var want = new Dictionary<string, string>(StringComparer.Ordinal);
             want["GstRender.ResolutionWidth"] = "W";
             want["GstRender.ResolutionHeight"] = "H";
-            want["GstRender.ResolutionHertz"] = "Hz";
+            want["GstRender.ResolutionHertz"] = "HzWin";
+            want["GstRender.FullscreenRefreshRate"] = "Hz";
+            want["GstRender.FullscreenMode"] = "FSMode";
+            want["GstRender.FullscreenEnabled"] = "FS";
             want["GstRender.OverallGraphicsQuality"] = "Q";
             want["GstRender.NvidiaUpscalingTechnique"] = "DLSS";
             want["GstRender.FrameGeneration"] = "FG";
@@ -106,6 +136,16 @@ public static class GameSettings
                 string key = line.Substring(0, sp);
                 string label;
                 if (want.TryGetValue(key, out label)) map[label] = line.Substring(sp + 1).Trim();
+            }
+            string hzf, hzw;
+            if (map.TryGetValue("Hz", out hzf) && !string.IsNullOrEmpty(hzf))
+            {
+                // 全屏刷新率优先：240 而不是 ResolutionHertz 的 60
+                if (map.ContainsKey("HzWin")) map.Remove("HzWin");
+            }
+            else if (map.TryGetValue("HzWin", out hzw))
+            {
+                map["Hz"] = hzw; map.Remove("HzWin");
             }
         }
         catch { }
@@ -135,6 +175,7 @@ public static class GameSettings
         want["GstRender.ResolutionWidth"] = "分辨率宽";
         want["GstRender.ResolutionHeight"] = "分辨率高";
         want["GstRender.ResolutionHertz"] = "刷新率";
+        want["GstRender.FullscreenRefreshRate"] = "全屏刷新率";
         want["GstRender.OverallGraphicsQuality"] = "总体画质档";
         want["GstRender.NvidiaUpscalingTechnique"] = "NVIDIA 上采样";
         want["GstRender.NvidiaDLSSModel"] = "DLSS 模型";
@@ -170,7 +211,9 @@ public static class GameSettings
         string w, h, hz;
         if (found.TryGetValue("分辨率宽", out w) && found.TryGetValue("分辨率高", out h))
         {
-            hz = found.ContainsKey("刷新率") ? found["刷新率"] : "";
+            // 全屏刷新率才是实际值；ResolutionHertz 在无边框模式下可能仍是 60
+            hz = found.ContainsKey("全屏刷新率") ? found["全屏刷新率"]
+               : (found.ContainsKey("刷新率") ? found["刷新率"] : "");
             sb.AppendLine(I18n.L("  分辨率   : ", "  Resolution  : ") + w + " x " + h + (hz.Length > 0 ? " @" + TrimZeros(hz) + "Hz" : ""));
         }
         AppendIf(sb, found, "总体画质档", I18n.L("总体画质", "Overall quality"), null);
