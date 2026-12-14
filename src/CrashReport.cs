@@ -338,6 +338,17 @@ public static class CrashReport
         sb.AppendLine();
         // 错误码解读：从事件日志 + 遥测尾部里找已知代码
         string evidence = (input.EventText ?? "") + string.Join("\n", input.TailRows.ToArray());
+        // 把崩溃转储里的异常代码也喂给错误码解读（事件日志里未必有）
+        if (input.IsCrash && !string.IsNullOrEmpty(input.DumpPath) && File.Exists(input.DumpPath))
+        {
+            try
+            {
+                var d = DumpParser.Parse(input.DumpPath);
+                if (d.Ok && d.ExceptionCode != 0)
+                    evidence += "\n0x" + d.ExceptionCode.ToString("X8") + "\n" + (d.Module ?? "");
+            }
+            catch { }
+        }
         // 温度基线：空闲 vs 游戏内
         if (input.IdleGpuTemp > 0 && input.GameGpuAvg > 0)
         {
