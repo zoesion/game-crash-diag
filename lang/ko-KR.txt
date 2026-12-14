@@ -471,3 +471,5 @@ Recent: current · {0} sessions (◀ ▶ or click a row)	최근: 현재 · {0}�
 Recent {0}/{1} · {2} · {3} · {4}	최근 {0}/{1} · {2} · {3} · {4}
 No earlier profile to compare at that point	그 시점에 비교할 이전 프로필이 없습니다
 Baseline (none)	기준(없음)
+Session not counted	이 세션은 통계에 포함되지 않습니다
+Missing: {0} - this session is excluded from the stats	누락: {0} — 이 세션은 통계에서 제외됩니다

@@ -544,3 +544,5 @@ Recent: current · {0} sessions (◀ ▶ or click a row)	Reciente: actual · {0}
 Recent {0}/{1} · {2} · {3} · {4}	Reciente {0}/{1} · {2} · {3} · {4}
 No earlier profile to compare at that point	No había un perfil anterior para comparar en ese punto
 Baseline (none)	Base (ninguna)
+Session not counted	Sesión no contada
+Missing: {0} - this session is excluded from the stats	Falta: {0}: esta sesión queda fuera de las estadísticas

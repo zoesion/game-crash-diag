@@ -2045,6 +2045,40 @@ public sealed class MainForm : Form
             }
             catch { }
 
+            // 数据完整性提示：缺画质哈希 / 驱动的局不计入统计
+            try
+            {
+                var missing = new List<string>();
+                if (string.IsNullOrEmpty(_settingsHashAtStart)) missing.Add("config-hash");
+                string drvNow = !string.IsNullOrEmpty(Nvml.DriverVersion) ? Nvml.DriverVersion : DriverVersion();
+                if (string.IsNullOrEmpty(drvNow)) missing.Add("driver");
+                if (missing.Count > 0)
+                {
+                    LogLine("session incomplete: missing " + string.Join(",", missing.ToArray()) + " -> excluded from stats");
+                    bool bf = (closed.Name ?? "").ToLowerInvariant().Contains("bf6") ||
+                              (closed.Name ?? "").ToLowerInvariant().Contains("battlefield");
+                    if (bf)
+                    {
+                        try
+                        {
+                            _tray.ShowBalloonTip(5000, I18n.L("本局不计入统计", "Session not counted"),
+                                I18n.L("缺少：" + string.Join(" / ", missing.ToArray()) + "；补全数据（旧版或解析失败）后再统计",
+                                       "Missing: " + string.Join(" / ", missing.ToArray()) + " - this session is excluded from the stats"),
+                                ToolTipIcon.Warning);
+                        }
+                        catch { }
+                    }
+                }
+            }
+            catch { }
+
+            // 实验页开着时，一局结束就自动刷新卡片/统计
+            try
+            {
+                if (_expPage != null && _expPage.Visible) RefreshExperimentPage();
+            }
+            catch { }
+
             try
             {
                 string nowHash = GameSettings.ProfileHash(closed.Name);

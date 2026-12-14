@@ -530,3 +530,5 @@ Recent: current · {0} sessions (◀ ▶ or click a row)	Son: güncel · {0} otu
 Recent {0}/{1} · {2} · {3} · {4}	Son {0}/{1} · {2} · {3} · {4}
 No earlier profile to compare at that point	O anda karşılaştırılacak önceki profil yoktu
 Baseline (none)	Temel (yok)
+Session not counted	Oturum sayılmadı
+Missing: {0} - this session is excluded from the stats	Eksik: {0} — bu oturum istatistiklere dahil edilmez

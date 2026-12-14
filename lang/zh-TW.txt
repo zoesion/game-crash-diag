@@ -471,3 +471,5 @@ Recent: current · {0} sessions (◀ ▶ or click a row)	最近紀錄：目前 �
 Recent {0}/{1} · {2} · {3} · {4}	最近紀錄 {0}/{1} · {2} · {3} · {4}
 No earlier profile to compare at that point	這局之前還沒有可對比的檔位
 Baseline (none)	基準（無）
+Session not counted	本局不計入統計
+Missing: {0} - this session is excluded from the stats	缺少：{0}；這局不會計入統計

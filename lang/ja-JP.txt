@@ -471,3 +471,5 @@ Recent: current · {0} sessions (◀ ▶ or click a row)	最近：現在 · 全 
 Recent {0}/{1} · {2} · {3} · {4}	最近 {0}/{1} · {2} · {3} · {4}
 No earlier profile to compare at that point	その時点で比較できる以前のプロファイルはありません
 Baseline (none)	ベース（なし）
+Session not counted	このセッションは統計に含まれません
+Missing: {0} - this session is excluded from the stats	不足: {0} — このセッションは統計から除外されます

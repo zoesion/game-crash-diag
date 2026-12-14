@@ -544,3 +544,5 @@ Recent: current · {0} sessions (◀ ▶ or click a row)	Недавние: те�
 Recent {0}/{1} · {2} · {3} · {4}	Недавние {0}/{1} · {2} · {3} · {4}
 No earlier profile to compare at that point	На тот момент не было предыдущего профиля для сравнения
 Baseline (none)	Базовая (нет)
+Session not counted	Сессия не учтена
+Missing: {0} - this session is excluded from the stats	Отсутствует: {0} — сессия не попадёт в статистику
