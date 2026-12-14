@@ -440,3 +440,20 @@ Prefer an official WHQL build; for frequent TDRs, clean-install with DDU and tes
   Last 24 h    : 	  최근 24시간  : 
   All in log   : 	  로그 전체    : 
   Last 24 h by type:	  최근 24시간 유형별:
+Live monitor	실시간 모니터링
+Experiments	실험
+Experiment	실험
+Experiment mark cancelled.	실험 표시가 취소되었습니다.
+Experiment marked: play a session with the current settings, then check Experiments.	실험이 표시되었습니다: 현재 설정으로 플레이한 뒤 '실험'에서 비교하세요.
+Experiment pending · keep {0} and play; it records automatically	실험 진행 중 · {0} 유지하고 플레이하면 자동 기록
+ThrottleStop idle (used on demand)	ThrottleStop 대기 중(필요 시 호출)
+GPU control: off (disabled by default)	GPU 제어: 꺼짐(기본값)
+GPU control: Afterburner profile (game {0} / idle {1})	GPU 제어: Afterburner 프로필(게임 {0} / 유휴 {1})
+helper not installed	도우미 미설치
+ (others capped too)	 (나머지도 제한)
+cap 	상한 
+applied	적용됨
+idle	대기
+GPU control: {0} · {1}{2} · for {3} · {4}	GPU 제어: {0} · {1}{2} · 대상 {3} · {4}
+CPU power: off	CPU 전력: 꺼짐
+W · for 	 W · 

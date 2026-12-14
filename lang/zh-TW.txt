@@ -440,3 +440,20 @@ Prefer an official WHQL build; for frequent TDRs, clean-install with DDU and tes
   Last 24 h    : 	  最近 24 小時 : 
   All in log   : 	  事件日誌全部 : 
   Last 24 h by type:	  最近 24 小時按類型:
+Live monitor	即時監控
+Experiments	調參實驗
+Experiment	實驗
+Experiment mark cancelled.	已取消本輪實驗標記。
+Experiment marked: play a session with the current settings, then check Experiments.	實驗已標記：保持目前設定進遊戲跑一局，結束後回「調參實驗」看對比。
+Experiment pending · keep {0} and play; it records automatically	實驗進行中 · 保持 {0} 進遊戲，結束後自動記錄
+ThrottleStop idle (used on demand)	ThrottleStop 未常駐（按需呼叫）
+GPU control: off (disabled by default)	顯示卡控制：未啟用（預設關閉）
+GPU control: Afterburner profile (game {0} / idle {1})	顯示卡控制：Afterburner 檔位（遊戲 {0} / 閒置 {1}）
+helper not installed	助手未安裝
+ (others capped too)	（其餘也鎖）
+cap 	上限 
+applied	已套用
+idle	待命
+GPU control: {0} · {1}{2} · for {3} · {4}	顯示卡控制：{0} · {1}{2} · 生效於 {3} · {4}
+CPU power: off	CPU 功耗限制：未啟用
+W · for 	W · 生效於 

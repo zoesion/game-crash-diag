@@ -513,3 +513,20 @@ Prefer an official WHQL build; for frequent TDRs, clean-install with DDU and tes
   Last 24 h    : 	  За 24 часа   : 
   All in log   : 	  Всего в логе : 
   Last 24 h by type:	  За 24 часа по типам:
+Live monitor	Мониторинг
+Experiments	Эксперименты
+Experiment	Эксперимент
+Experiment mark cancelled.	Отметка эксперимента отменена.
+Experiment marked: play a session with the current settings, then check Experiments.	Эксперимент отмечен: играйте с текущими настройками, затем откройте «Эксперименты» для сравнения.
+Experiment pending · keep {0} and play; it records automatically	Эксперимент идёт · играйте с {0}; запись автоматически
+ThrottleStop idle (used on demand)	ThrottleStop не запущен (вызывается по необходимости)
+GPU control: off (disabled by default)	Управление GPU: выключено (по умолчанию)
+GPU control: Afterburner profile (game {0} / idle {1})	Управление GPU: профиль Afterburner (игра {0} / простой {1})
+helper not installed	помощник не установлен
+ (others capped too)	 (остальные тоже ограничены)
+cap 	лимит 
+applied	применено
+idle	ожидание
+GPU control: {0} · {1}{2} · for {3} · {4}	Управление GPU: {0} · {1}{2} · для {3} · {4}
+CPU power: off	Питание CPU: выкл.
+W · for 	 Вт · для 

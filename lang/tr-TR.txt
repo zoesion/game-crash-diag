@@ -499,3 +499,20 @@ Prefer an official WHQL build; for frequent TDRs, clean-install with DDU and tes
   Last 24 h    : 	  Son 24 saat  : 
   All in log   : 	  Günlükte tümü : 
   Last 24 h by type:	  Son 24 saat türe göre:
+Live monitor	Canlı izleme
+Experiments	Deneyler
+Experiment	Deney
+Experiment mark cancelled.	Deney işareti iptal edildi.
+Experiment marked: play a session with the current settings, then check Experiments.	Deney işaretlendi: mevcut ayarlarla oynayıp ardından «Deneyler»e bakın.
+Experiment pending · keep {0} and play; it records automatically	Deney bekliyor · {0} ile oynayın; otomatik kaydedilir
+ThrottleStop idle (used on demand)	ThrottleStop boşta (gerektiğinde çağrılır)
+GPU control: off (disabled by default)	GPU kontrolü: kapalı (varsayılan)
+GPU control: Afterburner profile (game {0} / idle {1})	GPU kontrolü: Afterburner profili (oyun {0} / boşta {1})
+helper not installed	yardımcı yüklü değil
+ (others capped too)	 (diğerleri de sınırlı)
+cap 	sınır 
+applied	uygulandı
+idle	bekliyor
+GPU control: {0} · {1}{2} · for {3} · {4}	GPU kontrolü: {0} · {1}{2} · {3} için · {4}
+CPU power: off	CPU gücü: kapalı
+W · for 	 W · 

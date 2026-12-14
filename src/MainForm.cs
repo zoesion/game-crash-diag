@@ -965,7 +965,7 @@ public sealed class MainForm : Form
 
         OnTabSelected(0);
         _lblHint.Text = I18n.L("实验已标记：保持当前设置进游戏跑一局，结束后回「调参实验」看对比。",
-                               "Experiment marked: play a session with the current settings, then check 调参实验.");
+                               "Experiment marked: play a session with the current settings, then check Experiments.");
         _lblHint.ForeColor = CAccent;
     }
 

@@ -441,3 +441,20 @@ Prefer an official WHQL build; for frequent TDRs, clean-install with DDU and tes
   Last 24 h    : 	  Últimas 24 h : 
   All in log   : 	  Tudo no log  : 
   Last 24 h by type:	  Últimas 24 h por tipo:
+Live monitor	Monitor ao vivo
+Experiments	Experimentos
+Experiment	Experimento
+Experiment mark cancelled.	Marca de experimento cancelada.
+Experiment marked: play a session with the current settings, then check Experiments.	Experimento marcado: jogue com os ajustes atuais e depois veja «Experimentos».
+Experiment pending · keep {0} and play; it records automatically	Experimento pendente · jogue com {0}; registra automaticamente
+ThrottleStop idle (used on demand)	ThrottleStop inativo (usado sob demanda)
+GPU control: off (disabled by default)	Controle de GPU: desligado (padrão)
+GPU control: Afterburner profile (game {0} / idle {1})	Controle de GPU: perfil do Afterburner (jogo {0} / repouso {1})
+helper not installed	assistente não instalado
+ (others capped too)	 (os outros também limitados)
+cap 	limite 
+applied	aplicado
+idle	em espera
+GPU control: {0} · {1}{2} · for {3} · {4}	Controle de GPU: {0} · {1}{2} · para {3} · {4}
+CPU power: off	Potência da CPU: desligada
+W · for 	 W · para 
