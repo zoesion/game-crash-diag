@@ -546,3 +546,42 @@ No earlier profile to compare at that point	На тот момент не был
 Baseline (none)	Базовая (нет)
 Session not counted	Сессия не учтена
 Missing: {0} - this session is excluded from the stats	Отсутствует: {0} — сессия не попадёт в статистику
+No sessions recorded yet.	Записей сессий пока нет.
+=== Statistics & advice (complete records only) ===	=== Статистика и совет (только полные записи) ===
+  Credible: {0} sessions   excluded incomplete: {1}	  Учтено: {0} сессий   исключено неполных: {1}
+  Creditable when: driver + profile + graphics fingerprint + duration > 0	  Учитывается при: драйвер + профиль + графический отпечаток + длительность > 0
+  No record meets the rule yet. Old rows lack driver/profile/fingerprint; play one new session first.	  Пока нет подходящих записей. Старые строки без драйвера/профиля/отпечатка; сыграйте новую сессию.
+=== Groups and scores ===	=== Группы и оценка ===
+Note: start/crash rows in game-config-log.csv are the same session; sessions under 30 min are ignored for advice.	Примечание: строки start/crash в game-config-log.csv относятся к одной сессии; сессии <30 мин не учитываются в советах.
+high	высокая
+medium	средняя
+low	низкая
+clean	нормально
+=== Advice ===	=== Совет ===
+  No combination over 30 min yet - play one session first.	  Пока нет комбинаций длиннее 30 мин — сыграйте одну сессию.
+  Next: play one session >= 30 min with the current settings.	  Далее: сыграйте одну сессию >= 30 мин с текущими настройками.
+=== Next step ===	=== Следующий шаг ===
+  Keep the exact same settings and play one more >= 60 min session to push the evidence above '{0}'.	  Оставьте точно те же настройки и сыграйте ещё одну сессию >= 60 мин, чтобы поднять доказательность выше «{0}».
+  Change one variable at a time: set {0} to '{1}' and keep everything else, then play >= 60 min.	  Меняйте по одному параметру: установите {0} = «{1}», остальное не трогайте, затем сыграйте >= 60 мин.
+  No 0-crash combination yet. Next, change the driver for one comparison and keep everything else fixed.	  0-сбойной комбинации пока нет. Следующий шаг — поменять драйвер для одного сравнения, остальное оставить как есть.
+  No 0-crash combination yet. Next, try one different profile (step down) with everything else fixed.	  0-сбойной комбинации пока нет. Следующий шаг — попробовать другой профиль (ниже на ступень), остальное как есть.
+  No 0-crash combination yet. Next, try one different graphics configuration with everything else fixed.	  0-сбойной комбинации пока нет. Следующий шаг — попробовать другую конфигурацию графики, остальное как есть.
+  No 0-crash combination yet. Next, try another driver, then a lower profile; change only one variable per session.	  0-сбойной комбинации пока нет. Следующий шаг — другой драйвер, затем профиль ниже; меняйте один параметр за сессию.
+  No 0-crash combination over 30 min yet; statistically the best is: 	  Пока нет 0-сбойной комбинации >30 мин; статистически лучшая: 
+driver	драйвер
+profile	профиль
+graphics configuration	конфигурация графики
+Score {0:0}/100 · evidence {1} · crash rate {2:0.00}/h (95% CI {3:0.00}-{4:0.00}/h)	Оценка {0:0}/100 · доказательность {1} · сбоев {2:0.00}/ч (95% ДИ {3:0.00}–{4:0.00}/ч)
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - high, step down or check cooling first	Темп: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s — высоко, снизьте ступень или проверьте охлаждение
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	Темп: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s — в пределах нормы
+{0} / {1} / cfg {2} ({3} sessions / {4} min / {5} crashes / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s)	{0} / {1} / cfg {2} ({3} сессий / {4} мин / {5} сбоев / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s)
+=== Crashed vs clean sessions (same game) ===	=== Сбойные vs нормальные сессии (та же игра) ===
+  Need at least one crashed and one clean session to compare.	  Нужна минимум одна сбойная и одна нормальная сессия для сравнения.
+  Sample: {0} crashed / {1} clean (small sample, indicative only)	  Выборка: {0} сбойных / {1} нормальных (мало, ориентировочно)
+=== Score explanation ===	=== Пояснение оценки ===
+  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C*5 - CPU p99>=95*5; 0-100.	  чистые минуты*0.5 (макс 50) + сессии*5 (макс 15) − сбои*20 − ошибки*3 − GPU жарко*10 − CPU жарко*10 − CPU>=90C*5 − CPU p99>=95*5; 0–100.
+  Evidence: high >=75 / medium >=50 / low <50.	  Доказательность: высокая >=75 / средняя >=50 / низкая <50.
+=== References ===	=== Ориентиры ===
+  Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  Учитывается только с драйвером + профилем + графическим отпечатком + длительностью > 0; желательно >= 30 мин на сессию.
+  GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  Ошибок GPU ожидается 0; температуру сравнивайте по p95 (GPU <85°C, CPU <90°C), одиночные пики — только тревога; секунд >=90°C меньше — лучше.
+  Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  Частота <= лимита профиля; CPU PL чтение = заданное (±3 Вт).

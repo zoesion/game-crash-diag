@@ -474,3 +474,42 @@ No earlier profile to compare at that point	Não havia perfil anterior para comp
 Baseline (none)	Base (nenhuma)
 Session not counted	Sessão não contada
 Missing: {0} - this session is excluded from the stats	Faltando: {0} — esta sessão fica fora das estatísticas
+No sessions recorded yet.	Nenhuma sessão registrada ainda.
+=== Statistics & advice (complete records only) ===	=== Estatísticas e conselho (somente registros completos) ===
+  Credible: {0} sessions   excluded incomplete: {1}	  Confiáveis: {0} sessões   incompletas excluídas: {1}
+  Creditable when: driver + profile + graphics fingerprint + duration > 0	  Conta se: driver + perfil + impressão gráfica + duração > 0
+  No record meets the rule yet. Old rows lack driver/profile/fingerprint; play one new session first.	  Nenhum registro atende ainda. Linhas antigas sem driver/perfil/impressão; jogue uma sessão nova.
+=== Groups and scores ===	=== Grupos e pontuação ===
+Note: start/crash rows in game-config-log.csv are the same session; sessions under 30 min are ignored for advice.	Nota: linhas start/crash do game-config-log.csv são a mesma sessão; <30 min ignoradas no conselho.
+high	alta
+medium	média
+low	baixa
+clean	limpa
+=== Advice ===	=== Conselho ===
+  No combination over 30 min yet - play one session first.	  Ainda sem combinações acima de 30 min - jogue uma sessão.
+  Next: play one session >= 30 min with the current settings.	  Próximo: jogue uma sessão >= 30 min com os ajustes atuais.
+=== Next step ===	=== Próximo passo ===
+  Keep the exact same settings and play one more >= 60 min session to push the evidence above '{0}'.	  Mantenha exatamente os mesmos ajustes e jogue mais uma sessão >= 60 min para subir a evidência acima de '{0}'.
+  Change one variable at a time: set {0} to '{1}' and keep everything else, then play >= 60 min.	  Mude uma variável por vez: coloque {0} em '{1}', deixe o resto igual e jogue >= 60 min.
+  No 0-crash combination yet. Next, change the driver for one comparison and keep everything else fixed.	  Ainda sem combinação 0 falha. Próximo: trocar o driver para uma comparação, mantendo o resto.
+  No 0-crash combination yet. Next, try one different profile (step down) with everything else fixed.	  Ainda sem combinação 0 falha. Próximo: testar outro perfil (um nível abaixo), mantendo o resto.
+  No 0-crash combination yet. Next, try one different graphics configuration with everything else fixed.	  Ainda sem combinação 0 falha. Próximo: testar outra configuração gráfica, mantendo o resto.
+  No 0-crash combination yet. Next, try another driver, then a lower profile; change only one variable per session.	  Ainda sem combinação 0 falha. Próximo: outro driver e depois um perfil mais baixo; uma variável por sessão.
+  No 0-crash combination over 30 min yet; statistically the best is: 	  Ainda sem combinação 0 falha >30 min; a melhor estatisticamente é: 
+driver	driver
+profile	perfil
+graphics configuration	configuração gráfica
+Score {0:0}/100 · evidence {1} · crash rate {2:0.00}/h (95% CI {3:0.00}-{4:0.00}/h)	Pontuação {0:0}/100 · evidência {1} · falhas {2:0.00}/h (IC 95% {3:0.00}–{4:0.00}/h)
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - high, step down or check cooling first	Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s — alta, desça um nível ou verifique a refrigeração
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s — dentro da referência
+{0} / {1} / cfg {2} ({3} sessions / {4} min / {5} crashes / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s)	{0} / {1} / cfg {2} ({3} sessões / {4} min / {5} falhas / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s)
+=== Crashed vs clean sessions (same game) ===	=== Sessões com falha vs limpas (mesmo jogo) ===
+  Need at least one crashed and one clean session to compare.	  Precisa de pelo menos 1 sessão com falha e 1 limpa para comparar.
+  Sample: {0} crashed / {1} clean (small sample, indicative only)	  Amostra: {0} com falha / {1} limpas (amostra pequena, apenas indicativo)
+=== Score explanation ===	=== Explicação da pontuação ===
+  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C*5 - CPU p99>=95*5; 0-100.	  minutos limpos*0.5 (máx 50) + sessões*5 (máx 15) − falhas*20 − erros*3 − GPU quente*10 − CPU quente*10 − CPU>=90C*5 − CPU p99>=95*5; 0–100.
+  Evidence: high >=75 / medium >=50 / low <50.	  Evidência: alta >=75 / média >=50 / baixa <50.
+=== References ===	=== Referências ===
+  Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  Só conta com driver + perfil + impressão gráfica + duração > 0; >= 30 min por sessão recomendado.
+  GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  Erros de GPU esperados 0; compare temperaturas por p95 (GPU <85°C, CPU <90°C), picos isolados só alertam; menos segundos >=90°C é melhor.
+  Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  Clock <= limite do perfil; PL da CPU lido = aplicado (±3W).

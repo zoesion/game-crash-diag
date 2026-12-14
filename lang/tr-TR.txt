@@ -532,3 +532,42 @@ No earlier profile to compare at that point	O anda karşılaştırılacak öncek
 Baseline (none)	Temel (yok)
 Session not counted	Oturum sayılmadı
 Missing: {0} - this session is excluded from the stats	Eksik: {0} — bu oturum istatistiklere dahil edilmez
+No sessions recorded yet.	Henüz oturum kaydı yok.
+=== Statistics & advice (complete records only) ===	=== İstatistik ve öneri (yalnızca eksiksiz kayıtlar) ===
+  Credible: {0} sessions   excluded incomplete: {1}	  Geçerli: {0} oturum   eksik dışlandı: {1}
+  Creditable when: driver + profile + graphics fingerprint + duration > 0	  Sayılma koşulu: sürücü + profil + grafik parmak izi + süre > 0
+  No record meets the rule yet. Old rows lack driver/profile/fingerprint; play one new session first.	  Henüz kuralı karşılayan kayıt yok. Eski satırlarda sürücü/profil/parmak izi yok; yeni bir oturum oynayın.
+=== Groups and scores ===	=== Gruplar ve puan ===
+Note: start/crash rows in game-config-log.csv are the same session; sessions under 30 min are ignored for advice.	Not: game-config-log.csv start/crash satırları aynı oturumdur; <30 dk olanlar öneride sayılmaz.
+high	yüksek
+medium	orta
+low	düşük
+clean	temiz
+=== Advice ===	=== Öneri ===
+  No combination over 30 min yet - play one session first.	  30 dk üzeri kombinasyon yok - bir oturum oynayın.
+  Next: play one session >= 30 min with the current settings.	  Sonraki: mevcut ayarlarla >= 30 dk bir oturum oynayın.
+=== Next step ===	=== Sonraki adım ===
+  Keep the exact same settings and play one more >= 60 min session to push the evidence above '{0}'.	  Aynı ayarları koruyup >= 60 dk daha oynayın; kanıtı '{0}' üzerine çıkarın.
+  Change one variable at a time: set {0} to '{1}' and keep everything else, then play >= 60 min.	  Her seferinde tek değişken değiştirin: {0} = '{1}' yapın, gerisi aynı; >= 60 dk oynayın.
+  No 0-crash combination yet. Next, change the driver for one comparison and keep everything else fixed.	  0 çökme kombinasyonu yok. Sonraki: bir karşılaştırma için sürücüyü değiştirin, gerisi aynı kalsın.
+  No 0-crash combination yet. Next, try one different profile (step down) with everything else fixed.	  0 çökme kombinasyonu yok. Sonraki: bir kademe düşük başka bir profil deneyin, gerisi aynı.
+  No 0-crash combination yet. Next, try one different graphics configuration with everything else fixed.	  0 çökme kombinasyonu yok. Sonraki: başka bir grafik yapılandırması deneyin, gerisi aynı.
+  No 0-crash combination yet. Next, try another driver, then a lower profile; change only one variable per session.	  0 çökme kombinasyonu yok. Sonraki: başka sürücü, sonra daha düşük profil; oturum başına tek değişken.
+  No 0-crash combination over 30 min yet; statistically the best is: 	  30 dk üzeri 0 çökme kombinasyonu yok; istatistiksel en iyisi: 
+driver	sürücü
+profile	profil
+graphics configuration	grafik yapılandırması
+Score {0:0}/100 · evidence {1} · crash rate {2:0.00}/h (95% CI {3:0.00}-{4:0.00}/h)	Puan {0:0}/100 · kanıt {1} · çökme {2:0.00}/sa (95% GA {3:0.00}–{4:0.00}/sa)
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - high, step down or check cooling first	Sıcaklık: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s — yüksek, kademe düşürün veya soğutmayı kontrol edin
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	Sıcaklık: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s — referans içinde
+{0} / {1} / cfg {2} ({3} sessions / {4} min / {5} crashes / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s)	{0} / {1} / cfg {2} ({3} oturum / {4} dk / {5} çökme / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s)
+=== Crashed vs clean sessions (same game) ===	=== Çöken vs temiz oturumlar (aynı oyun) ===
+  Need at least one crashed and one clean session to compare.	  Karşılaştırmak için en az 1 çöken ve 1 temiz oturum gerekir.
+  Sample: {0} crashed / {1} clean (small sample, indicative only)	  Örneklem: {0} çöken / {1} temiz (küçük örneklem, yalnızca gösterge)
+=== Score explanation ===	=== Puan açıklaması ===
+  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C*5 - CPU p99>=95*5; 0-100.	  temiz dakika*0.5 (maks 50) + oturum*5 (maks 15) − çökme*20 − hata*3 − GPU sıcak*10 − CPU sıcak*10 − CPU>=90C*5 − CPU p99>=95*5; 0–100.
+  Evidence: high >=75 / medium >=50 / low <50.	  Kanıt: yüksek >=75 / orta >=50 / düşük <50.
+=== References ===	=== Referanslar ===
+  Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  Yalnızca sürücü + profil + grafik parmak izi + süre > 0 varsa sayılır; oturum başına >= 30 dk önerilir.
+  GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  GPU hatası beklenen 0; sıcaklığı p95 ile karşılaştırın (GPU <85°C, CPU <90°C), tek zirveler yalnızca uyarı; >=90°C saniyesi az olması iyi.
+  Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  Frekans <= profil sınırı; CPU PL okunan = uygulanan (±3W).

@@ -473,3 +473,42 @@ No earlier profile to compare at that point	その時点で比較できる以前
 Baseline (none)	ベース（なし）
 Session not counted	このセッションは統計に含まれません
 Missing: {0} - this session is excluded from the stats	不足: {0} — このセッションは統計から除外されます
+No sessions recorded yet.	セッション記録はまだありません。
+=== Statistics & advice (complete records only) ===	=== 統計と提案（データが揃った記録のみ）===
+  Credible: {0} sessions   excluded incomplete: {1}	  有効: {0} 局   除外（不完全）: {1} 局
+  Creditable when: driver + profile + graphics fingerprint + duration > 0	  条件: ドライバー + プロファイル + 画質フィンガープリント + 時間 > 0
+  No record meets the rule yet. Old rows lack driver/profile/fingerprint; play one new session first.	  条件を満たす記録がありません。古い行はドライバー/プロファイル/フィンガープリントが欠けています。新しい 1 局を遊んでください。
+=== Groups and scores ===	=== 組み合わせとスコア ===
+Note: start/crash rows in game-config-log.csv are the same session; sessions under 30 min are ignored for advice.	注: game-config-log.csv の start/crash 行は同じ 1 局です。30 分未満は提案に使いません。
+high	高
+medium	中
+low	低
+clean	正常
+=== Advice ===	=== 提案 ===
+  No combination over 30 min yet - play one session first.	  30 分以上の組み合わせがまだありません — 1 局遊んでください。
+  Next: play one session >= 30 min with the current settings.	  次: 現在の設定で 30 分以上 1 局遊んでください。
+=== Next step ===	=== 次の一手 ===
+  Keep the exact same settings and play one more >= 60 min session to push the evidence above '{0}'.	  まったく同じ設定のまま 60 分以上もう 1 局遊び、「{0}」より上の証拠にしましょう。
+  Change one variable at a time: set {0} to '{1}' and keep everything else, then play >= 60 min.	  1 回に 1 変数だけ変更: {0} を「{1}」にして他はそのまま、60 分以上遊びます。
+  No 0-crash combination yet. Next, change the driver for one comparison and keep everything else fixed.	  0 クラッシュの組み合わせはまだありません。次はドライバーを 1 回だけ変えて比較し、他は固定します。
+  No 0-crash combination yet. Next, try one different profile (step down) with everything else fixed.	  0 クラッシュの組み合わせはまだありません。次はプロファイルを 1 段下げて比較し、他は固定します。
+  No 0-crash combination yet. Next, try one different graphics configuration with everything else fixed.	  0 クラッシュの組み合わせはまだありません。次は別の画質設定で比較し、他は固定します。
+  No 0-crash combination yet. Next, try another driver, then a lower profile; change only one variable per session.	  0 クラッシュの組み合わせはまだありません。次は別ドライバー、その後に低いプロファイル。1 局 1 変数で。
+  No 0-crash combination over 30 min yet; statistically the best is: 	  30 分以上の 0 クラッシュ組み合わせはまだありません。統計的に最良は: 
+driver	ドライバー
+profile	プロファイル
+graphics configuration	画質設定
+Score {0:0}/100 · evidence {1} · crash rate {2:0.00}/h (95% CI {3:0.00}-{4:0.00}/h)	スコア {0:0}/100 · 証拠 {1} · クラッシュ {2:0.00}/h（95% CI {3:0.00}–{4:0.00}/h）
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - high, step down or check cooling first	温度: CPU p95 {0:0}°C、GPU p95 {1:0}°C、CPU>=90°C {2:0}s — 高め、段階を下げるか冷却を確認
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	温度: CPU p95 {0:0}°C、GPU p95 {1:0}°C、CPU>=90°C {2:0}s — 参考範囲内
+{0} / {1} / cfg {2} ({3} sessions / {4} min / {5} crashes / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s)	{0} / {1} / cfg {2}（{3} 局 / {4} 分 / {5} クラッシュ / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s）
+=== Crashed vs clean sessions (same game) ===	=== クラッシュ vs 正常（同じゲーム）===
+  Need at least one crashed and one clean session to compare.	  比較にはクラッシュ 1 局と正常 1 局以上が必要です。
+  Sample: {0} crashed / {1} clean (small sample, indicative only)	  サンプル: クラッシュ {0} 局 / 正常 {1} 局（少ないため参考値）
+=== Score explanation ===	=== スコアの説明 ===
+  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C*5 - CPU p99>=95*5; 0-100.	  正常分*0.5（最大50）+ 局数*5（最大15）− クラッシュ*20 − エラー*3 − GPU 高温*10 − CPU 高温*10 − CPU>=90C*5 − CPU p99>=95*5、0〜100。
+  Evidence: high >=75 / medium >=50 / low <50.	  証拠: 高 >=75 / 中 >=50 / 低 <50。
+=== References ===	=== 参考値 ===
+  Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  ドライバー + プロファイル + 画質フィンガープリント + 時間 > 0 の記録のみ。1 局 30 分以上を推奨。
+  GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  GPU エラーは 0 が目安。温度比較は p95（GPU <85°C、CPU <90°C）、単発ピークは警報のみ。CPU>=90°C の秒数は少ないほど良い。
+  Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  周波数 <= プロファイル上限。CPU PL は読戻し = 設定値（±3W）。

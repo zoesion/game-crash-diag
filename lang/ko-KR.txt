@@ -473,3 +473,42 @@ No earlier profile to compare at that point	그 시점에 비교할 이전 프�
 Baseline (none)	기준(없음)
 Session not counted	이 세션은 통계에 포함되지 않습니다
 Missing: {0} - this session is excluded from the stats	누락: {0} — 이 세션은 통계에서 제외됩니다
+No sessions recorded yet.	아직 세션 기록이 없습니다.
+=== Statistics & advice (complete records only) ===	=== 통계 및 조언(완전한 기록만) ===
+  Credible: {0} sessions   excluded incomplete: {1}	  유효: {0}회   제외(불완전): {1}회
+  Creditable when: driver + profile + graphics fingerprint + duration > 0	  인정 기준: 드라이버 + 프로필 + 그래픽 지문 + 시간 > 0
+  No record meets the rule yet. Old rows lack driver/profile/fingerprint; play one new session first.	  조건을 만족하는 기록이 없습니다. 오래된 행은 드라이버/프로필/지문이 없습니다. 새 세션을 한 판 해보세요.
+=== Groups and scores ===	=== 조합과 점수 ===
+Note: start/crash rows in game-config-log.csv are the same session; sessions under 30 min are ignored for advice.	참고: game-config-log.csv의 start/crash 행은 같은 세션입니다. 30분 미만은 조언에서 제외.
+high	높음
+medium	중간
+low	낮음
+clean	정상
+=== Advice ===	=== 조언 ===
+  No combination over 30 min yet - play one session first.	  30분 이상 조합이 아직 없습니다 - 한 판 해보세요.
+  Next: play one session >= 30 min with the current settings.	  다음: 현재 설정으로 30분 이상 한 판.
+=== Next step ===	=== 다음 단계 ===
+  Keep the exact same settings and play one more >= 60 min session to push the evidence above '{0}'.	  완전히 같은 설정으로 60분 이상 한 판 더 해서 근거를 '{0}' 위로 올리세요.
+  Change one variable at a time: set {0} to '{1}' and keep everything else, then play >= 60 min.	  한 번에 한 변수만: {0}을 '{1}'로 바꾸고 나머지는 그대로, 60분 이상 플레이.
+  No 0-crash combination yet. Next, change the driver for one comparison and keep everything else fixed.	  0 충돌 조합이 없습니다. 다음: 비교를 위해 드라이버만 한 번 바꾸고 나머지는 고정.
+  No 0-crash combination yet. Next, try one different profile (step down) with everything else fixed.	  0 충돌 조합이 없습니다. 다음: 한 단계 낮은 프로필로 비교, 나머지는 고정.
+  No 0-crash combination yet. Next, try one different graphics configuration with everything else fixed.	  0 충돌 조합이 없습니다. 다음: 다른 그래픽 설정으로 비교, 나머지는 고정.
+  No 0-crash combination yet. Next, try another driver, then a lower profile; change only one variable per session.	  0 충돌 조합이 없습니다. 다음: 다른 드라이버, 그다음 낮은 프로필. 세션당 한 변수.
+  No 0-crash combination over 30 min yet; statistically the best is: 	  30분 이상 0 충돌 조합이 없습니다. 통계적으로 최선: 
+driver	드라이버
+profile	프로필
+graphics configuration	그래픽 설정
+Score {0:0}/100 · evidence {1} · crash rate {2:0.00}/h (95% CI {3:0.00}-{4:0.00}/h)	점수 {0:0}/100 · 근거 {1} · 충돌 {2:0.00}/h (95% CI {3:0.00}–{4:0.00}/h)
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - high, step down or check cooling first	온도: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s — 높음, 단계를 낮추거나 냉각 확인
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	온도: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s — 기준 범위 내
+{0} / {1} / cfg {2} ({3} sessions / {4} min / {5} crashes / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s)	{0} / {1} / cfg {2} ({3}회 / {4}분 / {5}충돌 / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s)
+=== Crashed vs clean sessions (same game) ===	=== 충돌 vs 정상 세션(같은 게임) ===
+  Need at least one crashed and one clean session to compare.	  비교하려면 충돌 1판과 정상 1판 이상이 필요합니다.
+  Sample: {0} crashed / {1} clean (small sample, indicative only)	  표본: 충돌 {0}판 / 정상 {1}판 (표본이 적어 참고용)
+=== Score explanation ===	=== 점수 설명 ===
+  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C*5 - CPU p99>=95*5; 0-100.	  정상 분*0.5(최대 50) + 세션*5(최대 15) − 충돌*20 − 오류*3 − GPU 고온*10 − CPU 고온*10 − CPU>=90C*5 − CPU p99>=95*5; 0~100.
+  Evidence: high >=75 / medium >=50 / low <50.	  근거: 높음 >=75 / 중간 >=50 / 낮음 <50.
+=== References ===	=== 참고 기준 ===
+  Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  드라이버 + 프로필 + 그래픽 지문 + 시간 > 0 일 때만 집계. 세션당 30분 이상 권장.
+  GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  GPU 오류는 0 기대. 온도는 p95로 비교(GPU <85°C, CPU <90°C), 단발 피크는 경보용. CPU>=90°C 초가 적을수록 좋음.
+  Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  주파수 <= 프로필 상한. CPU PL 읽은 값 = 적용 값(±3W).

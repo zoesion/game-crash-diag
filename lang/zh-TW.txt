@@ -473,3 +473,42 @@ No earlier profile to compare at that point	這局之前還沒有可對比的檔
 Baseline (none)	基準（無）
 Session not counted	本局不計入統計
 Missing: {0} - this session is excluded from the stats	缺少：{0}；這局不會計入統計
+No sessions recorded yet.	還沒有對局記錄。
+=== Statistics & advice (complete records only) ===	=== 統計與建議（只採用完整記錄）===
+  Credible: {0} sessions   excluded incomplete: {1}	  可信: {0} 局   已排除不完整: {1} 局
+  Creditable when: driver + profile + graphics fingerprint + duration > 0	  可信標準: 驅動 + 檔位 + 畫質指紋 + 時長 > 0
+  No record meets the rule yet. Old rows lack driver/profile/fingerprint; play one new session first.	  還沒有符合條件的記錄。舊記錄缺少驅動/檔位/畫質指紋，先跑一局新記錄。
+=== Groups and scores ===	=== 組合與評分 ===
+Note: start/crash rows in game-config-log.csv are the same session; sessions under 30 min are ignored for advice.	註: game-config-log.csv 的 start/crash 兩行屬於同一局；30 分鐘以下不計入建議。
+high	高
+medium	中
+low	低
+clean	正常
+=== Advice ===	=== 建議 ===
+  No combination over 30 min yet - play one session first.	  還沒有 30 分鐘以上的組合，先跑一局再統計。
+  Next: play one session >= 30 min with the current settings.	  下一步: 保持目前設定跑一局 ≥30 分鐘。
+=== Next step ===	=== 下一步 ===
+  Keep the exact same settings and play one more >= 60 min session to push the evidence above '{0}'.	  保持完全相同的設定，再跑一局 ≥60 分鐘，把證據從「{0}」再往上推。
+  Change one variable at a time: set {0} to '{1}' and keep everything else, then play >= 60 min.	  一次只改一個變數: 把 {0} 改成「{1}」，其餘保持不變，跑一局 ≥60 分鐘。
+  No 0-crash combination yet. Next, change the driver for one comparison and keep everything else fixed.	  目前沒有 0 崩潰組合。下一步優先換驅動做一次對照，其餘參數保持不變。
+  No 0-crash combination yet. Next, try one different profile (step down) with everything else fixed.	  目前沒有 0 崩潰組合。下一步換一個檔位做一次對照（先降一檔），其餘保持不變。
+  No 0-crash combination yet. Next, try one different graphics configuration with everything else fixed.	  目前沒有 0 崩潰組合。下一步換一個畫質設定做對照，其餘保持不變。
+  No 0-crash combination yet. Next, try another driver, then a lower profile; change only one variable per session.	  目前沒有 0 崩潰組合。下一步先換驅動，再考慮降一檔；每局只改一個變數。
+  No 0-crash combination over 30 min yet; statistically the best is: 	  目前沒有 0 崩潰的 30 分鐘以上組合；統計上相對最好的是: 
+driver	驅動
+profile	檔位
+graphics configuration	畫質設定
+Score {0:0}/100 · evidence {1} · crash rate {2:0.00}/h (95% CI {3:0.00}-{4:0.00}/h)	評分 {0:0}/100 · 證據 {1} · 崩潰率 {2:0.00}/小時（95% CI {3:0.00}–{4:0.00}/h）
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - high, step down or check cooling first	溫度: CPU p95 {0:0}°C、GPU p95 {1:0}°C、CPU>=90°C {2:0}s — 偏高，先降一檔或查散熱
+Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	溫度: CPU p95 {0:0}°C、GPU p95 {1:0}°C、CPU>=90°C {2:0}s — 在參考範圍內
+{0} / {1} / cfg {2} ({3} sessions / {4} min / {5} crashes / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s)	{0} / {1} / cfg {2}（{3} 局 / {4} 分鐘 / {5} 崩潰 / CPU p95 {6}°C / GPU p95 {7}°C / CPU>=90°C {8}s）
+=== Crashed vs clean sessions (same game) ===	=== 崩潰局 vs 正常局（同遊戲）===
+  Need at least one crashed and one clean session to compare.	  需要至少 1 局崩潰和 1 局正常才能對比。
+  Sample: {0} crashed / {1} clean (small sample, indicative only)	  樣本: 崩潰 {0} 局 / 正常 {1} 局（樣本少，僅供參考）
+=== Score explanation ===	=== 評分說明 ===
+  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C*5 - CPU p99>=95*5; 0-100.	  乾淨分鐘*0.5（上限 50）+ 局數*5（上限 15）− 崩潰*20 − 報錯*3 − GPU 高溫*10 − CPU 高溫*10 − CPU>=90C*5 − CPU p99>=95*5；0~100。
+  Evidence: high >=75 / medium >=50 / low <50.	  證據: 高 >=75 / 中 >=50 / 低 <50。
+=== References ===	=== 參數參考 ===
+  Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  驅動 + 檔位 + 畫質指紋 + 時長 > 0 才計入；建議單局 ≥30 分鐘。
+  GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  GPU 報錯期望 0 條；溫度比較用 p95（GPU <85°C、CPU <90°C），單次峰值只做警報；CPU>=90°C 秒數越少越好。
+  Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  頻率 <= 檔位上限；CPU PL 讀回 = 下發（±3W）。
