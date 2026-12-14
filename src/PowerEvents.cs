@@ -102,6 +102,47 @@ public sealed class PowerEvents
 
 
     /// <summary>Human readable GPU fault report for the menu: counts by event id plus recent messages.</summary>
+    private static int CountGpuFaults(DateTime since)
+    {
+        try
+        {
+            var q = new EventLogQuery("System", PathType.LogName,
+                "*[System[Provider[@Name='nvlddmkm'] and TimeCreated[@SystemTime>='" +
+                since.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ") + "']]]");
+            int n = 0, guard = 0;
+            using (var reader = new EventLogReader(q))
+            {
+                EventRecord rec;
+                while ((rec = reader.ReadEvent()) != null && guard++ < 20000)
+                {
+                    using (rec) n++;
+                }
+            }
+            return n;
+        }
+        catch { return -1; }
+    }
+
+    private static int CountAllGpuFaults()
+    {
+        try
+        {
+            var q = new EventLogQuery("System", PathType.LogName,
+                "*[System[Provider[@Name='nvlddmkm']]]");
+            int n = 0, guard = 0;
+            using (var reader = new EventLogReader(q))
+            {
+                EventRecord rec;
+                while ((rec = reader.ReadEvent()) != null && guard++ < 20000)
+                {
+                    using (rec) n++;
+                }
+            }
+            return n;
+        }
+        catch { return -1; }
+    }
+
     public static string GpuFaultReport(int hours)
     {
         var sb = new StringBuilder();
@@ -143,7 +184,15 @@ public sealed class PowerEvents
             foreach (var kv in byId) total += kv.Value;
             sb.AppendLine(I18n.L("=== 显卡驱动报错（最近 " + hours + " 小时）===", "=== GPU driver errors (last " + hours + " h) ==="));
             sb.AppendLine();
-            sb.AppendLine(I18n.L("  总计: ", "  Total: ") + total + I18n.L(" 条", " events"));
+            DateTime boot = DateTime.Now.AddMilliseconds(-(uint)Environment.TickCount);
+            int bootCount = CountGpuFaults(boot);
+            int allCount = CountAllGpuFaults();
+            sb.AppendLine(I18n.L("  统计时间     : ", "  Generated    : ") + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            sb.AppendLine(I18n.L("  本次开机以来 : ", "  Since boot   : ") + bootCount + I18n.L(" 条", " events"));
+            sb.AppendLine(I18n.L("  最近 24 小时 : ", "  Last 24 h    : ") + total + I18n.L(" 条", " events"));
+            sb.AppendLine(I18n.L("  事件日志全部 : ", "  All in log   : ") + allCount + I18n.L(" 条", " events"));
+            sb.AppendLine();
+            sb.AppendLine(I18n.L("  最近 24 小时按类型:", "  Last 24 h by type:"));
             sb.AppendLine();
             sb.AppendLine(I18n.L("  按类型:", "  By type:"));
             int tdr = 0, sm = 0, other = 0;

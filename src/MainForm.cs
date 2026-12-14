@@ -1704,6 +1704,16 @@ public sealed class MainForm : Form
                     GameSettings.Snapshot(hit.Name), _settingsHashAtStart, "");
             }
             catch { _settingsHashAtStart = ""; }
+            try
+            {
+                if (!HasNearMarker(DateTime.Now, "start"))
+                {
+                    _markers.Add(new Marker { Time = DateTime.Now, Kind = "start", Note = hit.Name });
+                    _store.SaveMarkers(_markers);
+                    LogLine("marker added: game start " + hit.Name);
+                }
+            }
+            catch { }
             SetSampleInterval(500);
             try
             {
@@ -1836,6 +1846,12 @@ public sealed class MainForm : Form
                 : "";
 
             _markers.Add(new Marker { Time = exitTime, Kind = verdict.IsCrash ? "crash" : "gap" });
+            try
+            {
+                _markers.Add(new Marker { Time = exitTime, Kind = "end", Note = string.IsNullOrEmpty(closed.Name) ? "" : closed.Name });
+                LogLine("marker added: game end " + closed.Name);
+            }
+            catch { }
             _store.SaveMarkers(_markers);
 
             _store.StartLog("system", 500);
@@ -2555,6 +2571,8 @@ public sealed class MainForm : Form
 
     private string MarkerText(Marker m)
     {
+        if (m.Kind == "start") return "→ " + (string.IsNullOrEmpty(m.Note) ? I18n.L("游戏", "game") : m.Note);
+        if (m.Kind == "end") return "← " + (string.IsNullOrEmpty(m.Note) ? I18n.L("游戏", "game") : m.Note);
         if (m.Kind == "crash") return I18n.L("崩溃", "crash");
         if (m.Kind == "down") return I18n.L("宕机", "power loss");
         if (m.Kind == "config") return string.IsNullOrEmpty(m.Note) ? I18n.L("改设置", "settings") : m.Note;
@@ -2611,7 +2629,9 @@ public sealed class MainForm : Form
                     if (idx < 0) continue;
                     float frac = (idx - from) / (float)(count - 1);
                     float x = 6f + frac * (bmp.Width - 12);
-                    Color col = m.Kind == "crash" ? Color.FromArgb(220, 235, 90, 90)
+                    Color col = m.Kind == "start" ? Color.FromArgb(210, 110, 205, 140)
+                              : m.Kind == "end" ? Color.FromArgb(210, 120, 170, 240)
+                              : m.Kind == "crash" ? Color.FromArgb(220, 235, 90, 90)
                               : m.Kind == "down" ? Color.FromArgb(220, 232, 150, 70)
                               : m.Kind == "config" ? Color.FromArgb(230, 86, 214, 178)
                               : Color.FromArgb(120, 150, 150, 172);

@@ -91,6 +91,7 @@ public static class Diagnosis
         {
             var m = d.Markers[i];
             if (m.Time < cut) continue;
+            if (m.Kind == "start" || m.Kind == "end" || m.Kind == "config") continue;
             sb.AppendLine(string.Format("   · {0}  {1}", m.Time.ToString("MM-dd HH:mm"),
                 m.Kind == "crash" ? I18n.L("游戏崩溃", "Game crash") : (m.Kind == "down" ? I18n.L("死机 / 断电", "Hang / power loss") : I18n.L("监控中断", "Monitoring interrupted"))));
             shown++;
