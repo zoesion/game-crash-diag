@@ -460,3 +460,8 @@ CPU power: off	Potência da CPU: desligada
 W · for 	 W · para 
 Language / 语言	Idioma / Language
 Settings	Configurações
+Recent: current · {0} saved (◀ ▶ to browse)	Recente: atual · {0} salvos (◀ ▶ navegar)
+Recent {0}/{1} · {2} · {3}	Recente {0}/{1} · {2} · {3}
+{0} · record {1} · driver {2} · profile {3}	{0} · registro {1} · driver {2} · perfil {3}
+No baseline data at that time	Não havia dados de referência naquele momento
+No experiment data at that time	Não havia dados do experimento naquele momento

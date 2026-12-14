@@ -459,3 +459,8 @@ CPU power: off	CPU 功耗限制：未啟用
 W · for 	W · 生效於 
 Language / 语言	語言 / Language
 Settings	設定
+Recent: current · {0} saved (◀ ▶ to browse)	最近結論：目前 · 共 {0} 筆歷史（◀ ▶ 查看）
+Recent {0}/{1} · {2} · {3}	最近結論 {0}/{1} · {2} · {3}
+{0} · record {1} · driver {2} · profile {3}	{0} · 記錄 {1} · 驅動 {2} · 實驗檔 {3}
+No baseline data at that time	這筆記錄當時還沒有基準資料
+No experiment data at that time	這筆記錄當時還沒有實驗資料

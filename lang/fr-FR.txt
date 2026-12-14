@@ -518,3 +518,8 @@ CPU power: off	Puissance CPU : désactivée
 W · for 	 W · pour 
 Language / 语言	Langue / Language
 Settings	Paramètres
+Recent: current · {0} saved (◀ ▶ to browse)	Récent : actuel · {0} enregistrés (◀ ▶ naviguer)
+Recent {0}/{1} · {2} · {3}	Récent {0}/{1} · {2} · {3}
+{0} · record {1} · driver {2} · profile {3}	{0} · entrée {1} · pilote {2} · profil {3}
+No baseline data at that time	Aucune donnée de référence à ce moment
+No experiment data at that time	Aucune donnée d'expérience à ce moment

@@ -693,7 +693,15 @@ public sealed class MainForm : Form
     private Label _cmpGame, _cmpBaseTitle, _cmpBaseBody, _cmpExpTitle, _cmpExpBody, _cmpVerdict, _cmpConf;
     private Button _btnKeep, _btnRollback, _btnRetest;
     private Label _cmpHistory;
+    private Button _btnHistPrev, _btnHistNext;
+    private int _cmpRecordIndex = -1;
     private readonly List<SessionBook.Row> _expRows = new List<SessionBook.Row>();
+
+    private sealed class CmpRecord
+    {
+        public DateTime Time;
+        public string Game = "", Base = "", Exp = "", Action = "", Verdict = "", Confidence = "";
+    }
     private int _expScroll;
     private bool _expDrag;
     private int _expDragOffset;
@@ -752,10 +760,32 @@ public sealed class MainForm : Form
         _btnRollback = MakeSmallButton(I18n.L("回滚一档", "Step back"), S(150), S(304), (s, e) => OnRollbackProfile());
         _btnRetest = MakeSmallButton(I18n.L("再测一局", "Test again"), S(284), S(304), (s, e) => OnRetest());
 
+        _btnHistPrev = new Button();
+        _btnHistPrev.Text = "◀";
+        _btnHistPrev.Bounds = new Rectangle(S(16), S(337), S(24), S(22));
+        _btnHistPrev.FlatStyle = FlatStyle.Flat;
+        _btnHistPrev.FlatAppearance.BorderColor = Color.FromArgb(60, 60, 74);
+        _btnHistPrev.BackColor = Color.FromArgb(32, 32, 42);
+        _btnHistPrev.ForeColor = Color.FromArgb(200, 200, 214);
+        _btnHistPrev.Font = new Font("Segoe UI Symbol", 8f);
+        _btnHistPrev.Click += (s, e) => CycleConclusion(-1);
+        _expPage.Controls.Add(_btnHistPrev);
+
+        _btnHistNext = new Button();
+        _btnHistNext.Text = "▶";
+        _btnHistNext.Bounds = new Rectangle(S(42), S(337), S(24), S(22));
+        _btnHistNext.FlatStyle = FlatStyle.Flat;
+        _btnHistNext.FlatAppearance.BorderColor = Color.FromArgb(60, 60, 74);
+        _btnHistNext.BackColor = Color.FromArgb(32, 32, 42);
+        _btnHistNext.ForeColor = Color.FromArgb(200, 200, 214);
+        _btnHistNext.Font = new Font("Segoe UI Symbol", 8f);
+        _btnHistNext.Click += (s, e) => CycleConclusion(1);
+        _expPage.Controls.Add(_btnHistNext);
+
         _cmpHistory = new Label();
         _cmpHistory.AutoSize = false;
-        _cmpHistory.Location = new Point(S(16), S(340));
-        _cmpHistory.Size = new Size(S(728), S(20));
+        _cmpHistory.Location = new Point(S(72), S(340));
+        _cmpHistory.Size = new Size(S(672), S(20));
         _cmpHistory.Font = new Font("Microsoft YaHei UI", 8.5f);
         _cmpHistory.ForeColor = Color.FromArgb(130, 130, 145);
         _expPage.Controls.Add(_cmpHistory);
@@ -914,6 +944,120 @@ public sealed class MainForm : Form
             File.AppendAllText(path, line + Environment.NewLine, new UTF8Encoding(false));
         }
         catch { }
+    }
+
+    private List<CmpRecord> LoadCmpRecords()
+    {
+        var list = new List<CmpRecord>();
+        try
+        {
+            string path = Path.Combine(_root, "data", "experiments.csv");
+            if (!File.Exists(path)) return list;
+            foreach (string raw in File.ReadAllLines(path, Encoding.UTF8))
+            {
+                string s = raw.Trim();
+                if (s.Length == 0 || s.StartsWith("#")) continue;
+                string[] p = s.Split('|');
+                if (p.Length < 7) continue;
+                DateTime at;
+                if (!DateTime.TryParse(p[0], out at)) continue;
+                var rec = new CmpRecord();
+                rec.Time = at; rec.Game = p[1]; rec.Base = p[2]; rec.Exp = p[3];
+                rec.Action = p[4]; rec.Verdict = p[5]; rec.Confidence = p[6];
+                list.Add(rec);
+            }
+        }
+        catch { }
+        return list;
+    }
+
+    private void CycleConclusion(int delta)
+    {
+        try
+        {
+            var recs = LoadCmpRecords();
+            if (recs.Count == 0) return;
+            // -1 = 当前（最新对局）；0 = 最新一条结论；1.. = 更早的结论
+            int count = recs.Count + 1;
+            int pos = _cmpRecordIndex + 1;
+            // ◀ = 更早（current → 最新一条 → 更早…）；▶ = 更新（回到 current）
+            pos = ((pos - delta) % count + count) % count;
+            _cmpRecordIndex = pos - 1;
+            RefreshExperimentPage();
+        }
+        catch { }
+    }
+
+    private void ShowSelectedConclusion(List<SessionBook.Row> rows)
+    {
+        var recs = LoadCmpRecords();
+        if (recs.Count == 0)
+        {
+            _cmpHistory.Text = "";
+            _btnHistPrev.Enabled = _btnHistNext.Enabled = false;
+            return;
+        }
+        if (_cmpRecordIndex >= recs.Count) _cmpRecordIndex = -1;
+        _btnHistPrev.Enabled = _btnHistNext.Enabled = true;
+        if (_cmpRecordIndex < 0)
+        {
+            // 默认：当前（最新对局）的实时对比，操作按钮可用
+            _cmpHistory.Text = string.Format(I18n.L("最近结论：当前 · 共 {0} 条历史（◀ ▶ 查看）",
+                                                    "Recent: current · {0} saved (◀ ▶ to browse)"), recs.Count);
+            _btnKeep.Enabled = true;
+            _btnRollback.Enabled = Mitigation.Current > 0;
+            _btnRetest.Enabled = true;
+            return;
+        }
+        CmpRecord rec = recs[_cmpRecordIndex];
+        _cmpHistory.Text = string.Format(I18n.L("最近结论 {0}/{1} · {2} · {3}", "Recent {0}/{1} · {2} · {3}"),
+            _cmpRecordIndex + 1, recs.Count, rec.Time.ToString("MM-dd HH:mm"),
+            rec.Action == "keep" ? I18n.L("保留", "kept") : I18n.L("回滚", "stepped back"));
+
+        // 还原这条记录当时的对局（只看该时间点之前、同一游戏、同一驱动）
+        string driver = "";
+        foreach (var r in rows)
+        {
+            if (!string.Equals(r.Game, rec.Game, StringComparison.OrdinalIgnoreCase)) continue;
+            if (r.When > rec.Time) continue;
+            if (!string.IsNullOrEmpty(r.Driver)) driver = r.Driver;
+        }
+        var rowsAt = new List<SessionBook.Row>();
+        foreach (var r in rows)
+        {
+            if (!string.Equals(r.Game, rec.Game, StringComparison.OrdinalIgnoreCase)) continue;
+            if (r.When > rec.Time) continue;
+            if (r.Minutes < 3) continue;
+            if (!string.IsNullOrEmpty(driver) && !string.IsNullOrEmpty(r.Driver) &&
+                !string.Equals(r.Driver, driver, StringComparison.OrdinalIgnoreCase)) continue;
+            rowsAt.Add(r);
+        }
+        var baseRows = new List<SessionBook.Row>();
+        var expRows = new List<SessionBook.Row>();
+        foreach (var r in rowsAt)
+        {
+            string k = ProfileOf(r);
+            if (k == rec.Base) baseRows.Add(r);
+            if (k == rec.Exp) expRows.Add(r);
+        }
+
+        _cmpGame.Text = string.Format(I18n.L("{0} · 记录 {1} · 驱动 {2} · 实验档 {3}", "{0} · record {1} · driver {2} · profile {3}"),
+                                      rec.Game, rec.Time.ToString("MM-dd HH:mm"),
+                                      string.IsNullOrEmpty(driver) ? "-" : driver, rec.Exp);
+        _cmpBaseTitle.Text = I18n.L("基线 ", "Baseline ") + rec.Base;
+        _cmpExpTitle.Text = I18n.L("实验 ", "Experiment ") + rec.Exp;
+        _cmpBaseBody.Text = baseRows.Count == 0 ? I18n.L("这条记录时还没有基线数据", "No baseline data at that time") : Summary(baseRows);
+        _cmpExpBody.Text = expRows.Count == 0 ? I18n.L("这条记录时还没有实验数据", "No experiment data at that time") : Summary(expRows);
+        _cmpVerdict.Text = rec.Verdict;
+        _cmpConf.Text = rec.Confidence;
+        _cmpBaseKey = rec.Base; _cmpExpKey = rec.Exp;
+        _cmpVerdictText = rec.Verdict; _cmpConfText = rec.Confidence;
+
+        // 查看历史记录时不允许直接改档；切回最新一条后恢复
+        bool latest = _cmpRecordIndex == 0;
+        _btnKeep.Enabled = latest;
+        _btnRollback.Enabled = latest && Mitigation.Current > 0;
+        _btnRetest.Enabled = latest;
     }
 
     private string RecentConclusions()
@@ -1079,6 +1223,9 @@ public sealed class MainForm : Form
 
             _btnKeep.Enabled = true;
             _btnRollback.Enabled = Mitigation.Current > 0;
+
+            // 调参实验：卡片默认显示最新一条"最近结论"；可用 ◀ ▶ 切到更早的记录
+            try { ShowSelectedConclusion(rows); } catch { }
 
             // 全部对局：单块自绘，滚轮翻页（每页 8 行）
             _expRows.Clear();

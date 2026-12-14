@@ -532,3 +532,8 @@ CPU power: off	Potencia CPU: apagado
 W · for 	 W · para 
 Language / 语言	Idioma / Language
 Settings	Configuración
+Recent: current · {0} saved (◀ ▶ to browse)	Reciente: actual · {0} guardados (◀ ▶ navegar)
+Recent {0}/{1} · {2} · {3}	Reciente {0}/{1} · {2} · {3}
+{0} · record {1} · driver {2} · profile {3}	{0} · registro {1} · controlador {2} · perfil {3}
+No baseline data at that time	No había datos de referencia en ese momento
+No experiment data at that time	No había datos del experimento en ese momento

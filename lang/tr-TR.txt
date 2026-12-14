@@ -518,3 +518,8 @@ CPU power: off	CPU gücü: kapalı
 W · for 	 W · 
 Language / 语言	Dil / Language
 Settings	Ayarlar
+Recent: current · {0} saved (◀ ▶ to browse)	Son: güncel · {0} kayıt (◀ ▶ gezin)
+Recent {0}/{1} · {2} · {3}	Son {0}/{1} · {2} · {3}
+{0} · record {1} · driver {2} · profile {3}	{0} · kayıt {1} · sürücü {2} · profil {3}
+No baseline data at that time	O anda temel veri yoktu
+No experiment data at that time	O anda deney verisi yoktu

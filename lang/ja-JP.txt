@@ -459,3 +459,8 @@ CPU power: off	CPU 電力：無効
 W · for 	 W · 
 Language / 语言	言語 / Language
 Settings	設定
+Recent: current · {0} saved (◀ ▶ to browse)	最近：現在 · 履歴 {0} 件（◀ ▶ で表示）
+Recent {0}/{1} · {2} · {3}	最近 {0}/{1} · {2} · {3}
+{0} · record {1} · driver {2} · profile {3}	{0} · 記録 {1} · ドライバー {2} · プロファイル {3}
+No baseline data at that time	その時点のベースラインデータはありません
+No experiment data at that time	その時点の実験データはありません
