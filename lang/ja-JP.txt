@@ -464,3 +464,6 @@ Recent {0}/{1} · {2} · {3}	最近 {0}/{1} · {2} · {3}
 {0} · record {1} · driver {2} · profile {3}	{0} · 記録 {1} · ドライバー {2} · プロファイル {3}
 No baseline data at that time	その時点のベースラインデータはありません
 No experiment data at that time	その時点の実験データはありません
+Session statistics & advice (all sessions)...	セッション統計と提案（全件）…
+Stats & advice	統計と提案
+Session statistics & advice	セッション統計と提案

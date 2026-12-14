@@ -523,3 +523,6 @@ Recent {0}/{1} · {2} · {3}	Aktuell {0}/{1} · {2} · {3}
 {0} · record {1} · driver {2} · profile {3}	{0} · Eintrag {1} · Treiber {2} · Profil {3}
 No baseline data at that time	Damals keine Baseline-Daten
 No experiment data at that time	Damals keine Experimentdaten
+Session statistics & advice (all sessions)...	Sitzungsstatistik & Rat (alle)…
+Stats & advice	Statistik & Rat
+Session statistics & advice	Sitzungsstatistik & Rat

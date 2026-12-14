@@ -428,6 +428,17 @@ public sealed class MainForm : Form
         dDiag.Click += (s, e) => ShowDiagnosis();
         var dDump = mData.DropDown.Items.Add(I18n.L("解析崩溃转储（.mdmp）…", "Parse crash dump (.mdmp)..."));
         dDump.Click += (s, e) => ParseDumpInteractive();
+        var dStats = mData.DropDown.Items.Add(I18n.L("对局统计与建议（全部记录）…", "Session statistics & advice (all sessions)..."));
+        dStats.Click += (s, e) =>
+        {
+            try
+            {
+                using (var dlg = new TextDialog(I18n.L("对局统计与建议", "Session statistics & advice"),
+                                                SessionAnalysis.Report(_root), false, null))
+                    dlg.ShowDialog(this);
+            }
+            catch { }
+        };
         var dGpu = mData.DropDown.Items.Add(I18n.T("MenuGpuFaults", "显卡报错统计（TDR / SM 异常）"));
         dGpu.Click += (s, e) =>
         {
@@ -759,6 +770,16 @@ public sealed class MainForm : Form
         _btnKeep = MakeSmallButton(I18n.L("保留此档", "Keep this"), S(16), S(304), (s, e) => OnKeepProfile());
         _btnRollback = MakeSmallButton(I18n.L("回滚一档", "Step back"), S(150), S(304), (s, e) => OnRollbackProfile());
         _btnRetest = MakeSmallButton(I18n.L("再测一局", "Test again"), S(284), S(304), (s, e) => OnRetest());
+        MakeSmallButton(I18n.L("统计与建议", "Stats & advice"), S(418), S(304), (s, e) =>
+        {
+            try
+            {
+                using (var dlg = new TextDialog(I18n.L("对局统计与建议", "Session statistics & advice"),
+                                                SessionAnalysis.Report(_root), false, null))
+                    dlg.ShowDialog(this);
+            }
+            catch { }
+        });
 
         _btnHistPrev = new Button();
         _btnHistPrev.Text = "◀";

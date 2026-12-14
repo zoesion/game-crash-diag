@@ -464,3 +464,6 @@ Recent {0}/{1} · {2} · {3}	최근 {0}/{1} · {2} · {3}
 {0} · record {1} · driver {2} · profile {3}	{0} · 기록 {1} · 드라이버 {2} · 프로필 {3}
 No baseline data at that time	그 시점의 기준 데이터가 없습니다
 No experiment data at that time	그 시점의 실험 데이터가 없습니다
+Session statistics & advice (all sessions)...	세션 통계 및 조언(전체)…
+Stats & advice	통계 및 조언
+Session statistics & advice	세션 통계 및 조언

@@ -537,3 +537,6 @@ Recent {0}/{1} · {2} · {3}	Недавние {0}/{1} · {2} · {3}
 {0} · record {1} · driver {2} · profile {3}	{0} · запись {1} · драйвер {2} · профиль {3}
 No baseline data at that time	На тот момент базовых данных не было
 No experiment data at that time	На тот момент данных эксперимента не было
+Session statistics & advice (all sessions)...	Статистика и совет по сессиям (все)…
+Stats & advice	Статистика и совет
+Session statistics & advice	Статистика и совет по сессиям
