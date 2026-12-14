@@ -1845,11 +1845,16 @@ public sealed class MainForm : Form
                 ? CrashReport.SaveSnapshot(_root, _bmpFront, _bmpCpuFront)
                 : "";
 
-            _markers.Add(new Marker { Time = exitTime, Kind = verdict.IsCrash ? "crash" : "gap" });
+            _markers.Add(new Marker { Time = exitTime, Kind = verdict.IsCrash ? "crash" : "gap",
+                                      Note = verdict.IsCrash && !string.IsNullOrEmpty(closed.Name) ? closed.Name : "" });
             try
             {
-                _markers.Add(new Marker { Time = exitTime, Kind = "end", Note = string.IsNullOrEmpty(closed.Name) ? "" : closed.Name });
-                LogLine("marker added: game end " + closed.Name);
+                // 正常结束才画"← 游戏"蓝线；崩溃时只画红色"崩溃"线，避免同一时刻两条线叠在一起
+                if (!verdict.IsCrash)
+                {
+                    _markers.Add(new Marker { Time = exitTime, Kind = "end", Note = string.IsNullOrEmpty(closed.Name) ? "" : closed.Name });
+                    LogLine("marker added: game end " + closed.Name);
+                }
             }
             catch { }
             _store.SaveMarkers(_markers);
@@ -2573,7 +2578,11 @@ public sealed class MainForm : Form
     {
         if (m.Kind == "start") return "→ " + (string.IsNullOrEmpty(m.Note) ? I18n.L("游戏", "game") : m.Note);
         if (m.Kind == "end") return "← " + (string.IsNullOrEmpty(m.Note) ? I18n.L("游戏", "game") : m.Note);
-        if (m.Kind == "crash") return I18n.L("崩溃", "crash");
+        if (m.Kind == "crash")
+        {
+            string cg = string.IsNullOrEmpty(m.Note) ? "" : m.Note + " ";
+            return "← " + cg + I18n.L("崩溃", "crash");
+        }
         if (m.Kind == "down") return I18n.L("宕机", "power loss");
         if (m.Kind == "config") return string.IsNullOrEmpty(m.Note) ? I18n.L("改设置", "settings") : m.Note;
         double mins = ParseGapMinutes(m.Note);
