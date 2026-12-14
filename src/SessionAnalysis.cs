@@ -45,13 +45,38 @@ public static class SessionAnalysis
         var sb = new StringBuilder();
         try
         {
-            var rows = LoadRows(root);
-            if (rows.Count == 0) return I18n.L("还没有对局记录。", "No sessions recorded yet.");
+            var allRows = LoadRows(root);
+            if (allRows.Count == 0) return I18n.L("还没有对局记录。", "No sessions recorded yet.");
 
             var cfgs = LoadConfigs(root);
+            foreach (Row r in allRows) r.Hash = FindHash(r, cfgs);
 
-            sb.AppendLine(I18n.L("=== 全部对局统计（共 " + rows.Count + " 局）===", "=== All sessions (" + rows.Count + " total) ==="));
+            // 只有"驱动 + 档位 + 画质配置哈希"齐全的记录才算可信数据
+            var rows = new List<Row>();
+            foreach (Row r in allRows)
+            {
+                if (string.IsNullOrEmpty(r.Driver)) continue;
+                if (string.IsNullOrEmpty(r.Profile)) continue;
+                if (string.IsNullOrEmpty(r.Hash)) continue;
+                if (r.Minutes <= 0) continue;
+                rows.Add(r);
+            }
+            int excluded = allRows.Count - rows.Count;
+
+            sb.AppendLine(I18n.L("=== 统计与建议（只采用参数完整的记录）===", "=== Statistics & advice (complete records only) ==="));
+            sb.AppendLine(I18n.L("  可信记录: " + rows.Count + " 局   已排除不完整旧记录: " + excluded + " 局",
+                                 "  Credible: " + rows.Count + " sessions   excluded incomplete: " + excluded));
+            sb.AppendLine(I18n.L("  可信标准: 驱动 + 档位 + 画质配置哈希 + 时长 > 0；缺任何一项都不参与统计和建议",
+                                 "  Creditable when: driver + profile + graphics-config hash + duration > 0; any missing field excludes it"));
             sb.AppendLine();
+            if (rows.Count == 0)
+            {
+                sb.AppendLine(I18n.L("  目前没有满足上述标准的记录 —— 旧记录缺少驱动/档位/画质哈希，先跑一局新记录。",
+                                     "  No record meets the rule yet - old rows lack driver/profile/config hash; play one new session first."));
+                sb.AppendLine();
+                AppendReference(sb);
+                return sb.ToString();
+            }
             sb.AppendLine(I18n.L("时间              游戏  驱动      档位                          画质配置       分钟  结果  报错",
                                  "time              game  driver    profile                       graphics cfg   min   result faults"));
             sb.AppendLine(new string('-', 112));
@@ -113,11 +138,27 @@ public static class SessionAnalysis
 
             sb.AppendLine(Advice(rows, groups));
             sb.AppendLine();
-            sb.AppendLine(I18n.L("说明：画质配置来自 game-config-log.csv（旧局没有记录时显示 -）；30 分钟以下的短局不计入建议。",
-                                 "Note: the graphics config comes from game-config-log.csv (older sessions show -); sessions shorter than 30 min are ignored for advice."));
+            AppendReference(sb);
+            sb.AppendLine();
+            sb.AppendLine(I18n.L("说明：game-config-log.csv 的 start/crash 两行属于同一局，只算一局；30 分钟以下的短局不计入建议。",
+                                 "Note: the start/crash rows in game-config-log.csv belong to the same session and count once; sessions under 30 min are ignored for advice."));
         }
         catch (Exception ex) { sb.AppendLine("failed: " + ex.Message); }
         return sb.ToString();
+    }
+
+    private static void AppendReference(StringBuilder sb)
+    {
+        sb.AppendLine(I18n.L("=== 参数参考值（用来判断数据是否可信 / 是否异常）===", "=== Reference values (for credibility / abnormality) ==="));
+        sb.AppendLine(I18n.L("  画质配置哈希 : 必须存在（来自 data\\game-config-log.csv）", "  graphics hash : required (from data\\game-config-log.csv)"));
+        sb.AppendLine(I18n.L("  驱动 / 档位  : 必须存在（profile.csv 后 4 列）", "  driver/profile: required (last columns of profile.csv)"));
+        sb.AppendLine(I18n.L("  单局时长     : 建议 ≥ 30 分钟才算有效样本", "  duration      : >= 30 min to count as a usable sample"));
+        sb.AppendLine(I18n.L("  GPU 报错     : 期望 0 条；>0 记为异常（TDR/SM）", "  GPU faults    : 0 expected; >0 is abnormal (TDR/SM)"));
+        sb.AppendLine(I18n.L("  GPU 温度     : 低负载 <70°C；满载参考 75~85°C，过低/过高都要标记", "  GPU temp      : low load <70°C; full load reference 75-85°C; flag both extremes"));
+        sb.AppendLine(I18n.L("  CPU 温度     : 参考 <90°C，峰值 90~95°C 为偏高", "  CPU temp      : reference <90°C; peaks 90-95°C are high"));
+        sb.AppendLine(I18n.L("  频率 / 上限  : 必须 ≤ 档位上限（例如 L1=1650MHz）", "  clock / cap   : must be <= the profile cap (e.g. L1=1650MHz)"));
+        sb.AppendLine(I18n.L("  CPU PL 生效  : 读回值 = 下发值（误差 ±3W）", "  CPU PL        : readback equals the applied value (+/-3W)"));
+        sb.AppendLine();
     }
 
     private static string Advice(List<Row> rows, List<Group> groups)
