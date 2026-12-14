@@ -516,3 +516,5 @@ idle	bekliyor
 GPU control: {0} · {1}{2} · for {3} · {4}	GPU kontrolü: {0} · {1}{2} · {3} için · {4}
 CPU power: off	CPU gücü: kapalı
 W · for 	 W · 
+Language / 语言	Dil / Language
+Settings	Ayarlar

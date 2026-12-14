@@ -530,3 +530,5 @@ idle	ожидание
 GPU control: {0} · {1}{2} · for {3} · {4}	Управление GPU: {0} · {1}{2} · для {3} · {4}
 CPU power: off	Питание CPU: выкл.
 W · for 	 Вт · для 
+Language / 语言	Язык / Language
+Settings	Настройки

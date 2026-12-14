@@ -457,3 +457,5 @@ idle	待命
 GPU control: {0} · {1}{2} · for {3} · {4}	顯示卡控制：{0} · {1}{2} · 生效於 {3} · {4}
 CPU power: off	CPU 功耗限制：未啟用
 W · for 	W · 生效於 
+Language / 语言	語言 / Language
+Settings	設定

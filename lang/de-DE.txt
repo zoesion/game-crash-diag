@@ -516,3 +516,5 @@ idle	bereit
 GPU control: {0} · {1}{2} · for {3} · {4}	GPU-Steuerung: {0} · {1}{2} · für {3} · {4}
 CPU power: off	CPU-Leistung: aus
 W · for 	 W · für 
+Language / 语言	Sprache / Language
+Settings	Einstellungen

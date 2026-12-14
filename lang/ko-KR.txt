@@ -457,3 +457,5 @@ idle	대기
 GPU control: {0} · {1}{2} · for {3} · {4}	GPU 제어: {0} · {1}{2} · 대상 {3} · {4}
 CPU power: off	CPU 전력: 꺼짐
 W · for 	 W · 
+Language / 语言	언어 / Language
+Settings	설정

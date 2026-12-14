@@ -530,3 +530,5 @@ idle	en espera
 GPU control: {0} · {1}{2} · for {3} · {4}	Control de GPU: {0} · {1}{2} · para {3} · {4}
 CPU power: off	Potencia CPU: apagado
 W · for 	 W · para 
+Language / 语言	Idioma / Language
+Settings	Configuración
