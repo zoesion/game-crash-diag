@@ -20,8 +20,8 @@ public static class WebPanel
 {
     private static string _root = "";
     private static bool _enabled;
-    private static int _port = 8765;
-    private static int _activePort = 8765;
+    private static int _port = 9876;
+    private static int _activePort = 9876;
     private static bool _fixedPort = true;
     private static DateTime _lastRequest = DateTime.MinValue;
     private static Thread _watchdog;   // 默认固定端口，地址可收藏
@@ -48,7 +48,7 @@ public static class WebPanel
     public static void Load()
     {
         _enabled = true;      // 首次默认开启（用户主动要的）
-        _port = 8765;
+        _port = 9876;
         try
         {
             if (File.Exists(IniPath))
@@ -63,7 +63,7 @@ public static class WebPanel
                     string v = line.Substring(eq + 1).Trim();
                     int n;
                     if (k == "enabled") _enabled = (v == "1");
-                    else if (k == "port" && int.TryParse(v, out n)) _port = (n >= 1024 && n <= 65535) ? n : 8765;
+                    else if (k == "port" && int.TryParse(v, out n)) _port = (n >= 1024 && n <= 65535) ? n : 9876;
                     else if (k == "fixed") _fixedPort = (v == "1");
                 }
             }
@@ -458,7 +458,7 @@ public static class WebPanel
         catch (Exception ex) { return "{\"error\":\"" + ex.Message.Replace("\"", "'") + "\"}"; }
     }
 
-    /// <summary>给外部网页用的嵌入式脚本：&lt;script src="http://ip:8765/widget.js"&gt;&lt;/script&gt;</summary>
+    /// <summary>给外部网页用的嵌入式脚本：&lt;script src="http://ip:9876/widget.js"&gt;&lt;/script&gt;</summary>
     private static string WidgetJs()
     {
         string js = @"(function () {

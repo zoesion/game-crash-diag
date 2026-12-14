@@ -12,7 +12,7 @@
 | | 能力 | 说明 |
 |---|---|---|
 | **1** | **降频 / 降功耗**（治疗） | 给显卡芯片频率上硬上限；限制 CPU 封装功耗（PL1/PL2 + **1 秒时间窗**）。按游戏生效，退出自动还原 |
-| **2** | **局域网实时监控** | 手机/平板浏览器打开 `http://<电脑IP>:8765/`，游戏全屏时不用切窗口就能看温度功耗曲线 |
+| **2** | **局域网实时监控** | 手机/平板浏览器打开 `http://<电脑IP>:9876/`，游戏全屏时不用切窗口就能看温度功耗曲线 |
 | **3** | **崩溃诊断** | 每 0.5 秒采样，崩溃后生成报告：现场遥测、系统事件、显卡报错、热阻趋势、可执行建议 |
 
 **实测效果**（同一台机器，战地 6）：
@@ -94,7 +94,7 @@ A Windows 10/11 tool for people whose games die with `DXGI_ERROR_DEVICE_HUNG` (`
 - **Fix, not just watch** — cap the GPU clock through an elevated `nvidia-smi` helper and limit CPU package power by
   writing MSR 0x610 (PL1/PL2 plus a **1-second time window**, which is what makes the limit actually bite).
   Both are applied per game and reverted when you quit.
-- **LAN dashboard** — read-only page at `http://<pc-ip>:8765/` (plus `/api` and `/widget.js`) so you can watch
+- **LAN dashboard** — read-only page at `http://<pc-ip>:9876/` (plus `/api` and `/widget.js`) so you can watch
   temperatures on a phone while the game stays fullscreen.
 - **Crash forensics** — 0.5-second sampling, then a report with the last samples, system events, GPU fault counts,
   thermal resistance and concrete suggestions.
@@ -159,9 +159,9 @@ On one MSI GE76 (i9-12900HK + RTX 3080 Ti Laptop) this combination changed "cras
 游戏全屏时切窗口看数据很烦，所以内置了一个只读网页：
 
 ```
-手机/平板浏览器打开：  http://<电脑IP>:8765/
-JSON 接口：            http://<电脑IP>:8765/api
-可嵌入的挂件：          http://<电脑IP>:8765/widget.js
+手机/平板浏览器打开：  http://<电脑IP>:9876/
+JSON 接口：            http://<电脑IP>:9876/api
+可嵌入的挂件：          http://<电脑IP>:9876/widget.js
 ```
 
 - 端口、开关、是否只允许本机访问：托盘菜单 → 查看 → 监控页面设置
@@ -172,7 +172,7 @@ JSON 接口：            http://<电脑IP>:8765/api
 
 ![横屏 / 平板布局](docs/web-landscape.png)
 
-*手机浏览器打开 `http://<电脑IP>:8765/`：温度、功耗、整机功率、最近 20 秒曲线（每 0.5 秒刷新）和最近 5 次崩溃。*
+*手机浏览器打开 `http://<电脑IP>:9876/`：温度、功耗、整机功率、最近 20 秒曲线（每 0.5 秒刷新）和最近 5 次崩溃。*
 *Phone view: temperatures, power, the last 20 s trend (refreshed every 0.5 s) and the five most recent crashes.*
 
 ---
@@ -216,7 +216,7 @@ JSON 接口：            http://<电脑IP>:8765/api
 | **GPU 降频** | 提权助手写 `nvidia-smi -lgc`，按游戏生效，退出自动解除 |
 | **CPU 降功耗** | 写 MSR 0x610（PL1/PL2 + 1 秒时间窗），按游戏生效 |
 | **推荐值** | 按本机历史对局推算：GPU 取"0 崩溃的最高档"，CPU 按温度分布建议；样本越多越准 |
-| **网页监控** | 局域网 8765 端口，手机浏览器看实时曲线（只读） |
+| **网页监控** | 局域网 9876 端口，手机浏览器看实时曲线（只读） |
 | **热阻趋势** | 每局报告附带 `°C/W`，保养前后可对比散热是否退化 |
 | **散热体检** | 工具菜单一键跑 60 秒负载，测出热阻并给"正常 / 偏弱 / 明显变差" |
 | **整机功耗** | 显示"整机 ≈ xxW"：CPU 与 GPU 为实测，其余用电池放电自动校准；分「实测 / 已校准 / 估算」三态，充电时另计 |

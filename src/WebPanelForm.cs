@@ -75,7 +75,7 @@ public sealed class WebPanelForm : Form
         _numPort.Minimum = 1024;
         _numPort.Maximum = 65535;
         _numPort.Increment = 1;
-        _numPort.Value = (port >= 1024 && port <= 65535) ? port : 8765;
+        _numPort.Value = (port >= 1024 && port <= 65535) ? port : 9876;
         _numPort.Location = new Point(left, S(106));
         _numPort.Size = new Size(S(120), S(26));
         _numPort.BackColor = Color.FromArgb(38, 38, 46);

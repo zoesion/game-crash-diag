@@ -207,7 +207,7 @@ public sealed class GamePickerForm : Form
             sb.AppendLine(I18n.L("  · 托盘菜单 → 性能与游戏：应显示“显卡控制：助手在线 · 上限 1700MHz", "  · Tray menu → Performance & games: it should show “GPU control: helper online · cap 1700MHz"));
             sb.AppendLine(I18n.L("    · 生效于 bf6 · 已应用”", "    · active for bf6 · applied”"));
             sb.AppendLine(I18n.L("  · 退出游戏后日志写 gpu control: queued 'rgc'（已解除）", "  · After the game exits the log writes gpu control: queued 'rgc' (released)"));
-            sb.AppendLine(I18n.L("  · 网页 http://本机IP:8765/ 可看当前频率", "  · The web page http://<this PC's IP>:8765/ shows the current clock"));
+            sb.AppendLine(I18n.L("  · 网页 http://本机IP:9876/ 可看当前频率", "  · The web page http://<this PC's IP>:9876/ shows the current clock"));
             sb.AppendLine();
             sb.AppendLine(I18n.L("注意", "Notes"));
             sb.AppendLine(I18n.L("  · 启动器（Steam / EA / Epic 本身）不要勾，勾了没有意义", "  · Do not tick launchers (Steam / EA / Epic themselves) - it does nothing"));
