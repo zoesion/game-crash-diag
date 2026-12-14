@@ -821,6 +821,31 @@ public sealed class MainForm : Form
         _expList.MouseDown += (s, e) =>
         {
             if (_expRows.Count == 0) return;
+
+            // 先处理翻页箭头 / 滚动条，避免它们被当成"点击某一行"
+            if (_expRows.Count > 8)
+            {
+                if (ExpArrowRect(true).Contains(e.Location)) { ScrollExp(-8); return; }
+                if (ExpArrowRect(false).Contains(e.Location)) { ScrollExp(8); return; }
+                Rectangle thumb = ExpThumbRect();
+                Rectangle track = ExpTrackRect();
+                if (thumb.Contains(e.Location))
+                {
+                    _expDrag = true;
+                    _expDragOffset = e.Y - thumb.Top;
+                    return;
+                }
+                if (track.Contains(e.Location))
+                {
+                    int travel = Math.Max(1, track.Height - thumb.Height);
+                    double frac = Math.Max(0, Math.Min(1, (e.Y - track.Top - thumb.Height / 2) / (double)travel));
+                    _expScroll = (int)Math.Round(frac * Math.Max(1, _expRows.Count - 8));
+                    _expList.Invalidate();
+                    return;
+                }
+            }
+
+            if (e.X >= _expList.Width - S(12)) return;   // 最右侧留给滚动条
             int rowH = S(28);
             if (e.Y >= S(4) && e.Y < S(4) + rowH * 8)
             {
@@ -831,24 +856,6 @@ public sealed class MainForm : Form
                     _cmpSessionIndex = idx;
                     RefreshExperimentPage();
                 }
-                return;
-            }
-            if (_expRows.Count <= 8) return;
-            if (ExpArrowRect(true).Contains(e.Location)) { ScrollExp(-8); return; }
-            if (ExpArrowRect(false).Contains(e.Location)) { ScrollExp(8); return; }
-            Rectangle thumb = ExpThumbRect();
-            Rectangle track = ExpTrackRect();
-            if (thumb.Contains(e.Location))
-            {
-                _expDrag = true;
-                _expDragOffset = e.Y - thumb.Top;
-            }
-            else if (track.Contains(e.Location))
-            {
-                int travel = Math.Max(1, track.Height - thumb.Height);
-                double frac = Math.Max(0, Math.Min(1, (e.Y - track.Top - thumb.Height / 2) / (double)travel));
-                _expScroll = (int)Math.Round(frac * Math.Max(1, _expRows.Count - 8));
-                _expList.Invalidate();
             }
         };
         _expList.MouseMove += (s, e) =>
