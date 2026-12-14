@@ -3534,8 +3534,10 @@ public sealed class MainForm : Form
             CpuPower.Disable();
             AddConfigMarker(I18n.L("关闭全部限制", "limits off"));
             UiBox.Show(this,
-                I18n.L("已关闭 GPU 锁频/功耗限制和 CPU PL，下次进游戏恢复原配。\n注意：之后如果接受崩溃卡片的降档建议，限制会重新启用。",
-                       "GPU clock/power limits and CPU PL are now off; the next game runs stock.\nNote: accepting a step-down offer after a crash will turn them back on."),
+                I18n.L("已关闭 GPU 锁频/功耗限制和 CPU PL，下次进游戏恢复原配。",
+                       "GPU clock/power limits and CPU PL are now off; the next game runs stock.") + Environment.NewLine +
+                I18n.L("注意：之后如果接受崩溃卡片的降档建议，限制会重新启用。",
+                       "Note: accepting a step-down offer after a crash will turn them back on."),
                 I18n.L("缓解档位", "Mitigation"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)

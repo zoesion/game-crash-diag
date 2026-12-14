@@ -424,3 +424,19 @@ Graphics settings changed	화질 설정이 변경되었습니다
 Game graphics settings changed: quit the game, clear the shader cache once, then relaunch (reduces crash risk).	게임 화질 설정이 변경되었습니다: 종료하고 셰이더 캐시를 한 번 지운 뒤 다시 실행하세요(충돌 위험 감소).
 Setting change log	설정 변경 기록
 Game config records	게임 설정 기록
+Mitigation: restore L0 (GPU 1700MHz / CPU 45-60W)	완화: L0로 복원 (GPU 1700MHz / CPU 45-60W)
+Mitigation: turn off all limits (GPU + CPU back to stock)	완화: 모든 제한 해제 (GPU + CPU 기본으로)
+GPU driver / Windows graphics settings check (TDR / HAGS / MPO)	GPU 드라이버 / Windows 그래픽 설정 점검 (TDR / HAGS / MPO)
+limits off	제한 해제
+GPU clock/power limits and CPU PL are now off; the next game runs stock.	GPU 클럭/전력 제한과 CPU PL을 해제했습니다. 다음 게임은 기본 설정으로 실행됩니다.
+Note: accepting a step-down offer after a crash will turn them back on.	참고: 충돌 후 단계 낮추기 제안을 수락하면 제한이 다시 켜집니다.
+Failed to turn limits off: 	제한을 해제하지 못했습니다: 
+manual reset L0	수동 L0 복원
+L0 base restored (GPU 1700MHz / CPU 45-60W); it applies on the next game start.	L0 기본 설정을 복원했습니다(GPU 1700MHz / CPU 45-60W). 다음 게임 시작 시 적용됩니다.
+GPU driver / Windows graphics settings check	GPU 드라이버 / Windows 그래픽 설정 점검
+Prefer an official WHQL build; for frequent TDRs, clean-install with DDU and test a known-good version	공식 WHQL 버전을 사용하세요. TDR이 잦으면 DDU로 클린 설치한 뒤 검증된 버전을 시험하세요
+  Generated    : 	  생성 시각    : 
+  Since boot   : 	  부팅 후      : 
+  Last 24 h    : 	  최근 24시간  : 
+  All in log   : 	  로그 전체    : 
+  Last 24 h by type:	  최근 24시간 유형별:

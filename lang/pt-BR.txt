@@ -425,3 +425,19 @@ Graphics settings changed	Configurações gráficas alteradas
 Game graphics settings changed: quit the game, clear the shader cache once, then relaunch (reduces crash risk).	As configurações gráficas do jogo mudaram: saia, limpe o cache de shaders e volte (reduz o risco de falha).
 Setting change log	Registro de alterações
 Game config records	Registros de configuração
+Mitigation: restore L0 (GPU 1700MHz / CPU 45-60W)	Atenuação: restaurar L0 (GPU 1700MHz / CPU 45-60W)
+Mitigation: turn off all limits (GPU + CPU back to stock)	Atenuação: desligar todos os limites (GPU + CPU de fábrica)
+GPU driver / Windows graphics settings check (TDR / HAGS / MPO)	Verificação de driver GPU / configurações gráficas do Windows (TDR / HAGS / MPO)
+limits off	limites desligados
+GPU clock/power limits and CPU PL are now off; the next game runs stock.	Limites de clock/potência da GPU e PL da CPU estão desligados; a próxima partida roda de fábrica.
+Note: accepting a step-down offer after a crash will turn them back on.	Observação: aceitar uma oferta de reduzir nível após uma falha religará os limites.
+Failed to turn limits off: 	Falha ao desligar os limites: 
+manual reset L0	retorno manual a L0
+L0 base restored (GPU 1700MHz / CPU 45-60W); it applies on the next game start.	L0 base restaurado (GPU 1700MHz / CPU 45-60W); aplica-se ao iniciar a próxima partida.
+GPU driver / Windows graphics settings check	Verificação de driver GPU / configurações gráficas do Windows
+Prefer an official WHQL build; for frequent TDRs, clean-install with DDU and test a known-good version	Prefira uma versão WHQL oficial; com TDRs frequentes, instalação limpa via DDU e teste uma versão conhecida
+  Generated    : 	  Gerado       : 
+  Since boot   : 	  Desde o boot : 
+  Last 24 h    : 	  Últimas 24 h : 
+  All in log   : 	  Tudo no log  : 
+  Last 24 h by type:	  Últimas 24 h por tipo:

@@ -424,3 +424,19 @@ Graphics settings changed	畫質設定有變化
 Game graphics settings changed: quit the game, clear the shader cache once, then relaunch (reduces crash risk).	偵測到遊戲畫質設定變了：建議退出遊戲 → 清理一次著色器快取 → 再進遊戲（可降低閃退機率）。
 Setting change log	設定變更記錄
 Game config records	遊戲設定記錄
+Mitigation: restore L0 (GPU 1700MHz / CPU 45-60W)	緩解：恢復 L0（GPU 1700MHz / CPU 45-60W）
+Mitigation: turn off all limits (GPU + CPU back to stock)	緩解：關閉全部限制（GPU + CPU 恢復原廠）
+GPU driver / Windows graphics settings check (TDR / HAGS / MPO)	顯示卡驅動 / Windows 圖形設定檢查（TDR / HAGS / MPO）
+limits off	限制已關閉
+GPU clock/power limits and CPU PL are now off; the next game runs stock.	已關閉 GPU 鎖頻/功耗限制與 CPU PL，下次進遊戲恢復原廠。
+Note: accepting a step-down offer after a crash will turn them back on.	注意：之後若接受崩潰卡片的降檔建議，限制會重新啟用。
+Failed to turn limits off: 	關閉限制失敗：
+manual reset L0	手動恢復 L0
+L0 base restored (GPU 1700MHz / CPU 45-60W); it applies on the next game start.	已恢復 L0 基礎檔（GPU 1700MHz / CPU 45-60W），下次進遊戲生效。
+GPU driver / Windows graphics settings check	顯示卡驅動 / Windows 圖形設定檢查
+Prefer an official WHQL build; for frequent TDRs, clean-install with DDU and test a known-good version	建議使用官方 WHQL 版本；頻繁 TDR 時用 DDU 清裝並換一個已驗證的版本
+  Generated    : 	  統計時間     : 
+  Since boot   : 	  本次開機以來 : 
+  Last 24 h    : 	  最近 24 小時 : 
+  All in log   : 	  事件日誌全部 : 
+  Last 24 h by type:	  最近 24 小時按類型:

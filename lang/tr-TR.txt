@@ -483,3 +483,19 @@ Graphics settings changed	Grafik ayarları değişti
 Game graphics settings changed: quit the game, clear the shader cache once, then relaunch (reduces crash risk).	Oyun grafik ayarları değişti: çıkın, shader önbelleğini temizleyin, yeniden girin (çökme riskini azaltır).
 Setting change log	Ayar değişiklik kaydı
 Game config records	Oyun yapılandırma kayıtları
+Mitigation: restore L0 (GPU 1700MHz / CPU 45-60W)	Yumuşatma: L0'a dön (GPU 1700MHz / CPU 45-60W)
+Mitigation: turn off all limits (GPU + CPU back to stock)	Yumuşatma: tüm limitleri kapat (GPU + CPU fabrika ayarı)
+GPU driver / Windows graphics settings check (TDR / HAGS / MPO)	GPU sürücüsü / Windows grafik ayarları kontrolü (TDR / HAGS / MPO)
+limits off	limitler kapalı
+GPU clock/power limits and CPU PL are now off; the next game runs stock.	GPU frekans/güç limitleri ve CPU PL kapalı; sıradaki oyun fabrika ayarında çalışır.
+Note: accepting a step-down offer after a crash will turn them back on.	Not: bir çökmeden sonra düşürme teklifini kabul ederseniz limitler yeniden açılır.
+Failed to turn limits off: 	Limitler kapatılamadı: 
+manual reset L0	elle L0'a dönüş
+L0 base restored (GPU 1700MHz / CPU 45-60W); it applies on the next game start.	L0 temel ayarı geri yüklendi (GPU 1700MHz / CPU 45-60W); sıradaki oyun başlangıcında uygulanır.
+GPU driver / Windows graphics settings check	GPU sürücüsü / Windows grafik ayarları kontrolü
+Prefer an official WHQL build; for frequent TDRs, clean-install with DDU and test a known-good version	Resmi WHQL sürüm tercih edin; sık TDR varsa DDU ile temiz kurulum yapıp bilinen iyi bir sürümü test edin
+  Generated    : 	  Oluşturma    : 
+  Since boot   : 	  Açılıştan beri : 
+  Last 24 h    : 	  Son 24 saat  : 
+  All in log   : 	  Günlükte tümü : 
+  Last 24 h by type:	  Son 24 saat türe göre:

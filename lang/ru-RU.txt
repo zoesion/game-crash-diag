@@ -497,3 +497,19 @@ Graphics settings changed	Настройки графики изменены
 Game graphics settings changed: quit the game, clear the shader cache once, then relaunch (reduces crash risk).	Настройки графики игры изменены: выйдите, очистите кэш шейдеров и запустите снова (снижает риск сбоя).
 Setting change log	Журнал изменений настроек
 Game config records	Записи конфигурации игр
+Mitigation: restore L0 (GPU 1700MHz / CPU 45-60W)	Смягчение: вернуть L0 (GPU 1700МГц / CPU 45-60W)
+Mitigation: turn off all limits (GPU + CPU back to stock)	Смягчение: снять все ограничения (GPU + CPU как по умолчанию)
+GPU driver / Windows graphics settings check (TDR / HAGS / MPO)	Проверка драйвера GPU / графических настроек Windows (TDR / HAGS / MPO)
+limits off	ограничения сняты
+GPU clock/power limits and CPU PL are now off; the next game runs stock.	Ограничения частоты/мощности GPU и CPU PL сняты; следующая игра пойдёт на штатных настройках.
+Note: accepting a step-down offer after a crash will turn them back on.	Примечание: если принять предложение о снижении после сбоя, ограничения включатся снова.
+Failed to turn limits off: 	Не удалось снять ограничения: 
+manual reset L0	ручной возврат L0
+L0 base restored (GPU 1700MHz / CPU 45-60W); it applies on the next game start.	Базовый L0 восстановлен (GPU 1700МГц / CPU 45-60W); применится при следующем запуске игры.
+GPU driver / Windows graphics settings check	Проверка драйвера GPU / графических настроек Windows
+Prefer an official WHQL build; for frequent TDRs, clean-install with DDU and test a known-good version	Желателен официальный WHQL; при частых TDR сделайте чистую установку через DDU и проверьте проверенную версию
+  Generated    : 	  Создано      : 
+  Since boot   : 	  С загрузки   : 
+  Last 24 h    : 	  За 24 часа   : 
+  All in log   : 	  Всего в логе : 
+  Last 24 h by type:	  За 24 часа по типам:
