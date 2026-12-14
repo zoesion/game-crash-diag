@@ -441,3 +441,59 @@ Already at L0 - there is no lower level.	Уже L0 — ниже некуда.
 全部游戏	все игры
 该游戏没有崩溃记录	для этой игры крашей нет
 崩溃率 {0:0}% · 平均 {1:0} 分钟/局	доля крашей {0:0}% · в среднем {1:0} мин/сессия
+Crash report	Отчёт о сбое
+Normal exit this time - nothing to do.	Обычный выход — ничего делать не нужно.
+Low-load crash: check VRAM and the driver first; lowering clocks will not help.	Сбой при низкой нагрузке: проверьте VRAM и драйвер; снижение частоты не поможет.
+Graphics settings changed before the crash: quit, clear the shader cache once, then relaunch.	Перед сбоем менялись настройки графики: выйдите, очистите кэш шейдеров и запустите снова.
+Update or roll back the GPU driver, disable overclocking, check cooling.	Обновите или откатите драйвер GPU, отключите разгон, проверьте охлаждение.
+======== Read this first: verdict ========	======== Сначала прочитайте: итог ========
+· Result: the game crashed	· Итог: игра вылетела
+· At crash: GPU {0:0}°C (max), clock {1:0}MHz, VRAM {2:0}MB, GPU faults {3}	· На момент сбоя: GPU {0:0}°C (макс), частота {1:0}МГц, VRAM {2:0}МБ, ошибок GPU {3}
+· CPU max {0:0}°C, duration {1:0} min, phase: {2}	· CPU макс {0:0}°C, длительность {1:0} мин, фаза: {2}
+· Verdict: low-load crash (menu/loading, normal temperatures and clocks) - not heat or overclock	· Вердикт: сбой при низкой нагрузке (меню/загрузка, температуры и частоты в норме) — не перегрев и не разгон
+· Result: normal exit, no crash detected	· Итог: обычный выход, сбой не обнаружен
+· How: 	· Как определили: 
+======== Read this first: advice ========	======== Сначала прочитайте: советы ========
+(tables, dump analysis and full advice below)	(таблицы, разбор дампа и полные советы ниже)
+--- VRAM at crash ---	--- VRAM на момент сбоя ---
+(per-process counters unavailable)	(счётчики по процессам недоступны)
+(Sources: Microsoft DXGI_ERROR docs, TDR registry docs, etc.; see docs\error-codes.md)	(Источники: документация Microsoft DXGI_ERROR, TDR и др.; см. docs\error-codes.md)
+No setting changes recorded yet.	Записей об изменениях настроек пока нет.
+time                 kind          action               before -> after                    reason	время                тип           действие             было -> стало                      причина
+No game config records yet.	Записей о конфигурации игр пока нет.
+time                 game        event  resolution    Hz    Q    upsc   FG     RT   vs previous	время                игра          событие разрешение  Гц    кач  масшт  FG     RT   с прошлого
+Note: the last 50 rows per game are kept; only Battlefield 6 has a parser so far, others record name and time.	Примечание: хранятся последние 50 строк на игру; парсер есть только у Battlefield 6, остальные — имя и время.
+first record	первая запись
+res	разр
+Hz	Гц
+Q	кач
+upsc	масшт
+FG	FG
+RT	RT
+unchanged	без изменений
+Rise above 45°C - cooling headroom is tight; check the fan curve and thermal paste	Рост выше 45°C — запаса по охлаждению мало; проверьте кривую вентилятора и термопасту
+Small rise - cooling is in good shape	Небольшой рост — охлаждение в порядке
+At crash : 	На момент сбоя: 
+· This was a low-load crash with normal temperatures and clocks, so no step-down was suggested; check VRAM and the driver first	· Это сбой при низкой нагрузке (температуры и частоты в норме), снижение не предлагалось; сначала проверьте VRAM и драйвер
+· After a crash the app offers the next step down; keep it if two sessions stay clean	· После сбоя приложение предложит следующую ступень; оставьте её, если две сессии чистые
+(game config file not found)	(файл конфигурации игры не найден)
+(no DLSS / frame generation / Reflex modules detected)	(модули DLSS / генерации кадров / Reflex не обнаружены)
+--- Advice ---	--- Советы ---
+1. Nothing unusual this session - keep the current settings	1. Аномалий не найдено — оставьте текущие настройки
+1. Core clock peaked at {0} MHz this session with {1} GPU errors (SM / TDR)	1. Пик ядра {0} МГц за сессию, ошибок GPU: {1} (SM / TDR)
+→ do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game	→ начните с этого: смещение ядра Afterburner -100 МГц (реальный пик около 1840) и ещё одна игра
+→ if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)	→ если не помогло, снизьте лимит мощности с 150 Вт до 130 Вт (частота в обмен на стабильность)
+2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now	2. memtest_vulkan: 42 140 проходов, 0 ошибок — VRAM пока не подозреваем
+3. Heat is not the cause: this session's GPU peaked at {0:0}°C, far from the thermal limit	3. Жара не причина: пик GPU {0:0}°C, далеко от теплового лимита
+4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1	4. Если в отчёте 0x887A0006 / 0x887A0005 — устройство зависло; та же проблема, что в п.1
+1. Check the GPU driver version first - roll back or upgrade to the official WHQL build	1. Сначала проверьте версию драйвера GPU — откатите или обновите до официального WHQL
+2. Turn off overclocking (including the vendor OC profile) and play another game	2. Отключите разгон (включая профиль производителя) и сыграйте ещё раз
+3. Check cooling: is the GPU hitting the thermal limit, is the case intake blocked	3. Проверьте охлаждение: не упирается ли GPU в тепловой лимит, не заблокирован ли забор воздуха
+4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	4. Если в отчёте 0x887A0006 / 0x887A0005 — обычно нестабильность драйвера или VRAM
+· {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	· Ошибок драйвера GPU за сессию: {0} (TDR/SM) — снизьте лимит мощности или проверьте драйвер
+Setting change log...	Журнал изменений настроек…
+Game config records...	Записи конфигурации игр…
+Graphics settings changed	Настройки графики изменены
+Game graphics settings changed: quit the game, clear the shader cache once, then relaunch (reduces crash risk).	Настройки графики игры изменены: выйдите, очистите кэш шейдеров и запустите снова (снижает риск сбоя).
+Setting change log	Журнал изменений настроек
+Game config records	Записи конфигурации игр

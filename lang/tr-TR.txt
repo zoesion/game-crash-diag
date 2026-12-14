@@ -427,3 +427,59 @@ Already at L0 - there is no lower level.	Zaten L0 — daha alt kademe yok.
 全部游戏	tüm oyunlar
 该游戏没有崩溃记录	bu oyun için çökme yok
 崩溃率 {0:0}% · 平均 {1:0} 分钟/局	çökme oranı %{0:0} · oturum başına {1:0} dk
+Crash report	Çökme raporu
+Normal exit this time - nothing to do.	Normal çıkış - yapılacak bir şey yok.
+Low-load crash: check VRAM and the driver first; lowering clocks will not help.	Düşük yükte çökme: VRAM ve sürücüyü kontrol edin; frekans düşürmek işe yaramaz.
+Graphics settings changed before the crash: quit, clear the shader cache once, then relaunch.	Çökmeden önce grafik ayarları değişti: çıkın, shader önbelleğini temizleyin, yeniden girin.
+Update or roll back the GPU driver, disable overclocking, check cooling.	GPU sürücüsünü güncelleyin/geri alın, hız aşırtmayı kapatın, soğutmayı kontrol edin.
+======== Read this first: verdict ========	======== Önce bunu okuyun: sonuç ========
+· Result: the game crashed	· Sonuç: oyun çöktü
+· At crash: GPU {0:0}°C (max), clock {1:0}MHz, VRAM {2:0}MB, GPU faults {3}	· Çökme anında: GPU {0:0}°C (maks), frekans {1:0}MHz, VRAM {2:0}MB, GPU hatası {3}
+· CPU max {0:0}°C, duration {1:0} min, phase: {2}	· CPU maks {0:0}°C, süre {1:0} dk, aşama: {2}
+· Verdict: low-load crash (menu/loading, normal temperatures and clocks) - not heat or overclock	· Karar: düşük yükte çökme (menü/yükleme, sıcaklık ve frekanslar normal) - ısı veya hız aşırtma değil
+· Result: normal exit, no crash detected	· Sonuç: normal çıkış, çökme yok
+· How: 	· Nasıl anlaşıldı: 
+======== Read this first: advice ========	======== Önce bunu okuyun: öneriler ========
+(tables, dump analysis and full advice below)	(tablolar, dump analizi ve tüm öneriler aşağıda)
+--- VRAM at crash ---	--- Çökme anında VRAM ---
+(per-process counters unavailable)	(süreç başına sayaçlar yok)
+(Sources: Microsoft DXGI_ERROR docs, TDR registry docs, etc.; see docs\error-codes.md)	(Kaynaklar: Microsoft DXGI_ERROR ve TDR belgeleri vb.; bkz. docs\error-codes.md)
+No setting changes recorded yet.	Henüz ayar değişikliği kaydı yok.
+time                 kind          action               before -> after                    reason	zaman                tür           eylem                önce -> sonra                     neden
+No game config records yet.	Henüz oyun yapılandırma kaydı yok.
+time                 game        event  resolution    Hz    Q    upsc   FG     RT   vs previous	zaman                oyun          olay    çözünürlük  Hz    K    ölçek  FG     RT   öncekine göre
+Note: the last 50 rows per game are kept; only Battlefield 6 has a parser so far, others record name and time.	Not: oyun başına son 50 satır tutulur; yalnızca Battlefield 6 ayrıştırılır, diğerleri ad ve zaman kaydeder.
+first record	ilk kayıt
+res	çöz
+Hz	Hz
+Q	K
+upsc	ölçek
+FG	FG
+RT	RT
+unchanged	değişmedi
+Rise above 45°C - cooling headroom is tight; check the fan curve and thermal paste	45°C üzeri artış - soğutma payı az; fan eğrisini ve termal macunu kontrol edin
+Small rise - cooling is in good shape	Küçük artış - soğutma iyi durumda
+At crash : 	Çökme anında: 
+· This was a low-load crash with normal temperatures and clocks, so no step-down was suggested; check VRAM and the driver first	· Düşük yükte çökme (sıcaklık ve frekanslar normal), seviye düşürme önerilmedi; önce VRAM ve sürücüyü kontrol edin
+· After a crash the app offers the next step down; keep it if two sessions stay clean	· Çökmeden sonra uygulama bir sonraki seviyeyi önerir; iki oturum temiz kalırsa koruyun
+(game config file not found)	(oyun yapılandırma dosyası bulunamadı)
+(no DLSS / frame generation / Reflex modules detected)	(DLSS / kare üretimi / Reflex modülü bulunamadı)
+--- Advice ---	--- Öneriler ---
+1. Nothing unusual this session - keep the current settings	1. Bu oturumda anormallik yok - mevcut ayarları koruyun
+1. Core clock peaked at {0} MHz this session with {1} GPU errors (SM / TDR)	1. Çekirdek {0} MHz'e ulaştı, {1} GPU hatası (SM / TDR)
+→ do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game	→ önce bunu yapın: Afterburner çekirdek ofseti -100 MHz (gerçek zirve ~1840) ve bir oyun daha
+→ if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)	→ sürerse güç limitini 150W'tan 130W'a düşürün (stabilite için frekans)
+2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now	2. memtest_vulkan: 42.140 geçiş, 0 hata; VRAM şimdilik şüpheli değil
+3. Heat is not the cause: this session's GPU peaked at {0:0}°C, far from the thermal limit	3. Isı neden değil: GPU {0:0}°C, termal limite uzak
+4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1	4. 0x887A0006 / 0x887A0005 görünüyorsa cihaz asıldı - 1. maddedeki aynı sorun
+1. Check the GPU driver version first - roll back or upgrade to the official WHQL build	1. Önce GPU sürücü sürümüne bakın - resmi WHQL'e geri dönün veya güncelleyin
+2. Turn off overclocking (including the vendor OC profile) and play another game	2. Hız aşırtmayı kapatın (üretici profili dahil) ve bir oyun daha oynayın
+3. Check cooling: is the GPU hitting the thermal limit, is the case intake blocked	3. Soğutmayı kontrol edin: GPU termal limite dayanıyor mu, hava girişi kapalı mı
+4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	4. 0x887A0006 / 0x887A0005 genelde sürücü veya VRAM kararsızlığıdır
+· {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	· Bu oturumda {0} GPU sürücü hatası (TDR/SM) - güç limitini düşürün veya sürücüyü kontrol edin
+Setting change log...	Ayar değişiklik kaydı…
+Game config records...	Oyun yapılandırma kayıtları…
+Graphics settings changed	Grafik ayarları değişti
+Game graphics settings changed: quit the game, clear the shader cache once, then relaunch (reduces crash risk).	Oyun grafik ayarları değişti: çıkın, shader önbelleğini temizleyin, yeniden girin (çökme riskini azaltır).
+Setting change log	Ayar değişiklik kaydı
+Game config records	Oyun yapılandırma kayıtları

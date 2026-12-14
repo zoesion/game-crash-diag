@@ -441,3 +441,59 @@ Already at L0 - there is no lower level.	Ya está en L0: no hay nivel inferior.
 全部游戏	todos los juegos
 该游戏没有崩溃记录	sin fallos para este juego
 崩溃率 {0:0}% · 平均 {1:0} 分钟/局	tasa de fallos {0:0}% · {1:0} min/sesión
+Crash report	Informe de fallo
+Normal exit this time - nothing to do.	Salida normal: nada que hacer.
+Low-load crash: check VRAM and the driver first; lowering clocks will not help.	Fallo con poca carga: revisa VRAM y controlador; bajar frecuencias no ayuda.
+Graphics settings changed before the crash: quit, clear the shader cache once, then relaunch.	La configuración gráfica cambió antes del fallo: sal, borra la caché de shaders y vuelve a entrar.
+Update or roll back the GPU driver, disable overclocking, check cooling.	Actualiza o revierte el controlador GPU, desactiva el overclock y revisa la refrigeración.
+======== Read this first: verdict ========	======== Lee esto primero: resultado ========
+· Result: the game crashed	· Resultado: el juego se cerró
+· At crash: GPU {0:0}°C (max), clock {1:0}MHz, VRAM {2:0}MB, GPU faults {3}	· En el fallo: GPU {0:0}°C (máx), reloj {1:0}MHz, VRAM {2:0}MB, errores GPU {3}
+· CPU max {0:0}°C, duration {1:0} min, phase: {2}	· CPU máx {0:0}°C, duración {1:0} min, fase: {2}
+· Verdict: low-load crash (menu/loading, normal temperatures and clocks) - not heat or overclock	· Veredicto: fallo con poca carga (menú/carga, temperaturas y frecuencias normales): no es calor ni overclock
+· Result: normal exit, no crash detected	· Resultado: salida normal, sin fallo
+· How: 	· Cómo se determinó: 
+======== Read this first: advice ========	======== Lee esto primero: consejos ========
+(tables, dump analysis and full advice below)	(tablas, análisis del volcado y consejos completos abajo)
+--- VRAM at crash ---	--- VRAM en el fallo ---
+(per-process counters unavailable)	(contadores por proceso no disponibles)
+(Sources: Microsoft DXGI_ERROR docs, TDR registry docs, etc.; see docs\error-codes.md)	(Fuentes: documentación Microsoft DXGI_ERROR, TDR, etc.; ver docs\error-codes.md)
+No setting changes recorded yet.	Aún no hay cambios de ajustes registrados.
+time                 kind          action               before -> after                    reason	hora                 tipo          acción               antes -> después                  motivo
+No game config records yet.	Aún no hay registros de configuración de juegos.
+time                 game        event  resolution    Hz    Q    upsc   FG     RT   vs previous	hora                 juego         evento resolución   Hz    cal  esc    FG     RT   vs anterior
+Note: the last 50 rows per game are kept; only Battlefield 6 has a parser so far, others record name and time.	Nota: se guardan las últimas 50 filas por juego; solo Battlefield 6 tiene analizador, el resto guarda nombre y hora.
+first record	primer registro
+res	res
+Hz	Hz
+Q	cal
+upsc	esc
+FG	FG
+RT	RT
+unchanged	sin cambios
+Rise above 45°C - cooling headroom is tight; check the fan curve and thermal paste	Aumento superior a 45°C: poco margen de refrigeración; revisa la curva del ventilador y la pasta térmica
+Small rise - cooling is in good shape	Aumento pequeño: la refrigeración está bien
+At crash : 	En el fallo: 
+· This was a low-load crash with normal temperatures and clocks, so no step-down was suggested; check VRAM and the driver first	· Fue un fallo con poca carga (temperaturas y frecuencias normales), no se sugirió bajar de nivel; revisa VRAM y controlador
+· After a crash the app offers the next step down; keep it if two sessions stay clean	· Tras un fallo la app ofrece el siguiente nivel; consérvalo si dos sesiones van limpias
+(game config file not found)	(no se encontró el archivo de configuración del juego)
+(no DLSS / frame generation / Reflex modules detected)	(no se detectaron módulos DLSS / generación de fotogramas / Reflex)
+--- Advice ---	--- Consejos ---
+1. Nothing unusual this session - keep the current settings	1. Nada anómalo esta sesión: mantén los ajustes actuales
+1. Core clock peaked at {0} MHz this session with {1} GPU errors (SM / TDR)	1. El núcleo alcanzó {0} MHz con {1} errores de GPU (SM / TDR)
+→ do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game	→ haz esto primero: offset de núcleo en Afterburner -100 MHz (pico real ~1840) y juega otra partida
+→ if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)	→ si sigue, baja el límite de potencia de 150W a 130W (frecuencia por estabilidad)
+2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now	2. memtest_vulkan: 42.140 pasadas, 0 errores; la VRAM no es sospechosa por ahora
+3. Heat is not the cause: this session's GPU peaked at {0:0}°C, far from the thermal limit	3. El calor no es la causa: la GPU llegó a {0:0}°C, lejos del límite térmico
+4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1	4. Si aparece 0x887A0006 / 0x887A0005, el dispositivo se colgó: el mismo problema del punto 1
+1. Check the GPU driver version first - roll back or upgrade to the official WHQL build	1. Revisa primero la versión del controlador GPU: vuelve a una anterior o actualiza a WHQL oficial
+2. Turn off overclocking (including the vendor OC profile) and play another game	2. Desactiva el overclock (incluido el perfil del fabricante) y juega otra partida
+3. Check cooling: is the GPU hitting the thermal limit, is the case intake blocked	3. Revisa la refrigeración: ¿la GPU toca el límite térmico?, ¿la entrada de aire está bloqueada?
+4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	4. Si aparece 0x887A0006 / 0x887A0005, suele ser inestabilidad del controlador o de la VRAM
+· {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	· {0} errores de controlador GPU esta sesión (TDR/SM): baja el límite de potencia o revisa el controlador
+Setting change log...	Registro de cambios de ajustes…
+Game config records...	Registros de configuración de juegos…
+Graphics settings changed	Configuración gráfica cambiada
+Game graphics settings changed: quit the game, clear the shader cache once, then relaunch (reduces crash risk).	La configuración gráfica del juego cambió: sal, borra la caché de shaders y vuelve a entrar (reduce el riesgo de fallo).
+Setting change log	Registro de cambios de ajustes
+Game config records	Registros de configuración de juegos

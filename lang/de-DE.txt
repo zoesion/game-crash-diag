@@ -427,3 +427,59 @@ Already at L0 - there is no lower level.	Bereits L0 – tiefer geht nicht.
 全部游戏	alle Spiele
 该游戏没有崩溃记录	keine Abstürze für dieses Spiel
 崩溃率 {0:0}% · 平均 {1:0} 分钟/局	Absturzrate {0:0}% · {1:0} Min./Sitzung
+Crash report	Absturzbericht
+Normal exit this time - nothing to do.	Normal beendet - nichts zu tun.
+Low-load crash: check VRAM and the driver first; lowering clocks will not help.	Absturz bei geringer Last: VRAM und Treiber prüfen; Takt senken hilft nicht.
+Graphics settings changed before the crash: quit, clear the shader cache once, then relaunch.	Grafikeinstellungen vor dem Absturz geändert: beenden, Shader-Cache leeren, neu starten.
+Update or roll back the GPU driver, disable overclocking, check cooling.	GPU-Treiber aktualisieren/zurückrollen, Übertaktung aus, Kühlung prüfen.
+======== Read this first: verdict ========	======== Zuerst lesen: Ergebnis ========
+· Result: the game crashed	· Ergebnis: das Spiel ist abgestürzt
+· At crash: GPU {0:0}°C (max), clock {1:0}MHz, VRAM {2:0}MB, GPU faults {3}	· Beim Absturz: GPU {0:0}°C (max), Takt {1:0}MHz, VRAM {2:0}MB, GPU-Fehler {3}
+· CPU max {0:0}°C, duration {1:0} min, phase: {2}	· CPU max {0:0}°C, Dauer {1:0} min, Phase: {2}
+· Verdict: low-load crash (menu/loading, normal temperatures and clocks) - not heat or overclock	· Urteil: Absturz bei geringer Last (Menü/Laden, Temperaturen und Takte normal) - kein Hitzeproblem, kein OC
+· Result: normal exit, no crash detected	· Ergebnis: normal beendet, kein Absturz erkannt
+· How: 	· Wie erkannt: 
+======== Read this first: advice ========	======== Zuerst lesen: Empfehlungen ========
+(tables, dump analysis and full advice below)	(Tabellen, Dump-Analyse und alle Empfehlungen unten)
+--- VRAM at crash ---	--- VRAM beim Absturz ---
+(per-process counters unavailable)	(Zähler pro Prozess nicht verfügbar)
+(Sources: Microsoft DXGI_ERROR docs, TDR registry docs, etc.; see docs\error-codes.md)	(Quellen: Microsoft DXGI_ERROR- und TDR-Doku usw.; siehe docs\error-codes.md)
+No setting changes recorded yet.	Noch keine Einstellungsänderungen aufgezeichnet.
+time                 kind          action               before -> after                    reason	Zeit                 Art           Aktion               vorher -> nachher                 Grund
+No game config records yet.	Noch keine Spielkonfigurations-Einträge.
+time                 game        event  resolution    Hz    Q    upsc   FG     RT   vs previous	Zeit                 Spiel         Ereignis Auflösung  Hz    Q    Skal   FG     RT   vs. vorher
+Note: the last 50 rows per game are kept; only Battlefield 6 has a parser so far, others record name and time.	Hinweis: pro Spiel bleiben die letzten 50 Zeilen; nur Battlefield 6 hat einen Parser, andere speichern Name und Zeit.
+first record	erster Eintrag
+res	Aufl
+Hz	Hz
+Q	Q
+upsc	Skal
+FG	FG
+RT	RT
+unchanged	unverändert
+Rise above 45°C - cooling headroom is tight; check the fan curve and thermal paste	Anstieg über 45°C - wenig Kühlreserve; Lüfterkurve und Wärmeleitpaste prüfen
+Small rise - cooling is in good shape	Geringer Anstieg - Kühlung ist in Ordnung
+At crash : 	Beim Absturz: 
+· This was a low-load crash with normal temperatures and clocks, so no step-down was suggested; check VRAM and the driver first	· Absturz bei geringer Last (Temperaturen und Takte normal), keine Herabstufung vorgeschlagen; zuerst VRAM und Treiber prüfen
+· After a crash the app offers the next step down; keep it if two sessions stay clean	· Nach einem Absturz bietet die App die nächste Stufe an; behalten, wenn zwei Sitzungen sauber bleiben
+(game config file not found)	(Spielkonfigurationsdatei nicht gefunden)
+(no DLSS / frame generation / Reflex modules detected)	(keine DLSS-/Frame-Generation-/Reflex-Module erkannt)
+--- Advice ---	--- Empfehlungen ---
+1. Nothing unusual this session - keep the current settings	1. Keine Auffälligkeiten - aktuelle Einstellungen behalten
+1. Core clock peaked at {0} MHz this session with {1} GPU errors (SM / TDR)	1. Kerntakt erreichte {0} MHz mit {1} GPU-Fehlern (SM / TDR)
+→ do this first: set the Afterburner core offset to -100 MHz (real peak drops to about 1840) and play another game	→ zuerst das: Afterburner-Core-Offset -100 MHz (realer Peak ~1840) und noch eine Runde spielen
+→ if it still crashes, drop the power limit from 150W to 130W (trade clock for stability)	→ wenn es weiter passiert, Power-Limit von 150W auf 130W senken (Takt gegen Stabilität)
+2. memtest_vulkan ran 42,140 passes with 0 errors, so VRAM is not suspect for now	2. memtest_vulkan: 42.140 Durchläufe, 0 Fehler; VRAM ist vorerst unverdächtig
+3. Heat is not the cause: this session's GPU peaked at {0:0}°C, far from the thermal limit	3. Hitze ist nicht die Ursache: GPU erreichte {0:0}°C, weit vom thermischen Limit
+4. If 0x887A0006 / 0x887A0005 appears in the report, the device hung at that moment - the same problem as item 1	4. Bei 0x887A0006 / 0x887A0005 hing das Gerät - dasselbe Problem wie Punkt 1
+1. Check the GPU driver version first - roll back or upgrade to the official WHQL build	1. Zuerst die GPU-Treiberversion prüfen - auf offizielles WHQL zurückrollen oder aktualisieren
+2. Turn off overclocking (including the vendor OC profile) and play another game	2. Übertaktung aus (auch Herstellerprofil) und noch eine Runde spielen
+3. Check cooling: is the GPU hitting the thermal limit, is the case intake blocked	3. Kühlung prüfen: erreicht die GPU das thermische Limit, ist der Lufteinlass blockiert
+4. If 0x887A0006 / 0x887A0005 appears in the report, it is usually driver or VRAM instability	4. Bei 0x887A0006 / 0x887A0005 meist Treiber- oder VRAM-Instabilität
+· {0} GPU driver errors this session (TDR/SM) - lower the power limit or check the driver	· {0} GPU-Treiberfehler in dieser Sitzung (TDR/SM) - Power-Limit senken oder Treiber prüfen
+Setting change log...	Änderungsprotokoll…
+Game config records...	Spielkonfigurations-Einträge…
+Graphics settings changed	Grafikeinstellungen geändert
+Game graphics settings changed: quit the game, clear the shader cache once, then relaunch (reduces crash risk).	Grafikeinstellungen des Spiels geändert: beenden, Shader-Cache leeren, neu starten (senkt das Absturzrisiko).
+Setting change log	Änderungsprotokoll
+Game config records	Spielkonfigurations-Einträge
