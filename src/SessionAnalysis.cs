@@ -27,7 +27,7 @@ public static class SessionAnalysis
         public int Faults;
         public int Cap;
         public int Pl1, Pl2;
-        public double GpuMax, CpuMax;
+        public double GpuMax, CpuMax, GpuP95, GpuP99, CpuP95, CpuP99, CpuSec90, CpuSec95, GpuSec85;
     }
 
     private sealed class Group
@@ -37,7 +37,7 @@ public static class SessionAnalysis
         public int Sessions;
         public double Minutes;
         public int Crashes, Faults;
-        public double GpuMaxAvg, CpuMaxAvg;
+        public double GpuMaxAvg, CpuMaxAvg, GpuP95Avg, GpuP99Avg, CpuP95Avg, CpuP99Avg, CpuSec90, CpuSec95, GpuSec85;
     }
 
     public static string Report(string root)
@@ -77,16 +77,16 @@ public static class SessionAnalysis
                 AppendReference(sb);
                 return sb.ToString();
             }
-            sb.AppendLine(I18n.L("时间              游戏  驱动      档位                          画质配置       分钟  结果  报错",
-                                 "time              game  driver    profile                       graphics cfg   min   result faults"));
+            sb.AppendLine(I18n.L("时间              游戏  驱动      档位                          画质配置       分钟  结果  报错  CPUp95/GPUmax",
+                                 "time              game  driver    profile                       graphics cfg   min   result faults  CPUp95/GPUmax"));
             sb.AppendLine(new string('-', 112));
             foreach (Row r in rows)
             {
                 r.Hash = FindHash(r, cfgs);
-                string line = string.Format("{0:MM-dd HH:mm}  {1,-5} {2,-9} {3,-29} {4,-12} {5,5:0.0}  {6}  {7}",
+                string line = string.Format("{0:MM-dd HH:mm}  {1,-5} {2,-9} {3,-29} {4,-12} {5,5:0.0}  {6}  {7}  {8:0}/{9:0}°C",
                     r.When, Cut(r.Game, 5), Cut(r.Driver, 9), Cut(r.Profile, 29),
                     string.IsNullOrEmpty(r.Hash) ? "-" : r.Hash, r.Minutes,
-                    r.Crash ? I18n.L("崩溃", "crash") : I18n.L("正常", "clean"), r.Faults);
+                    r.Crash ? I18n.L("崩溃", "crash") : I18n.L("正常", "clean"), r.Faults, r.CpuP95, r.GpuMax);
                 sb.AppendLine(line);
             }
             sb.AppendLine();
@@ -108,10 +108,18 @@ public static class SessionAnalysis
                 g.Faults += r.Faults;
                 g.GpuMaxAvg += r.GpuMax;
                 g.CpuMaxAvg += r.CpuMax;
+                g.GpuP95Avg += r.GpuP95; g.GpuP99Avg += r.GpuP99;
+                g.CpuP95Avg += r.CpuP95; g.CpuP99Avg += r.CpuP99;
+                g.CpuSec90 += r.CpuSec90; g.CpuSec95 += r.CpuSec95; g.GpuSec85 += r.GpuSec85;
             }
             foreach (Group g in groups)
             {
-                if (g.Sessions > 0) { g.GpuMaxAvg /= g.Sessions; g.CpuMaxAvg /= g.Sessions; }
+                if (g.Sessions > 0)
+                {
+                    g.GpuMaxAvg /= g.Sessions; g.CpuMaxAvg /= g.Sessions;
+                    g.GpuP95Avg /= g.Sessions; g.GpuP99Avg /= g.Sessions;
+                    g.CpuP95Avg /= g.Sessions; g.CpuP99Avg /= g.Sessions;
+                }
             }
             groups.Sort(delegate (Group a, Group b)
             {
@@ -124,15 +132,15 @@ public static class SessionAnalysis
 
             sb.AppendLine(I18n.L("=== 按组合聚合（时长 ≥ 30 分钟才参与建议）===", "=== Grouped (only groups >= 30 min are used for advice) ==="));
             sb.AppendLine();
-            sb.AppendLine(I18n.L("游戏  驱动      档位                          画质配置       局数  分钟   崩溃  报错  平均GPU/CPU峰值",
-                                 "game  driver    profile                       graphics cfg   n     min    crash faults avg GPU/CPU max"));
+            sb.AppendLine(I18n.L("游戏  驱动      档位                          画质配置       局数  分钟   崩溃  报错  平均峰值   p95   ≥90°C秒",
+                                 "game  driver    profile                       graphics cfg   n     min    crash faults avg max    p95   sec>=90C"));
             sb.AppendLine(new string('-', 112));
             foreach (Group g in groups)
             {
-                sb.AppendLine(string.Format("{0,-5} {1,-9} {2,-29} {3,-12} {4,3}  {5,6:0}  {6,4}  {7,4}  {8:0}/{9:0}°C",
+                sb.AppendLine(string.Format("{0,-5} {1,-9} {2,-29} {3,-12} {4,3}  {5,6:0}  {6,4}  {7,4}  {8:0}/{9:0}°C  {10:0}/{11:0}°C  {12:0}s",
                     Cut(g.Game, 5), Cut(g.Driver, 9), Cut(g.Profile, 29),
                     string.IsNullOrEmpty(g.Hash) ? "-" : g.Hash, g.Sessions, g.Minutes, g.Crashes, g.Faults,
-                    g.GpuMaxAvg, g.CpuMaxAvg));
+                    g.GpuMaxAvg, g.CpuMaxAvg, g.CpuP95Avg, g.GpuP95Avg, g.CpuSec90));
             }
             sb.AppendLine();
 
@@ -154,8 +162,8 @@ public static class SessionAnalysis
         sb.AppendLine(I18n.L("  驱动 / 档位  : 必须存在（profile.csv 后 4 列）", "  driver/profile: required (last columns of profile.csv)"));
         sb.AppendLine(I18n.L("  单局时长     : 建议 ≥ 30 分钟才算有效样本", "  duration      : >= 30 min to count as a usable sample"));
         sb.AppendLine(I18n.L("  GPU 报错     : 期望 0 条；>0 记为异常（TDR/SM）", "  GPU faults    : 0 expected; >0 is abnormal (TDR/SM)"));
-        sb.AppendLine(I18n.L("  GPU 温度     : 低负载 <70°C；满载参考 75~85°C，过低/过高都要标记", "  GPU temp      : low load <70°C; full load reference 75-85°C; flag both extremes"));
-        sb.AppendLine(I18n.L("  CPU 温度     : 参考 <90°C，峰值 90~95°C 为偏高", "  CPU temp      : reference <90°C; peaks 90-95°C are high"));
+        sb.AppendLine(I18n.L("  GPU 温度     : 比较用 p95（参考 <85°C）；单次峰值只做报警", "  GPU temp      : compare with p95 (reference <85°C); single peaks are alarms only"));
+        sb.AppendLine(I18n.L("  CPU 温度     : 比较用 p95（参考 <90°C）；同时看 ≥90°C 的累计秒数", "  CPU temp      : compare with p95 (reference <90°C); also check seconds >=90°C"));
         sb.AppendLine(I18n.L("  频率 / 上限  : 必须 ≤ 档位上限（例如 L1=1650MHz）", "  clock / cap   : must be <= the profile cap (e.g. L1=1650MHz)"));
         sb.AppendLine(I18n.L("  CPU PL 生效  : 读回值 = 下发值（误差 ±3W）", "  CPU PL        : readback equals the applied value (+/-3W)"));
         sb.AppendLine();
@@ -212,6 +220,7 @@ public static class SessionAnalysis
             if (!string.Equals(best.Profile, latest.Profile, StringComparison.OrdinalIgnoreCase))
                 sb.AppendLine(I18n.L("    · 档位和当前不同：当前是 " + latest.Profile, "    · profile differs from current: " + latest.Profile));
             sb.AppendLine("    · " + Confidence(best));
+            sb.AppendLine("    · " + TempAdvice(best));
             return sb.ToString();
         }
 
@@ -229,6 +238,7 @@ public static class SessionAnalysis
                       (least.Crashes * 60.0 / Math.Max(1.0, least.Minutes)).ToString("0.00", CultureInfo.InvariantCulture) +
                       I18n.L(" 次/小时", " per hour"));
         sb.AppendLine(I18n.L("    · 先换驱动或再降一档，跑够 2 局再回来看；单次结果不算数。", "    · change the driver or step down one level and play 2 sessions, then look again; one session proves nothing."));
+        sb.AppendLine("    · " + TempAdvice(least));
         return sb.ToString();
     }
 
@@ -236,7 +246,25 @@ public static class SessionAnalysis
     {
         return g.Driver + " / " + g.Profile + (string.IsNullOrEmpty(g.Hash) ? "" : " / cfg " + g.Hash) +
                "（" + g.Sessions + I18n.L(" 局 / ", " sessions / ") + g.Minutes.ToString("0", CultureInfo.InvariantCulture) +
-               I18n.L(" 分钟 / ", " min / ") + g.Crashes + I18n.L(" 崩溃）", " crashes)");
+               I18n.L(" 分钟 / ", " min / ") + g.Crashes + I18n.L(" 崩溃 / ", " crashes / ") +
+               I18n.L("CPU p95 ", "CPU p95 ") + g.CpuP95Avg.ToString("0", CultureInfo.InvariantCulture) +
+               I18n.L("°C / GPU p95 ", "°C / GPU p95 ") + g.GpuP95Avg.ToString("0", CultureInfo.InvariantCulture) +
+               I18n.L("°C / CPU≥90°C ", "°C / CPU>=90°C ") + g.CpuSec90.ToString("0", CultureInfo.InvariantCulture) + "s）";
+    }
+
+    private static string TempAdvice(Group g)
+    {
+        bool cpuHigh = g.CpuP95Avg >= 90;
+        bool gpuHigh = g.GpuP95Avg >= 85;
+        if (cpuHigh || gpuHigh)
+            return I18n.L("温度：CPU p95 " + g.CpuP95Avg.ToString("0") + "°C、GPU p95 " + g.GpuP95Avg.ToString("0") +
+                          "°C，已接近参考上限；先降一档或查散热。",
+                          "Temp: CPU p95 " + g.CpuP95Avg.ToString("0") + "°C, GPU p95 " + g.GpuP95Avg.ToString("0") +
+                          "°C - near the reference limit; step down or check cooling first.");
+        return I18n.L("温度：CPU p95 " + g.CpuP95Avg.ToString("0") + "°C、GPU p95 " + g.GpuP95Avg.ToString("0") +
+                      "°C，在参考范围内（比较温度用 p95，不用单次最高值）。",
+                      "Temp: CPU p95 " + g.CpuP95Avg.ToString("0") + "°C, GPU p95 " + g.GpuP95Avg.ToString("0") +
+                      "°C - within reference (compare p95, not the single max).");
     }
 
     private static string Confidence(Group g)
@@ -271,7 +299,9 @@ public static class SessionAnalysis
             {
                 When = r.When, Game = r.Game, Driver = r.Driver, Profile = r.Profile,
                 Minutes = r.Minutes, Crash = r.Crash, Faults = r.Faults,
-                Cap = r.GpuCap, Pl1 = r.Pl1, Pl2 = r.Pl2, GpuMax = r.GpuMax, CpuMax = r.CpuMax
+                Cap = r.GpuCap, Pl1 = r.Pl1, Pl2 = r.Pl2, GpuMax = r.GpuMax, CpuMax = r.CpuMax,
+                GpuP95 = r.GpuP95, GpuP99 = r.GpuP99, CpuP95 = r.CpuP95, CpuP99 = r.CpuP99,
+                CpuSec90 = r.CpuSec90, CpuSec95 = r.CpuSec95, GpuSec85 = r.GpuSec85
             });
         }
         return list;

@@ -2030,10 +2030,16 @@ public sealed class MainForm : Form
                     }
                 }
                 catch { }
+                TempAnalysis.Result tm = null;
+                try { tm = TempAnalysis.FromCsv(_store.LogFile, (exitTime - _gameStart).TotalMinutes); } catch { }
                 SessionBook.Append(_root, closed.Name, exitTime, (exitTime - _gameStart).TotalMinutes,
                     GpuControl.ClockCapMhz, CpuPower.GamePl1, CpuPower.GamePl2,
                     _stats.CpuTempAvg, _stats.CpuTempMax, _stats.GpuTempAvg, _stats.GpuTempMax,
-                    SafeGpuFaults(), verdict.IsCrash, drv, profText, pwrWall, (int)_stats.ClockMax);
+                    SafeGpuFaults(), verdict.IsCrash, drv, profText, pwrWall, (int)_stats.ClockMax,
+                    tm != null ? tm.GpuP95 : 0, tm != null ? tm.GpuP99 : 0,
+                    tm != null ? tm.CpuP95 : 0, tm != null ? tm.CpuP99 : 0,
+                    tm != null ? tm.CpuSec90 : 0, tm != null ? tm.CpuSec95 : 0,
+                    tm != null ? tm.GpuSec85 : 0);
             }
             catch { }
 
