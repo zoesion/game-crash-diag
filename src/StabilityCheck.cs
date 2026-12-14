@@ -27,10 +27,8 @@ public static class StabilityCheck
         {
             Name = I18n.L("显卡驱动", "GPU driver"),
             Value = drv.Length > 0 ? drv : I18n.L("未知", "unknown"),
-            Note = drv.StartsWith("621") || drv.StartsWith("32.0.16.2114")
-                ? I18n.L("621.x 在本机已伴随多次 id 153 重置，建议换 WHQL 旧分支", "621.x has produced several id-153 resets here - switch to an older WHQL branch")
-                : I18n.L("建议用 WHQL 版本，且不要装 GeForce Experience", "Prefer a WHQL build, skip GeForce Experience"),
-            Warn = drv.StartsWith("621") || drv.StartsWith("32.0.16.2114")
+            Note = I18n.L("建议使用官方 WHQL 版本；频繁 TDR 时用 DDU 清装并换一个已验证的版本", "Prefer an official WHQL build; for frequent TDRs, clean-install with DDU and test a known-good version"),
+            Warn = false
         });
 
         int hags = ReadDword(@"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", -1);

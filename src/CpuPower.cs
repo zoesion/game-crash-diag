@@ -209,6 +209,23 @@ public static class CpuPower
         catch (Exception ex) { Log("cpu power: start 失败 " + ex.Message); }
     }
 
+    /// <summary>关闭 CPU PL 限制（保留配置值），并把当前 PL 恢复到 idle。</summary>
+    public static void Disable()
+    {
+        try
+        {
+            Load();
+            string before = (_enabled ? "enabled " : "off ") + _gamePl1 + "/" + _gamePl2 + "W";
+            string only = string.Join(", ", _onlyGames);
+            int g1 = _gamePl1, g2 = _gamePl2, i1 = _idlePl1, i2 = _idlePl2;
+            Save(false, g1, g2, i1, i2, only);
+            try { if (GpuControl.HelperAlive()) GpuControl.Send("cpupl " + i1 + " " + i2); } catch { }
+            _applied = false;
+            ChangeLog.Append(_root, "cpu", "disable all limits", before, "off", "user");
+        }
+        catch { }
+    }
+
     /// <summary>游戏结束：恢复到 idle_*。</summary>
     public static void OnGameEnd()
     {

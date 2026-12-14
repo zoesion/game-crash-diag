@@ -509,11 +509,11 @@ public sealed class MainForm : Form
         tThermal.Click += (s, e) => RunThermalCheck();
         var tShader = mTools.DropDown.Items.Add(I18n.L("清理着色器缓存…", "Clear shader cache..."));
         tShader.Click += (s, e) => ShowShaderCache();
-        var tMitDown = mTools.DropDown.Items.Add(I18n.L("缓解措施：降一档（自动限频限功耗）", "Mitigation: step down one level"));
-        tMitDown.Click += (s, e) => StepMitigation(1);
-        var tMitReset = mTools.DropDown.Items.Add(I18n.L("缓解措施：恢复默认档", "Mitigation: reset to base level"));
+        var tMitReset = mTools.DropDown.Items.Add(I18n.L("缓解档位：恢复 L0（GPU 1700MHz / CPU 45-60W）", "Mitigation: restore L0 (GPU 1700MHz / CPU 45-60W)"));
         tMitReset.Click += (s, e) => StepMitigation(-99);
-        var tStab = mTools.DropDown.Items.Add(I18n.L("稳定性检查（防显卡重置）", "Stability check (driver resets)"));
+        var tMitOff = mTools.DropDown.Items.Add(I18n.L("缓解档位：关闭全部限制（GPU + CPU 恢复原配）", "Mitigation: turn off all limits (GPU + CPU back to stock)"));
+        tMitOff.Click += (s, e) => DisableAllLimits();
+        var tStab = mTools.DropDown.Items.Add(I18n.L("显卡驱动 / 系统图形设置检查（TDR / HAGS / MPO）", "GPU driver / Windows graphics settings check (TDR / HAGS / MPO)"));
         tStab.Click += (s, e) => ShowStabilityCheck();
         var tVram = mTools.DropDown.Items.Add(I18n.L("显存占用…", "VRAM usage…"));
         tVram.Click += (s, e) => ShowVramDialog();
@@ -2896,7 +2896,7 @@ public sealed class MainForm : Form
     {
         string commands;
         string body = StabilityCheck.BuildReport(out commands);
-        using (var dlg = new ApplyDialog(Text, I18n.L("稳定性检查", "Stability check"), body,
+        using (var dlg = new ApplyDialog(Text, I18n.L("显卡驱动 / 系统图形设置检查", "GPU driver / Windows graphics settings check"), body,
                                          I18n.L("复制修复命令", "Copy fix commands"), I18n.L("关闭", "Close"), false, DialogResult.Cancel))
         {
             if (dlg.ShowDialog(this) == DialogResult.OK)
@@ -3525,13 +3525,33 @@ public sealed class MainForm : Form
         }
     }
 
+    /// <summary>关闭 GPU 锁频/功耗限制和 CPU PL，回到原配；下次进游戏不再下发。</summary>
+    private void DisableAllLimits()
+    {
+        try
+        {
+            GpuControl.Disable();
+            CpuPower.Disable();
+            AddConfigMarker(I18n.L("关闭全部限制", "limits off"));
+            UiBox.Show(this,
+                I18n.L("已关闭 GPU 锁频/功耗限制和 CPU PL，下次进游戏恢复原配。\n注意：之后如果接受崩溃卡片的降档建议，限制会重新启用。",
+                       "GPU clock/power limits and CPU PL are now off; the next game runs stock.\nNote: accepting a step-down offer after a crash will turn them back on."),
+                I18n.L("缓解档位", "Mitigation"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            UiBox.Show(this, I18n.L("关闭限制失败：", "Failed to turn limits off: ") + ex.Message,
+                       I18n.L("缓解档位", "Mitigation"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
     private void StepMitigation(int delta)
     {
         if (delta == -99)
         {
-            if (!Mitigation.Apply(0, I18n.L("手动恢复默认档", "manual reset"))) return;
+            if (!Mitigation.Apply(0, I18n.L("手动恢复 L0", "manual reset L0"))) return;
             AddConfigMarker(I18n.L("恢复 L0", "reset L0"));
-            UiBox.Show(this, I18n.L("已恢复默认档。下次进游戏生效。", "Base level restored; it applies on the next game start."),
+            UiBox.Show(this, I18n.L("已恢复 L0 基础档（GPU 1700MHz / CPU 45-60W），下次进游戏生效。", "L0 base restored (GPU 1700MHz / CPU 45-60W); it applies on the next game start."),
                        I18n.L("缓解措施", "Mitigation"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }

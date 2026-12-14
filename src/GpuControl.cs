@@ -203,6 +203,22 @@ public static class GpuControl
         Log("gpu control: applied clock cap " + _clockCapMhz + "MHz / power " + _powerLimitW + "W");
     }
 
+    /// <summary>关闭锁频/功耗限制（保留配置值，deactivate），并恢复当前频率。</summary>
+    public static void Disable()
+    {
+        try
+        {
+            Load();
+            string before = (_enabled ? "enabled " : "off ") + _clockCapMhz + "MHz/" + _powerLimitW + "W";
+            string only = string.Join(", ", _onlyGames);
+            Save(false, _mode, _clockCapMhz, _powerLimitW, _gameAbProfile, _idleAbProfile, only, _fallbackAll);
+            try { if (HelperAlive()) Send("rgc"); } catch { }
+            _applied = false;
+            ChangeLog.Append(_root, "gpu", "disable all limits", before, "off", "user");
+        }
+        catch { }
+    }
+
     /// <summary>游戏结束：恢复默认。</summary>
     public static void OnGameEnd()
     {
