@@ -571,3 +571,5 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	T
   Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  Compté seulement avec pilote + profil + empreinte graphique + durée > 0 ; >= 30 min par session recommandé.
   GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  Erreurs GPU attendues 0 ; comparez les températures en p95 (GPU <85°C, CPU <90°C), les pics isolés ne sont qu'une alarme ; moins de secondes >=90°C vaut mieux.
   Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  Fréquence <= limite du profil ; PL CPU lu = appliqué (±3 W).
+  Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15).	  Preuve : haute >=60 / moyenne >=40 / basse <40 (max 65 : minutes propres 50 + sessions 15).
+  Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  Gardez les réglages actuels ; la preuve est déjà élevée. Utilisez normalement et revenez si un crash apparaît.

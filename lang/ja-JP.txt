@@ -512,3 +512,5 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	�
   Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  ドライバー + プロファイル + 画質フィンガープリント + 時間 > 0 の記録のみ。1 局 30 分以上を推奨。
   GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  GPU エラーは 0 が目安。温度比較は p95（GPU <85°C、CPU <90°C）、単発ピークは警報のみ。CPU>=90°C の秒数は少ないほど良い。
   Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  周波数 <= プロファイル上限。CPU PL は読戻し = 設定値（±3W）。
+  Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15).	  証拠: 高 >=60 / 中 >=40 / 低 <40（上限 65：正常分 50 + 局数 15）。
+  Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  現在の設定のままで構いません。証拠はすでに高い状態です。通常どおり使い、クラッシュが出たらまた確認してください。

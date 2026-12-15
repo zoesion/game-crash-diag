@@ -35,22 +35,60 @@ public static class GameSettings
     }
 
     /// <summary>画质指纹：只对解析出的画质字段算 SHA-256（游戏存其它内容不算改画质）。</summary>
+    public static string CanonicalKey(string res, string quality, string upscale, string framegen,
+                                       string rt, string vsync, string scale)
+    {
+        return (res ?? "") + "|" + (quality ?? "") + "|" + (upscale ?? "") + "|" +
+               (framegen ?? "") + "|" + (rt ?? "") + "|" + (vsync ?? "") + "|" + (scale ?? "");
+    }
+
+    public static string HashText(string s)
+    {
+        try
+        {
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                byte[] h = sha.ComputeHash(Encoding.UTF8.GetBytes(s ?? ""));
+                var hex = new StringBuilder();
+                foreach (byte b in h) hex.Append(b.ToString("x2"));
+                return hex.ToString();
+            }
+        }
+        catch { return ""; }
+    }
+
+    private static string RtText(Dictionary<string, string> snap)
+    {
+        var parts = new List<string>();
+        string v;
+        if (snap.TryGetValue("RTOn", out v) && !string.IsNullOrEmpty(v)) parts.Add("on=" + v);
+        if (snap.TryGetValue("RT", out v) && !string.IsNullOrEmpty(v)) parts.Add("AO=" + v);
+        if (snap.TryGetValue("RTQ", out v) && !string.IsNullOrEmpty(v)) parts.Add("Q=" + v);
+        return string.Join("/", parts.ToArray());
+    }
+
+    private static string NumText(string s)
+    {
+        double d;
+        if (double.TryParse(s, System.Globalization.NumberStyles.Float,
+                            System.Globalization.CultureInfo.InvariantCulture, out d))
+            return d.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+        return s ?? "";
+    }
+
     public static string GraphicsHash(Dictionary<string, string> snap)
     {
         try
         {
             if (snap == null || snap.Count == 0) return "";
-            var keys = new List<string>(snap.Keys);
-            keys.Sort(StringComparer.Ordinal);
-            var sb = new StringBuilder();
-            foreach (string k in keys) sb.Append(k).Append('=').Append(snap[k] ?? "").Append(';');
-            using (var sha = System.Security.Cryptography.SHA256.Create())
-            {
-                byte[] h = sha.ComputeHash(Encoding.UTF8.GetBytes(sb.ToString()));
-                var hex = new StringBuilder();
-                foreach (byte b in h) hex.Append(b.ToString("x2"));
-                return hex.ToString();
-            }
+            string w, h;
+            snap.TryGetValue("W", out w); snap.TryGetValue("H", out h);
+            string res = (w ?? "") + "x" + (h ?? "");
+            string q, up, fg, vs, sc;
+            snap.TryGetValue("Q", out q); snap.TryGetValue("DLSS", out up);
+            snap.TryGetValue("FG", out fg); snap.TryGetValue("VSync", out vs);
+            snap.TryGetValue("Scale", out sc);
+            return HashText(CanonicalKey(res, q, up, fg, RtText(snap), vs, NumText(sc)));
         }
         catch { return ""; }
     }

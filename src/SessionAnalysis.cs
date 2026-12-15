@@ -172,8 +172,8 @@ public static class SessionAnalysis
 
     private static string EvidenceName(double score)
     {
-        if (score >= 75) return I18n.L("高", "high");
-        if (score >= 50) return I18n.L("中", "medium");
+        if (score >= 60) return I18n.L("高", "high");
+        if (score >= 40) return I18n.L("中", "medium");
         return I18n.L("低", "low");
     }
 
@@ -213,8 +213,12 @@ public static class SessionAnalysis
             if (currentBest)
             {
                 string from = EvidenceName(best.Score);
-                sb.AppendLine(string.Format(I18n.L("  保持完全相同的设置，再跑一局 ≥60 分钟，把证据从「{0}」再往上推。",
-                                                   "  Keep the exact same settings and play one more >= 60 min session to push the evidence above '{0}'."), from));
+                if (best.Score >= 60)
+                    sb.AppendLine(I18n.L("  保持当前设置即可；证据已经很高，继续正常使用，出现崩溃再看新建议。",
+                                         "  Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears."));
+                else
+                    sb.AppendLine(string.Format(I18n.L("  保持完全相同的设置，再跑一局 ≥60 分钟，把证据从「{0}」再往上推。",
+                                                       "  Keep the exact same settings and play one more >= 60 min session to push the evidence above '{0}'."), from));
             }
             else
             {
@@ -369,7 +373,8 @@ public static class SessionAnalysis
         sb.AppendLine(I18n.L("=== 评分说明 ===", "=== Score explanation ==="));
         sb.AppendLine(I18n.L("  干净分钟×0.5（上限50）+ 局数×5（上限15）− 崩溃×20 − 报错×3 − GPU 高温×10 − CPU 高温×10 − CPU≥90°C×5 − CPU p99≥95×5；0~100 分。",
                              "  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C*5 - CPU p99>=95*5; 0-100."));
-        sb.AppendLine(I18n.L("  证据: 高 ≥75 分 / 中 ≥50 分 / 低 <50 分。", "  Evidence: high >=75 / medium >=50 / low <50."));
+        sb.AppendLine(I18n.L("  证据: 高 ≥60 分 / 中 ≥40 分 / 低 <40 分（满分 65：干净分钟 50 + 局数 15）。",
+                             "  Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15)."));
         sb.AppendLine();
     }
 

@@ -512,3 +512,5 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	�
   Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  드라이버 + 프로필 + 그래픽 지문 + 시간 > 0 일 때만 집계. 세션당 30분 이상 권장.
   GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  GPU 오류는 0 기대. 온도는 p95로 비교(GPU <85°C, CPU <90°C), 단발 피크는 경보용. CPU>=90°C 초가 적을수록 좋음.
   Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  주파수 <= 프로필 상한. CPU PL 읽은 값 = 적용 값(±3W).
+  Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15).	  근거: 높음 >=60 / 중간 >=40 / 낮음 <40 (최대 65: 정상 분 50 + 세션 15).
+  Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  현재 설정을 유지하세요. 근거가 이미 높습니다. 평소처럼 사용하고 충돌이 나면 다시 확인하세요.

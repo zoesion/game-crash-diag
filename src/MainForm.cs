@@ -1720,7 +1720,12 @@ public sealed class MainForm : Form
                     LogLine("gpu faults increased to " + count + " (was " + _gpuFaultSeen + ")");
                     _gpuFaultSeen = count;
                 }
-                else _gpuFaultSeen = count;
+                else
+                {
+                    _gpuFaultSeen = count;
+                    // 30 分钟窗口已过、没有报错了：清掉之前的 GPU 警告（否则会一直挂在状态栏）
+                    if (count == 0 && _powerWarn != "") _powerWarn = "";
+                }
             }
             catch { }
         }
@@ -2108,8 +2113,11 @@ public sealed class MainForm : Form
                 ? CrashReport.SaveSnapshot(_root, _bmpFront, _bmpCpuFront)
                 : "";
 
-            _markers.Add(new Marker { Time = exitTime, Kind = verdict.IsCrash ? "crash" : "gap",
-                                      Note = verdict.IsCrash && !string.IsNullOrEmpty(closed.Name) ? closed.Name : "" });
+            // 正常退出只画蓝色"← bf6"（在下面）；崩溃只画红色"← bf6 崩溃"。
+            // 以前正常退出还会追加 gap 标记，导致同时出现"← bf6"和"续接"——已去掉。
+            if (verdict.IsCrash)
+                _markers.Add(new Marker { Time = exitTime, Kind = "crash",
+                                          Note = string.IsNullOrEmpty(closed.Name) ? "" : closed.Name });
             try
             {
                 // 正常结束才画"← 游戏"蓝线；崩溃时只画红色"崩溃"线，避免同一时刻两条线叠在一起
@@ -2893,6 +2901,17 @@ public sealed class MainForm : Form
                 var labelRows = new List<Tuple<float, float, float>>();
                 foreach (var m in _markers)
                 {
+                    // 旧数据兼容：结束/崩溃 60 秒内的 gap 不再画（以前会叠出"续接"）
+                    if (m.Kind == "gap")
+                    {
+                        bool covered = false;
+                        foreach (var e in _markers)
+                        {
+                            if (e.Kind != "end" && e.Kind != "crash") continue;
+                            if (Math.Abs((e.Time - m.Time).TotalSeconds) <= 60) { covered = true; break; }
+                        }
+                        if (covered) continue;
+                    }
                     DateTime t0 = _tTime[from];
                     DateTime t1 = _tTime[from + count - 1];
                     if (m.Time < t0 || m.Time > t1) continue;

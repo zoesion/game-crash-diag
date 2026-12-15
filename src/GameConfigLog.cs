@@ -24,6 +24,10 @@ public static class GameConfigLog
                     res = w + "x" + h;
             }
             catch { }
+            // 画质指纹统一按"字段"计算，不按整个文件；旧记录也会用同一算法迁移
+            string canon = GameSettings.CanonicalKey(res, Get(snap, "Q"), Get(snap, "DLSS"),
+                Get(snap, "FG"), RtText(snap), Get(snap, "VSync"), Num(Get(snap, "Scale")));
+            hash = GameSettings.HashText(canon);
             var sb = new StringBuilder();
             if (fresh) sb.AppendLine("time,game,event,resolution,refresh,quality,upscale,framegen,rt,vsync,scale,hash,note");
             sb.Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")).Append(',')
@@ -41,6 +45,38 @@ public static class GameConfigLog
               .Append(Q(note));
             File.AppendAllText(path, sb.ToString().TrimEnd() + Environment.NewLine, new UTF8Encoding(false));
             Trim(root, 50);
+            MigrateHashes(root);
+        }
+        catch { }
+    }
+
+    /// <summary>旧记录用整文件哈希；统一改为"画质字段指纹"（与 GameSettings.GraphicsHash 相同）。</summary>
+    public static void MigrateHashes(string root)
+    {
+        try
+        {
+            string path = PathOf(root);
+            if (!File.Exists(path)) return;
+            string[] lines = File.ReadAllLines(path, Encoding.UTF8);
+            bool changed = false;
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string s = lines[i];
+                if (string.IsNullOrWhiteSpace(s)) continue;
+                string[] p = s.Split(',');
+                if (p.Length < 13) continue;
+                string res = p[3], q = p[5], up = p[6], fg = p[7], rt = p[8], vs = p[9], sc = p[10];
+                string canon = GameSettings.CanonicalKey(res, q, up, fg, rt, vs, sc);
+                string h = GameSettings.HashText(canon);
+                if (h.Length > 12) h = h.Substring(0, 12);
+                if (!string.Equals(p[11], h, StringComparison.Ordinal))
+                {
+                    p[11] = h;
+                    lines[i] = string.Join(",", p);
+                    changed = true;
+                }
+            }
+            if (changed) File.WriteAllLines(path, lines, new UTF8Encoding(false));
         }
         catch { }
     }

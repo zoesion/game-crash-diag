@@ -571,3 +571,5 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	S
   Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  Yalnızca sürücü + profil + grafik parmak izi + süre > 0 varsa sayılır; oturum başına >= 30 dk önerilir.
   GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  GPU hatası beklenen 0; sıcaklığı p95 ile karşılaştırın (GPU <85°C, CPU <90°C), tek zirveler yalnızca uyarı; >=90°C saniyesi az olması iyi.
   Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  Frekans <= profil sınırı; CPU PL okunan = uygulanan (±3W).
+  Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15).	  Kanıt: yüksek >=60 / orta >=40 / düşük <40 (maks 65: temiz dakika 50 + oturum 15).
+  Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  Mevcut ayarları koruyun; kanıt zaten yüksek. Normal kullanın, çökme olursa tekrar bakın.

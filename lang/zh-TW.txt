@@ -512,3 +512,5 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	�
   Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  驅動 + 檔位 + 畫質指紋 + 時長 > 0 才計入；建議單局 ≥30 分鐘。
   GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  GPU 報錯期望 0 條；溫度比較用 p95（GPU <85°C、CPU <90°C），單次峰值只做警報；CPU>=90°C 秒數越少越好。
   Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  頻率 <= 檔位上限；CPU PL 讀回 = 下發（±3W）。
+  Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15).	  證據: 高 ≥60 分 / 中 ≥40 分 / 低 <40 分（滿分 65：乾淨分鐘 50 + 局數 15）。
+  Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  保持目前設定即可；證據已經很高，繼續正常使用，出現崩潰再看新建議。

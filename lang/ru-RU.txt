@@ -585,3 +585,5 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	�
   Only counted with driver + profile + graphics fingerprint + duration > 0; >= 30 min per session recommended.	  Учитывается только с драйвером + профилем + графическим отпечатком + длительностью > 0; желательно >= 30 мин на сессию.
   GPU faults expected 0; compare temperatures with p95 (GPU <85°C, CPU <90°C), single peaks are alarms only; fewer seconds >=90°C is better.	  Ошибок GPU ожидается 0; температуру сравнивайте по p95 (GPU <85°C, CPU <90°C), одиночные пики — только тревога; секунд >=90°C меньше — лучше.
   Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  Частота <= лимита профиля; CPU PL чтение = заданное (±3 Вт).
+  Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15).	  Доказательность: высокая >=60 / средняя >=40 / низкая <40 (макс 65: чистые минуты 50 + сессии 15).
+  Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  Оставьте текущие настройки; доказательность уже высокая. Пользуйтесь нормально и вернитесь, если появится сбой.
