@@ -573,3 +573,4 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	S
   Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  Frekans <= profil sınırı; CPU PL okunan = uygulanan (±3W).
   Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15).	  Kanıt: yüksek >=60 / orta >=40 / düşük <40 (maks 65: temiz dakika 50 + oturum 15).
   Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  Mevcut ayarları koruyun; kanıt zaten yüksek. Normal kullanın, çökme olursa tekrar bakın.
+  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C seconds*0.5 (max 20) - CPU p99>=95*5; 0-100.	  temiz dakika*0.5 (maks 50) + oturum*5 (maks 15) − çökme*20 − hata*3 − GPU sıcak*10 − CPU sıcak*10 − CPU>=90C saniye*0.5 (maks 20) − CPU p99>=95*5; 0–100.

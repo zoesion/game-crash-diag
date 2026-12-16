@@ -515,3 +515,4 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	T
   Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  Clock <= limite do perfil; PL da CPU lido = aplicado (±3W).
   Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15).	  Evidência: alta >=60 / média >=40 / baixa <40 (máx 65: minutos limpos 50 + sessões 15).
   Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  Mantenha os ajustes atuais; a evidência já é alta. Use normalmente e volte se aparecer uma falha.
+  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C seconds*0.5 (max 20) - CPU p99>=95*5; 0-100.	  minutos limpos*0.5 (máx 50) + sessões*5 (máx 15) − falhas*20 − erros*3 − GPU quente*10 − CPU quente*10 − segundos CPU>=90C*0.5 (máx 20) − CPU p99>=95*5; 0–100.

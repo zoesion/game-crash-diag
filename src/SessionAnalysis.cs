@@ -163,7 +163,7 @@ public static class SessionAnalysis
         s -= g.Faults * 3;
         if (g.CpuP95Avg >= 90) s -= 10;
         if (g.GpuP95Avg >= 85) s -= 10;
-        if (g.CpuSec90 > 0) s -= 5;
+        s -= Math.Min(20, g.CpuSec90 * 0.5);   // 高温持续越久扣分越多
         if (g.CpuP99Avg >= 95) s -= 5;
         if (s < 0) s = 0;
         if (s > 100) s = 100;
@@ -303,7 +303,7 @@ public static class SessionAnalysis
 
     private static string TempAdvice(Group g)
     {
-        bool hot = g.CpuP95Avg >= 90 || g.GpuP95Avg >= 85;
+        bool hot = g.CpuP95Avg >= 90 || g.GpuP95Avg >= 85 || g.CpuSec90 >= 5;
         if (hot)
             return string.Format(I18n.L("温度: CPU p95 {0:0}°C、GPU p95 {1:0}°C、CPU≥90°C {2:0}s — 偏高，先降一档或查散热",
                                         "Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - high, step down or check cooling first"),
@@ -371,8 +371,8 @@ public static class SessionAnalysis
     private static void AppendScoreHelp(StringBuilder sb)
     {
         sb.AppendLine(I18n.L("=== 评分说明 ===", "=== Score explanation ==="));
-        sb.AppendLine(I18n.L("  干净分钟×0.5（上限50）+ 局数×5（上限15）− 崩溃×20 − 报错×3 − GPU 高温×10 − CPU 高温×10 − CPU≥90°C×5 − CPU p99≥95×5；0~100 分。",
-                             "  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C*5 - CPU p99>=95*5; 0-100."));
+        sb.AppendLine(I18n.L("  干净分钟×0.5（上限50）+ 局数×5（上限15）− 崩溃×20 − 报错×3 − GPU 高温×10 − CPU 高温×10 − CPU≥90°C 秒数×0.5（上限20）− CPU p99≥95×5；0~100 分。",
+                             "  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C seconds*0.5 (max 20) - CPU p99>=95*5; 0-100."));
         sb.AppendLine(I18n.L("  证据: 高 ≥60 分 / 中 ≥40 分 / 低 <40 分（满分 65：干净分钟 50 + 局数 15）。",
                              "  Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15)."));
         sb.AppendLine();

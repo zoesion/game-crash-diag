@@ -514,3 +514,4 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	�
   Clock <= profile cap; CPU PL readback equals applied (+/-3W).	  周波数 <= プロファイル上限。CPU PL は読戻し = 設定値（±3W）。
   Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15).	  証拠: 高 >=60 / 中 >=40 / 低 <40（上限 65：正常分 50 + 局数 15）。
   Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  現在の設定のままで構いません。証拠はすでに高い状態です。通常どおり使い、クラッシュが出たらまた確認してください。
+  clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C seconds*0.5 (max 20) - CPU p99>=95*5; 0-100.	  正常分*0.5（上限 50）+ 局数*5（上限 15）− クラッシュ*20 − エラー*3 − GPU 高温*10 − CPU 高温*10 − CPU>=90C 秒*0.5（上限 20）− CPU p99>=95*5、0〜100。
