@@ -285,11 +285,39 @@ public static class GpuControl
         CpuMsrPower.Init(Path.Combine(root, "thirdparty", "lhm"));
         WriteLog(log, "cpu msr power available=" + CpuMsrPower.Ready);
         WriteLog(log, "helper started, cpu sensors ready=" + CpuSensors.Ready);
+        bool maintPaused = false;
         while (true)
         {
             try
             {
                 File.WriteAllText(heartbeat, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), new UTF8Encoding(false));
+
+                // 维护模式：关闭 CPU 传感器（释放 PawnIO），不处理命令；心跳照常
+                if (MaintenanceMode.IsActive(root))
+                {
+                    if (!maintPaused && (tempTask == null || tempTask.IsCompleted))
+                    {
+                        try { CpuSensors.Close(); } catch { }
+                        try { CpuMsrPower.Close(); } catch { }
+                        maintPaused = true;
+                        WriteLog(log, "maintenance mode: cpu sensors closed (PawnIO released)");
+                        try
+                        {
+                            File.WriteAllText(cpuSample, DateTime.Now.Ticks + "|0|0|0|0|0", new UTF8Encoding(false));
+                        }
+                        catch { }
+                    }
+                    System.Threading.Thread.Sleep(1000);
+                    continue;
+                }
+                if (maintPaused)
+                {
+                    string lhmDir = Path.Combine(root, "thirdparty", "lhm");
+                    try { CpuSensors.Init(lhmDir); } catch { }
+                    try { CpuMsrPower.Init(lhmDir); } catch { }
+                    maintPaused = false;
+                    WriteLog(log, "maintenance mode ended: cpu sensors reopened");
+                }
                 try
                 {
                     // 温度：后台线程读，卡住就沿用上次值（LHM 轮询在满载下可能阻塞十几秒）

@@ -575,3 +575,22 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	T
   Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  Aktuelle Einstellungen behalten; die Evidenz ist bereits hoch. Normal nutzen und bei einem Absturz wieder nachsehen.
   clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C seconds*0.5 (max 20) - CPU p99>=95*5; 0-100.	  saubere Minuten*0.5 (max 50) + Sitzungen*5 (max 15) − Abstürze*20 − Fehler*3 − GPU heiß*10 − CPU heiß*10 − Sekunden CPU>=90C*0.5 (max 20) − CPU p99>=95*5; 0–100.
 Recommendations applied and enabled - press OK to save	Empfehlungen übernommen und aktiviert – OK zum Speichern
+维护模式（暂停监控，释放 PawnIO）…	Wartungsmodus (Überwachung pausieren, PawnIO freigeben)…
+退出维护模式（恢复监控）	Wartungsmodus beenden (Überwachung fortsetzen)
+维护模式	Wartungsmodus
+当前已经在维护模式。	Der Wartungsmodus ist bereits aktiv.
+游戏正在记录中，不能进入维护模式。请先退出游戏。	Eine Spielsitzung wird aufgezeichnet - beende das Spiel vor dem Wartungsmodus.
+维护模式用于更新飞智空间站、显卡驱动等可能替换驱动文件的操作。	Der Wartungsmodus ist für Updates von Flydigi Space Station, GPU-Treibern usw. gedacht, die Treiberdateien ersetzen.
+进入后：	Danach gilt:
+· 暂停本程序的监控与记录	· Überwachung und Aufzeichnung pausiert
+· 暂停 CPU 温度采集，并让提权助手关闭 PawnIO（释放驱动文件占用）	· CPU-Temperaturmessung gestoppt, der Helfer schließt PawnIO (Treiberdatei freigegeben)
+· 不会修改飞智空间站或散热底座	· Flydigi Space Station und Kühlpad werden nicht verändert
+更新完成后，请在「设置 → 退出维护模式」恢复监控。	Danach fortsetzen über Einstellungen → Wartungsmodus beenden.
+进入维护模式	Wartungsmodus starten
+已进入维护模式。请等 2~3 秒让助手释放 PawnIO，再更新飞智/驱动；完成后在设置里退出维护模式。	Wartungsmodus aktiv. Warte 2–3 s, bis der Helfer PawnIO freigibt, dann Flydigi/Treiber aktualisieren; danach in Einstellungen beenden.
+退出维护模式（恢复监控）	Wartungsmodus beenden (Überwachung fortsetzen)
+当前没有在维护模式。	Der Wartungsmodus ist nicht aktiv.
+已退出维护模式，监控恢复；CPU 温度采集会在几秒内重新初始化。	Wartungsmodus beendet, Überwachung läuft; CPU-Temperatur wird in wenigen Sekunden neu initialisiert.
+已退出维护模式。	Wartungsmodus beendet.
+维护模式：监控已暂停，CPU 温度采集准备释放 PawnIO；更新完成后请退出维护模式。	Wartungsmodus: Überwachung pausiert, CPU-Messung gibt PawnIO frei; danach beenden.
+维护模式：监控与 CPU 温度采集已暂停（PawnIO 已释放）；更新完成后在设置中退出维护模式。	Wartungsmodus: Überwachung und CPU-Messung pausiert (PawnIO freigegeben); danach in Einstellungen beenden.

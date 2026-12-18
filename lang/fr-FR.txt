@@ -575,3 +575,22 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	T
   Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  Gardez les réglages actuels ; la preuve est déjà élevée. Utilisez normalement et revenez si un crash apparaît.
   clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C seconds*0.5 (max 20) - CPU p99>=95*5; 0-100.	  minutes propres*0.5 (max 50) + sessions*5 (max 15) − crashs*20 − erreurs*3 − GPU chaud*10 − CPU chaud*10 − secondes CPU>=90C*0.5 (max 20) − CPU p99>=95*5 ; 0–100.
 Recommendations applied and enabled - press OK to save	Recommandations appliquées et activées - appuyez sur OK pour enregistrer
+维护模式（暂停监控，释放 PawnIO）…	Mode maintenance (pause de la surveillance, libérer PawnIO)…
+退出维护模式（恢复监控）	Quitter le mode maintenance (reprendre la surveillance)
+维护模式	Mode maintenance
+当前已经在维护模式。	Le mode maintenance est déjà actif.
+游戏正在记录中，不能进入维护模式。请先退出游戏。	Une partie est en cours d'enregistrement : quittez le jeu avant d'entrer en mode maintenance.
+维护模式用于更新飞智空间站、显卡驱动等可能替换驱动文件的操作。	Le mode maintenance sert avant de mettre à jour Flydigi Space Station, les pilotes GPU, etc. qui remplacent des fichiers pilote.
+进入后：	Une fois activé :
+· 暂停本程序的监控与记录	· surveillance et enregistrement en pause
+· 暂停 CPU 温度采集，并让提权助手关闭 PawnIO（释放驱动文件占用）	· la lecture de température CPU s'arrête et l'assistant ferme PawnIO (fichier pilote libéré)
+· 不会修改飞智空间站或散热底座	· Flydigi Space Station et le support de refroidissement ne sont pas modifiés
+更新完成后，请在「设置 → 退出维护模式」恢复监控。	Une fois terminé, reprenez via Paramètres → Quitter le mode maintenance.
+进入维护模式	Entrer en mode maintenance
+已进入维护模式。请等 2~3 秒让助手释放 PawnIO，再更新飞智/驱动；完成后在设置里退出维护模式。	Mode maintenance activé. Attendez 2–3 s que l'assistant libère PawnIO, mettez à jour Flydigi/pilote, puis quittez le mode dans Paramètres.
+退出维护模式（恢复监控）	Quitter le mode maintenance (reprendre la surveillance)
+当前没有在维护模式。	Le mode maintenance n'est pas actif.
+已退出维护模式，监控恢复；CPU 温度采集会在几秒内重新初始化。	Mode maintenance désactivé, surveillance reprise ; la lecture CPU se réinitialise dans quelques secondes.
+已退出维护模式。	Vous avez quitté le mode maintenance.
+维护模式：监控已暂停，CPU 温度采集准备释放 PawnIO；更新完成后请退出维护模式。	Mode maintenance : surveillance en pause, la lecture CPU libère PawnIO ; quittez le mode une fois terminé.
+维护模式：监控与 CPU 温度采集已暂停（PawnIO 已释放）；更新完成后在设置中退出维护模式。	Mode maintenance : surveillance et lecture CPU en pause (PawnIO libéré) ; quittez le mode dans Paramètres.

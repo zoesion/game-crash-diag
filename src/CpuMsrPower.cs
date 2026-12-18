@@ -14,6 +14,25 @@ public static class CpuMsrPower
     private static double _lastWatts;
     private static readonly object _lock = new object();
 
+    /// <summary>释放 PawnIO 模块（维护模式用）。</summary>
+    public static void Close()
+    {
+        try
+        {
+            object msr = _msr;
+            _msr = null;
+            _failed = false;
+            _lastAt = DateTime.MinValue;
+            _lastWatts = 0;
+            if (msr != null)
+            {
+                var m = msr.GetType().GetMethod("Close");
+                if (m != null) m.Invoke(msr, null);
+            }
+        }
+        catch { }
+    }
+
     public static bool Ready { get { return _msr != null; } }
 
     /// <summary>初始化：加载 LHM 的程序集与 PawnIO 模块（必须在提权进程里调用）。</summary>

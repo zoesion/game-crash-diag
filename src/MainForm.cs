@@ -84,6 +84,7 @@ public sealed class MainForm : Form
     private System.Threading.Timer _stallWatch;
     private DateTime _lastSampleFail = DateTime.MinValue;
     private DateTime _trayHoverAt = DateTime.MinValue;
+    private ToolStripMenuItem _miMaintEnter, _miMaintExit;
     private int _gpuFaultSeen = -1;
     private int _gpuFaultCount;
     private DateTime _gpuFaultCheck = DateTime.MinValue;
@@ -205,6 +206,16 @@ public sealed class MainForm : Form
             if (ClientSize.Width != S(760)) ClientSize = new Size(S(760), S(620));
             if (startHidden) BeginInvoke(new Action(HideToTray));
             _cpu.Prime();
+            try
+            {
+                if (MaintenanceMode.IsActive(_root))
+                {
+                    _lblHint.Text = I18n.L("维护模式：监控与 CPU 温度采集已暂停（PawnIO 已释放）；更新完成后在设置中退出维护模式。",
+                                           "Maintenance mode: monitoring and CPU temperature sampling are paused (PawnIO released); exit from Settings when done.");
+                    _lblHint.ForeColor = Color.FromArgb(232, 150, 70);
+                }
+            }
+            catch { }
             try
             {
                 _nvmlSamplePath = Path.Combine(_root, "data", "nvml-sample.txt");
@@ -584,6 +595,13 @@ public sealed class MainForm : Form
         var miSettings = new ToolStripMenuItem(I18n.L("设置", "Settings"));
         _menu.Items.Add(miSettings);
 
+        _miMaintEnter = new ToolStripMenuItem(I18n.L("维护模式（暂停监控，释放 PawnIO）…", "Maintenance mode (pause monitoring, release PawnIO)..."));
+        _miMaintEnter.Click += (s, e) => EnterMaintenanceMode();
+        miSettings.DropDown.Items.Add(_miMaintEnter);
+        _miMaintExit = new ToolStripMenuItem(I18n.L("退出维护模式（恢复监控）", "Exit maintenance mode (resume monitoring)"));
+        _miMaintExit.Click += (s, e) => ExitMaintenanceMode();
+        miSettings.DropDown.Items.Add(_miMaintExit);
+
         var miSupportBar = new ToolStripMenuItem(I18n.L("显示支持栏", "Show support bar"));
         miSupportBar.CheckOnClick = true;
         miSupportBar.Checked = _supportBar != null;      // 默认显示
@@ -622,6 +640,13 @@ public sealed class MainForm : Form
             RefreshCpuPowerMenu();
             RefreshUpdateMenu();
             RefreshAutoStartMenu();
+            try
+            {
+                bool maint = MaintenanceMode.IsActive(_root);
+                if (_miMaintEnter != null) _miMaintEnter.Enabled = !maint;
+                if (_miMaintExit != null) _miMaintExit.Enabled = maint;
+            }
+            catch { }
         };
 
         btnMenu.Click += (s, e) => _menu.Show(btnMenu, new Point(0, btnMenu.Height));
@@ -1543,6 +1568,8 @@ public sealed class MainForm : Form
     // ── data loop ───────────────────────────────────────────────
     private void Tick()
     {
+        // 维护模式：完全暂停监控/记录（helper 同步释放 PawnIO）
+        try { if (MaintenanceMode.IsActive(_root)) return; } catch { }
         try { TickCore(); }
         catch (Exception ex)
         {
@@ -3827,6 +3854,69 @@ public sealed class MainForm : Form
             UiBox.Show(this, I18n.L("关闭限制失败：", "Failed to turn limits off: ") + ex.Message,
                        I18n.L("缓解档位", "Mitigation"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
+    }
+
+    /// <summary>进入维护模式：暂停监控，助手关闭 PawnIO；用于更新飞智/驱动等。</summary>
+    private void EnterMaintenanceMode()
+    {
+        try
+        {
+            if (MaintenanceMode.IsActive(_root))
+            {
+                UiBox.Show(this, I18n.L("当前已经在维护模式。", "Maintenance mode is already active."),
+                           I18n.L("维护模式", "Maintenance mode"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (_game != null)
+            {
+                UiBox.Show(this, I18n.L("游戏正在记录中，不能进入维护模式。请先退出游戏。",
+                                       "A game is being recorded - exit the game before entering maintenance mode."),
+                           I18n.L("维护模式", "Maintenance mode"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            string text =
+                I18n.L("维护模式用于更新飞智空间站、显卡驱动等可能替换驱动文件的操作。",
+                       "Use maintenance mode before updating Flydigi Space Station, GPU drivers, etc.") + "\r\n\r\n" +
+                I18n.L("进入后：", "While active:") + "\r\n" +
+                I18n.L("· 暂停本程序的监控与记录", "- monitoring and recording are paused") + "\r\n" +
+                I18n.L("· 暂停 CPU 温度采集，并让提权助手关闭 PawnIO（释放驱动文件占用）",
+                       "- CPU temperature sampling stops and the elevated helper closes PawnIO (releasing the driver file)") + "\r\n" +
+                I18n.L("· 不会修改飞智空间站或散热底座", "- Flydigi Space Station and the cooling pad are not modified") + "\r\n\r\n" +
+                I18n.L("更新完成后，请在「设置 → 退出维护模式」恢复监控。",
+                       "When done, resume via Settings -> Exit maintenance mode.");
+            if (UiBox.Show(this, text, I18n.L("进入维护模式", "Enter maintenance mode"),
+                           MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            MaintenanceMode.Enter(_root);
+            LogLine("maintenance mode entered");
+            _lblHint.Text = I18n.L("维护模式：监控已暂停，CPU 温度采集准备释放 PawnIO；更新完成后请退出维护模式。",
+                                   "Maintenance mode: monitoring paused; CPU sampling is releasing PawnIO. Exit maintenance mode when done.");
+            _lblHint.ForeColor = Color.FromArgb(232, 150, 70);
+            UiBox.Show(this, I18n.L("已进入维护模式。请等 2~3 秒让助手释放 PawnIO，再更新飞智/驱动；完成后在设置里退出维护模式。",
+                                   "Maintenance mode on. Wait 2-3 s for the helper to release PawnIO, then run the Flydigi/driver update; exit maintenance mode when done."),
+                       I18n.L("维护模式", "Maintenance mode"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex) { UiBox.Show(this, ex.Message, I18n.L("维护模式", "Maintenance mode")); }
+    }
+
+    private void ExitMaintenanceMode()
+    {
+        try
+        {
+            if (!MaintenanceMode.IsActive(_root))
+            {
+                UiBox.Show(this, I18n.L("当前没有在维护模式。", "Maintenance mode is not active."),
+                           I18n.L("维护模式", "Maintenance mode"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            MaintenanceMode.Exit(_root);
+            LogLine("maintenance mode exited");
+            _lblHint.Text = I18n.L("已退出维护模式，监控恢复；CPU 温度采集会在几秒内重新初始化。",
+                                   "Maintenance mode off; monitoring resumed and CPU sampling will reinitialize within a few seconds.");
+            _lblHint.ForeColor = CDim;
+            UiBox.Show(this, I18n.L("已退出维护模式。", "Maintenance mode exited."),
+                       I18n.L("维护模式", "Maintenance mode"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex) { UiBox.Show(this, ex.Message, I18n.L("维护模式", "Maintenance mode")); }
     }
 
     private void StepMitigation(int delta)
