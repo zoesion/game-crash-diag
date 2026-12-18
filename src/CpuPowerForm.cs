@@ -226,6 +226,24 @@ public sealed class CpuPowerForm : Form
                     CpuPower.SetPerGamePl(r.Game, r.Pl1, r.Pl2);
                     sb.AppendLine("· " + r.Game + " → " + r.Pl1 + "/" + r.Pl2 + "W");
                 }
+                // 把推荐的游戏并入"生效名单"，避免保存后变成"所有游戏"
+                var merged = new List<string>();
+                foreach (string part in _txtGames.Text.Split(new char[] { ',', '，', '|', ' ', ';', '；' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    string g = part.Trim().ToLowerInvariant();
+                    if (g.EndsWith(".exe")) g = g.Substring(0, g.Length - 4);
+                    if (g.Length > 0 && !merged.Contains(g)) merged.Add(g);
+                }
+                foreach (Recommender.GameRec r in dlg.Selected)
+                {
+                    string g = (r.Game ?? "").Trim().ToLowerInvariant();
+                    if (g.Length > 0 && !merged.Contains(g)) merged.Add(g);
+                }
+                _txtGames.Text = string.Join(", ", merged.ToArray());
+
+                // 点了推荐值就默认启用（否则保存后"未启用"，看起来没生效）
+                _chkEnable.Checked = true;
+
                 // 输入框显示第一个（或名单内第一个）的值，方便立刻看到
                 Recommender.GameRec first = dlg.Selected[0];
                 foreach (Recommender.GameRec r in dlg.Selected)
@@ -238,7 +256,7 @@ public sealed class CpuPowerForm : Form
                               (int)_numIdle1.Value, (int)_numIdle2.Value, _txtGames.Text.Trim());
 
                 _appliedSummary = sb.ToString().Trim();
-                _lblBackend.Text = I18n.L("已写入推荐值，点「确定」保存", "Recommendations queued - press OK to save");
+                _lblBackend.Text = I18n.L("已写入并启用推荐值，点「确定」保存", "Recommendations applied and enabled - press OK to save");
             }
         }
         catch (Exception ex)

@@ -55,6 +55,7 @@ public static class CpuPower
     public static int GamePl2 { get { return _gamePl2; } }
     public static int IdlePl1 { get { return _idlePl1; } }
     public static int IdlePl2 { get { return _idlePl2; } }
+    public static string OnlyGamesText { get { return string.Join(", ", _onlyGames); } }
 
     private static string IniPath { get { return Path.Combine(_root, "data", "cpu_pl.ini"); } }
 

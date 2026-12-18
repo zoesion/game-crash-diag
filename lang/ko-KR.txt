@@ -515,3 +515,4 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	�
   Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15).	  근거: 높음 >=60 / 중간 >=40 / 낮음 <40 (최대 65: 정상 분 50 + 세션 15).
   Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  현재 설정을 유지하세요. 근거가 이미 높습니다. 평소처럼 사용하고 충돌이 나면 다시 확인하세요.
   clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C seconds*0.5 (max 20) - CPU p99>=95*5; 0-100.	  정상 분*0.5(최대 50) + 세션*5(최대 15) − 충돌*20 − 오류*3 − GPU 고온*10 − CPU 고온*10 − CPU>=90C 초*0.5(최대 20) − CPU p99>=95*5; 0~100.
+Recommendations applied and enabled - press OK to save	권장 값을 적용하고 활성화했습니다 — 저장하려면 확인을 누르세요

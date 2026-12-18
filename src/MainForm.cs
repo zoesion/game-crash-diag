@@ -4266,7 +4266,7 @@ public sealed class MainForm : Form
         {
             CpuPower.Load();
             using (var dlg = new CpuPowerForm(CpuPower.Enabled, CpuPower.GamePl1, CpuPower.GamePl2,
-                                              CpuPower.IdlePl1, CpuPower.IdlePl2, ""))
+                                              CpuPower.IdlePl1, CpuPower.IdlePl2, CpuPower.OnlyGamesText))
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                 {

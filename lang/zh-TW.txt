@@ -515,3 +515,4 @@ Temp: CPU p95 {0:0}°C, GPU p95 {1:0}°C, CPU>=90°C {2:0}s - within reference	�
   Evidence: high >=60 / medium >=40 / low <40 (max 65: clean minutes 50 + sessions 15).	  證據: 高 ≥60 分 / 中 ≥40 分 / 低 <40 分（滿分 65：乾淨分鐘 50 + 局數 15）。
   Keep the current settings; the evidence is already high. Use it normally and revisit if a crash appears.	  保持目前設定即可；證據已經很高，繼續正常使用，出現崩潰再看新建議。
   clean minutes*0.5 (max 50) + sessions*5 (max 15) - crashes*20 - faults*3 - GPU hot*10 - CPU hot*10 - CPU>=90C seconds*0.5 (max 20) - CPU p99>=95*5; 0-100.	  乾淨分鐘*0.5（上限 50）+ 局數*5（上限 15）− 崩潰*20 − 報錯*3 − GPU 高溫*10 − CPU 高溫*10 − CPU>=90°C 秒數*0.5（上限 20）− CPU p99>=95*5；0~100。
+Recommendations applied and enabled - press OK to save	已寫入並啟用推薦值，點「確定」儲存
