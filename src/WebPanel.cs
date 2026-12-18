@@ -186,6 +186,19 @@ public static class WebPanel
         {
             // 固定端口：先看看占用者是谁；如果是同名旧实例就结束它
             try { ReclaimOwnPort(_port); } catch { }
+            // 若占用者是自己（看门狗重启监听时旧 socket 还没释放完），等它释放，不要急着顺延
+            for (int wait = 0; wait < 15; wait++)
+            {
+                int ownerPid;
+                string ownerText = PortOwnerText(_port, out ownerPid);
+                if (ownerPid == Process.GetCurrentProcess().Id)
+                {
+                    if (wait == 0) Log("web panel: port " + _port + " still held by this process, waiting for the old listener to release");
+                    Thread.Sleep(200);
+                    continue;
+                }
+                break;
+            }
             try
             {
                 _listener = new TcpListener(IPAddress.Any, _port);
@@ -205,7 +218,14 @@ public static class WebPanel
                 _listener = null;
                 _running = false;
                 int pid;
-                Log("web panel: fixed port " + _port + " unavailable (" + ex.Message + "), owner: " + PortOwnerText(_port, out pid) + ", falling back to the next free port");
+                string owner = PortOwnerText(_port, out pid);
+                if (pid == Process.GetCurrentProcess().Id)
+                {
+                    // 自己的旧监听还没释放完：不要顺延到 9877，交给看门狗稍后重试
+                    Log("web panel: fixed port " + _port + " still owned by this process (" + ex.Message + "), will retry");
+                    return;
+                }
+                Log("web panel: fixed port " + _port + " unavailable (" + ex.Message + "), owner: " + owner + ", falling back to the next free port");
                 // 不再直接放弃：继续走下面的顺延逻辑，保证网页至少能用
             }
         }
@@ -241,8 +261,12 @@ public static class WebPanel
     public static void Stop()
     {
         _running = false;
-        try { if (_listener != null) _listener.Stop(); } catch { }
+        TcpListener l = _listener;
         _listener = null;
+        try { if (l != null) l.Stop(); } catch { }
+        Thread t = _thread;
+        _thread = null;
+        try { if (t != null && t != Thread.CurrentThread) t.Join(1500); } catch { }
     }
 
     private static void Loop()
@@ -303,6 +327,7 @@ public static class WebPanel
         if (_watchdog != null) return;
         _watchdog = new Thread(() =>
         {
+            int healthFails = 0;
             while (true)
             {
                 Thread.Sleep(10000);
@@ -317,15 +342,34 @@ public static class WebPanel
                         Start();
                         continue;
                     }
+                    // 顺延端口：固定端口空出来后自动回到 9876/8765，保证书签可用
+                    if (_activePort != _port && (DateTime.UtcNow - _lastRequest).TotalSeconds > 20)
+                    {
+                        int opid;
+                        string otext = PortOwnerText(_port, out opid);
+                        if (opid <= 0)
+                        {
+                            Log("web panel: preferred port " + _port + " is free again, switching back");
+                            Stop();
+                            Thread.Sleep(300);
+                            Start();
+                            continue;
+                        }
+                    }
                     // 最近 20 秒有正常请求就不打扰
                     if ((DateTime.UtcNow - _lastRequest).TotalSeconds < 20) continue;
                     if (!ProbeHealth())
                     {
-                        Log("web panel: health check failed, restarting listener");
+                        healthFails++;
+                        Log("web panel: health check failed (" + healthFails + "/2)");
+                        if (healthFails < 2) continue;   // 一次探活失败可能是 CPU 忙/单连接慢，不立刻拆监听
+                        healthFails = 0;
+                        Log("web panel: health check failed twice, restarting listener");
                         Stop();
                         Thread.Sleep(500);
                         Start();
                     }
+                    else healthFails = 0;
                 }
                 catch { }
             }
