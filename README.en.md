@@ -72,7 +72,7 @@ everything stays local.
 - **Bundled PawnIO 2.2.0 installer** (official, signed, GPLv2) with one-click install when DTS temperature is needed.
 - **Web port fix**: the watchdog no longer leaves its own old socket on 9876 and falls back to 9877; it also returns
   to the fixed port when it becomes free.
-- **Alpha 2 (tested on a Windows 10 iGPU host)**: `/api` and `-Status` now read the iGPU sample, the installer creates
+- **Tested on a Windows 10 iGPU host**: `/api` and `-Status` read the iGPU sample, the installer creates
   the elevated helper task, PawnIO is repaired when its service is present but not running, CPU DTS is only reported
   when the value is valid, and prerelease version ordering (`alpha1 < alpha2 < ... < final`) is fixed.
   See `docs/测试记录-Win10-核显.md`.

@@ -266,7 +266,7 @@ JSON 接口：            http://<电脑IP>:9876/api
 
 ### 方式一：安装程序（推荐）
 
-1. 从 [Releases](https://github.com/zoesion/game-crash-diag/releases) 下载 `GameCrashDiag7-v8.2.0-alpha2-setup.exe`
+1. 从 [Releases](https://github.com/zoesion/game-crash-diag/releases) 下载 `GameCrashDiag7-v8.2.0-setup.exe`
 2. 运行安装程序；默认勾选「安装 PawnIO（更准确的 CPU 温度，需要管理员权限）」，
    系统里已有 PawnIO（如飞智空间站自带）时会自动跳过
 3. 默认安装到当前用户目录，可自行改路径；安装器会创建桌面/开始菜单快捷方式，并可选开机自启
@@ -275,7 +275,7 @@ JSON 接口：            http://<电脑IP>:9876/api
 
 ### 方式二：便携版
 
-下载 `GameCrashDiag7-v8.2.0-alpha2-portable.zip`，解压到可写目录（不要放 Program Files），
+下载 `GameCrashDiag7-v8.2.0-portable.zip`，解压到可写目录（不要放 Program Files），
 双击 `GameCrashDiag7.exe`。便携版不写注册表、不建计划任务；CPU 温度用的 PawnIO 可在
 「设置 → CPU 温度不准确？（安装 PawnIO）…」里安装。
 
@@ -634,7 +634,18 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 
 只记录**功能层面的里程碑**。日常小修在 git 历史和对应 Release 说明里，不单独列。
 
-### v8.2.0-alpha2（2026-12-24）核显主机实测修复
+### v8.2.0（2026-12-24）v8 系列首个正式版
+【功能】
+- 智能分析：证据评分（0–100）、崩溃率 95% 置信区间、下一步建议、崩溃 vs 无崩溃对照；只采用参数完整的对局
+- 温度统计升级：GPU/CPU p95、p99、≥90/95°C 秒数写入 `profile.csv`（schema v4）
+- 游戏开始/结束/崩溃标记线（`→ bf6`、`← bf6`、`← bf6 崩溃`）
+- 显卡模式自动判断：NVIDIA 走 NVML；只有 Intel/AMD 核显时进入核显模式（LHM + igfx/amdkmdag 事件）
+- 维护模式：暂停监控并释放 PawnIO，更新飞智/显卡驱动前使用
+- 安装包/便携包内置官方 PawnIO 2.2.0 安装程序（GPLv2），缺失时可由安装器或设置一键安装
+- CPU 推荐值会自动并入生效名单并启用；修复打开设置后名单变空、保存成全游戏生效
+- 网页看门狗修复：不再因自己占着 9876 而顺延到 9877；探活失败需连续两次；固定端口空闲后自动切回
+- 安装器修复：正确运行 `install7.ps1`、默认目录 GameCrashDiag7、数据只带错误码表
+
 【修复】
 - 安装器现在会创建 `GameCrashDiag7-GpuHelper` 提权计划任务（此前只有 Watchdog；新装机/便携版会导致 CPU 温度一直停在 ACPI）
 - 核显模式的 `/api`、`-Status` 和网页现在读取 `gpu-lhm-sample.txt`，输出 `sample_source=igpu`、显卡名/显存；
@@ -650,19 +661,9 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 - 通过安装脚本验证了提权任务、PawnIO 检测/修复、自动启动；UAC 弹窗路径仍需在无 PawnIO 的全新实机/虚拟机上确认
 - 完整记录：[docs/测试记录-Win10-核显.md](docs/测试记录-Win10-核显.md)
 
-### v8.2.0-alpha1（2026-12-24）v8 首个公开测试版
-【功能】
-- 智能分析：证据评分（0–100）、崩溃率 95% 置信区间、下一步建议、崩溃 vs 无崩溃对照；只采用参数完整的对局
-- 温度统计升级：GPU/CPU p95、p99、≥90/95°C 秒数写入 `profile.csv`（schema v4）
-- 游戏开始/结束/崩溃标记线（`→ bf6`、`← bf6`、`← bf6 崩溃`）
-- 显卡模式自动判断：NVIDIA 走 NVML；只有 Intel/AMD 核显时进入核显模式（LHM + igfx/amdkmdag 事件）
-- 维护模式：暂停监控并释放 PawnIO，更新飞智/显卡驱动前使用
-- 安装包/便携包内置官方 PawnIO 2.2.0 安装程序（GPLv2），缺失时可由安装器或设置一键安装
-- CPU 推荐值会自动并入生效名单并启用；修复打开设置后名单变空、保存成全游戏生效
-- 网页看门狗修复：不再因自己占着 9876 而顺延到 9877；探活失败需连续两次；固定端口空闲后自动切回
-- 安装器修复：正确运行 `install7.ps1`、默认目录 GameCrashDiag7、数据只带错误码表
 【其它】
 - 9 种界面语言同步；机器可读字段（CSV 表头等）保持英文
+
 
 ### v7.94.5（2026-12-11）支持栏细节与可恢复的隐藏
 - 支持栏加分隔线、加高、文本上移；9 种语言的措辞统一改成更礼貌的说法
@@ -874,7 +875,7 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 ## 下载 / Download
 
 只提供最新版本：[Latest release](https://github.com/zoesion/game-crash-diag/releases/latest)。
-用户能感知的改动会发新版本；alpha 测试版以 Release 标题中的标注为准。
+用户能感知的改动会发新版本。
 历史版本仅保留 tag，不再提供安装包（见 [docs/发布流程.md](docs/发布流程.md)）。
 
 ## 案例 / Case study
