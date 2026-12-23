@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$Root = 'D:\AI_Work\game-crash-diag',
     [string]$AppDir = 'D:\Program Files\GameCrashDiag7',
     [string]$SetupDir = ''
@@ -23,6 +23,7 @@ foreach ($f in 'app.ico', 'README.md', 'LICENSE') {
 Copy-Item (Join-Path $root 'install7.ps1') $stage -Force
 Copy-Item (Join-Path $root 'uninstall7.ps1') $stage -Force
 
+
 # thirdparty: whole folder
 Copy-Item (Join-Path $appDir 'thirdparty') (Join-Path $stage 'thirdparty') -Recurse -Force
 
@@ -35,7 +36,7 @@ Get-ChildItem (Join-Path $appDir 'lang') -Filter '*.txt' -File | Copy-Item -Dest
 # data: only the error-code tables; never ship history (user data, can be tens of MB)
 $dataDst = Join-Path $stage 'data'
 New-Item -ItemType Directory -Force -Path $dataDst | Out-Null
-Get-ChildItem (Join-Path $appDir 'data') -Filter '*.txt' -File | Copy-Item -Destination $dataDst -Force
+Get-ChildItem (Join-Path $appDir 'data') -Filter 'error-codes*.txt' -File | Copy-Item -Destination $dataDst -Force
 
 $payload = Join-Path $setupDir 'app6.zip'
 Remove-Item $payload -Force -EA 0
