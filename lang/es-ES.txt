@@ -628,3 +628,13 @@ Tras instalar PawnIO y reiniciar, la app vuelve a DTS automáticamente.
 (Flydigi Space Station también instala PawnIO; si ya lo tienes, sáltalo.)
 
 Se abrirá la página de descarga de PawnIO en el navegador.
+PawnIO 已安装：CPU 温度使用 DTS（芯片内部温度，准确）。	PawnIO instalado: la temperatura CPU usa DTS (sensor en el chip, preciso).
+未检测到 PawnIO。随包带有官方 PawnIO 安装程序（2.2.0，已签名）。	No se encontró PawnIO. Se incluye el instalador oficial de PawnIO (2.2.0, firmado).
+点击「是」将请求管理员权限并静默安装；安装后请重新启动本程序。	Pulsa Sí para solicitar permisos de administrador e instalarlo en silencio; reinicia esta app después.
+没有 PawnIO 时 CPU 温度会退回 ACPI 热区，很多笔记本会恒定显示 95~97°C，只能当参考。	Sin PawnIO la temperatura CPU usa zonas térmicas ACPI; en muchos portátiles marcan 95-97°C fijos y son solo orientativas.
+PawnIO 安装完成。请重新启动本程序以启用 DTS 温度。	PawnIO instalado. Reinicia esta app para activar DTS.
+PawnIO 安装完成，但需要重启电脑（3010）。请重启后再使用。	PawnIO instalado, pero Windows requiere reinicio (3010). Reinicia antes de usarlo.
+PawnIO 安装失败，退出码：	Error al instalar PawnIO, código de salida:
+已取消 PawnIO 安装（未获得管理员权限）。	Instalación de PawnIO cancelada (no se concedieron permisos de administrador).
+未检测到 PawnIO，且没有找到随包安装程序。	No se encontró PawnIO ni el instalador incluido.
+将在浏览器打开官方下载页；安装后重启本程序即可使用 DTS（更准确的 CPU 温度）。	Se abrirá la página de descarga; instala PawnIO y reinicia la app para usar DTS.

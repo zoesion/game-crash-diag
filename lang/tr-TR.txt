@@ -614,3 +614,13 @@ PawnIO'yu kurup yeniden başlattıktan sonra uygulama otomatik olarak DTS'e dön
 (Flydigi Space Station da PawnIO kurar; zaten kuruluysa atlayın.)
 
 PawnIO indirme sayfası tarayıcıda açılacak.
+PawnIO 已安装：CPU 温度使用 DTS（芯片内部温度，准确）。	PawnIO kurulu: CPU sıcaklığı DTS (çip içi sensör, doğru) kullanıyor.
+未检测到 PawnIO。随包带有官方 PawnIO 安装程序（2.2.0，已签名）。	PawnIO bulunamadı. Resmi imzalı PawnIO kurulumu (2.2.0) pakette mevcut.
+点击「是」将请求管理员权限并静默安装；安装后请重新启动本程序。	Evet'e basın; yönetici izni istenecek ve sessizce kurulacak; sonra bu uygulamayı yeniden başlatın.
+没有 PawnIO 时 CPU 温度会退回 ACPI 热区，很多笔记本会恒定显示 95~97°C，只能当参考。	PawnIO yoksa CPU sıcaklığı ACPI bölgelerini kullanır; birçok dizüstünde sabit 95–97°C gösterir ve yalnızca göstergedir.
+PawnIO 安装完成。请重新启动本程序以启用 DTS 温度。	PawnIO kuruldu. DTS'i etkinleştirmek için bu uygulamayı yeniden başlatın.
+PawnIO 安装完成，但需要重启电脑（3010）。请重启后再使用。	PawnIO kuruldu ancak Windows yeniden başlatma istiyor (3010). Kullanmadan önce yeniden başlatın.
+PawnIO 安装失败，退出码：	PawnIO kurulumu başarısız, çıkış kodu:
+已取消 PawnIO 安装（未获得管理员权限）。	PawnIO kurulumu iptal edildi (yönetici izni verilmedi).
+未检测到 PawnIO，且没有找到随包安装程序。	PawnIO bulunamadı ve paketlenmiş kurulum yok.
+将在浏览器打开官方下载页；安装后重启本程序即可使用 DTS（更准确的 CPU 温度）。	İndirme sayfası açılacak; PawnIO'yu kurup DTS için uygulamayı yeniden başlatın.

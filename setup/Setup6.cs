@@ -40,6 +40,7 @@ internal static class Setup6
         private readonly CheckBox _chkShortcut = new CheckBox();
         private readonly CheckBox _chkAuto = new CheckBox();
         private readonly CheckBox _chkLaunch = new CheckBox();
+        private readonly CheckBox _chkPawnIO = new CheckBox();
         private readonly Button _btnInstall = new Button();
         private readonly Button _btnBrowse = new Button();
         private readonly Panel _finish;
@@ -47,7 +48,7 @@ internal static class Setup6
         public Wizard()
         {
             Text = "游戏崩溃诊断器 v8 安装程序";
-            ClientSize = new Size(560, 400);
+            ClientSize = new Size(560, 440);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Bg;
             ForeColor = Fg;
@@ -130,8 +131,15 @@ internal static class Setup6
             _chkLaunch.Location = new Point(26, 296);
             Controls.Add(_chkLaunch);
 
+            _chkPawnIO.Text = "安装 PawnIO（更准确的 CPU 温度，需要管理员权限）";
+            _chkPawnIO.Checked = true;
+            _chkPawnIO.ForeColor = Fg;
+            _chkPawnIO.AutoSize = true;
+            _chkPawnIO.Location = new Point(26, 324);
+            Controls.Add(_chkPawnIO);
+
             _btnInstall.Text = "开始安装";
-            _btnInstall.Bounds = new Rectangle(26, 336, 140, 40);
+            _btnInstall.Bounds = new Rectangle(26, 376, 140, 40);
             Style(_btnInstall);
             _btnInstall.BackColor = Color.FromArgb(38, 96, 82);
             _btnInstall.Click += (s, e) => DoInstall();
@@ -139,13 +147,13 @@ internal static class Setup6
 
             var btnCancel = new Button();
             btnCancel.Text = "取消";
-            btnCancel.Bounds = new Rectangle(396, 336, 140, 40);
+            btnCancel.Bounds = new Rectangle(396, 376, 140, 40);
             Style(btnCancel);
             btnCancel.Click += (s, e) => Close();
             Controls.Add(btnCancel);
 
             _finish = new Panel();
-            _finish.Bounds = new Rectangle(0, 0, 560, 400);
+            _finish.Bounds = new Rectangle(0, 0, 560, 440);
             _finish.BackColor = Bg;
             _finish.Visible = false;
             var ok = new Label();
@@ -169,7 +177,7 @@ internal static class Setup6
             _finish.Controls.Add(pathLbl);
             var btnDone = new Button();
             btnDone.Text = "完成";
-            btnDone.Bounds = new Rectangle(396, 336, 140, 40);
+            btnDone.Bounds = new Rectangle(396, 376, 140, 40);
             Style(btnDone);
             btnDone.Click += (s, e) => Close();
             _finish.Controls.Add(btnDone);
@@ -191,13 +199,13 @@ internal static class Setup6
             _btnInstall.Enabled = false;
             _btnBrowse.Enabled = false;
             string target = _dir.Text.Trim();
-            bool shortcut = _chkShortcut.Checked, auto = _chkAuto.Checked, launch = _chkLaunch.Checked;
-            var t = new Thread(() => Install(target, shortcut, auto, launch));
+            bool shortcut = _chkShortcut.Checked, auto = _chkAuto.Checked, launch = _chkLaunch.Checked, pawnio = _chkPawnIO.Checked;
+            var t = new Thread(() => Install(target, shortcut, auto, launch, pawnio));
             t.IsBackground = true;
             t.Start();
         }
 
-        private void Install(string target, bool shortcut, bool auto, bool launch)
+        private void Install(string target, bool shortcut, bool auto, bool launch, bool pawnio)
         {
             string work = Path.Combine(Path.GetTempPath(), "gcd6-setup-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             try
@@ -220,6 +228,7 @@ internal static class Setup6
                 if (shortcut) args += " -Shortcut";
                 if (auto) args += " -Autostart";
                 if (launch) args += " -Launch";
+                if (pawnio) args += " -PawnIO";
 
                 var psi = new ProcessStartInfo("powershell.exe", args);
                 psi.UseShellExecute = false;

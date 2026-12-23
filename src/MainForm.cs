@@ -3946,25 +3946,75 @@ public sealed class MainForm : Form
 
     private void ShowCpuTempHelp()
     {
+        string title = I18n.L("CPU 温度精度", "CPU temperature accuracy");
         try
         {
-            string body = I18n.L(
-                "CPU 温度读数：\r\n" +
-                "· DTS（芯片内部温度，准确）需要 PawnIO 签名驱动 + 提权助手\r\n" +
-                "· 没有 PawnIO 时会退回 ACPI 热区，很多笔记本会恒定显示 95~97°C，只能当参考\r\n\r\n" +
-                "安装 PawnIO 后重启，本程序会自动改回 DTS。\r\n" +
-                "（飞智空间站也会安装 PawnIO；已装飞智的话不需要重复安装）\r\n\r\n" +
-                "将在浏览器打开 PawnIO 下载页。",
-                "CPU temperature source:\r\n" +
-                "- DTS (on-die sensor, accurate) needs the signed PawnIO driver + the elevated helper\r\n" +
-                "- Without PawnIO the app falls back to ACPI thermal zones, which on many laptops sit at a fixed 95-97°C and are only indicative\r\n\r\n" +
-                "After installing PawnIO and rebooting, this app switches back to DTS automatically.\r\n" +
-                "(Flydigi Space Station also installs PawnIO; if it is already installed, skip this.)\r\n\r\n" +
-                "The PawnIO download page will open in your browser.");
-            UiBox.Show(this, body, I18n.L("CPU 温度精度", "CPU temperature accuracy"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-            System.Diagnostics.Process.Start("https://github.com/namazso/PawnIO/releases");
+            if (CpuSensors.IsPawnIoPresent())
+            {
+                UiBox.Show(this, I18n.L("PawnIO 已安装：CPU 温度使用 DTS（芯片内部温度，准确）。",
+                                       "PawnIO is installed: CPU temperature uses DTS (on-die sensor, accurate)."),
+                           title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string setup = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "thirdparty", "pawnio", "PawnIO_setup.exe");
+            if (File.Exists(setup))
+            {
+                string ask =
+                    I18n.L("未检测到 PawnIO。随包带有官方 PawnIO 安装程序（2.2.0，已签名）。",
+                           "PawnIO was not found. The official signed PawnIO installer (2.2.0) is bundled.") + "\r\n\r\n" +
+                    I18n.L("点击「是」将请求管理员权限并静默安装；安装后请重新启动本程序。",
+                           "Click Yes to request administrator rights and install it silently; restart this app afterwards.") + "\r\n\r\n" +
+                    I18n.L("没有 PawnIO 时 CPU 温度会退回 ACPI 热区，很多笔记本会恒定显示 95~97°C，只能当参考。",
+                           "Without PawnIO, CPU temperature falls back to ACPI thermal zones, which on many laptops sit at 95-97°C and are only indicative.");
+                if (UiBox.Show(this, ask, title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
+                var psi = new System.Diagnostics.ProcessStartInfo(setup, "-install -silent");
+                psi.UseShellExecute = true;
+                psi.Verb = "runas";
+                psi.WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden;
+                int code;
+                using (var p = System.Diagnostics.Process.Start(psi))
+                {
+                    p.WaitForExit();
+                    code = p.ExitCode;
+                }
+                if (code == 0)
+                    UiBox.Show(this, I18n.L("PawnIO 安装完成。请重新启动本程序以启用 DTS 温度。",
+                                           "PawnIO installed. Restart this app to enable DTS temperature."),
+                               title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                else if (code == 3010)
+                    UiBox.Show(this, I18n.L("PawnIO 安装完成，但需要重启电脑（3010）。请重启后再使用。",
+                                           "PawnIO installed but Windows requires a reboot (3010). Reboot before using it."),
+                               title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                else
+                    UiBox.Show(this, I18n.L("PawnIO 安装失败，退出码：", "PawnIO install failed, exit code: ") + code,
+                               title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string body =
+                I18n.L("未检测到 PawnIO，且没有找到随包安装程序。",
+                       "PawnIO was not found and no bundled installer is available.") + "\r\n" +
+                I18n.L("将在浏览器打开官方下载页；安装后重启本程序即可使用 DTS（更准确的 CPU 温度）。",
+                       "The official download page will open in your browser; install it and restart this app to use DTS (more accurate CPU temperature).");
+            UiBox.Show(this, body, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            System.Diagnostics.Process.Start("https://pawnio.eu/");
         }
-        catch { }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            try
+            {
+                UiBox.Show(this, I18n.L("已取消 PawnIO 安装（未获得管理员权限）。",
+                                       "PawnIO install cancelled (administrator rights not granted)."),
+                           title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch { }
+        }
+        catch (Exception ex)
+        {
+            try { UiBox.Show(this, ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning); } catch { }
+        }
     }
 
     private void StepMitigation(int delta)

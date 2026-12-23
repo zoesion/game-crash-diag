@@ -1,0 +1,16 @@
+﻿PawnIO - bundled installer notice
+
+This folder redistributes the official, signed PawnIO installer unmodified:
+  PawnIO_setup.exe  version 2.2.0
+  SHA-256: 1F519A22E47187F70A1379A48CA604981C4FCF694F4E65B734AAA74A9FBA3032
+  Signer:  namazso.eu (valid Authenticode signature at packaging time)
+
+PawnIO project: https://github.com/namazso/PawnIO
+PawnIO setup releases: https://github.com/namazso/PawnIO.Setup/releases
+Official download: https://pawnio.eu/
+License: GNU GPL v2 or later (see COPYING in this folder).
+
+PawnIO is installed only when the user selects the checkbox in GameCrashDiag's
+installer, or when the user clicks the install action in the app's CPU
+temperature help dialog. GameCrashDiag communicates with PawnIO through the
+device IOCTL interface and does not modify PawnIO.

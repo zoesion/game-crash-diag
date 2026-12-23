@@ -3,7 +3,8 @@
     [string]$InstallDir = '',
     [switch]$Shortcut,
     [switch]$Autostart,
-    [switch]$Launch
+    [switch]$Launch,
+    [switch]$PawnIO
 )
 
 $ErrorActionPreference = 'Stop'
@@ -68,6 +69,34 @@ try {
 
 $exe = Join-Path $InstallDir 'GameCrashDiag7.exe'
 if (-not (Test-Path $exe)) { throw "安装失败: 找不到 $exe" }
+
+# CPU 温度：没有 PawnIO 时安装随包的官方安装程序（需要管理员权限，UAC 会弹窗）
+if ($PawnIO) {
+    try {
+        $have = Get-CimInstance Win32_SystemDriver -Filter "Name='PawnIO'" -ErrorAction SilentlyContinue
+        if (-not $have) {
+            $pSetup = Join-Path $src 'thirdparty\pawnio\PawnIO_setup.exe'
+            if (Test-Path $pSetup) {
+                Log "安装 PawnIO（提升 CPU 温度精度，需要管理员权限）..."
+                try {
+                    $proc = Start-Process -FilePath $pSetup -ArgumentList '-install','-silent' -Verb RunAs -Wait -PassThru
+                    $code = $proc.ExitCode
+                    if ($code -eq 0) { Log "PawnIO 已安装" }
+                    elseif ($code -eq 3010) { Log "PawnIO 已安装（需要重启电脑）" }
+                    else { Log "PawnIO 安装返回 $code" }
+                } catch {
+                    Log "PawnIO 安装未完成（可能取消了 UAC 或安装失败）: $($_.Exception.Message)"
+                }
+            } else {
+                Log "未找到 PawnIO_setup.exe，跳过 PawnIO 安装"
+            }
+        } else {
+            Log "已检测到 PawnIO，跳过安装"
+        }
+    } catch {
+        Log "PawnIO 检测/安装失败: $($_.Exception.Message)"
+    }
+}
 
 $ws = New-Object -ComObject WScript.Shell
 $icon = if (Test-Path (Join-Path $InstallDir 'app.ico')) { Join-Path $InstallDir 'app.ico' } else { $exe }
