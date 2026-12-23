@@ -44,7 +44,7 @@ if ($procs) {
 
 # 2) 快捷方式
 $desktop = [Environment]::GetFolderPath('Desktop')
-foreach ($name in '游戏崩溃诊断器 v6.lnk', '游戏崩溃诊断器6.lnk') {
+foreach ($name in '游戏崩溃诊断器 v8.lnk', '游戏崩溃诊断器 v7.lnk', '游戏崩溃诊断器 v6.lnk', '游戏崩溃诊断器6.lnk') {
     $p = Join-Path $desktop $name
     if (Test-Path $p) { Remove-Item $p -Force -ErrorAction SilentlyContinue; Write-Host '已删除桌面快捷方式' }
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -8,11 +8,11 @@ using System.Threading;
 using System.Windows.Forms;
 
 // Installer wizard for the C# build: pick a folder, extract the embedded payload,
-// run install6.ps1, then offer desktop shortcut / autostart / launch.
+// run install7.ps1, then offer desktop shortcut / autostart / launch.
 internal static class Setup6
 {
     private static string _target = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\GameCrashDiag6");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\GameCrashDiag7");
     private static readonly Color Bg = Color.FromArgb(24, 24, 28);
     private static readonly Color CardColor = Color.FromArgb(34, 34, 40);
     private static readonly Color Fg = Color.FromArgb(228, 228, 236);
@@ -46,7 +46,7 @@ internal static class Setup6
 
         public Wizard()
         {
-            Text = "游戏崩溃诊断器 v6 安装程序";
+            Text = "游戏崩溃诊断器 v8 安装程序";
             ClientSize = new Size(560, 400);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Bg;
@@ -58,7 +58,7 @@ internal static class Setup6
             Font = new Font("Microsoft YaHei UI", 9.5f);
 
             var title = new Label();
-            title.Text = "游戏崩溃诊断器 v6";
+            title.Text = "游戏崩溃诊断器 v8";
             title.Font = new Font("Microsoft YaHei UI", 18f, FontStyle.Bold);
             title.ForeColor = Accent;
             title.AutoSize = true;
@@ -66,7 +66,7 @@ internal static class Setup6
             Controls.Add(title);
 
             var sub = new Label();
-            sub.Text = "C# 重写版 · 崩溃取证与硬件监控 · 约 100 KB，无需安装运行库";
+            sub.Text = "v8.2 · 崩溃取证与硬件监控 · 无需安装运行库";
             sub.ForeColor = Dim;
             sub.AutoSize = true;
             sub.Location = new Point(26, 58);
@@ -213,7 +213,7 @@ internal static class Setup6
                 }
 
                 Ui(delegate { _bar.Value = 45; _status.Text = "正在复制程序文件..."; });
-                string ps = Path.Combine(work, "install6.ps1");
+                string ps = Path.Combine(work, "install7.ps1");
                 if (!File.Exists(ps)) throw new Exception("安装脚本缺失");
 
                 string args = "-NoProfile -ExecutionPolicy Bypass -File \"" + ps + "\" -Silent -InstallDir \"" + target + "\"";
