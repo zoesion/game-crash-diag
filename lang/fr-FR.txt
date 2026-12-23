@@ -594,3 +594,23 @@ Recommendations applied and enabled - press OK to save	Recommandations appliqué
 已退出维护模式。	Vous avez quitté le mode maintenance.
 维护模式：监控已暂停，CPU 温度采集准备释放 PawnIO；更新完成后请退出维护模式。	Mode maintenance : surveillance en pause, la lecture CPU libère PawnIO ; quittez le mode une fois terminé.
 维护模式：监控与 CPU 温度采集已暂停（PawnIO 已释放）；更新完成后在设置中退出维护模式。	Mode maintenance : surveillance et lecture CPU en pause (PawnIO libéré) ; quittez le mode dans Paramètres.
+iGPU mode: GPU clock/power limits are not supported	Mode iGPU : limite de fréquence/puissance GPU non prise en charge
+Source: iGPU (LHM)	Source : iGPU (LHM)
+Source: iGPU (waiting)	Source : iGPU (en attente)
+CPU temperature inaccurate? (install PawnIO)...	Température CPU inexacte ? (installer PawnIO)…
+CPU temperature accuracy	Précision de la température CPU
+CPU temperature source:
+- DTS (on-die sensor, accurate) needs the signed PawnIO driver + the elevated helper
+- Without PawnIO the app falls back to ACPI thermal zones, which on many laptops sit at a fixed 95-97°C and are only indicative
+
+After installing PawnIO and rebooting, this app switches back to DTS automatically.
+(Flydigi Space Station also installs PawnIO; if it is already installed, skip this.)
+
+The PawnIO download page will open in your browser.	Source de température CPU :
+· DTS (capteur sur puce, précis) nécessite le pilote signé PawnIO + l'assistant élevé
+· Sans PawnIO, l'app utilise les zones thermiques ACPI, souvent figées à 95-97°C sur les portables, purement indicatives
+
+Après installation de PawnIO et redémarrage, l'app revient automatiquement à DTS.
+(Flydigi Space Station installe aussi PawnIO ; si déjà présent, ignorez.)
+
+La page de téléchargement PawnIO s'ouvrira dans le navigateur.

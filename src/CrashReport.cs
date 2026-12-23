@@ -62,12 +62,12 @@ public static class CrashReport
         try
         {
             var q2 = new EventLogQuery("System", PathType.LogName,
-                "*[System[(Provider[@Name='nvlddmkm']) and (Level<=3) and TimeCreated[@SystemTime>='" +
+                "*[System[(Provider[@Name='" + GpuMode.FaultProvider + "']) and (Level<=3) and TimeCreated[@SystemTime>='" +
                 XmlTime(exitTime.AddSeconds(-90)) + "']]]");
             using (var reader2 = new EventLogReader(q2))
             {
                 EventRecord rec = reader2.ReadEvent();
-                if (rec != null) { rec.Dispose(); return new Verdict { IsCrash = true, Reason = I18n.L("nvlddmkm 驱动错误", "nvlddmkm driver error") }; }
+                if (rec != null) { rec.Dispose(); return new Verdict { IsCrash = true, Reason = (GpuMode.Vendor == "intel" ? "igfx" : (GpuMode.Vendor == "amd" ? "amdkmdag" : "nvlddmkm")) + I18n.L(" 驱动错误", " driver error") }; }
             }
         }
         catch { }
@@ -191,7 +191,7 @@ public static class CrashReport
         try
         {
             var q2 = new EventLogQuery("System", PathType.LogName,
-                "*[System[(Provider[@Name='nvlddmkm']) and TimeCreated[@SystemTime>='" + XmlTime(since) + "']]]");
+                "*[System[(Provider[@Name='" + GpuMode.FaultProvider + "']) and TimeCreated[@SystemTime>='" + XmlTime(since) + "']]]");
             using (var reader2 = new EventLogReader(q2))
             {
                 EventRecord rec;

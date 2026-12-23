@@ -138,6 +138,7 @@ public sealed class MainForm : Form
         Mitigation.Init(root);
         DataSchema.Ensure(root);
         if (!string.IsNullOrEmpty(DataSchema.Warning)) LogLine("schema: " + DataSchema.Warning);
+        GpuMode.Detect();
         GpuResetWatch.Start(root);
         try
         {
@@ -219,7 +220,8 @@ public sealed class MainForm : Form
             try
             {
                 _nvmlSamplePath = Path.Combine(_root, "data", "nvml-sample.txt");
-                EnsureNvmlHelper();
+                _gpuLhmSamplePath = Path.Combine(_root, "data", "gpu-lhm-sample.txt");
+                if (!GpuMode.IsIGpu) EnsureNvmlHelper();
                 DisplayGuard.Init(_root);
         GpuHogs.Init(_root);
         GameCatalog.Init(_root);
@@ -601,6 +603,10 @@ public sealed class MainForm : Form
         _miMaintExit = new ToolStripMenuItem(I18n.L("退出维护模式（恢复监控）", "Exit maintenance mode (resume monitoring)"));
         _miMaintExit.Click += (s, e) => ExitMaintenanceMode();
         miSettings.DropDown.Items.Add(_miMaintExit);
+
+        var miCpuTemp = new ToolStripMenuItem(I18n.L("CPU 温度不准确？（安装 PawnIO）…", "CPU temperature inaccurate? (install PawnIO)..."));
+        miCpuTemp.Click += (s, e) => ShowCpuTempHelp();
+        miSettings.DropDown.Items.Add(miCpuTemp);
 
         var miSupportBar = new ToolStripMenuItem(I18n.L("显示支持栏", "Show support bar"));
         miSupportBar.CheckOnClick = true;
@@ -1731,7 +1737,7 @@ public sealed class MainForm : Form
                 int count = 0;
                 var q = new System.Diagnostics.Eventing.Reader.EventLogQuery("System",
                     System.Diagnostics.Eventing.Reader.PathType.LogName,
-                    "*[System[Provider[@Name='nvlddmkm'] and TimeCreated[@SystemTime>='" +
+                    "*[System[Provider[@Name='" + GpuMode.FaultProvider + "'] and TimeCreated[@SystemTime>='" +
                     DateTime.UtcNow.AddMinutes(-30).ToString("yyyy-MM-ddTHH:mm:ss.fffZ") + "']]]");
                 using (var r = new System.Diagnostics.Eventing.Reader.EventLogReader(q))
                 {
@@ -2337,6 +2343,23 @@ public sealed class MainForm : Form
         double plimitDummy; string nameDummy;
         bool gotGpu = false;
 
+        // 核显模式：读提权助手通过 LHM 写出的 GPU 采样（与 NVML 同样的字段格式）
+        if (GpuMode.IsIGpu)
+        {
+            if (NvmlServer.TryRead(_gpuLhmSamplePath, 5.0, out gt, out gp, out cs, out cm, out ug, out um,
+                                   out mu, out mt, out ps, out th, out plimitDummy, out nameDummy))
+            {
+                s.GpuTemp = Math.Round(gt, 1); s.GpuPower = Math.Round(gp, 1);
+                s.ClockSm = cs; s.ClockMem = cm; s.UtilGpu = ug; s.UtilMem = um;
+                s.MemUsedMb = mu; s.MemTotalMb = mt; s.PState = ps; s.Throttle = th;
+                if (!string.IsNullOrEmpty(nameDummy)) _gpuNameFromHelper = nameDummy;
+                _sampleSource = "igpu";
+                gotGpu = true;
+            }
+            if (!gotGpu) _sampleSource = "igpu-recovering";
+            return s;
+        }
+
         // ① 优先读隔离子进程写出的采样（它崩了也不影响本进程）
         if (NvmlServer.TryRead(_nvmlSamplePath, 3.0, out gt, out gp, out cs, out cm, out ug, out um,
                                out mu, out mt, out ps, out th, out plimitDummy, out nameDummy))
@@ -2374,6 +2397,7 @@ public sealed class MainForm : Form
     }
 
     private bool _nvmlReady;
+    private string _gpuLhmSamplePath = "";
     private int _maxClockSeen;
 
     /// <summary>
@@ -2384,6 +2408,7 @@ public sealed class MainForm : Form
     {
         try
         {
+            if (GpuMode.IsIGpu) return;
             if (string.IsNullOrEmpty(_nvmlSamplePath)) return;
 
             bool hasHelper = _nvmlHelper != null;
@@ -3919,6 +3944,29 @@ public sealed class MainForm : Form
         catch (Exception ex) { UiBox.Show(this, ex.Message, I18n.L("维护模式", "Maintenance mode")); }
     }
 
+    private void ShowCpuTempHelp()
+    {
+        try
+        {
+            string body = I18n.L(
+                "CPU 温度读数：\r\n" +
+                "· DTS（芯片内部温度，准确）需要 PawnIO 签名驱动 + 提权助手\r\n" +
+                "· 没有 PawnIO 时会退回 ACPI 热区，很多笔记本会恒定显示 95~97°C，只能当参考\r\n\r\n" +
+                "安装 PawnIO 后重启，本程序会自动改回 DTS。\r\n" +
+                "（飞智空间站也会安装 PawnIO；已装飞智的话不需要重复安装）\r\n\r\n" +
+                "将在浏览器打开 PawnIO 下载页。",
+                "CPU temperature source:\r\n" +
+                "- DTS (on-die sensor, accurate) needs the signed PawnIO driver + the elevated helper\r\n" +
+                "- Without PawnIO the app falls back to ACPI thermal zones, which on many laptops sit at a fixed 95-97°C and are only indicative\r\n\r\n" +
+                "After installing PawnIO and rebooting, this app switches back to DTS automatically.\r\n" +
+                "(Flydigi Space Station also installs PawnIO; if it is already installed, skip this.)\r\n\r\n" +
+                "The PawnIO download page will open in your browser.");
+            UiBox.Show(this, body, I18n.L("CPU 温度精度", "CPU temperature accuracy"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            System.Diagnostics.Process.Start("https://github.com/namazso/PawnIO/releases");
+        }
+        catch { }
+    }
+
     private void StepMitigation(int delta)
     {
         if (delta == -99)
@@ -4883,7 +4931,9 @@ public sealed class MainForm : Form
             if (_lblSrc == null) return;
             string text;
             Color color;
-            if (_sampleSource == "isolated") { text = I18n.L("采样源 隔离进程", "Source: isolated process"); color = CAccent; }
+            if (_sampleSource == "igpu") { text = I18n.L("采样源 核显（LHM）", "Source: iGPU (LHM)"); color = CAccent; }
+        else if (_sampleSource == "igpu-recovering") { text = I18n.L("采样源 核显（等待数据）", "Source: iGPU (waiting)"); color = CWarn; }
+        else if (_sampleSource == "isolated") { text = I18n.L("采样源 隔离进程", "Source: isolated process"); color = CAccent; }
             else if (_sampleSource == "fallback") { text = I18n.L("采样源 主进程（兜底）", "Source: main process (fallback)"); color = CWarn; }
             else { text = I18n.L("采样源 恢复中…", "Source: recovering…"); color = CWarn; }
 

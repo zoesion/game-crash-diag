@@ -66,7 +66,7 @@ public sealed class PowerEvents
                             continue;
                         }
 
-                        if (provider.IndexOf("nvlddmkm", StringComparison.OrdinalIgnoreCase) >= 0)
+                        if (provider.IndexOf(GpuMode.FaultProvider, StringComparison.OrdinalIgnoreCase) >= 0)
                         {
                             if (id == 13 || id == 153 || id == 14 || id == 106)
                             {
@@ -107,7 +107,7 @@ public sealed class PowerEvents
         try
         {
             var q = new EventLogQuery("System", PathType.LogName,
-                "*[System[Provider[@Name='nvlddmkm'] and TimeCreated[@SystemTime>='" +
+                "*[System[Provider[@Name='" + GpuMode.FaultProvider + "'] and TimeCreated[@SystemTime>='" +
                 since.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ") + "']]]");
             int n = 0, guard = 0;
             using (var reader = new EventLogReader(q))
@@ -128,7 +128,7 @@ public sealed class PowerEvents
         try
         {
             var q = new EventLogQuery("System", PathType.LogName,
-                "*[System[Provider[@Name='nvlddmkm']]]");
+                "*[System[Provider[@Name='" + GpuMode.FaultProvider + "']]]");
             int n = 0, guard = 0;
             using (var reader = new EventLogReader(q))
             {
@@ -151,7 +151,7 @@ public sealed class PowerEvents
             var byId = new Dictionary<int, int>();
             var recent = new List<string>();
             var q = new EventLogQuery("System", PathType.LogName,
-                "*[System[Provider[@Name='nvlddmkm'] and TimeCreated[@SystemTime>='" +
+                "*[System[Provider[@Name='" + GpuMode.FaultProvider + "'] and TimeCreated[@SystemTime>='" +
                 DateTime.UtcNow.AddHours(-hours).ToString("yyyy-MM-ddTHH:mm:ss.fffZ") + "']]]");
             using (var reader = new EventLogReader(q))
             {

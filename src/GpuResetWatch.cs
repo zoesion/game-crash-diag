@@ -19,7 +19,7 @@ public static class GpuResetWatch
         try
         {
             var query = new EventLogQuery("System", PathType.LogName,
-                "*[System[Provider[@Name='nvlddmkm']]]");
+                "*[System[Provider[@Name='" + GpuMode.FaultProvider + "']]]");
             _watcher = new EventLogWatcher(query);
             _watcher.EventRecordWritten += OnEvent;
             _watcher.Enabled = true;

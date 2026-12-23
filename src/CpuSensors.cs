@@ -20,6 +20,7 @@ public static class CpuSensors
     private static bool _resolverHooked;
     private static bool _failed;
     private static object _cpu;          // 实际类型是 IHardware，这里用 object 避免类型引用
+    private static object _gpu;
     private static object _computer;
 
     public static bool Ready { get { return _cpu != null; } }
@@ -89,15 +90,18 @@ public static class CpuSensors
         {
             var computer = new LibreHardwareMonitor.Hardware.Computer();
             computer.IsCpuEnabled = true;
+            computer.IsGpuEnabled = true;
             computer.Open();
             _computer = computer;
+            _gpu = null;
             foreach (LibreHardwareMonitor.Hardware.IHardware hw in computer.Hardware)
             {
-                if (hw.HardwareType == LibreHardwareMonitor.Hardware.HardwareType.Cpu)
-                {
+                if (hw.HardwareType == LibreHardwareMonitor.Hardware.HardwareType.Cpu && _cpu == null)
                     _cpu = hw;
-                    break;
-                }
+                if ((hw.HardwareType == LibreHardwareMonitor.Hardware.HardwareType.GpuIntel ||
+                     hw.HardwareType == LibreHardwareMonitor.Hardware.HardwareType.GpuAmd ||
+                     hw.HardwareType == LibreHardwareMonitor.Hardware.HardwareType.GpuNvidia) && _gpu == null)
+                    _gpu = hw;
             }
             if (_cpu == null) { _failed = true; return false; }
             return true;
@@ -185,6 +189,52 @@ public static class CpuSensors
         catch { return false; }
     }
 
+    /// <summary>读核显（Intel/AMD）的 LHM 传感器：温度/功耗/频率/占用/显存。</summary>
+    public static bool ReadGpu(out double temp, out double power, out int clockMhz, out int util,
+                               out double memUsedMb, out double memTotalMb, out string name)
+    {
+        temp = 0; power = 0; clockMhz = 0; util = 0; memUsedMb = 0; memTotalMb = 0; name = "";
+        try
+        {
+            if (_cpu == null && !Init(_lhmDir)) return false;
+            var hw = _gpu as LibreHardwareMonitor.Hardware.IHardware;
+            if (hw == null) return false;
+            hw.Update();
+            name = hw.Name ?? "";
+            foreach (LibreHardwareMonitor.Hardware.ISensor s in hw.Sensors)
+            {
+                if (s.Value == null) continue;
+                double v = (double)s.Value;
+                if (s.SensorType == LibreHardwareMonitor.Hardware.SensorType.Temperature)
+                {
+                    if (v > temp) temp = v;
+                }
+                else if (s.SensorType == LibreHardwareMonitor.Hardware.SensorType.Power)
+                {
+                    if (v > power) power = v;
+                }
+                else if (s.SensorType == LibreHardwareMonitor.Hardware.SensorType.Clock ||
+                         s.SensorType == LibreHardwareMonitor.Hardware.SensorType.Frequency)
+                {
+                    if (v > clockMhz) clockMhz = (int)Math.Round(v);
+                }
+                else if (s.SensorType == LibreHardwareMonitor.Hardware.SensorType.Load)
+                {
+                    if (v > util) util = (int)Math.Round(v);
+                }
+                else
+                {
+                    string n = s.Name ?? "";
+                    if (n.IndexOf("Memory Used", StringComparison.OrdinalIgnoreCase) >= 0 && v > memUsedMb) memUsedMb = v;
+                    if (n.IndexOf("Memory Total", StringComparison.OrdinalIgnoreCase) >= 0 && v > memTotalMb) memTotalMb = v;
+                }
+            }
+            temp = Math.Round(temp, 1);
+            return temp > 0 || util > 0 || memTotalMb > 0;
+        }
+        catch { return false; }
+    }
+
     public static void Close()
     {
         try
@@ -195,5 +245,6 @@ public static class CpuSensors
         catch { }
         _computer = null;
         _cpu = null;
+        _gpu = null;
     }
 }

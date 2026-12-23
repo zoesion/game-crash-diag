@@ -144,6 +144,8 @@ public static class GpuControl
 
     public static string StatusText()
     {
+        if (GpuMode.IsIGpu)
+            return I18n.L("核显模式：不支持显卡锁频/功耗限制", "iGPU mode: GPU clock/power limits are not supported");
         if (!_enabled)
             return I18n.L("显卡控制：未启用（默认关闭）", "GPU control: off (disabled by default)");
         if (_mode == "afterburner")
@@ -159,6 +161,7 @@ public static class GpuControl
     public static void OnGameStart(string gameName)
     {
         Load();
+        if (GpuMode.IsIGpu) { Log("gpu control: iGPU mode, clock cap not supported, skipped"); return; }
         if (!_enabled || _mode == "off") return;
 
         // 只对指定游戏生效时，先看这一局在不在名单里
@@ -268,6 +271,7 @@ public static class GpuControl
     public static int RunHelper(string root)
     {
         _root = root;
+        try { GpuMode.Detect(); } catch { }
         string log = Path.Combine(root, "data", "gpu_helper.log");
         string heartbeat = Path.Combine(root, "data", "gpu_helper.heartbeat");
         string cmd = Path.Combine(root, "data", "gpu_cmd.txt");
@@ -275,6 +279,7 @@ public static class GpuControl
 
         // 同一个提权进程顺便把 CPU 真实温度写出来（PawnIO 设备只允许管理员访问）
         string cpuSample = Path.Combine(root, "data", "cpu-sample.txt");
+        string gpuSample = Path.Combine(root, "data", "gpu-lhm-sample.txt");
         string cpuLog = Path.Combine(root, "data", "cpu-log.csv");
         object tempLock = new object();
         System.Threading.Tasks.Task tempTask = null;
@@ -338,6 +343,23 @@ public static class GpuControl
                                         tempAt = DateTime.Now;
                                     }
                                 }
+                                // 核显（Intel/AMD）走 LHM：写成和 NVML 相同的采样格式，主程序按模式选择读取
+                                try
+                                {
+                                    if (!GpuMode.IsIGpu) return;
+                                    double gT, gP, gMemU, gMemT; int gClk, gUtil; string gName;
+                                    if (CpuSensors.ReadGpu(out gT, out gP, out gClk, out gUtil, out gMemU, out gMemT, out gName))
+                                    {
+                                        string gline = DateTime.Now.Ticks + "|" +
+                                            gT.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "|" +
+                                            gP.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "|" +
+                                            gClk + "|0|" + gUtil + "|0|" +
+                                            gMemU.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "|" +
+                                            gMemT.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "|P0|0|0|" + gName;
+                                        File.WriteAllText(gpuSample, gline, new UTF8Encoding(false));
+                                    }
+                                }
+                                catch { }
                             }
                             catch { }
                         });

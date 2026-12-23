@@ -594,3 +594,23 @@ Recommendations applied and enabled - press OK to save	Öneriler uygulandı ve e
 已退出维护模式。	Bakım modundan çıktınız.
 维护模式：监控已暂停，CPU 温度采集准备释放 PawnIO；更新完成后请退出维护模式。	Bakım modu: izleme duraklatıldı, CPU okuma PawnIO'yu serbest bırakıyor; bitince çıkın.
 维护模式：监控与 CPU 温度采集已暂停（PawnIO 已释放）；更新完成后在设置中退出维护模式。	Bakım modu: izleme ve CPU okuma duraklatıldı (PawnIO serbest); bitince Ayarlar'dan çıkın.
+iGPU mode: GPU clock/power limits are not supported	iGPU modu: GPU frekans/güç limitleri desteklenmiyor
+Source: iGPU (LHM)	Kaynak: iGPU (LHM)
+Source: iGPU (waiting)	Kaynak: iGPU (bekleniyor)
+CPU temperature inaccurate? (install PawnIO)...	CPU sıcaklığı yanlış mı? (PawnIO yükle)…
+CPU temperature accuracy	CPU sıcaklık doğruluğu
+CPU temperature source:
+- DTS (on-die sensor, accurate) needs the signed PawnIO driver + the elevated helper
+- Without PawnIO the app falls back to ACPI thermal zones, which on many laptops sit at a fixed 95-97°C and are only indicative
+
+After installing PawnIO and rebooting, this app switches back to DTS automatically.
+(Flydigi Space Station also installs PawnIO; if it is already installed, skip this.)
+
+The PawnIO download page will open in your browser.	CPU sıcaklık kaynağı:
+· DTS (çip içi sensör, doğru) imzalı PawnIO sürücüsü + yükseltilmiş yardımcı gerektirir
+· PawnIO yoksa ACPI termal bölgeleri kullanılır; birçok dizüstünde sabit 95–97°C gösterir ve yalnızca göstergedir
+
+PawnIO'yu kurup yeniden başlattıktan sonra uygulama otomatik olarak DTS'e döner.
+(Flydigi Space Station da PawnIO kurar; zaten kuruluysa atlayın.)
+
+PawnIO indirme sayfası tarayıcıda açılacak.

@@ -535,3 +535,23 @@ Recommendations applied and enabled - press OK to save	已寫入並啟用推薦�
 已退出维护模式。	已結束維護模式。
 维护模式：监控已暂停，CPU 温度采集准备释放 PawnIO；更新完成后请退出维护模式。	維護模式：監控已暫停，CPU 溫度擷取準備釋放 PawnIO；更新完成後請結束維護模式。
 维护模式：监控与 CPU 温度采集已暂停（PawnIO 已释放）；更新完成后在设置中退出维护模式。	維護模式：監控與 CPU 溫度擷取已暫停（PawnIO 已釋放）；更新完成後在設定中結束維護模式。
+iGPU mode: GPU clock/power limits are not supported	核顯模式：不支援顯示卡鎖頻/功耗限制
+Source: iGPU (LHM)	來源：核顯（LHM）
+Source: iGPU (waiting)	來源：核顯（等待中）
+CPU temperature inaccurate? (install PawnIO)...	CPU 溫度不準？（安裝 PawnIO）…
+CPU temperature accuracy	CPU 溫度精度
+CPU temperature source:
+- DTS (on-die sensor, accurate) needs the signed PawnIO driver + the elevated helper
+- Without PawnIO the app falls back to ACPI thermal zones, which on many laptops sit at a fixed 95-97°C and are only indicative
+
+After installing PawnIO and rebooting, this app switches back to DTS automatically.
+(Flydigi Space Station also installs PawnIO; if it is already installed, skip this.)
+
+The PawnIO download page will open in your browser.	CPU 溫度來源:
+・ DTS（晶片內部感測器，準確）需要 PawnIO 簽章驅動 + 提權助手
+・ 沒有 PawnIO 會退回 ACPI 熱區，很多筆電會固定顯示 95~97°C，僅供參考
+
+安裝 PawnIO 後重新開機，本程式會自動改回 DTS。
+（飛智空間站也會安裝 PawnIO；已裝就不用重複）
+
+將在瀏覽器開啟 PawnIO 下載頁。
