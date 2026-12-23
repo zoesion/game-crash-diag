@@ -74,7 +74,14 @@ if (-not (Test-Path $exe)) { throw "安装失败: 找不到 $exe" }
 if ($PawnIO) {
     try {
         $have = Get-CimInstance Win32_SystemDriver -Filter "Name='PawnIO'" -ErrorAction SilentlyContinue
-        if (-not $have) {
+        $needPawn = $true
+        if ($have -and $have.State -eq 'Running') {
+            $needPawn = $false
+            Log "已检测到运行中的 PawnIO，跳过安装"
+        } elseif ($have) {
+            Log "PawnIO 已存在但当前未运行（可能未加载/待删除），执行安装或修复"
+        }
+        if ($needPawn) {
             $pSetup = Join-Path $src 'thirdparty\pawnio\PawnIO_setup.exe'
             if (Test-Path $pSetup) {
                 Log "安装 PawnIO（提升 CPU 温度精度，需要管理员权限）..."
@@ -147,12 +154,31 @@ if ($Autostart) {
     }
 }
 
+# 提权助手（CPU DTS / GPU 控制）：登录时启动，掉线后每 5 分钟重试
+try {
+    Unregister-ScheduledTask -TaskName 'GameCrashDiag7-GpuHelper' -Confirm:$false -ErrorAction SilentlyContinue
+    $hAction = New-ScheduledTaskAction -Execute $exe -Argument '-GpuHelper' -WorkingDirectory (Split-Path $exe -Parent)
+    $hRepeat = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) `
+        -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
+    $hLogon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+    $hLogon.Delay = 'PT15S'
+    $hSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+        -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Days 0) -MultipleInstances IgnoreNew
+    $hPrincipal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest
+    Register-ScheduledTask -TaskName 'GameCrashDiag7-GpuHelper' -Action $hAction `
+        -Trigger @($hLogon, $hRepeat) -Settings $hSettings -Principal $hPrincipal `
+        -Description '游戏崩溃诊断器提权助手：CPU DTS 温度 / 显卡控制' -Force | Out-Null
+    Log "已创建提权助手计划任务（管理员，登录启动）"
+} catch {
+    Log "提权助手任务创建失败（不影响使用）: $($_.Exception.Message)"
+}
+
 # 卸载信息（设置 → 应用 里能看到）
 try {
     $uninst = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GameCrashDiag7'
     if (-not (Test-Path $uninst)) { New-Item -Path $uninst -Force | Out-Null }
     Set-ItemProperty -Path $uninst -Name 'DisplayName' -Value '游戏崩溃诊断器 v8' -Force
-    Set-ItemProperty -Path $uninst -Name 'DisplayVersion' -Value '8.2.0-alpha1' -Force
+    Set-ItemProperty -Path $uninst -Name 'DisplayVersion' -Value '8.2.0-alpha2' -Force
     Set-ItemProperty -Path $uninst -Name 'InstallLocation' -Value $InstallDir -Force
     Set-ItemProperty -Path $uninst -Name 'DisplayIcon' -Value $exe -Force
     $uninstCmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $InstallDir 'uninstall7.ps1') + '"'

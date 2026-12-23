@@ -414,7 +414,9 @@ internal static class Program
         Say("有新版本: " + r.IsNewer);
         Say("版本比较测试: 6.02 vs 6.0 = " + Updater.CompareVersions("v6.02", "v6.0") +
                           " ; 5.97 vs 6.0 = " + Updater.CompareVersions("v5.97", "v6.0") +
-                          " ; 6.10 vs 6.9 = " + Updater.CompareVersions("v6.10", "v6.9"));
+                          " ; 6.10 vs 6.9 = " + Updater.CompareVersions("v6.10", "v6.9") +
+                          " ; 8.2.0-alpha2 vs alpha1 = " + Updater.CompareVersions("v8.2.0-alpha2", "v8.2.0-alpha1") +
+                          " ; 8.2.0 vs alpha2 = " + Updater.CompareVersions("v8.2.0", "v8.2.0-alpha2"));
         return 0;
     }
 

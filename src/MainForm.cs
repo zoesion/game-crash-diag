@@ -24,7 +24,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v8.2.0-alpha1";
+    public const string AppVersion = "v8.2.0-alpha2";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -2772,7 +2772,9 @@ public sealed class MainForm : Form
     {
         _lblVer.Text = AppVersion + "  " + I18n.T("DataDir", "数据目录") + ": " + _root;
         // 不在这里调 NVML：GPU 名称由隔离子进程写进采样文件后再更新标签
-        _lblGpuName.Text = I18n.L("GPU · 独立采集（独立进程读取）", "GPU · isolated sampler (separate process)");
+        _lblGpuName.Text = GpuMode.IsIGpu
+            ? I18n.L("GPU · 核显（LHM 读取）", "GPU · iGPU (LHM)")
+            : I18n.L("GPU · 独立采集（独立进程读取）", "GPU · isolated sampler (separate process)");
         _nvmlReady = false;
         _gpuNameShown = false;
         // v7 起不再加载 LibreHardwareMonitor（它需要注册被微软列入漏洞名单的 WinRing0 驱动）
@@ -4315,7 +4317,7 @@ public sealed class MainForm : Form
         d.Threads = Environment.ProcessorCount;
         d.RamGb = _ramGb > 0 ? _ramGb : TotalRamGb();
         d.OsName = OsName();
-        d.Version = "v8.0.0-alpha1 (C#)";
+        d.Version = AppVersion + " (C#)";
         d.Now = TakeSample();
         d.Samples = _tTime.Count;
         foreach (double v in _gTemp)

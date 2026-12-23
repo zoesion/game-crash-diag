@@ -172,7 +172,62 @@ public static class Updater
             int y = i < pb.Length ? pb[i] : 0;
             if (x != y) return x.CompareTo(y);
         }
+        // 数值部分相同：正式版 > 预发布版；预发布之间按标识符比较（alpha1 < alpha2 < beta1 < rc1）
+        string ra = Prerelease(a), rb = Prerelease(b);
+        if (ra.Length == 0 && rb.Length == 0) return 0;
+        if (ra.Length == 0) return 1;
+        if (rb.Length == 0) return -1;
+        string[] ia = ra.Split('.'), ib = rb.Split('.');
+        int m = Math.Max(ia.Length, ib.Length);
+        for (int i = 0; i < m; i++)
+        {
+            if (i >= ia.Length) return -1;
+            if (i >= ib.Length) return 1;
+            int c = ComparePrereleasePart(ia[i], ib[i]);
+            if (c != 0) return c;
+        }
         return 0;
+    }
+
+    private static string Prerelease(string v)
+    {
+        if (string.IsNullOrEmpty(v)) return "";
+        string s = v.Trim().TrimStart('v', 'V');
+        int plus = s.IndexOf('+');
+        if (plus >= 0) s = s.Substring(0, plus);
+        int dash = s.IndexOf('-');
+        if (dash < 0) return "";
+        return s.Substring(dash + 1).Trim().ToLowerInvariant();
+    }
+
+    // natural compare: alpha1 < alpha2, alpha9 < alpha10, alpha < alpha.1
+    private static int ComparePrereleasePart(string a, string b)
+    {
+        int i = 0, j = 0;
+        while (i < a.Length && j < b.Length)
+        {
+            bool da = char.IsDigit(a[i]), db = char.IsDigit(b[j]);
+            if (da && db)
+            {
+                int si = i, sj = j;
+                while (i < a.Length && char.IsDigit(a[i])) i++;
+                while (j < b.Length && char.IsDigit(b[j])) j++;
+                string na = a.Substring(si, i - si).TrimStart('0');
+                string nb = b.Substring(sj, j - sj).TrimStart('0');
+                if (na.Length != nb.Length) return na.Length.CompareTo(nb.Length);
+                int c = string.CompareOrdinal(na, nb);
+                if (c != 0) return c;
+            }
+            else
+            {
+                char ca = char.ToLowerInvariant(a[i]), cb = char.ToLowerInvariant(b[j]);
+                if (ca != cb) return ca.CompareTo(cb);
+                i++; j++;
+            }
+        }
+        bool aDone = i >= a.Length, bDone = j >= b.Length;
+        if (aDone && bDone) return 0;
+        return aDone ? -1 : 1;
     }
 
     private static int[] Parse(string v)

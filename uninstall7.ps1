@@ -65,9 +65,11 @@ try {
 
 # 3b) 崩溃保活任务
 try {
-    if (Get-ScheduledTask -TaskName 'GameCrashDiag7-Watchdog' -ErrorAction SilentlyContinue) {
-        Unregister-ScheduledTask -TaskName 'GameCrashDiag7-Watchdog' -Confirm:$false
-        Write-Host '已移除崩溃保活任务'
+    foreach ($tn in 'GameCrashDiag7-Watchdog', 'GameCrashDiag7-GpuHelper') {
+        if (Get-ScheduledTask -TaskName $tn -ErrorAction SilentlyContinue) {
+            Unregister-ScheduledTask -TaskName $tn -Confirm:$false
+            Write-Host '已移除计划任务'
+        }
     }
 } catch { }
 

@@ -17,6 +17,7 @@ public static class StatusLine
 
         // GPU：优先读隔离子进程写出的采样文件，这样 -Status 这个短命进程根本不用加载 nvml.dll，
         // 也就不会因为驱动状态而崩（历史上这里崩过 15 次）。
+        if (GpuMode.Kind == "unknown") { try { GpuMode.Detect(); } catch { } }
         string gpuName = "";
         double gpuTemp = 0, gpuPower = 0, gpuUtil = 0, vramUsed = 0, vramTotal = 0, powerLimit = 0;
         int gpuClk = 0;
@@ -24,9 +25,11 @@ public static class StatusLine
         string sampleSource = "recovering";
         try
         {
+            // NVIDIA 读隔离子进程的 nvml-sample；核显模式读提权助手写的 gpu-lhm-sample
+            string sampleFile = GpuMode.IsIGpu ? "gpu-lhm-sample.txt" : "nvml-sample.txt";
             string samplePath = System.IO.Path.Combine(
                 System.IO.Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath),
-                "data", "nvml-sample.txt");
+                "data", sampleFile);
             double t, p, mu, mt, pl;
             int csm, cmem, ug, um;
             string ps, name;
@@ -38,13 +41,13 @@ public static class StatusLine
                 gpuTemp = t; gpuPower = p; gpuUtil = ug; vramUsed = mu; vramTotal = mt;
                 gpuClk = csm;
                 powerLimit = pl;
-                sampleSource = "isolated";
+                sampleSource = GpuMode.IsIGpu ? "igpu" : "isolated";
                 gotGpu = true;
             }
         }
         catch { }
 
-        if (!gotGpu)
+        if (!gotGpu && !GpuMode.IsIGpu)
         {
             try
             {
@@ -67,9 +70,10 @@ public static class StatusLine
             catch { }
         }
 
-        if (powerLimit <= 0) powerLimit = NvidiaSmiPowerLimit();
+        if (powerLimit <= 0 && !GpuMode.IsIGpu) powerLimit = NvidiaSmiPowerLimit();
 
         sb.Append("\"sample_source\":\"" + sampleSource + "\",");
+        sb.Append("\"gpu_mode\":\"" + (GpuMode.Kind ?? "unknown") + "\",");
         // 当前对局状态（由主程序写进 data\ui-state.txt）
         string curGame = "";
         string curMinutes = "0";
@@ -105,11 +109,13 @@ public static class StatusLine
             if (System.IO.File.Exists(cpuSample) &&
                 (DateTime.Now - System.IO.File.GetLastWriteTime(cpuSample)).TotalSeconds <= 20)
             {
-                cpuTempSource = "DTS";
                 try
                 {
                     string[] f = System.IO.File.ReadAllText(cpuSample).Trim().Split('|');
-                    double pw;
+                    double tval, pw;
+                    if (f.Length >= 2 && double.TryParse(f[1], System.Globalization.NumberStyles.Float,
+                            System.Globalization.CultureInfo.InvariantCulture, out tval) && tval > 0)
+                        cpuTempSource = "DTS";
                     if (f.Length >= 4 && double.TryParse(f[3], System.Globalization.NumberStyles.Float,
                             System.Globalization.CultureInfo.InvariantCulture, out pw)) cpuPowerW = pw;
                 }
@@ -118,7 +124,6 @@ public static class StatusLine
         }
         catch { }
         sb.Append("\"cpu_temp_source\":\"" + cpuTempSource + "\",");
-        sb.Append("\"cpu_power_w\":" + Num(cpuPowerW) + ",");
         sb.Append("\"cpu_power_w\":" + Num(cpuPowerW) + ",");
         // 整机功耗 = CPU 封装 + GPU + 其它（屏幕/内存/硬盘/风扇，默认 20W，可在 data\power.ini 改）
         double overhead = 20;

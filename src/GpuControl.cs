@@ -53,6 +53,7 @@ public static class GpuControl
     {
         try
         {
+            if (GpuMode.IsIGpu) return;
             if (!HelperAlive()) return;
             Send("rgc");
             Log("gpu control: sent rgc on startup to clear any leftover clock lock");

@@ -266,7 +266,7 @@ JSON 接口：            http://<电脑IP>:9876/api
 
 ### 方式一：安装程序（推荐）
 
-1. 从 [Releases](https://github.com/zoesion/game-crash-diag/releases) 下载 `GameCrashDiag7-v8.2.0-alpha1-setup.exe`
+1. 从 [Releases](https://github.com/zoesion/game-crash-diag/releases) 下载 `GameCrashDiag7-v8.2.0-alpha2-setup.exe`
 2. 运行安装程序；默认勾选「安装 PawnIO（更准确的 CPU 温度，需要管理员权限）」，
    系统里已有 PawnIO（如飞智空间站自带）时会自动跳过
 3. 默认安装到当前用户目录，可自行改路径；安装器会创建桌面/开始菜单快捷方式，并可选开机自启
@@ -275,7 +275,7 @@ JSON 接口：            http://<电脑IP>:9876/api
 
 ### 方式二：便携版
 
-下载 `GameCrashDiag7-v8.2.0-alpha1-portable.zip`，解压到可写目录（不要放 Program Files），
+下载 `GameCrashDiag7-v8.2.0-alpha2-portable.zip`，解压到可写目录（不要放 Program Files），
 双击 `GameCrashDiag7.exe`。便携版不写注册表、不建计划任务；CPU 温度用的 PawnIO 可在
 「设置 → CPU 温度不准确？（安装 PawnIO）…」里安装。
 
@@ -529,7 +529,7 @@ LibreHardwareMonitor（核显模式）。两种模式都能监控、记录、生
 | 硬件 | 状态 | 能读到的数据 |
 |---|---|---|
 | **NVIDIA 独显** | ✅ 完整 | 温度、功耗、核心/显存频率、占用、显存、降频原因、性能档 P 值；支持锁频 |
-| **Intel / AMD 核显（无 NVIDIA）** | ✅ 核显模式 | 温度、占用、频率、显存（数据取决于驱动和 LHM）；**不支持锁频/功耗限制** |
+| **Intel / AMD 核显（无 NVIDIA）** | ✅ 核显模式 | 占用、显存、可用时温度/频率；数据取决于驱动和 LHM（例如较老的 Intel HD 4400 没有 GPU 温度传感器）；**不支持锁频/功耗限制** |
 | **NVIDIA 独显 + 核显（双显卡）** | ✅ 完整 | 按 NVIDIA 模式工作，其他功能不受影响 |
 | **Intel CPU** | ✅ | 封装温度、频率、占用、活跃核心（DTS 需要 PawnIO） |
 | **AMD CPU** | ⚠️ 视平台 | 通过 LHM / PawnIO 读取；未在 AMD 机器上完整验证 |
@@ -633,6 +633,22 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 ## 更新日志
 
 只记录**功能层面的里程碑**。日常小修在 git 历史和对应 Release 说明里，不单独列。
+
+### v8.2.0-alpha2（2026-12-24）核显主机实测修复
+【修复】
+- 安装器现在会创建 `GameCrashDiag7-GpuHelper` 提权计划任务（此前只有 Watchdog；新装机/便携版会导致 CPU 温度一直停在 ACPI）
+- 核显模式的 `/api`、`-Status` 和网页现在读取 `gpu-lhm-sample.txt`，输出 `sample_source=igpu`、显卡名/显存；
+  GPU 模式写入 `gpu_mode`，不再尝试启动 NVML 子进程
+- 安装器只有在 PawnIO 服务已在运行时才跳过；已存在但未运行（未加载/待删除）时执行官方安装器修复
+- `cpu_temp_source` 只在 CPU 温度值有效时标为 DTS；避免驱动异常时误报 DTS
+- 更新器正确比较预发布版本：`alpha1 < alpha2 < ... < beta1 < rc1 < 正式版`
+- 核显模式标题「GPU · 核显（LHM 读取）」；核显模式跳过启动时的 `rgc` 清锁
+【实测】
+- Windows 10 19045 / i3-4170 / Intel HD Graphics 4400（仅核显）：检测为 iGPU，不启动 NVML 子进程，GPU 显存/占用可读
+- 未装 PawnIO：CPU 温度为 ACPI（约 30°C，不准）；安装随包 PawnIO 2.2.0 后为 DTS（约 45–48°C，功耗 7W 级）
+- 老 Intel HD 4400 的 LHM 不提供 GPU 温度传感器，界面显示 `--`（显存/占用仍可用）；这是驱动/传感器限制
+- 通过安装脚本验证了提权任务、PawnIO 检测/修复、自动启动；UAC 弹窗路径仍需在无 PawnIO 的全新实机/虚拟机上确认
+- 完整记录：[docs/测试记录-Win10-核显.md](docs/测试记录-Win10-核显.md)
 
 ### v8.2.0-alpha1（2026-12-24）v8 首个公开测试版
 【功能】
@@ -857,7 +873,8 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 
 ## 下载 / Download
 
-只提供最新稳定版：[Latest release](https://github.com/zoesion/game-crash-diag/releases/latest)。
+只提供最新版本：[Latest release](https://github.com/zoesion/game-crash-diag/releases/latest)。
+用户能感知的改动会发新版本；alpha 测试版以 Release 标题中的标注为准。
 历史版本仅保留 tag，不再提供安装包（见 [docs/发布流程.md](docs/发布流程.md)）。
 
 ## 案例 / Case study
@@ -867,6 +884,8 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 610.88 驱动下的实测记录（107 分钟、0 崩溃、0 TDR，含设置与数字对照）：[docs/测试记录-BF6-610.88.md](docs/测试记录-BF6-610.88.md)
 
 17 局排查实录（显存被占导致 DXGI_ERROR_DEVICE_HUNG）：[中文](docs/文章-战地6崩溃17局数据.md) · [English](docs/article-bf6-17-sessions.md)
+
+Windows 10 核显（Intel HD 4400）实机测试：[docs/测试记录-Win10-核显.md](docs/测试记录-Win10-核显.md)
 
 *A 107-minute field test with driver 610.88 - zero crashes, zero TDRs; settings, numbers and the comparison with 621.14:* [docs/测试记录-BF6-610.88.md](docs/测试记录-BF6-610.88.md)
 
