@@ -80,8 +80,9 @@ everything stays local.
 ## Install
 
 1. Download `GameCrashDiag7-vX.Y.Z-setup.exe` from [Releases](https://github.com/zoesion/game-crash-diag/releases/latest).
-2. Run it (Windows may show SmartScreen; see the FAQ).
-3. Start the game — the window switches to game mode automatically.
+2. Run it (the installer requests administrator rights for optional PawnIO and to open TCP 9876/9877).
+3. The installer adds an inbound Windows Firewall rule for TCP 9876/9877 and removes earlier "block" rules.
+4. Start the game — the window switches to game mode automatically.
 
 Requirements: Windows 10/11 x64 and .NET Framework 4.8. NVIDIA GPUs get full data and the clock cap; Intel/AMD-only
 machines automatically use iGPU mode (monitoring and reports work, clock/power limits are unsupported).
@@ -109,8 +110,11 @@ That is the ACPI thermal-zone fallback when PawnIO is missing. Open
 and restart the app to switch to DTS. Machines that already have PawnIO (e.g. Flydigi Space Station) need nothing.
 
 **The LAN page does not open?**
-Check that phone and PC are on the same network, use the port shown in the app (default 9876, it walks forward if the
-port is busy), and allow the app on Private networks when the firewall prompts.
+Check that phone and PC are on the same network and use the port shown in the app (default 9876, 9877 if busy).
+The installer opens 9876/9877 automatically; for the portable build run `open-web-ports.cmd` as administrator
+(once). If you previously clicked "Block" in the Windows firewall prompt, running the script again removes those
+Block rules and adds an allow rule. The rule covers all network profiles, including Public. If it still fails, check
+the router for AP/client isolation.
 
 **Does it cost FPS?**
 Monitoring costs roughly 1–4 % of one core. Clock/power limits do cost FPS — that is the trade you make for stability,

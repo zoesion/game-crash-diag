@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Root = 'D:\AI_Work\game-crash-diag',
     [string]$AppDir = 'D:\Program Files\GameCrashDiag7',
     [string]$SetupDir = ''
@@ -22,6 +22,10 @@ foreach ($f in 'app.ico', 'README.md', 'LICENSE') {
 }
 Copy-Item (Join-Path $root 'install7.ps1') $stage -Force
 Copy-Item (Join-Path $root 'uninstall7.ps1') $stage -Force
+foreach ($f in 'open-web-ports.ps1', 'open-web-ports.cmd') {
+    $p = Join-Path $root $f
+    if (Test-Path $p) { Copy-Item $p $stage -Force }
+}
 
 
 # thirdparty: whole folder
@@ -50,7 +54,7 @@ $refs = @('/r:System.dll', '/r:System.Core.dll', '/r:System.Drawing.dll', '/r:Sy
           '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll')
 $args = @('/nologo', '/target:winexe', '/platform:anycpu', '/optimize+', '/codepage:65001',
           "/win32icon:$root\app.ico",
-          "/win32manifest:$root\src\app.manifest",
+          "/win32manifest:$root\setup\app.manifest",
           "/resource:$payload,app6.zip", '/out:setup7.exe') + $refs + @((Join-Path $setupDir 'Setup6.cs'))
 
 $outFile = Join-Path $env:TEMP 'csc6.out'

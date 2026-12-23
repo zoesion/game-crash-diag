@@ -36,7 +36,7 @@ function Copy-WithRetry([string]$from, [string]$to) {
     }
 }
 
-$files = @('GameCrashDiag7.exe', 'uninstall7.ps1', 'README.md', 'LICENSE', 'instance.txt')
+$files = @('GameCrashDiag7.exe', 'uninstall7.ps1', 'README.md', 'LICENSE', 'instance.txt', 'open-web-ports.ps1', 'open-web-ports.cmd')
 foreach ($f in $files) {
     $p = Join-Path $src $f
     if (Test-Path $p) { Copy-WithRetry $p $InstallDir }
@@ -173,12 +173,26 @@ try {
     Log "提权助手任务创建失败（不影响使用）: $($_.Exception.Message)"
 }
 
+# 打开 Windows 防火墙的 9876/9877（局域网手机看监控）
+try {
+    $fw = Join-Path $InstallDir 'open-web-ports.ps1'
+    if (Test-Path $fw) {
+        $fp = Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',$fw,'-Quiet' -Wait -PassThru -WindowStyle Hidden
+        if ($fp.ExitCode -eq 0) { Log "已开放 Windows 防火墙 TCP 9876/9877" }
+        else { Log "网页端口防火墙规则未设置（退出码 $($fp.ExitCode)）；可稍后运行安装目录的 open-web-ports.cmd" }
+    } else {
+        Log "未找到 open-web-ports.ps1，跳过防火墙设置"
+    }
+} catch {
+    Log "防火墙设置失败: $($_.Exception.Message)"
+}
+
 # 卸载信息（设置 → 应用 里能看到）
 try {
     $uninst = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GameCrashDiag7'
     if (-not (Test-Path $uninst)) { New-Item -Path $uninst -Force | Out-Null }
     Set-ItemProperty -Path $uninst -Name 'DisplayName' -Value '游戏崩溃诊断器 v8' -Force
-    Set-ItemProperty -Path $uninst -Name 'DisplayVersion' -Value '8.2.0' -Force
+    Set-ItemProperty -Path $uninst -Name 'DisplayVersion' -Value '8.2.1' -Force
     Set-ItemProperty -Path $uninst -Name 'InstallLocation' -Value $InstallDir -Force
     Set-ItemProperty -Path $uninst -Name 'DisplayIcon' -Value $exe -Force
     $uninstCmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $InstallDir 'uninstall7.ps1') + '"'

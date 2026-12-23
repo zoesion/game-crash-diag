@@ -73,6 +73,11 @@ try {
     }
 } catch { }
 
+# 3c) 移除网页端口防火墙规则（需要管理员；失败不影响卸载）
+try {
+    Remove-NetFirewallRule -Name 'GameCrashDiag7-Web' -ErrorAction SilentlyContinue
+} catch { }
+
 # 4) 卸载注册项
 $uninst = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GameCrashDiag7'
 if (Test-Path $uninst) {

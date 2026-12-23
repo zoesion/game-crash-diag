@@ -27,7 +27,7 @@ else {
     if (Test-Path $sensor2) { Copy-Item $sensor2 $stage -Force }
 }
 
-foreach ($f in 'app.ico', 'README.md', 'README.en.md', 'LICENSE') {
+foreach ($f in 'app.ico', 'README.md', 'README.en.md', 'LICENSE', 'open-web-ports.ps1', 'open-web-ports.cmd') {
     $p = Join-Path $root $f
     if (Test-Path $p) { Copy-Item $p $stage -Force }
 }
