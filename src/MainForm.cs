@@ -24,7 +24,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v8.2.1";
+    public const string AppVersion = "v8.2.2";
 
     private readonly float _dpi;
     private readonly string _root;

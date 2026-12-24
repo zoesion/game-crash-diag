@@ -192,7 +192,7 @@ try {
     $uninst = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GameCrashDiag7'
     if (-not (Test-Path $uninst)) { New-Item -Path $uninst -Force | Out-Null }
     Set-ItemProperty -Path $uninst -Name 'DisplayName' -Value '游戏崩溃诊断器 v8' -Force
-    Set-ItemProperty -Path $uninst -Name 'DisplayVersion' -Value '8.2.1' -Force
+    Set-ItemProperty -Path $uninst -Name 'DisplayVersion' -Value '8.2.2' -Force
     Set-ItemProperty -Path $uninst -Name 'InstallLocation' -Value $InstallDir -Force
     Set-ItemProperty -Path $uninst -Name 'DisplayIcon' -Value $exe -Force
     $uninstCmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $InstallDir 'uninstall7.ps1') + '"'

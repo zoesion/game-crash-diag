@@ -638,3 +638,5 @@ PawnIO 安装失败，退出码：	Error al instalar PawnIO, código de salida:
 已取消 PawnIO 安装（未获得管理员权限）。	Instalación de PawnIO cancelada (no se concedieron permisos de administrador).
 未检测到 PawnIO，且没有找到随包安装程序。	No se encontró PawnIO ni el instalador incluido.
 将在浏览器打开官方下载页；安装后重启本程序即可使用 DTS（更准确的 CPU 温度）。	Se abrirá la página de descarga; instala PawnIO y reinicia la app para usar DTS.
+GPU 占用	Uso de GPU
+核显模式：该驱动不提供 GPU 温度/功耗/频率；显存与占用仍可用。	Modo iGPU: este controlador no expone temperatura/potencia/frecuencia de GPU; VRAM y uso siguen disponibles.

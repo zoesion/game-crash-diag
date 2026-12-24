@@ -566,12 +566,15 @@ canvas{display:block;width:100%!important;max-width:100%}
 <div class=""h""><div class=""t""><span class=""dot""></span>GameCrashDiag</div><div class=""small"" id=""src"">" + I18n.L("读取中", "Loading") + @"</div></div>
 <div class=""grid""><div class=""col"">
 <div class=""row"" id=""sess"" style=""display:none""><div class=""k"" id=""sessk"">" + I18n.L("对局", "Session") + @"</div><div class=""v2"" id=""sessv"">--</div></div>
+<div class=""row""><div class=""k"">GPU</div><div class=""v2"" id=""gn"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("GPU 温度", "GPU temp") + @"</div><div class=""v"" id=""gt"">--</div></div>
+<div class=""row""><div class=""k"">" + I18n.L("GPU 占用", "GPU load") + @"</div><div class=""v2"" id=""gu"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("CPU 温度", "CPU temp") + @"<span id=""csrc"" style=""font-size:12px;color:#8b8b9c""></span></div><div class=""v"" id=""ct"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("GPU 功耗", "GPU power") + @"</div><div class=""v2"" id=""gp"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("CPU 功耗", "CPU power") + @"</div><div class=""v2"" id=""cp"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("GPU 频率", "GPU clock") + @"</div><div class=""v2"" id=""gc"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("显存占用", "VRAM used") + @"</div><div style=""flex:1;margin-left:18px""><div class=""v2"" id=""vr"">--</div><div class=""bar""><div class=""fill"" id=""vf""></div></div></div></div>
+<div id=""gni"" style=""display:none;font-size:12px;color:#e8a03c;margin:-4px 0 8px""></div>
 <div class=""row""><div class=""k"">" + I18n.L("显卡报错（30 分钟）", "GPU errors (30 min)") + @"</div><div class=""v2"" id=""ge"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("整机功耗", "System power") + @"</div><div class=""v2"" id=""sp"">--</div></div>
 <div class=""row""><div class=""k"">" + I18n.L("热阻（上一局）", "Thermal resistance (last session)") + @"</div><div class=""v2"" id=""tr"">--</div></div>
@@ -594,14 +597,23 @@ async function tick(){
   const r=await fetch('/api?w='+w,{cache:'no-store'});
   const j=await r.json();
   const gt=pick(j,['gpu_temp_c','gpu_temp']), ct=pick(j,['cpu_temp_c','cpu_temp']);
-  document.getElementById('gt').textContent = gt==null?'--':gt+'°C';
+  const ig=(j['gpu_mode']==='igpu');
+  const gtBad=(gt==null)||(ig&&gt<=0);
+  const gnEl=document.getElementById('gn');
+  if(gnEl){ const gname=(j['gpu_name']||''); gnEl.textContent=(gname||'--')+(ig?' · iGPU':''); }
+  document.getElementById('gt').textContent = gtBad?'--':gt+'°C';
+  const gu=pick(j,['gpu_util_pct']); const guEl=document.getElementById('gu');
+  if(guEl) guEl.textContent=gu==null?'--':gu+'%';
+  const gni=document.getElementById('gni');
+  if(gni){ const show=(ig&&gtBad); gni.style.display=show?'block':'none'; if(show) gni.textContent='" + I18n.L("核显模式：该驱动不提供 GPU 温度/功耗/频率；显存与占用仍可用。", "iGPU mode: this driver does not expose GPU temperature/power/clock; VRAM and load remain available.") + @"'; }
   document.getElementById('ct').textContent = ct==null?'--':ct+'°C';
   const csrc = document.getElementById('csrc');
   if (csrc) { const s = j['cpu_temp_source']||''; csrc.textContent = s==='DTS' ? '" + I18n.L("(DTS 准确)", "(DTS accurate)") + @"' : (s==='ACPI' ? '" + I18n.L("(ACPI 近似 · 误差大 · 仅供参考)", "(ACPI estimate · wide error · reference only)") + @"' : ''); csrc.style.color = (s==='ACPI') ? '#e8a03c' : '#8b8b9c'; }
-  document.getElementById('lgv').textContent = gt==null?'--':gt+'°';
+  document.getElementById('lgv').textContent = gtBad?'--':gt+'°';
   document.getElementById('lcv').textContent = ct==null?'--':ct+'°';
-  document.getElementById('gp').textContent = (pick(j,['gpu_power_w'])!=null?pick(j,['gpu_power_w']):'--')+' W';
-  document.getElementById('gc').textContent = (pick(j,['gpu_clock_mhz'])!=null?pick(j,['gpu_clock_mhz']):'--')+' MHz';
+  const gp=pick(j,['gpu_power_w']), gc=pick(j,['gpu_clock_mhz']);
+  document.getElementById('gp').textContent = (gp==null||(ig&&gp===0))?'--':gp+' W';
+  document.getElementById('gc').textContent = (gc==null||(ig&&gc===0))?'--':gc+' MHz';
   const used=pick(j,['vram_used_mb']), total=pick(j,['vram_total_mb'])||16384;
   if(used!=null){document.getElementById('vr').textContent=Math.round(used)+' / '+Math.round(total)+' MB';
    document.getElementById('vf').style.width=Math.min(100,used/total*100)+'%';}

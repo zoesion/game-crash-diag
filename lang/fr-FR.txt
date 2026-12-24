@@ -624,3 +624,5 @@ PawnIO 安装失败，退出码：	Échec de l'installation de PawnIO, code de s
 已取消 PawnIO 安装（未获得管理员权限）。	Installation de PawnIO annulée (droits administrateur refusés).
 未检测到 PawnIO，且没有找到随包安装程序。	PawnIO introuvable et aucun installateur inclus.
 将在浏览器打开官方下载页；安装后重启本程序即可使用 DTS（更准确的 CPU 温度）。	La page de téléchargement s'ouvrira ; installez PawnIO puis redémarrez l'app pour DTS.
+GPU 占用	Charge GPU
+核显模式：该驱动不提供 GPU 温度/功耗/频率；显存与占用仍可用。	Mode iGPU : ce pilote n'expose pas la température/puissance/fréquence GPU ; la VRAM et la charge restent disponibles.

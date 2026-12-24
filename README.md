@@ -266,7 +266,7 @@ JSON 接口：            http://<电脑IP>:9876/api
 
 ### 方式一：安装程序（推荐）
 
-1. 从 [Releases](https://github.com/zoesion/game-crash-diag/releases) 下载 `GameCrashDiag7-v8.2.1-setup.exe`
+1. 从 [Releases](https://github.com/zoesion/game-crash-diag/releases) 下载 `GameCrashDiag7-v8.2.2-setup.exe`
 2. 运行安装程序（会请求管理员权限：用于可选的 PawnIO 和开放网页端口 9876/9877）
 3. 安装器默认勾选「安装 PawnIO（更准确的 CPU 温度，需要管理员权限）」；系统已有 PawnIO（如飞智自带）会跳过
 4. 安装器会自动添加 Windows 防火墙入站规则，允许 TCP 9876/9877，并清掉之前“阻止”留下的规则
@@ -276,7 +276,7 @@ JSON 接口：            http://<电脑IP>:9876/api
 
 ### 方式二：便携版
 
-下载 `GameCrashDiag7-v8.2.1-portable.zip`，解压到可写目录（不要放 Program Files），
+下载 `GameCrashDiag7-v8.2.2-portable.zip`，解压到可写目录（不要放 Program Files），
 双击 `GameCrashDiag7.exe`。便携版不写注册表、不建计划任务；CPU 温度用的 PawnIO 可在
 「设置 → CPU 温度不准确？（安装 PawnIO）…」里安装。
 
@@ -638,6 +638,13 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 ## 更新日志
 
 只记录**功能层面的里程碑**。日常小修在 git 历史和对应 Release 说明里，不单独列。
+
+### v8.2.2（2026-12-24）核显网页显示修正
+【修复】
+- 网页新增「显卡型号」和「GPU 占用」行；核显模式下温度/功耗/频率不可用时显示 `--`，不再显示 0
+- 核显网页标注：`核显模式：该驱动不提供 GPU 温度/功耗/频率；显存与占用仍可用。`
+- 实测 Intel HD 4400 在 WebGL 负载下 GPU 占用可到 14%，显存 60→102MB；温度/功耗/频率确实无传感器
+- 网页 API 继续输出 `gpu_mode=igpu`、`gpu_name`、`gpu_util_pct`、`vram_*`
 
 ### v8.2.1（2026-12-24）局域网网页端口自动放行
 【修复】

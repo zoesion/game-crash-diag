@@ -624,3 +624,5 @@ PawnIO 安装失败，退出码：	PawnIO-Installation fehlgeschlagen, Exit-Code
 已取消 PawnIO 安装（未获得管理员权限）。	PawnIO-Installation abgebrochen (keine Administratorrechte erteilt).
 未检测到 PawnIO，且没有找到随包安装程序。	PawnIO nicht gefunden und kein mitgelieferter Installer vorhanden.
 将在浏览器打开官方下载页；安装后重启本程序即可使用 DTS（更准确的 CPU 温度）。	Die Downloadseite wird geöffnet; PawnIO installieren und die App für DTS neu starten.
+GPU 占用	GPU-Auslastung
+核显模式：该驱动不提供 GPU 温度/功耗/频率；显存与占用仍可用。	iGPU-Modus: Dieser Treiber liefert keine GPU-Temperatur/-Leistung/-Taktung; VRAM und Auslastung bleiben verfügbar.
