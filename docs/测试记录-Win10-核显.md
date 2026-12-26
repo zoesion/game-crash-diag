@@ -36,7 +36,7 @@
   - 未装 PawnIO：ACPI 约 **29.9°C**（不准，且变化很小）
   - 用随包 `PawnIO_setup.exe -install -silent`（2.2.0，退出码 0）后：DTS 约 **45–48°C**，CPU 功耗约 **7–9 W**
 - 安装器 `install7.ps1 -Silent -InstallDir ... -PawnIO -Autostart` 验证：
-  - 创建 `GameCrashDiag7-GpuHelper`（管理员、登录启动、掉线后每 5 分钟重试）
+  - 创建 `GameCrashDiag-GpuHelper`（管理员、登录启动、掉线后每 5 分钟重试）
   - PawnIO 已运行则跳过；不存在/未运行则调用随包官方安装器
   - 安装后提权助手启动，CPU 采样正常（DTS 46°C）
 - 硬件限制：该机 LHM 对 Intel HD 4400 **没有 GPU 温度传感器**，只提供
@@ -53,11 +53,11 @@
 - 新核显（Iris Xe / AMD Radeon）的 GPU 温度传感器是否可用未测；取决于 LibreHardwareMonitor 对该型号的支持。
 ## 局域网网站测试（手机打不开 9876）
 
-- 主机网络配置：**Public**；此前 Windows 自动生成了针对旧版 GameCrashDiag7.exe 的
+- 主机网络配置：**Public**；此前 Windows 自动生成了针对旧版 GameCrashDiag.exe 的
   `TCP Query User{...}` 入站 **Block** 规则。
 - 现象：控制台本机 `127.0.0.1:9876/health` 正常，但从另一台内网电脑访问 `192.168.10.122:9876` 失败。
 - 运行 `open-web-ports.ps1` 后：删掉旧的 Query User 阻止/允许规则，新建
-  `GameCrashDiag7-Web (9876-9877)` 入站 Allow TCP（Profile Any）；从另一台内网电脑访问 `:9876/health` 返回 **200**。
+  `GameCrashDiag-Web (9876-9877)` 入站 Allow TCP（Profile Any）；从另一台内网电脑访问 `:9876/health` 返回 **200**。
 - 安装器会在安装时自动执行该脚本；便携版需手动运行附带的 `open-web-ports.cmd`。
 
 

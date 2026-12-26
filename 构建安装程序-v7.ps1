@@ -1,6 +1,6 @@
 ﻿param(
     [string]$Root = 'D:\AI_Work\game-crash-diag',
-    [string]$AppDir = 'D:\Program Files\GameCrashDiag7',
+    [string]$AppDir = 'D:\Program Files\GameCrashDiag',
     [string]$SetupDir = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -15,7 +15,7 @@ $stage = Join-Path $env:TEMP 'gcd6-payload'
 Remove-Item $stage -Recurse -Force -EA 0
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
-Copy-Item (Join-Path $appDir 'GameCrashDiag7.exe') $stage -Force
+Copy-Item (Join-Path $appDir 'GameCrashDiag.exe') $stage -Force
 foreach ($f in 'app.ico', 'README.md', 'LICENSE') {
     $p = Join-Path $root $f
     if (Test-Path $p) { Copy-Item $p $stage -Force }

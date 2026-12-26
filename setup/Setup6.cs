@@ -12,7 +12,7 @@ using System.Windows.Forms;
 internal static class Setup6
 {
     private static string _target = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\GameCrashDiag7");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\GameCrashDiag");
     private static readonly Color Bg = Color.FromArgb(24, 24, 28);
     private static readonly Color CardColor = Color.FromArgb(34, 34, 40);
     private static readonly Color Fg = Color.FromArgb(228, 228, 236);

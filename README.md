@@ -266,7 +266,7 @@ JSON 接口：            http://<电脑IP>:9876/api
 
 ### 方式一：安装程序（推荐）
 
-1. 从 [Releases](https://github.com/zoesion/game-crash-diag/releases) 下载 `GameCrashDiag7-v8.2.3-setup.exe`
+1. 从 [Releases](https://github.com/zoesion/game-crash-diag/releases) 下载 `GameCrashDiag-v8.2.4-setup.exe`
 2. 运行安装程序（会请求管理员权限：用于可选的 PawnIO 和开放网页端口 9876/9877）
 3. 安装器默认勾选「安装 PawnIO（更准确的 CPU 温度，需要管理员权限）」；系统已有 PawnIO（如飞智自带）会跳过
 4. 安装器会自动添加 Windows 防火墙入站规则，允许 TCP 9876/9877，并清掉之前“阻止”留下的规则
@@ -276,8 +276,8 @@ JSON 接口：            http://<电脑IP>:9876/api
 
 ### 方式二：便携版
 
-下载 `GameCrashDiag7-v8.2.3-portable.zip`，解压到可写目录（不要放 Program Files），
-双击 `GameCrashDiag7.exe`。便携版不写注册表、不建计划任务；CPU 温度用的 PawnIO 可在
+下载 `GameCrashDiag-v8.2.4-portable.zip`，解压到可写目录（不要放 Program Files），
+双击 `GameCrashDiag.exe`。便携版不写注册表、不建计划任务；CPU 温度用的 PawnIO 可在
 「设置 → CPU 温度不准确？（安装 PawnIO）…」里安装。
 
 **手机/局域网访问网页**：便携版不会自动改防火墙，首次使用请右键「以管理员身份运行」
@@ -615,7 +615,7 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 
 ### 进程结构 / Process layout
 
-一个 `GameCrashDiag7.exe`，按启动参数分成三种角色：
+一个 `GameCrashDiag.exe`，按启动参数分成三种角色：
 
 | 进程 | 启动参数 | 权限 | 职责 |
 |---|---|---|---|
@@ -638,6 +638,18 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 ## 更新日志
 
 只记录**功能层面的里程碑**。日常小修在 git 历史和对应 Release 说明里，不单独列。
+
+### v8.2.4（2026-12-27）去掉产品名里的 7，迁移旧版数据
+【变更】
+- 程序名/进程名：`GameCrashDiag7.exe` → `GameCrashDiag.exe`
+- 默认安装目录：`...\Programs\GameCrashDiag`；快捷方式/计划任务/Run 项/防火墙规则/卸载项一并改名
+- 安装器自动发现旧的 `GameCrashDiag7` 安装目录（默认路径、注册表卸载项、正在运行的旧进程），迁移 `data` / `logs` / `reports` 后移除旧目录和旧任务
+- 保留旧 7 的名字只用于迁移/卸载清理；数据不丢
+【修复】
+- 继续包含 v8.2.3 的开机自启修复（看门狗按主程序互斥体判断）
+【下载】
+- `GameCrashDiag-v8.2.4-setup.exe`
+- `GameCrashDiag-v8.2.4-portable.zip`
 
 ### v8.2.3（2026-12-27）修复开机/崩溃后主程序不自启
 【修复】
@@ -663,7 +675,7 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 - 解决 Windows 网络配置为“公用网络”且之前点过“阻止”时，手机打不开 `http://<IP>:9876/` 的问题
 【实测】
 - Windows 10 主机（网络配置 Public，存在 Windows 自动生成的 Query User 阻止规则）运行脚本后，从另一台内网电脑访问 `:9876/health` 返回 200
-- 测试后防火墙规则：`GameCrashDiag7-Web (9876-9877)` 入站 Allow TCP，Profile Any
+- 测试后防火墙规则：`GameCrashDiag-Web (9876-9877)` 入站 Allow TCP，Profile Any
 
 ### v8.2.0（2026-12-24）v8 系列首个正式版
 【功能】
@@ -675,10 +687,10 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 - 安装包/便携包内置官方 PawnIO 2.2.0 安装程序（GPLv2），缺失时可由安装器或设置一键安装
 - CPU 推荐值会自动并入生效名单并启用；修复打开设置后名单变空、保存成全游戏生效
 - 网页看门狗修复：不再因自己占着 9876 而顺延到 9877；探活失败需连续两次；固定端口空闲后自动切回
-- 安装器修复：正确运行 `install7.ps1`、默认目录 GameCrashDiag7、数据只带错误码表
+- 安装器修复：正确运行 `install7.ps1`、默认目录 GameCrashDiag、数据只带错误码表
 
 【修复】
-- 安装器现在会创建 `GameCrashDiag7-GpuHelper` 提权计划任务（此前只有 Watchdog；新装机/便携版会导致 CPU 温度一直停在 ACPI）
+- 安装器现在会创建 `GameCrashDiag-GpuHelper` 提权计划任务（此前只有 Watchdog；新装机/便携版会导致 CPU 温度一直停在 ACPI）
 - 核显模式的 `/api`、`-Status` 和网页现在读取 `gpu-lhm-sample.txt`，输出 `sample_source=igpu`、显卡名/显存；
   GPU 模式写入 `gpu_mode`，不再尝试启动 NVML 子进程
 - 安装器只有在 PawnIO 服务已在运行时才跳过；已存在但未运行（未加载/待删除）时执行官方安装器修复

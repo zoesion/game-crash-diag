@@ -3,7 +3,7 @@
 コマンド 1 回で JSON を 1 行出力します。完全版: [Status-API.en.md](Status-API.en.md)。
 
 ```powershell
-D:\Program Files\GameCrashDiag7\GameCrashDiag7.exe -Status
+D:\Program Files\GameCrashDiag\GameCrashDiag.exe -Status
 ```
 
 - フィールド名は変更・削除されず、追加のみです。

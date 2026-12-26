@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 
 $root = 'D:\AI_Work\game-crash-diag'
 $rustRoot = 'C:\Program Files\Rust stable GNU 1.100'
-$installDir = 'D:\Program Files\GameCrashDiag7'
+$installDir = 'D:\Program Files\GameCrashDiag'
 $proj = Join-Path $root 'src-rust\sensor'
 
 if (-not (Test-Path (Join-Path $rustRoot 'bin\cargo.exe'))) {

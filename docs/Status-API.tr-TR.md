@@ -3,7 +3,7 @@
 Tek komut, tek satır JSON. Tam sürüm: [Status-API.en.md](Status-API.en.md).
 
 ```powershell
-D:\Program Files\GameCrashDiag7\GameCrashDiag7.exe -Status
+D:\Program Files\GameCrashDiag\GameCrashDiag.exe -Status
 ```
 
 - Alan adları değişmez ve silinmez, yalnızca eklenir.

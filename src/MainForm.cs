@@ -24,7 +24,7 @@ public sealed class MainForm : Form
     private static readonly Color CPower = Color.FromArgb(90, 155, 220);
     private static readonly Color CFreq = Color.FromArgb(150, 130, 220);
 
-    public const string AppVersion = "v8.2.3";
+    public const string AppVersion = "v8.2.4";
 
     private readonly float _dpi;
     private readonly string _root;
@@ -3682,7 +3682,7 @@ public sealed class MainForm : Form
         }
         _lblHint.Text = I18n.L("正在下载更新...", "Downloading update...");
         _lblHint.ForeColor = CWarn;
-        string target = Path.Combine(Path.GetTempPath(), "GameCrashDiag7-" + r.LatestTag + "-setup.exe");
+        string target = Path.Combine(Path.GetTempPath(), "GameCrashDiag-" + r.LatestTag + "-setup.exe");
         var worker = new System.ComponentModel.BackgroundWorker();
         string error = "";
         worker.DoWork += (s, e) =>
@@ -4370,7 +4370,7 @@ public sealed class MainForm : Form
 
     // ── autostart ───────────────────────────────────────────────
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunName = "GameCrashDiag7";
+    private const string RunName = "GameCrashDiag";
 
     private void RefreshAutoStartMenu()
     {
@@ -4641,7 +4641,7 @@ public sealed class MainForm : Form
         try
         {
             List<GpuHogs.GpuProc> procs = null;
-            try { procs = GpuHogs.Scan(12, new string[] { "bf6", "gamecrashdiag7" }); } catch { }
+            try { procs = GpuHogs.Scan(12, new string[] { "bf6", "gamecrashdiag" }); } catch { }
             using (var dlg = new GpuHogsForm(GpuHogs.Enabled, GpuHogs.CloseMode, GpuHogs.Names, procs))
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK)

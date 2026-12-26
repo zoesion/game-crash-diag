@@ -244,7 +244,7 @@ internal static class Program
         }
         catch { }
 
-        string mutexName = "Local\\GameCrashDiag_v7_" + (tag.Length > 0 ? tag : "main");
+        string mutexName = "Local\\GameCrashDiag_" + (tag.Length > 0 ? tag : "main");
         bool created = false;
         Mutex mutex = null;
         if (elevatedRestart) System.Threading.Thread.Sleep(2000);
@@ -532,11 +532,11 @@ internal static class Program
             if (File.Exists(pause)) return 0;
 
             // 已经在跑 → 不动它。用主程序的互斥体判断，不能只按进程名：
-            // 提权助手（-GpuHelper）和 NVML 子进程（-NvmlServer）也叫 GameCrashDiag7.exe，
+            // 提权助手（-GpuHelper）和 NVML 子进程（-NvmlServer）也叫 GameCrashDiag.exe，
             // 它们先启动时会把主程序误判为“已在运行”，导致开机后主程序永远起不来。
             try
             {
-                using (System.Threading.Mutex m = System.Threading.Mutex.OpenExisting("Local\\GameCrashDiag_v7_main"))
+                using (System.Threading.Mutex m = System.Threading.Mutex.OpenExisting("Local\\GameCrashDiag_main"))
                     return 0;
             }
             catch (System.Threading.WaitHandleCannotBeOpenedException) { }

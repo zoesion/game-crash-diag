@@ -5,7 +5,7 @@
 **schema 1 / api 1.0** — one command line, one JSON line on stdout.
 
 ```powershell
-D:\Program Files\GameCrashDiag7\GameCrashDiag7.exe -Status
+D:\Program Files\GameCrashDiag\GameCrashDiag.exe -Status
 ```
 
 - works while the tray app is running (read-only, does not take the single-instance lock)
@@ -90,7 +90,7 @@ Parsers should ignore unknown fields instead of failing on them.
 ```python
 import json, subprocess
 
-EXE = r"D:\Program Files\GameCrashDiag7\GameCrashDiag7.exe"
+EXE = r"D:\Program Files\GameCrashDiag\GameCrashDiag.exe"
 
 def status():
     out = subprocess.check_output([EXE, "-Status"], text=True,

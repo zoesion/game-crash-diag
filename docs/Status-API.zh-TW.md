@@ -3,7 +3,7 @@
 一行命令輸出一行 JSON。完整版本：[Status-API.en.md](Status-API.en.md)。
 
 ```powershell
-D:\Program Files\GameCrashDiag7\GameCrashDiag7.exe -Status
+D:\Program Files\GameCrashDiag\GameCrashDiag.exe -Status
 ```
 
 - 欄位名稱不變、不刪除，只會追加。

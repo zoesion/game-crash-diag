@@ -3,7 +3,7 @@
 명령 한 번에 JSON 한 줄을 출력합니다. 전체 문서: [Status-API.en.md](Status-API.en.md).
 
 ```powershell
-D:\Program Files\GameCrashDiag7\GameCrashDiag7.exe -Status
+D:\Program Files\GameCrashDiag\GameCrashDiag.exe -Status
 ```
 
 - 필드 이름은 변경·삭제되지 않고 추가만 됩니다.

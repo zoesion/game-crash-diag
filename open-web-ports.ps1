@@ -27,21 +27,21 @@ try {
     # 清掉本程序以前留下的规则，以及用户在弹窗里点“阻止”后 Windows 自动生成的 Block 规则
     $candidates = Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object {
         $_.Direction -eq 'Inbound' -and (
-            $_.Name -like 'GameCrashDiag7*' -or $_.DisplayName -like 'GameCrashDiag*' -or
+            $_.Name -like 'GameCrashDiag*' -or $_.DisplayName -like 'GameCrashDiag*' -or
             $_.DisplayName -like 'TCP Query User*' -or $_.DisplayName -like 'UDP Query User*')
     }
     foreach ($r in $candidates) {
-        $ours = ($r.Name -like 'GameCrashDiag7*') -or ($r.DisplayName -like 'GameCrashDiag*')
+        $ours = ($r.Name -like 'GameCrashDiag*') -or ($r.DisplayName -like 'GameCrashDiag*')
         if (-not $ours) {
             try {
                 $app = $r | Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue
-                if ($app -and $app.Program -and ($app.Program -match 'GameCrashDiag7\.exe$')) { $ours = $true }
+                if ($app -and $app.Program -and ($app.Program -match 'GameCrashDiag7?\.exe$')) { $ours = $true }
             } catch { }
         }
         if ($ours) { Remove-NetFirewallRule -Name $r.Name -ErrorAction SilentlyContinue }
     }
-    Remove-NetFirewallRule -Name 'GameCrashDiag7-Web' -ErrorAction SilentlyContinue
-    New-NetFirewallRule -Name 'GameCrashDiag7-Web' -DisplayName 'GameCrashDiag7-Web (9876-9877)' `
+    Remove-NetFirewallRule -Name 'GameCrashDiag-Web' -ErrorAction SilentlyContinue
+    New-NetFirewallRule -Name 'GameCrashDiag-Web' -DisplayName 'GameCrashDiag-Web (9876-9877)' `
         -Direction Inbound -Action Allow -Protocol TCP -LocalPort 9876,9877 -Profile Any -Enabled True `
         -Description 'GameCrashDiag LAN web dashboard (9876/9877)' | Out-Null
     if (-not $Quiet) {

@@ -5,8 +5,8 @@
 
 $ErrorActionPreference = 'Continue'
 $dir = Split-Path -Parent $PSCommandPath
-$exe = Join-Path $dir 'GameCrashDiag7.exe'
-$title = '卸载 游戏崩溃诊断器 v6'
+$exe = Join-Path $dir 'GameCrashDiag.exe'
+$title = '卸载 游戏崩溃诊断器'
 
 function Ask([string]$text) {
     try {
@@ -27,18 +27,26 @@ function Done([string]$text) {
 }
 
 if (-not $Quiet) {
-    $msg = "确定要卸载「游戏崩溃诊断器 v6」吗？`n`n程序目录：$dir`n`n日志（logs）和崩溃报告（reports）会保留。"
+    $msg = "确定要卸载「游戏崩溃诊断器」吗？`n`n程序目录：$dir`n`n日志（logs）和崩溃报告（reports）会保留。"
     if (-not (Ask $msg)) { exit 0 }
 }
 
 # 1) 关闭正在运行的实例
-$procs = Get-Process -Name 'GameCrashDiag7' -ErrorAction SilentlyContinue
-if ($procs) {
+# 显存子进程（gcd-sensor.exe）不叫 GameCrashDiag，单独关闭；只关本安装目录下的
+try {
+    Get-CimInstance Win32_Process -Filter "Name='gcd-sensor.exe'" -ErrorAction SilentlyContinue | ForEach-Object {
+        if ($_.ExecutablePath -and ($_.ExecutablePath -like ($dir + '\*'))) {
+            Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+    }
+} catch { }
+$procs = @(Get-Process -Name 'GameCrashDiag', 'GameCrashDiag7' -ErrorAction SilentlyContinue)
+if ($procs.Count -gt 0) {
     Write-Host '关闭正在运行的程序...'
     $procs | Stop-Process -Force -ErrorAction SilentlyContinue
     for ($i = 0; $i -lt 20; $i++) {
         Start-Sleep -Milliseconds 300
-        if (-not (Get-Process -Name 'GameCrashDiag7' -ErrorAction SilentlyContinue)) { break }
+        if (-not (Get-Process -Name 'GameCrashDiag', 'GameCrashDiag7' -ErrorAction SilentlyContinue)) { break }
     }
 }
 
@@ -48,7 +56,7 @@ foreach ($name in '游戏崩溃诊断器 v8.lnk', '游戏崩溃诊断器 v7.lnk'
     $p = Join-Path $desktop $name
     if (Test-Path $p) { Remove-Item $p -Force -ErrorAction SilentlyContinue; Write-Host '已删除桌面快捷方式' }
 }
-$startDir = Join-Path ([Environment]::GetFolderPath('Programs')) '游戏崩溃诊断器 v6'
+$startDir = Join-Path ([Environment]::GetFolderPath('Programs')) '游戏崩溃诊断器 v8'
 if (Test-Path $startDir) {
     Remove-Item $startDir -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host '已删除开始菜单项'
@@ -57,15 +65,17 @@ if (Test-Path $startDir) {
 # 3) 开机自启
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 try {
-    if (Get-ItemProperty -Path $runKey -Name 'GameCrashDiag7' -ErrorAction SilentlyContinue) {
-        Remove-ItemProperty -Path $runKey -Name 'GameCrashDiag7' -ErrorAction SilentlyContinue
-        Write-Host '已移除开机自启'
+    foreach ($n in 'GameCrashDiag', 'GameCrashDiag7') {
+        if (Get-ItemProperty -Path $runKey -Name $n -ErrorAction SilentlyContinue) {
+            Remove-ItemProperty -Path $runKey -Name $n -ErrorAction SilentlyContinue
+            Write-Host '已移除开机自启'
+        }
     }
 } catch { }
 
 # 3b) 崩溃保活任务
 try {
-    foreach ($tn in 'GameCrashDiag7-Watchdog', 'GameCrashDiag7-GpuHelper') {
+    foreach ($tn in 'GameCrashDiag-Watchdog', 'GameCrashDiag-GpuHelper', 'GameCrashDiag7-Watchdog', 'GameCrashDiag7-GpuHelper') {
         if (Get-ScheduledTask -TaskName $tn -ErrorAction SilentlyContinue) {
             Unregister-ScheduledTask -TaskName $tn -Confirm:$false
             Write-Host '已移除计划任务'
@@ -75,14 +85,15 @@ try {
 
 # 3c) 移除网页端口防火墙规则（需要管理员；失败不影响卸载）
 try {
-    Remove-NetFirewallRule -Name 'GameCrashDiag7-Web' -ErrorAction SilentlyContinue
+    Remove-NetFirewallRule -Name 'GameCrashDiag-Web', 'GameCrashDiag7-Web' -ErrorAction SilentlyContinue
 } catch { }
 
 # 4) 卸载注册项
-$uninst = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GameCrashDiag7'
-if (Test-Path $uninst) {
-    Remove-Item $uninst -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Host '已移除卸载项'
+foreach ($un in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GameCrashDiag', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GameCrashDiag7') {
+    if (Test-Path $un) {
+        Remove-Item $un -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Host '已移除卸载项'
+    }
 }
 
 # 5) 文件：默认保留用户数据（logs / reports / data\history）

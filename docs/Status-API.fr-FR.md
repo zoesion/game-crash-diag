@@ -3,7 +3,7 @@
 Une commande, une ligne JSON sur la sortie standard. Version complète : [Status-API.en.md](Status-API.en.md).
 
 ```powershell
-D:\Program Files\GameCrashDiag7\GameCrashDiag7.exe -Status
+D:\Program Files\GameCrashDiag\GameCrashDiag.exe -Status
 ```
 
 - Les noms de champs ne changent pas et ne disparaissent pas ; ils s'ajoutent seulement.

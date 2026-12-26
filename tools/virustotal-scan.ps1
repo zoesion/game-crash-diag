@@ -1,7 +1,7 @@
 # 上传安装包/便携版到 VirusTotal，并打印结果链接。
 # 用法：
 #   $env:VIRUSTOTAL_API_KEY = "你的免费 API key"
-#   powershell -File tools\virustotal-scan.ps1 -File dist\GameCrashDiag7-v7.94.5-setup.exe
+#   powershell -File tools\virustotal-scan.ps1 -File dist\GameCrashDiag-v7.94.5-setup.exe
 # 免费 key：https://www.virustotal.com/gui/my-apikey （注册后可见，限额 4 次/分钟）
 param(
     [Parameter(Mandatory = $true)][string]$File

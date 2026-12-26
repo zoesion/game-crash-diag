@@ -3,7 +3,7 @@
 Ein Befehl, eine JSON-Zeile auf der Standardausgabe. Vollständige Fassung: [Status-API.en.md](Status-API.en.md).
 
 ```powershell
-D:\Program Files\GameCrashDiag7\GameCrashDiag7.exe -Status
+D:\Program Files\GameCrashDiag\GameCrashDiag.exe -Status
 ```
 
 - Feldnamen ändern sich nicht und verschwinden nicht; sie werden nur ergänzt.

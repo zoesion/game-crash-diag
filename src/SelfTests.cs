@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 
 // 无界面的自检：只测纯逻辑（CSV 解析、时间戳兼容），不依赖显卡/游戏。
-// 用法：GameCrashDiag7.exe -SelfTest   退出码 = 失败项数量
+// 用法：GameCrashDiag.exe -SelfTest   退出码 = 失败项数量
 internal static class SelfTests
 {
     private static int _fail;

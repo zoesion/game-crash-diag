@@ -36,7 +36,7 @@ public static class GpuHogs
     {
         "system", "idle", "csrss", "wininit", "winlogon", "services", "lsass", "smss",
         "dwm", "explorer", "sihost", "taskhostw", "ctfmon", "fontdrvhost", "audiodg",
-        "gamecrashdiag7", "nvmlserver", "msmpeng", "nissrv", "securityhealthservice",
+        "gamecrashdiag", "nvmlserver", "msmpeng", "nissrv", "securityhealthservice",
         "registry", "memory compression", "searchhost", "startmenuexperiencehost",
         "shellexperiencehost", "textinputhost", "runtimebroker"
     };

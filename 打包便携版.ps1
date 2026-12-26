@@ -1,8 +1,8 @@
-﻿# 打包便携版：解压到任意目录，双击 GameCrashDiag7.exe 即可，数据写在同目录的 data\ 和 logs\。
+﻿# 打包便携版：解压到任意目录，双击 GameCrashDiag.exe 即可，数据写在同目录的 data\ 和 logs\。
 # 用法：powershell -File 打包便携版.ps1
 $ErrorActionPreference = 'Stop'
 $root = 'D:\AI_Work\game-crash-diag'
-$install = 'D:\Program Files\GameCrashDiag7'
+$install = 'D:\Program Files\GameCrashDiag'
 $dist = Join-Path $root 'dist'
 $stage = Join-Path $env:TEMP 'gcd-portable'
 
@@ -16,8 +16,8 @@ New-Item -ItemType Directory -Force -Path $dist | Out-Null
 Remove-Item $stage -Recurse -Force -EA 0
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
-$exe = Join-Path $root 'build\GameCrashDiag7.exe'
-if (-not (Test-Path $exe)) { $exe = Join-Path $install 'GameCrashDiag7.exe' }
+$exe = Join-Path $root 'build\GameCrashDiag.exe'
+if (-not (Test-Path $exe)) { $exe = Join-Path $install 'GameCrashDiag.exe' }
 Copy-Item $exe $stage -Force
 
 $sensor = Join-Path $install 'gcd-sensor.exe'
@@ -56,7 +56,7 @@ GameCrashDiag 便携版 $ver
 
 用法：
 1. 把整个文件夹解压到任意位置（不要放在 Program Files 里，否则写不了数据）
-2. 双击 GameCrashDiag7.exe
+2. 双击 GameCrashDiag.exe
 3. 数据保存在本文件夹的 data\ 和 logs\，删除文件夹即完全卸载
 
 说明：
@@ -66,7 +66,7 @@ GameCrashDiag 便携版 $ver
 "@
 $note | Set-Content (Join-Path $stage '便携版说明.txt') -Encoding UTF8
 
-$zip = Join-Path $dist ("GameCrashDiag7-" + $ver + "-portable.zip")
+$zip = Join-Path $dist ("GameCrashDiag-" + $ver + "-portable.zip")
 Remove-Item $zip -Force -EA 0
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
 Remove-Item $stage -Recurse -Force -EA 0

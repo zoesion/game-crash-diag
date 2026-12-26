@@ -1,6 +1,6 @@
 ﻿param(
     [string]$Root = 'D:\AI_Work\game-crash-diag',
-    [string]$OutDir = 'D:\Program Files\GameCrashDiag7'
+    [string]$OutDir = 'D:\Program Files\GameCrashDiag'
 )
 $ErrorActionPreference = 'Stop'
 $root = $Root
@@ -22,7 +22,7 @@ $argLine = @(
     '/target:winexe',
     '/platform:x64',
     '/optimize+',
-    ('/out:' + (Join-Path $stageDir 'GameCrashDiag7.exe')),
+    ('/out:' + (Join-Path $stageDir 'GameCrashDiag.exe')),
     ('/win32icon:' + (Join-Path $root 'app.ico')),
     ('/win32manifest:"' + (Join-Path $root 'src\app.manifest') + '"'),
     '/reference:System.dll',
@@ -45,9 +45,9 @@ if ($stdout) { $stdout | Where-Object { $_ -notmatch '^\s*$' } | Select-Object -
 if ($stderr) { $stderr | Where-Object { $_ -notmatch '^\s*$' } | Select-Object -First 20 | ForEach-Object { '  ' + $_ } }
 Write-Output ('exit code: ' + $proc.ExitCode)
 
-$stageExe = Join-Path $stageDir 'GameCrashDiag7.exe'
+$stageExe = Join-Path $stageDir 'GameCrashDiag.exe'
 if ((Test-Path $stageExe) -and $proc.ExitCode -eq 0) {
-    $exe = Join-Path $outDir 'GameCrashDiag7.exe'
+    $exe = Join-Path $outDir 'GameCrashDiag.exe'
     try {
         Copy-Item $stageExe $exe -Force
         Write-Output ('built: ' + $exe + '  ' + [math]::Round((Get-Item $exe).Length / 1KB, 1) + ' KB')

@@ -11,7 +11,7 @@ public static class StartupGuard
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-    private const string TaskName = "GameCrashDiag7-Watchdog";
+    private const string TaskName = "GameCrashDiag-Watchdog";
 
     /// <summary>启动时调用：注册表启动项缺失就补上（不需要管理员权限）。</summary>
     public static string Ensure(string exe)
@@ -21,11 +21,11 @@ public static class StartupGuard
             using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, true))
             {
                 if (k == null) return "run key missing";
-                object v = k.GetValue("GameCrashDiag7");
+                object v = k.GetValue("GameCrashDiag");
                 string want = "\"" + exe + "\" -Tray";
                 if (v == null || !string.Equals(v as string, want, StringComparison.OrdinalIgnoreCase))
                 {
-                    k.SetValue("GameCrashDiag7", want, RegistryValueKind.String);
+                    k.SetValue("GameCrashDiag", want, RegistryValueKind.String);
                     return "run key written";
                 }
             }
@@ -42,7 +42,7 @@ public static class StartupGuard
             bool run = false;
             using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, false))
             {
-                if (k != null) run = k.GetValue("GameCrashDiag7") != null;
+                if (k != null) run = k.GetValue("GameCrashDiag") != null;
             }
             bool disabled = IsDisabled();
             bool task = TaskExists(out taskLogon);
@@ -67,7 +67,7 @@ public static class StartupGuard
             using (RegistryKey k = Registry.CurrentUser.OpenSubKey(ApprovedKey, false))
             {
                 if (k == null) return false;
-                byte[] b = k.GetValue("GameCrashDiag7") as byte[];
+                byte[] b = k.GetValue("GameCrashDiag") as byte[];
                 return b != null && b.Length > 0 && (b[0] == 3 || b[0] == 9);
             }
         }

@@ -80,7 +80,7 @@ everything stays local.
 
 ## Install
 
-1. Download `GameCrashDiag7-vX.Y.Z-setup.exe` from [Releases](https://github.com/zoesion/game-crash-diag/releases/latest).
+1. Download `GameCrashDiag-vX.Y.Z-setup.exe` from [Releases](https://github.com/zoesion/game-crash-diag/releases/latest).
 2. Run it (the installer requests administrator rights for optional PawnIO and to open TCP 9876/9877).
 3. The installer adds an inbound Windows Firewall rule for TCP 9876/9877 and removes earlier "block" rules.
 4. Start the game — the window switches to game mode automatically.
