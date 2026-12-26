@@ -531,12 +531,17 @@ internal static class Program
             string pause = Path.Combine(data, "pause.txt");
             if (File.Exists(pause)) return 0;
 
-            // 已经在跑 → 不动它（排除自己）
-            int me = System.Diagnostics.Process.GetCurrentProcess().Id;
-            foreach (var p in System.Diagnostics.Process.GetProcessesByName("GameCrashDiag7"))
+            // 已经在跑 → 不动它。用主程序的互斥体判断，不能只按进程名：
+            // 提权助手（-GpuHelper）和 NVML 子进程（-NvmlServer）也叫 GameCrashDiag7.exe，
+            // 它们先启动时会把主程序误判为“已在运行”，导致开机后主程序永远起不来。
+            try
             {
-                try { if (p.Id != me) return 0; } catch { }
+                using (System.Threading.Mutex m = System.Threading.Mutex.OpenExisting("Local\\GameCrashDiag_v7_main"))
+                    return 0;
             }
+            catch (System.Threading.WaitHandleCannotBeOpenedException) { }
+            catch (UnauthorizedAccessException) { return 0; }
+            catch { }
 
             // 一小时最多 3 次
             string log = Path.Combine(data, "watchdog.log");

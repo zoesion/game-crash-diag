@@ -266,7 +266,7 @@ JSON 接口：            http://<电脑IP>:9876/api
 
 ### 方式一：安装程序（推荐）
 
-1. 从 [Releases](https://github.com/zoesion/game-crash-diag/releases) 下载 `GameCrashDiag7-v8.2.2-setup.exe`
+1. 从 [Releases](https://github.com/zoesion/game-crash-diag/releases) 下载 `GameCrashDiag7-v8.2.3-setup.exe`
 2. 运行安装程序（会请求管理员权限：用于可选的 PawnIO 和开放网页端口 9876/9877）
 3. 安装器默认勾选「安装 PawnIO（更准确的 CPU 温度，需要管理员权限）」；系统已有 PawnIO（如飞智自带）会跳过
 4. 安装器会自动添加 Windows 防火墙入站规则，允许 TCP 9876/9877，并清掉之前“阻止”留下的规则
@@ -276,7 +276,7 @@ JSON 接口：            http://<电脑IP>:9876/api
 
 ### 方式二：便携版
 
-下载 `GameCrashDiag7-v8.2.2-portable.zip`，解压到可写目录（不要放 Program Files），
+下载 `GameCrashDiag7-v8.2.3-portable.zip`，解压到可写目录（不要放 Program Files），
 双击 `GameCrashDiag7.exe`。便携版不写注册表、不建计划任务；CPU 温度用的 PawnIO 可在
 「设置 → CPU 温度不准确？（安装 PawnIO）…」里安装。
 
@@ -638,6 +638,15 @@ v8 的方向是"混合 AI"：本地规则与统计兜底，云端大模型接自
 ## 更新日志
 
 只记录**功能层面的里程碑**。日常小修在 git 历史和对应 Release 说明里，不单独列。
+
+### v8.2.3（2026-12-27）修复开机/崩溃后主程序不自启
+【修复】
+- 看护任务（`-EnsureTray`）改为用主程序互斥体判断是否已有主程序；以前按进程名判断，会把提权助手（`-GpuHelper`）和 NVML 子进程（`-NvmlServer`）误当成主程序
+- 开机顺序：提权助手先起来时，看护任务会认为“程序在跑”而跳过，导致主程序永远不启动；修复后看护任务仍会拉起主程序
+- 主程序启动后会重新写回缺失的 Run 自启项（`StartupGuard.Ensure`）
+- 解决“开机后只有提权助手、没有托盘主程序”和“主程序崩溃后看护任务不再拉起”的问题
+【实测】
+- Windows 10/11 机器实测：只保留 `-GpuHelper` 进程、删除 Run 项后手动运行看护任务，修复版能启动主程序并恢复自启项
 
 ### v8.2.2（2026-12-24）核显网页显示修正
 【修复】
